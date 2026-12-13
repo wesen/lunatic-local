@@ -15,3 +15,11 @@ Profiled native Inkling decode, isolated the grouped NVFP4 path and tested seven
 ## 2026-12-13
 
 Tested paired W2 and real-model split dispatch. Counted repeated expert groups and verified all 32 selected tests in a clean three-target build.
+
+## 2026-12-13
+
+Added the retrospective logbook at the user’s request. Delivery is ticket-only per the subsequent instruction. No upload performed.
+
+## 2026-12-13
+
+Recorded E01–E14 with exact tables, inputs and an offline audit. Repeated the HTTP control without drafting and retained distinct hashes.
