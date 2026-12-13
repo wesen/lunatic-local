@@ -1,0 +1,18 @@
+NVIDIA GB10 cc=12.1 SM=48 L2=25165824 optin_smem=101376 smem/SM=102400 threads/SM=1536 bus=256 integrated=1
+ptxas /tmp/tmpxft_000287fa_00000000-6_inkling2_moe_sm120.ptx, line 2576; error   : Instruction 'cvt with .e2m1x2' not supported on .target 'sm_121'
+sm_120a/moe.cubin CUDA_ERROR_NO_BINARY_FOR_GPU
+sm_121a/moe.cubin CUDA_SUCCESS
+sm_121a/flint_ops.cu.cubin CUDA_SUCCESS
+sm_121a/inkling2_attn.cu.cubin CUDA_SUCCESS
+sm_121a/inkling2_moe_sm120.cu.cubin CUDA_SUCCESS
+sm_121a/inkling2_mtp.cu.cubin CUDA_SUCCESS
+sm_121a/inkling2_norm_res.cu.cubin CUDA_SUCCESS
+sm_121a/inkling2_sconv.cu.cubin CUDA_SUCCESS
+sm_121a/qsc_gemm_imma.cu.cubin CUDA_SUCCESS
+sm_121a/qsc_gemv.cu.cubin CUDA_SUCCESS
+sm_121a/qwen4_dflash2.cu.cubin CUDA_SUCCESS
+sm_121a/qwen4_gdn.cu.cubin CUDA_SUCCESS
+sm_121a/qwen4_hc_ple.cu.cubin CUDA_SUCCESS
+sm_121a/qwen4_ops.cu.cubin CUDA_SUCCESS
+sm_121a/qwen4_qsa.cu.cubin CUDA_SUCCESS
+sm_121a/tp_comm.cu.cubin CUDA_SUCCESS

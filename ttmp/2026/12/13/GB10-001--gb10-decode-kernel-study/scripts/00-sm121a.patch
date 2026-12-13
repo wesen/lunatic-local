@@ -1,0 +1,12 @@
+diff --git a/crates/cuda/src/runtime.rs b/crates/cuda/src/runtime.rs
+index 20c1016..f739f4c 100644
+--- a/crates/cuda/src/runtime.rs
++++ b/crates/cuda/src/runtime.rs
+@@ -88,6 +88,7 @@ impl Sm {
+             Self::Sm100a => "sm_100a".into(),
+             Self::Sm103a => "sm_103a".into(),
+             Self::Sm120a => "sm_120a".into(),
++            Self::Other(121) => "sm_121a".into(),
+             Self::Other(n) => format!("sm_{n}"),
+         }
+     }
