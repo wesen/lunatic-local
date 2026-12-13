@@ -156,3 +156,63 @@ Compare the descriptor builder in inkling2_moe_sm120.cu around 3656 with 06-benc
 ### Technical details
 
 Results use decimal GB/s, CUDA event times for synthetic work and wall time for generation. The stream control reads 339,738,624 bytes. The reported VRAM field derives from total minus free in runner.rs and includes other users of shared memory.
+
+## Step 3: Test weight reuse and bound the opportunity
+
+I built a W2 kernel for the case in which a single expert serves more than eight positions. A single warp loads a tile once and uses it in two MMA instructions. The numerical check passed, but even favorable routing produced no clear win. The target trace then showed that this case is scarce.
+
+### Prompt Context
+
+**User prompt** — See Step 1.
+
+**Assistant interpretation** — Benchmark a concrete new kernel and keep enough material for an intern to reproduce the reasoning.
+
+**Inferred user intent** — Distinguish an interesting implementation from one worth maintaining.
+
+**Commit (code)** — f4447f4, “bench(gb10): measure expert kernels, graph timing, stream rates and greedy divergence”.
+
+### What I did
+
+- Used 12-split.py and 13-abba.sh to switch the existing tile bit and launch dimension together. Ran four plain generations and a speculative parity check. Used 14-precision.sh to separate fixed verification and BF16 options.
+- Wrote 16-pair.cu with the repository's repacked load and MMA helpers. Compared 9, 12 and 16 positions selecting the same eight experts across rotating banks. The output comparison covers every bank.
+- Instrumented the disposable clone after the timing runs with 18-routing.py. Each W2 launch reported one descriptor census. Checked the final visits against the independent host width histogram in 20-count.py.
+- Ran 15-tests.sh on the single-architecture build. Retested from a clean local clone of the pinned revision with just 00-sm121a.patch and the three-target list in 21-validate.sh.
+
+### Why
+
+The current router already combines eight positions. A second group for the same expert offers a precise opportunity for reuse. Counting those groups gives a bound before extending the new kernel to W13.
+
+### What worked
+
+- A-B-B-A averaged 50.03 and 50.09 tok/s. The within-pair spread was larger than the difference. The split option still produced the same failing fixture indices.
+- At 16 positions W2 took 59.15 microseconds stock versus 59.34 paired. All 71,104 routed pairs in the instrumented end-to-end trace were accounted for. Only 224 of 34,007 groups were second groups.
+- The clean three-architecture build passed 14 kernel, 11 MTP and 7 runner tests. This is independent of the real model fixtures.
+
+### What didn't work
+
+- `bash 15-tests.sh` failed at kernels_smoke.rs lines 72 and 281 with `left: "sm_121a"` and `right: "sm_120a"`. Line 142 reported “sm_86 cubin table must be embedded by default”. The three-target build satisfies the default packaging assertions while exercising the real Spark. No test was weakened.
+- `bash 14-precision.sh` printed “5-prompt plain vs DSpark greedy summary: 3/5 exact” with fixed verification and “0/5 exact” with both BF16 switches. More precision alone did not resolve the discrepancy.
+
+### What I learned
+
+The two adjacent descriptors in production may already benefit from cache hits. Physical DRAM counters were not collected. The 0.66% share is a logical upper bound within W2 only. The measured faster setting on an isolated shape cannot substitute for an end-to-end comparison.
+
+### What was tricky to build
+
+The paired kernel changes the meaning of each launch coordinate. The experiment deliberately constructs only valid descriptor pairs. The stress test also times a compact production grid to distinguish avoided idle blocks from reuse. Device printf changes time, so only counts from that run are used.
+
+### What warrants a second pair of eyes
+
+A mixed production launch must handle unpaired groups once, preserve the original pair permutation and honor PDL. The experimental entry point is unsuitable as a direct replacement.
+
+### What should be done in the future
+
+Prioritize the first mismatching prediction. Revisit reuse only for measured workloads with more opportunity and evidence of redundant memory reads.
+
+### Code review instructions
+
+Read 16-pair.cu alongside ink2_nvfp4_w2_m8. Check bank rotation, output poisoning, the unsigned count field and the tail correction in 20-count.py. Compare 20-results.txt and 21-results.txt.
+
+### Technical details
+
+Variants 0, 1 and 2 of the paired test are production grid, paired warp and compact production grid. The routing trace contained 26 pipeline rounds and one final plain graph, or 1,188 NVFP4 visits. The recorded tests ran serially. No separate sanitizer claim is implied by test names.
