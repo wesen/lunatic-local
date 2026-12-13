@@ -27,3 +27,7 @@ Recorded E01–E14 with exact tables, inputs and an offline audit. Repeated the 
 ## 2026-12-13
 
 Completed the intern guide and source notes. Retained the existing staged kernels as baseline and prioritized identifying the first divergent prediction.
+
+## 2026-12-13
+
+Added E15 comparing public per-prompt Spark measurements with release runs and tracing the 5090 speedup through project history.

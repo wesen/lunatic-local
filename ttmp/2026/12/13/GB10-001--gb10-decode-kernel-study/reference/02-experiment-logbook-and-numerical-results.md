@@ -238,6 +238,23 @@ All nine HTTP responses produced 160 tokens. Median 68.75674973716765 tok/s. Cod
 
 Median 48.91457763095487 tok/s. The E13/E14 median ratio is 1.406. All nine requests completed 160 tokens. Every case repeated its own digest three times. **None of the three case digests matched the corresponding DSpark digest.** This shows different rendered outputs under this protocol. The recorded hashes alone cannot identify the differing IDs, determine which answer was better or isolate the first numerical cause. The rate ratio is descriptive and must not be advertised as an exact-output speedup. See [25-results.txt](../scripts/25-results.txt) and [23-results.txt](../scripts/23-results.txt).
 
+## E15 · Published results and a check of the optimization history
+
+**Question.** Which public benchmarks match the input, and where does the reported acceleration come from? This is a retrospective comparison using E13 and E14. No new GPU run. Compare the [public client and results](https://github.com/sxuff/inkling-2-mini-spark) with the local per-case medians of three 160-token streams. The last column is the median of all nine requests, in tok/s.
+
+| System | Code | Prose | Math | Overall |
+|---|---:|---:|---:|---:|
+| E14 plain | 48.90 | 48.91 | 49.11 | 48.91 |
+| E13 DSpark | 67.14 | 68.76 | 84.77 | 68.76 |
+| Published vLLM INT8 DSpark | 73.36 | 45.57 | 66.69 | 66.69 |
+| Published vLLM DFlash2 | 83.34 | 60.38 | 83.92 | 83.34 |
+
+The largest gap relative to DFlash2 on these three prompts is code, 16.20 tok/s. The other two local medians were higher. This is one prompt per category. Output identity across engines was not established. The public server used 262K capacity. Ours used 32K. See [source notes](../sources/01-spark-sources.md) for comparisons using other methods.
+
+**History check.** Run `git show -s --format=%B 1a09a7c`, `git show -s --format=%B 3637920` and `git show -s --format=%B 1565187`. Compare the [project benchmark table](https://github.com/lunaroute/lunatic-local/blob/3b3fc97b35c64f1d2980006cc24f518d61032932/README.md#L275-L305) with the [phase notes](https://github.com/lunaroute/lunatic-local/blob/3b3fc97b35c64f1d2980006cc24f518d61032932/docs/superpowers/specs/2026-12-07-inkling2-sm120-phase5-9-architecture-and-benchmarks.md). On the 5090 their plain comparison is 222.3 / 128.82 = 1.73×. Their own low-end speculative result relative to their own plain figure is 571.9 / 222.3 = 2.57×. Multiplying describes the two ratios, not an attribution to independent optimizations. The engines use different harnesses and numerical choices. The quoted 1,001.2 tok/s covers just the latter half of one Rust output with a positive acceptance margin. The full request was 700.7 with margin or 568.5 at zero margin.
+
+**Code beats shorthand.** The phase notes describe multiplicative ASCII weighting. The actual scorer at `crates/cuda/src/mtp.rs:196–227` adds an ASCII bonus (default 1.10) to the row norm and other terms when constructing the list. Likewise the 5090 side-stream prefetch has a 32 MiB L2 gate at `runner.rs:1469`, so that default is off on our 24 MiB device. Preserve the numerical baseline before testing policy changes.
+
 ## Rechecking the record
 
 Run `python3 scripts/26-audit.py` from the ticket directory. It uses only saved data. The audit checks table entries, repetitions, digest relationships, descriptor totals and suite outcomes. It cannot recreate individual model activations or replace a fresh hardware measurement.
