@@ -3,7 +3,8 @@ Title: Investigation diary
 Ticket: GB10-001
 Status: active
 Topics:
-    - cuda
+    - architecture
+    - intern-guide
 DocType: reference
 Intent: long-term
 Owners: []
@@ -93,3 +94,65 @@ Start with runtime.rs at Sm::arch_name and cubins_for_arch. Read resolve_target_
 ### Technical details
 
 The working build selects sm_121a explicitly. It retains the driver API loader and compiled ELF tables. Scratch data lived under /tmp/lunatic-gb10.owaSPL0F on bling.local. The ticket carries sources and selected results, excluding build products and checkpoints.
+
+## Step 2: Find the expensive work and test the obvious changes
+
+I measured whole requests before deciding whether to rewrite a kernel. The expert projections accounted for over half of the summed kernel duration during speculative rounds. The three-stage CUDA code was already close to a simple streaming read, so I tested whether I could remove staging overhead without sacrificing locality.
+
+### Prompt Context
+
+**User prompt** — See Step 1, particularly the requests for the project's philosophy, comparison and retained experiments.
+
+**Assistant interpretation** — Measure the actual deployed path, isolate its arithmetic and show which improvements survive real workloads.
+
+**Inferred user intent** — Avoid spending weeks optimizing a resource that has little headroom.
+
+**Commit (code)** — a2ff22d, “research(gb10): prove native SM121a module loading and record the Spark port”.
+
+### What I did
+
+- Ran the dev-profile equivalent of `bash 04-run.sh baseline` then `bash 04-run.sh profile` in tmux. The archived script now uses the exact debug directory containing the optimized executables.
+- Used Nsight Systems 2025.3.2 with graph node tracing. Queried SQLite with 11-profile.py. The output in 11-results.txt also contains the harness and stream records. Raw traces are regenerable and remain outside Git.
+- Generated variants directly from W13/W2 using 05-variants.py. Swept three binary choices with the same weights and routing in 06-bench.cu. Each sample visits all 128 physical experts twice. Alternating forward and reverse sweeps give each variant three early and three late placements.
+- Ran the synthetic test by itself after model checks. The first block in 07-results.txt is authoritative. Earlier exploratory sweeps follow, including one overlapping another workload.
+- Ran 09-serve.sh against loopback. The client parses only the literal prompt data from a pinned public file. It hashes streamed text separately from the throughput calculation.
+
+### Why
+
+W13 and W2 use the same packed layout and are linked by the precision of the intermediate. Measuring both with the quantizer preserves the tradeoff. The tensor shapes, number of routed pairs and number of weight scans matter more than a peak FLOPS number.
+
+### What worked
+
+- Plain 47.39 tok/s and DSpark 96.01 tok/s on the binary search fixture. The separate nine-request median was 67.16 tok/s. All returned 160 tokens. Each case repeated its hash across three calls.
+- The last 127 plain graphs each had 674 nodes. The last 27 pipeline graphs each had 742 nodes. Every selected graph had 44 NVFP4 W13 calls. W13 plus W2 cost 29.19 ms per pipeline graph summed across visits.
+- All 32 variant/shape combinations passed a bit comparison of the final pair partials on bank zero. The baseline 170.45 microseconds for eight expert groups was faster than direct loads at 175.04. With 32 groups the smaller tile cut 648.67 to 641.68 microseconds.
+
+### What didn't work
+
+- Compiling the executable with `/usr/local/cuda/bin/nvcc -arch=sm_121a -O3 -std=c++17 -diag-suppress 177 06-bench.cu -o bench` also targeted generic compute_121 on this toolkit. ptxas reported “Instruction 'cvt with .e2m1x2' not supported on .target 'sm_121'”. Explicit `-gencode arch=compute_121a,code=sm_121a` worked.
+- `bash 10-checks.sh` reproduced “5-prompt plain vs DSpark greedy summary: 3/5 exact”. Disabling PDL left the same two first differences. BF16 KV produced 1/5 exact. See 10-results.txt. This was present before the experimental dispatch.
+- Git first reported “Unable to create '/home/manuel/code/others/llms/lunatic-local/.git/index.lock': Read-only file system”. The approved escalation allowed ticket commits.
+
+### What I learned
+
+Different widths change both the routing workload and the cost of the next draft. In the HTTP run math emitted 3.31 tokens per round while prose emitted 2.37. A stable repeated hash does not establish agreement with a plain decode.
+
+### What was tricky to build
+
+The profiler's default summary includes repacking and warm-up. Grouping by correlation ID and counting both NVFP4 and MTP nodes isolated the actual tail of the capture. The speculative trace ended with a plain step, excluded from the 27-graph subset. Individual node durations can overlap.
+
+### What warrants a second pair of eyes
+
+The synthetic test checks the final float buffer for one routing bank per shape. It cannot certify all intermediate values, real distributions or captured dependency behavior. The real-model parity mismatch needs a common-prefix replay.
+
+### What should be done in the future
+
+Run the smaller tile through the real runner. Compare against unchanged dispatch within one binary, then evaluate the correctness issue independently.
+
+### Code review instructions
+
+Compare the descriptor builder in inkling2_moe_sm120.cu around 3656 with 06-bench.cu. Review the timed boundaries in perf_inkling.rs around 390 and the SQL cohort in 11-profile.py. Use the checks in 10-results.txt even if the command exits successfully.
+
+### Technical details
+
+Results use decimal GB/s, CUDA event times for synthetic work and wall time for generation. The stream control reads 339,738,624 bytes. The reported VRAM field derives from total minus free in runner.rs and includes other users of shared memory.

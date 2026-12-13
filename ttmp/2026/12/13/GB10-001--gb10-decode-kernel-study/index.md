@@ -3,7 +3,8 @@ Title: GB10 decode kernel study
 Ticket: GB10-001
 Status: active
 Topics:
-    - cuda
+    - architecture
+    - intern-guide
 DocType: index
 Intent: long-term
 Owners: []
