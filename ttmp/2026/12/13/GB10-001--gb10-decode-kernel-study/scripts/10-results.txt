@@ -1,0 +1,27 @@
+repeat
+CudaEngine loaded in 11.93s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=112.83 GiB
+prompt #0: exact=true common=34/34 accept=27/55 (49.1%)
+prompt #1: exact=true common=96/96 accept=74/139 (53.2%)
+prompt #2: exact=false common=1/77 accept=53/149 (35.6%)
+prompt #3: exact=true common=96/96 accept=75/130 (57.7%)
+prompt #4: exact=false common=26/96 accept=42/103 (40.8%)
+5-prompt plain vs DSpark greedy summary: 3/5 exact
+disable-pdl
+CudaEngine loaded in 12.04s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=112.06 GiB
+prompt #0: exact=true common=34/34 accept=27/52 (51.9%)
+prompt #1: exact=true common=96/96 accept=74/147 (50.3%)
+prompt #2: exact=false common=1/77 accept=50/150 (33.3%)
+prompt #3: exact=true common=96/96 accept=75/134 (56.0%)
+prompt #4: exact=false common=26/96 accept=46/100 (46.0%)
+5-prompt plain vs DSpark greedy summary: 3/5 exact
+bf16-kv
+CudaEngine loaded in 12.15s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=false | max_rank_VRAM=109.26 GiB
+prompt #0: exact=false common=23/34 accept=19/41 (46.3%)
+prompt #1: exact=false common=6/96 accept=77/116 (66.4%)
+prompt #2: exact=false common=1/96 accept=33/96 (34.4%)
+prompt #3: exact=true common=96/96 accept=77/99 (77.8%)
+prompt #4: exact=false common=8/96 accept=43/100 (43.0%)
+5-prompt plain vs DSpark greedy summary: 1/5 exact
+pp4096
+CudaEngine loaded in 11.76s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.36 GiB
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3385.77 tok/s (1209.77 ms total, VRAM=108.28 GiB)
