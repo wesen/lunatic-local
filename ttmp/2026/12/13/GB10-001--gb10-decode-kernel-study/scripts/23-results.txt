@@ -1,0 +1,62 @@
+lunatic-local 0.4.5
+perf_inkling (0.4.5) — Inkling-2-Mini CUDA / Vulkan / Metal benchmark, parity & perplexity harness
+
+USAGE:
+  perf_inkling --model <MODEL.gguf | CKPT_DIR> [OPTIONS]
+
+OPTIONS:
+  --model <PATH>                  Path to Inkling-2 GGUF or HuggingFace safetensors directory
+  --draft <DSPARK.gguf>           Path to DSpark speculative draft GGUF
+  --no-draft                      Disable speculative decoding (`M=1` baseline)
+  --n-draft <N>                   Draft tokens per round
+  --spec-margin <FLOAT>           Near-lossless top-1 logit margin (e.g. 0.7)
+  --iters <N>                     Tokens to decode [default: 128]
+  --pp <N>                        Prompt prefill benchmark token count
+  --ctx <TOKENS>                  Context capacity [default: 32768 on CUDA]
+  --tp <1|2>                      CUDA tensor-parallel GPU count [default: 1]
+  --devices <d0[,d1]>             CUDA device ordinals
+  --ppl <TEXT_FILE>               Evaluate perplexity over a text file
+  --niah <TOKENS>                 Run long-context Needle-In-A-Haystack evaluation
+  --verify-parity                 Run greedy parity verification fixtures
+CudaEngine loaded in 9.53s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=113.31 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 48.74 tok/s (20.52 ms/tok) | total = 46.54 tok/s | prefill = 124.4ms | VRAM = 113.95 GiB
+CudaEngine loaded in 11.54s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=114.35 GiB
+[spec] out=24 rounds=6 drafted=29 accepted=17 (3.83 tok/rnd) v_ms=250.2 w_hist=[0, 1, 0, 1, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.213737, 27.327679, 31.08895, 34.451355, 36.831573, 37.279316, 37.917213, 38.989716, 40.64492, 42.30013, 43.12362, 43.947113, 44.861416, 45.77572, 46.69002, 47.604324]
+[spec] out=128 rounds=26 drafted=180 accepted=100 (4.88 tok/rnd) v_ms=1287.3 w_hist=[0, 2, 1, 0, 1, 0, 5, 14, 0, 0, 0, 0, 0, 0, 1, 2] costs=[22.213737, 27.327679, 31.08895, 34.451355, 36.831573, 37.279316, 37.917213, 38.989716, 40.64492, 42.30013, 43.12362, 43.947113, 44.861416, 45.77572, 46.69002, 47.604324]
+lunatic-local CUDA DSpark (bs=8, 128 tok, prompt=39 tok): decode = 99.27 tok/s (10.07 ms/tok) | total = 90.40 tok/s | VRAM = 114.65 GiB
+  accept = 100/180 (55.6%, mean 4.85 tok/round, 26 rounds) | verify=1287.3ms draft=1.8ms prefill=126.5ms
+CudaEngine loaded in 12.33s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=111.93 GiB
+lunatic-local CUDA prefill (pp512, chunk=4096): 2451.43 tok/s (208.86 ms total, VRAM=111.96 GiB)
+CudaEngine loaded in 11.63s on TP=1 (NVIDIA GB10) (Other(121)) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=114.65 GiB
+[spec] out=34 rounds=9 drafted=59 accepted=27 (3.67 tok/rnd) v_ms=403.6 w_hist=[0, 0, 0, 0, 0, 0, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.515495, 27.08964, 31.400461, 37.94866, 48.927895, 52.395866, 38.637173, 39.488106, 40.932404, 42.376698, 43.448254, 44.51981, 45.323494, 46.127182, 46.930866, 47.73455]
+[spec] out=96 rounds=21 drafted=149 accepted=74 (4.52 tok/rnd) v_ms=1056.8 w_hist=[0, 0, 2, 0, 0, 1, 4, 11, 0, 1, 0, 0, 0, 0, 0, 2] costs=[22.515495, 27.08964, 31.400461, 37.94866, 48.927895, 52.395866, 38.637173, 39.488106, 40.932404, 42.376698, 43.448254, 44.51981, 45.323494, 46.127182, 46.930866, 47.73455]
+[spec] out=95 rounds=43 drafted=142 accepted=51 (2.19 tok/rnd) v_ms=1571.7 w_hist=[1, 16, 8, 0, 0, 0, 16, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.515495, 27.08964, 31.400461, 37.94866, 48.927895, 52.395866, 38.637173, 39.488106, 40.932404, 42.376698, 43.448254, 44.51981, 45.323494, 46.127182, 46.930866, 47.73455]
+[spec] out=96 rounds=20 drafted=132 accepted=75 (4.75 tok/rnd) v_ms=903.8 w_hist=[0, 0, 3, 0, 0, 0, 1, 14, 1, 0, 0, 0, 0, 0, 1, 0] costs=[22.515495, 27.08964, 31.400461, 37.94866, 48.927895, 52.395866, 38.637173, 39.488106, 40.932404, 42.376698, 43.448254, 44.51981, 45.323494, 46.127182, 46.930866, 47.73455]
+[spec] out=96 rounds=51 drafted=113 accepted=44 (1.86 tok/rnd) v_ms=1637.8 w_hist=[2, 26, 12, 1, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.515495, 27.08964, 31.400461, 37.94866, 48.927895, 52.395866, 38.637173, 39.488106, 40.932404, 42.376698, 43.448254, 44.51981, 45.323494, 46.127182, 46.930866, 47.73455]
+prompt #0: exact=true common=34/34 accept=27/59 (45.8%)
+prompt #1: exact=true common=96/96 accept=74/149 (49.7%)
+prompt #2: exact=false common=1/77 accept=51/142 (35.9%)
+prompt #3: exact=true common=96/96 accept=75/132 (56.8%)
+prompt #4: exact=false common=26/96 accept=44/113 (38.9%)
+5-prompt plain vs DSpark greedy summary: 3/5 exact
+{"data":[{"created":1797205707,"id":"Inkling-2-Mini","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+0 code 67.14 160 138.8 fb79b4906d5eabb17c521a5f662792f1a94cd9a8be8f5a27819d7900bf56182c 160
+0 prose 69.19 160 135.63 650d4544e696a3e46642bd36c3a573f2052904104c163af69fd711fee3155dd5 160
+0 math 84.77 160 124.84 1ea8d5b02144781637f0ad88e8f39a2200a95eb07bef7650be7facd4d282c2b5 160
+1 code 67.25 160 138.36 fb79b4906d5eabb17c521a5f662792f1a94cd9a8be8f5a27819d7900bf56182c 160
+1 prose 68.43 160 136.17 650d4544e696a3e46642bd36c3a573f2052904104c163af69fd711fee3155dd5 160
+1 math 84.47 160 126.48 1ea8d5b02144781637f0ad88e8f39a2200a95eb07bef7650be7facd4d282c2b5 160
+2 code 66.99 160 139.46 fb79b4906d5eabb17c521a5f662792f1a94cd9a8be8f5a27819d7900bf56182c 160
+2 prose 68.76 160 136.54 650d4544e696a3e46642bd36c3a573f2052904104c163af69fd711fee3155dd5 160
+2 math 84.96 160 124.86 1ea8d5b02144781637f0ad88e8f39a2200a95eb07bef7650be7facd4d282c2b5 160
+median 68.75674973716765
+[spec] out=160 rounds=92 drafted=170 accepted=67 (1.73 tok/rnd) v_ms=2786.1 w_hist=[16, 40, 12, 9, 4, 4, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=61 drafted=249 accepted=98 (2.61 tok/rnd) v_ms=2366.3 w_hist=[1, 16, 5, 12, 7, 2, 8, 6, 0, 0, 0, 0, 0, 0, 1, 3] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=63 drafted=210 accepted=95 (2.52 tok/rnd) v_ms=2295.9 w_hist=[6, 17, 8, 6, 5, 5, 6, 9, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=49 drafted=237 accepted=110 (3.24 tok/rnd) v_ms=1873.6 w_hist=[0, 3, 8, 8, 7, 3, 5, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=61 drafted=249 accepted=98 (2.61 tok/rnd) v_ms=2362.0 w_hist=[1, 16, 5, 12, 7, 2, 8, 6, 0, 0, 0, 0, 0, 0, 1, 3] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=63 drafted=210 accepted=95 (2.52 tok/rnd) v_ms=2321.0 w_hist=[6, 17, 8, 6, 5, 5, 6, 9, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=49 drafted=237 accepted=110 (3.24 tok/rnd) v_ms=1880.5 w_hist=[0, 3, 8, 8, 7, 3, 5, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=61 drafted=249 accepted=98 (2.61 tok/rnd) v_ms=2371.3 w_hist=[1, 16, 5, 12, 7, 2, 8, 6, 0, 0, 0, 0, 0, 0, 1, 3] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=63 drafted=210 accepted=95 (2.52 tok/rnd) v_ms=2310.3 w_hist=[6, 17, 8, 6, 5, 5, 6, 9, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]
+[spec] out=160 rounds=49 drafted=237 accepted=110 (3.24 tok/rnd) v_ms=1869.6 w_hist=[0, 3, 8, 8, 7, 3, 5, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[22.313353, 27.279022, 31.481703, 33.955715, 35.99263, 37.46446, 38.57747, 39.697098, 41.13983, 42.58256, 45.336136, 48.089714, 48.11008, 48.130447, 48.150818, 48.171185]

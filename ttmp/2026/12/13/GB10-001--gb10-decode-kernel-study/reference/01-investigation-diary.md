@@ -216,3 +216,65 @@ Read 16-pair.cu alongside ink2_nvfp4_w2_m8. Check bank rotation, output poisonin
 ### Technical details
 
 Variants 0, 1 and 2 of the paired test are production grid, paired warp and compact production grid. The routing trace contained 26 pipeline rounds and one final plain graph, or 1,188 NVFP4 visits. The recorded tests ran serially. No separate sanitizer claim is implied by test names.
+
+## Step 4: Reconstruct the experimental record and repeat in release
+
+I assembled a separate scientific logbook so every number has an identifiable control and saved evidence. The original release build completed after 16 minutes 11 seconds. I ran the release harness and the same HTTP protocol with and without drafting. The latter control showed different rendered text across modes on every case.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> write up each step and experiment and results in a doc in the ticket, in case you haven't, so we can retrace things precisely, get exact numbers, etc...
+
+> retroactively if necessary
+
+> no need to upload to remarkable, keep it a running frequently  updated document, basically a more scientific version of the diary
+
+**Assistant interpretation** — Keep a dated experiment record in the ticket and update it during the work. Cancel the upload.
+
+**Inferred user intent** — Future engineers can repeat a measurement and review how strongly it supports a conclusion.
+
+**Commit (code)** — cd41ae0, “bench(gb10): test paired W2 against real routing counts and validate device builds”.
+
+### What I did
+
+- Recovered raw routing counts, timed samples, CLI output and stream hashes. Recorded model and release binary fingerprints retrospectively.
+- Wrote E01–E12 from the preserved outputs. Appended E13 after the release CLI and DSpark service finished, then E14 after the plain HTTP control.
+- Ran `python3 scripts/26-audit.py` from the ticket. Removed the upload task using docmgr before delivery.
+
+### Why
+
+Profiling changes graph costs. The two Rust profiles also had different warm-up schedules. Each run needs its own denominator and its own statement about output identity.
+
+### What worked
+
+The release benchmark delivered 48.74 plain and 99.27 speculative tok/s for tg128. Matched HTTP medians were 48.91457763095487 and 68.75674973716765. The offline audit reproduced the medians, hashes' equality relationships, 32 sweep cells, nine W2 medians, the routing table and suite summaries.
+
+### What didn't work
+
+The release `--verify-parity` result was still “5-prompt plain vs DSpark greedy summary: 3/5 exact”. No HTTP case matched between draft and plain, although repetitions within each mode matched. The prose hash also differed across the two DSpark process profiles. The harness did not record token vectors for retrospective localization.
+
+### What I learned
+
+The matching HTTP control is necessary. The rates alone would overstate the case for a deployable exact decoder. The measured evidence justifies prioritizing a controlled same-prefix diagnostic.
+
+### What was tricky to build
+
+The historical script was run from the parent directory of a throwaway clone. The replay instructions distinguish the native CLI from the CUDA-only benchmark, and the precise point at which the source is instrumented. All experimental edits are reproducible from scripts. No production source changed in the shared checkout.
+
+### What warrants a second pair of eyes
+
+The two HTTP modes ran sequentially in separate processes. Compare the hashes and generation schedules before attributing any difference to a single numerical operation. No clock frequency lock or power policy was imposed.
+
+### What should be done in the future
+
+Append new experiments with their own result file. The highest priority is a token and activation trace for the second TLS prediction. Keep the existing findings visible when adding corrections.
+
+### Code review instructions
+
+Read E13 and E14 together. Compare 23-results.txt and 25-results.txt. Run the offline audit, then review the data boundary of every experiment before reproducing it on another host.
+
+### Technical details
+
+The pinned reference client was used only as a source of prompt literals. Model weights, build outputs and profiler databases are outside version control. The loopback server was started under tmux and the launch script terminated it on exit. No reMarkable upload was attempted.
