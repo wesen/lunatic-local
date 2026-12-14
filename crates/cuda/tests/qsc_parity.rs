@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use cuda::qsc_cuda::{slice_qsc_submatrix_host, QscLinear};
-use cuda::runtime::{cubin_kernel_names, cubins_for_arch, has_cuda_gpu, Context, Device, DeviceBuffer, Kernels, LaunchConfig, Sm, Stream};
+use cuda::runtime::{cubin_kernel_names, has_cuda_gpu, Context, Device, DeviceBuffer, Kernels, LaunchConfig, Sm, Stream};
 use half::{bf16, f16};
 use quant::{gemv_ref, gemv_ref_f32, Canonical};
 use std::collections::HashSet;
@@ -122,10 +122,9 @@ fn finite_quant_blocks(c: Canonical, n_blocks: usize, seed: u64) -> Vec<u8> {
 }
 
 #[test]
-fn qsc_cuda_kernels_are_embedded_for_both_sm86_and_sm120a() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (matched, tbl) = cubins_for_arch(arch).expect("arch cubins embedded");
-        assert_eq!(matched, arch);
+fn qsc_cuda_kernels_are_embedded_for_each_build_target() -> Result<()> {
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let mut names = HashSet::new();
         for &(_, bytes) in tbl {
             names.extend(cubin_kernel_names(bytes)?);
@@ -893,10 +892,9 @@ fn qsc_moe_all_23_formats_and_mixed_gate_up_parity() -> Result<()> {
 }
 
 #[test]
-fn qsc_splitk_reduce_cubin_is_embedded_for_both_sm86_and_sm120a() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (_a, tbl) = cuda::runtime::cubins_for_arch(arch)
-            .unwrap_or_else(|| panic!("missing cubins for {arch}"));
+fn qsc_splitk_reduce_cubin_is_embedded_for_each_build_target() -> Result<()> {
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let (_, elf) = tbl
             .iter()
             .find(|&&(stem, _)| stem == "qsc_gemm_imma")
@@ -1043,9 +1041,9 @@ fn qsc_splitk_deterministic_and_scratch_clamp() -> Result<()> {
 }
 
 #[test]
-fn qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_both_sm86_and_sm120a() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (_a, tbl) = cubins_for_arch(arch).unwrap_or_else(|| panic!("missing cubins for {arch}"));
+fn qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_each_build_target() -> Result<()> {
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let (_, elf) = tbl
             .iter()
             .find(|&&(stem, _)| stem == "qsc_gemv")
@@ -1207,9 +1205,9 @@ fn qsc_moe_m2_iq4xs_and_iq4nl_parity() -> Result<()> {
 }
 
 #[test]
-fn qsc_m1_splitk_cubins_are_embedded_for_both_sm86_and_sm120a() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (_a, tbl) = cubins_for_arch(arch).unwrap_or_else(|| panic!("missing cubins for {arch}"));
+fn qsc_m1_splitk_cubins_are_embedded_for_each_build_target() -> Result<()> {
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let (_, elf) = tbl
             .iter()
             .find(|&&(stem, _)| stem == "qsc_gemv")

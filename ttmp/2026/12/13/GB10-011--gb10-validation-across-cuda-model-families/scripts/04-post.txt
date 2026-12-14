@@ -1,0 +1,32 @@
+Mon Dec 14 02:48:56 AM UTC 2026
+b15e2cd67b3e0f258ca3a8542e1655c1fab654ece4ebcd1159a90e8611efb138  crates/cuda/tests/qsc_parity.rs
+aca65ce2d3499ace7718d260ab2c42a255f088c9cc03f559540ba10fb605060d  crates/cuda/tests/flint_kernels.rs
+bcf3289a6698858894bcdd3d268107c05531c3699c29c20487627c7b3fbcf057  crates/cuda/tests/tp_comm.rs
+faff94784cee379b9d4af4156233d36972b27c034af4a34b8840c8c8bd140a7f  crates/cuda/tests/kernels_smoke.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.41s
+     Running tests/flint_kernels.rs (target/debug/build/cuda/280dfb5125cd8ec3/out/flint_kernels-280dfb5125cd8ec3)
+
+running 1 test
+test flint_ops_cubin_is_embedded_for_each_build_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/qsc_parity.rs (target/debug/build/cuda/bdb982ff082d76b9/out/qsc_parity-bdb982ff082d76b9)
+
+running 4 tests
+test qsc_cuda_kernels_are_embedded_for_each_build_target ... ok
+test qsc_m1_splitk_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_each_build_target ... ok
+test qsc_splitk_reduce_cubin_is_embedded_for_each_build_target ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/tp_comm.rs (target/debug/build/cuda/d656d2548a7af818/out/tp_comm-d656d2548a7af818)
+
+running 1 test
+test tp2_comm_kernels_are_embedded_for_each_build_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+Mon Dec 14 02:48:58 AM UTC 2026
