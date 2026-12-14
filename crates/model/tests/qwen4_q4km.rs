@@ -626,6 +626,25 @@ fn qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity() -> Re
     })?;
     assert_eq!(a0_out3, run_cold(&agent0_t3, 8)?, "Agent 0 Turn 3 MTP diverged from cold oracle");
 
+    // Ordinary and sampled speculation have separate prefill loops on devices without
+    // cooperative matrices. Each must leave a usable checkpoint before the fork.
+    for sampled in [false, true] {
+        eng.reset_state(&gpu)?;
+        if sampled {
+            eng.generate_stream_spec(&gpu, Some(&sc), &agent0_t1, 1, 1, Some((&scfg, 42)), None, &[], &mut |_| true)?;
+        } else {
+            eng.generate_stream(&gpu, &agent0_t1, 1, None, &mut |_| true)?;
+        }
+        let hit = eng.restore_prefix_or_reset(&gpu, &agent1_t1, sampled)?;
+        assert_eq!(hit, 64, "missing shared prefix after sampled={sampled}");
+        let mut restored = Vec::new();
+        eng.generate_stream(&gpu, &agent1_t1[hit..], 8, None, &mut |tok| {
+            restored.push(tok);
+            true
+        })?;
+        assert_eq!(restored, a1_out1);
+    }
+
     let _ = std::fs::remove_dir_all(&tmp);
     Ok(())
 }
