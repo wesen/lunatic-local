@@ -97,3 +97,60 @@ Read H01 and H02, compare the source digests, then review `Qwen35Weights::load` 
 ### Technical details
 
 The failing and passing tests use the same deterministic toy generator. Only the new layout uses a Q8_0 embedding in place of a separate head. Real dimensions are 2,560 by 248,320 with Q6_K rows.
+
+## Step 2: Publish the tied Qwen projections study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the tied Qwen projections investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I explained source-level tensor selection, the two physical representations and how to reproduce both the real load and reduced test. The release repetition also restored 1,043 of 1,063 tokens with 16/16 follow-up equality.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-014 - Loading Qwen3.5 tied embeddings as a quantized CUDA output projection.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `d52be78e025da0d154fe09d1d9944c63a3cb5758` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check that separate weights remain authoritative in both uploads. The split test used one physical device. Sampling after graph replay is a separate test in GB10-019.
+
+### What should be done in the future
+
+Reuse the general source model configuration where it serves both dense and routed Qwen without an extra parser.
+
+### Code review instructions
+
+Start with `analysis/01-loading-tied-and-untied-vocabulary-matrices-on-cuda.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show d52be78e0`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
