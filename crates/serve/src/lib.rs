@@ -256,11 +256,14 @@ pub enum ModelGraph {
 pub enum Backend {
     #[cfg(feature = "vulkan")]
     Vulkan {
-        g: gguf::Gguf,
-        sc: sidecar::Sidecar,
-        gpu: vk::Gpu,
+        // Fields drop in declaration order. Recorded commands and buffers
+        // need the live device and its command pool during destruction.
+        // Keep imported file mappings alive until GPU resources are gone.
         graph: ModelGraph,
         vision: Option<Mutex<VisionSlot>>,
+        gpu: vk::Gpu,
+        sc: sidecar::Sidecar,
+        g: gguf::Gguf,
     },
     #[cfg(feature = "cuda")]
     Cuda(CudaGraph),
@@ -954,7 +957,7 @@ impl Engine {
             };
             let model_name = resolve_model_name(g.meta.get_str("general.name"), model);
             return Ok(Self {
-                backend: Backend::Vulkan { g, sc, gpu, graph, vision },
+                backend: Backend::Vulkan { graph, vision, gpu, sc, g },
                 tok,
                 model_name,
                 max_model_len: ctx,
