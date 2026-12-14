@@ -115,3 +115,105 @@ Read F01–06, compare `00-baseline.txt` with `04-outcomes.txt` and inspect `per
 ### Technical details
 
 The fixed 16-token continuation follows the existing harness. The timed HTTP generation cap is 128. The separate completeness check uses the agent guide's 1,024-token budget.
+
+## Step 2: Compare one conditioning history under different prefill partitions
+
+The free-run 9/16 became a single changed argmax when both paths saw identical inputs. The magnitude of the deviation still warrants investigating how grouped kernels treat activations.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+
+**Assistant interpretation** — Establish what a speed result means when a model's prefill and decode disagree.
+
+**Inferred user intent** — Preserve both the parity issue and the work needed to diagnose it independently.
+
+### What I did
+
+Ran the release parity test and a second diagnostic under graph and eager execution. For each generated index I compared all 150,144 logits against single stepping on the same inputs. Added four temporary combinations of existing NVFP4 matrix dispatches.
+
+### Why
+
+The first disagreeing token changes every subsequent input. Continuing freely would obscure the size of the actual numerical difference.
+
+### What worked
+
+Graph and eager decisions agreed, two forms of single-row computation matched every logit, and the original reference was stable on repeat.
+
+### What didn't work
+
+The grouped route still prefers 5552 over 1688 by 11.126 logits at index nine. Changing the final prefill chunk to one did not recover the missing agreement.
+
+### What I learned
+
+The recurrent effect here comes from historical attention inputs. A one-row tail cannot undo changes in keys and values written by the earlier grouped prompt.
+
+### What was tricky to build
+
+Separating an actual change in the prediction from later changes induced by the choice. I fed the stepped history back into every route.
+
+### What warrants a second pair of eyes
+
+Review whether dense or expert multiplication changes the disagreement. One matching winner on a repeated sentence does not establish a general accuracy benefit.
+
+### What should be done in the future
+
+Compare grouped projections independently and report remaining differences even when the chosen tokens match.
+
+### Code review instructions
+
+Read F08–F09, inspect scripts/05-align.rs, compare scripts/06-summary.txt to scripts/08-probe.txt, and check the exact 07-policies.py replacements.
+
+### Technical details
+
+The hardware test covered 35 windowed and 14 global layers with 32 query heads and four KV heads, six selected experts from 256. Alignment used 512 prompt tokens plus 16 scoring positions.

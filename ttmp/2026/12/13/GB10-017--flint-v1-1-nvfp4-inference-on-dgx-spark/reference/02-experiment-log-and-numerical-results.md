@@ -72,3 +72,23 @@ The original input is the pp512 repeated sentence. Save all 16 next IDs and logi
 ## F07 · 17:42 UTC · Distinguish score changes from a diverged history
 
 The [reducer](../scripts/06-compare.py) expects `python3 06-compare.py 05-align.txt`. For each configuration it checks the 16-step reference, all five forced continuations, the terminal repeat and both free continuations. Report separate cosine, relative and maximum differences along the same history. For each changed winner retain the gap from the stepped logits and the margin over that candidate under grouped evaluation. If a free continuation diverges, count its common prefix rather than interpreting later text as observations at a shared input. The host probe for `common` returned 2 for [1,1] and [1,1], 1 for [4,3] and [4,5], and 0 for [0,1] and [1,0]. No numerical tolerance is assigned to the model by this test.
+
+## F08 · 18:00:00–18:02:41 UTC · Isolate the first changed decision
+
+[Raw replay](../scripts/05-align.txt), SHA-256 `c1e574a79da4a37140f1b6d2c7d3049569860c37ef32d96fc018c9c8fb93aa24`, 239 lines. GB10 job `gb17-align` exited 0 at 18:01:58. Run `python3 06-compare.py 05-align.txt >06-summary.txt` from `scripts` to regenerate the [full table](../scripts/06-summary.txt). The release still showed 9/16 at 1,835.0 pp512 tokens/s. In the development diagnostic there are 16 rows with 150,144 logits each. Graph and eager agree on reported decisions and numerical summaries. The terminal single-step rerun reproduces every score. Single-row prefill through the public method also reproduces all scores.
+
+| Graph enabled | Prompt seconds | Changed scores / 2,402,304 | Worst cosine | Median relative L2 | Largest absolute change | Changed argmax index |
+|---|---:|---:|---:|---:|---:|---:|
+| One group of 512 | 0.200062402 | 2,402,302 | 0.9959289209 | 0.03366116645 | 14.42651749 | 9 |
+| Two groups of 256 | 0.300644108 | 2,402,302 | 0.9959289209 | 0.03366116645 | 14.42651749 | 9 |
+| 511 plus 1 | 0.207258142 | 2,402,303 | 0.9961975177 | 0.0351986238 | 16.06409073 | 9 |
+| Individual prefill | 4.960384891 | 0 | 1 | 0 | 0 | None |
+| Individual steps repeated | 4.568090102 | 0 | 1 | 0 | 0 | None |
+
+At zero-based row 9 the stepped choice is 1688 at −7.7118163, with the second score −9.485104 and token 5552 only fifth at −10.679405. Grouped prefill chooses 5552 by 11.12594986 over 1688. This is a substantial score difference. All other choices agree on identical prior tokens. The 9/16 free-run count describes histories that diverged after this decision. It does not measure seven independent decisions on the same input. No conclusion about which result is preferable follows from agreement with a separately quantized route.
+
+## F09 · 18:04–18:06 UTC · Separate NVFP4 matrix operations
+
+The stock branches in `crates/cuda/src/qsc_cuda.rs` can use BF16 input tensor-core multiplication on grouped NVFP4 layers while the one-token kernels read Q8. [07-policies.py](../scripts/07-policies.py) uses the existing integer tensor-core kernels in `qsc_gemm_imma.cu` in place of the NVFP4 floating-point tensor-core selections. Test the ordinary build, dense projections only, routed experts only and both. Preserve scalar weights and all attention code. The probe checks 2, 4, 8, 9, 16, 64 and 512 rows per chunk. These span the small-row dispatches through 4 and 8, the first general dispatch at 9, the first possible BF16 tile at 16, the 64-row integer tile and the original full prompt. Repeat the single-row reference at the end.
+
+A temporary local tree under this ticket generated the four source pairs. Rustfmt 1.90.0 parsed all eight. `bash -n` passed. [08-reduce.py](../scripts/08-reduce.py) on `05-align.txt` reproduced F08, including the index and maximum error in the [probe](../scripts/08-probe.txt). From the Spark parent, `bash pool32/ttmp/2026/12/13/GB10-017--flint-v1-1-nvfp4-inference-on-dgx-spark/scripts/07-policies.sh pool32` tests each in order, queued in tmux as `gb17-policy`. The original sources are restored by the shell exit handler. Collect `07-policies.txt` and run `python3 08-reduce.py 07-policies.txt >08-summary.txt`. A matching winner on one question is insufficient to select a production quantization rule.
