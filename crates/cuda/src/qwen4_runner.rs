@@ -158,6 +158,52 @@ impl SuffixHashTable {
         }
     }
 
+    /// Find a repeated span with changing fields. The last committed token is
+    /// the anchor. All guesses are still checked by the ordinary target.
+    fn propose_periodic(&self, block: &mut [u32; MAX_VERIFY_W], vocab: usize) -> bool {
+        const WIDTH: usize = 16;
+        const TAIL: usize = 2 * WIDTH;
+        let h = &self.hist;
+        let n = h.len();
+        if n < WIDTH * 3 {
+            return false;
+        }
+        // GB10-030: matching 24 of 32 tokens retained the gains of a looser
+        // one-block match. Bound the search as in model::suffix's recent scan.
+        let tail = &h[n - TAIL..];
+        let Some(period) = (WIDTH..=(n / 3).min(2048)).find(|&p| {
+            let prev = &h[n - p - TAIL..n - p];
+            tail.iter().zip(prev).filter(|(a, b)| a == b).count() >= 24
+        }) else {
+            return false;
+        };
+
+        for i in 1..WIDTH {
+            let j = n + i - 1;
+            let (a, b, c) = (h[j - period], h[j - 2 * period], h[j - 3 * period]);
+            if i < 8 {
+                // Keep learned proposals for changing fields in the first block.
+                if a == b && b == c {
+                    block[i] = a;
+                }
+            } else {
+                // Alternate a two-cycle, extend a constant step in ID space
+                // (e.g. consecutive digit tokens), or copy the latest value.
+                let next = 2 * i64::from(a) - i64::from(b);
+                block[i] = if a == c {
+                    b
+                } else if i64::from(a) + i64::from(c) == 2 * i64::from(b)
+                    && (0..vocab as i64).contains(&next)
+                {
+                    next as u32
+                } else {
+                    a
+                };
+            }
+        }
+        true
+    }
+
     /// Try extending `block[0..8]` up to `MAX_VERIFY_W` (`16`) using an exact 4-gram (or 3-gram) match.
     /// Returns the total extended width (`8`, `12`, or `16`).
     fn try_extend(&self, block: &mut [u32; MAX_VERIFY_W], cur_len: usize) -> usize {
@@ -216,6 +262,46 @@ impl SuffixHashTable {
         }
         out_len
     }
+}
+
+#[test]
+fn qwen4_periodic_proposals_keep_the_anchor_and_learned_variable_fields() {
+    let mut suffix = SuffixHashTable::new();
+    let mut block = [99u32; MAX_VERIFY_W];
+    for n in 0..3 {
+        let mut record = std::array::from_fn::<_, 16, _>(|i| i as u32);
+        record[1] = 40 + n;        // The learned guess must stay.
+        record[7] = 50 + n % 2;    // Alternating field.
+        record[8] = 60 + 2 * n;    // Increasing by two.
+        record[9] = 70 - 3 * n;    // Decreasing by three.
+        suffix.push_tokens(&record);
+        if n < 2 {
+            assert!(!suffix.propose_periodic(&mut block, 100));
+        }
+    }
+    block[0] = 15;
+    assert!(suffix.propose_periodic(&mut block, 100));
+    assert_eq!(&block[..16], &[15, 0, 99, 2, 3, 4, 5, 6, 51, 66, 61, 10, 11, 12, 13, 14]);
+    assert!(block[16..].iter().all(|&v| v == 99));
+    suffix.clear();
+    suffix.push_tokens(&(0..96).collect::<Vec<_>>());
+    let before = block;
+    assert!(!suffix.propose_periodic(&mut block, 100));
+    assert_eq!(block, before);
+}
+
+#[test]
+fn qwen4_periodic_proposals_stay_in_vocabulary() {
+    let mut suffix = SuffixHashTable::new();
+    for n in 0..3 {
+        let mut record = [1u32; 16];
+        record[7] = 2 - n;
+        record[8] = 13 + n;
+        suffix.push_tokens(&record);
+    }
+    let mut block = [1u32; MAX_VERIFY_W];
+    assert!(suffix.propose_periodic(&mut block, 16));
+    assert_eq!(&block[8..10], &[0, 15]);
 }
 
 struct QsaSlotBufs {
@@ -2129,8 +2215,12 @@ impl Qwen4Cuda {
                         block[i] = hs[i] as u32;
                     }
                 }
-                // The suffix table appends four or eight proposals to the initial eight.
-                let ext_w = if allow_w16 && ema_acc >= 2.0 {
+                let extend = allow_w16 && ema_acc >= 2.0;
+                let periodic = extend && self.sm == Sm::Sm121a
+                    && self.suffix.propose_periodic(&mut block, self.cfg.vocab_size);
+                let ext_w = if periodic {
+                    16
+                } else if extend {
                     self.suffix.try_extend(&mut block, 8)
                 } else {
                     8
@@ -2145,11 +2235,9 @@ impl Qwen4Cuda {
                     8
                 };
                 let (w, short_ctx) = verify_span(self.slots[0].pos, w, self.cfg.indexer_budget);
-                if w > 8 {
-                    let hs_mut: &mut [i32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
-                    for i in 8..w {
-                        hs_mut[i] = if i < ext_w { block[i] as i32 } else { 0 };
-                    }
+                if periodic || w > 8 {
+                    let hs: &mut [u32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
+                    hs[..w].copy_from_slice(&block[..w]);
                 }
 
                 self.fill_ple_host_seq(0, &block[..w], false);
