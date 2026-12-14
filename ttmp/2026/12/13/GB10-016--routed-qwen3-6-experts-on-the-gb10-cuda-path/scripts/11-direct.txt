@@ -1,0 +1,56 @@
+Mon Dec 14 04:35:58 AM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.92 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+b524504a8c7f2699174dfa69dcceca20bc8511e5ca0ba9e3044cd36c706d7be8  routed/target/release/perf_qwen35
+649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3  weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+CASE --iters 32
+Mon Dec 14 04:36:13 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=16.16 GiB in 12.58s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=19 tok -> pf=308.4 t/s (61.6 ms) | tg32=73.80 t/s (13.55 ms/tok) | VRAM=16.23 GiB
+out_ids (32): [760, 6511, 314, 9338, 369, 2972, 57590, 159034, 248046, 198, 248044, 248045, 248045, 248045, 248045, 248045, 248045, 248045, 248045, 248045, 248045, 248046, 198, 248044, 248045, 248045, 248045, 248045, 248045, 248045, 248045, 248046]
+text: "The capital of France is **Paris**.<|im_end|>\n<|endoftext|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_end|>\n<|endoftext|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|><|im_end|>"
+OK --iters 32
+total 34619648
+-rw-rw-r-- 1 manuel manuel 17730509792 Dec 13 22:12 Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+-rw-rw-r-- 1 manuel manuel 17720000512 Dec 13 23:08 Qwen3.6-35B-A3B-UD-IQ4_XS.qsc
+CASE --prefix-test --prompt-len 1024
+Mon Dec 14 04:36:27 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=18.25 GiB in 9.95s
+prefix-cache test (len 1063 -> hit 1043 [98.1%]): cold pf 311.8 ms | cached pf 61.3 ms (5.1x faster TTFT) | turn1 pf 298.8 ms | parity 10/16
+OK --prefix-test --prompt-len 1024
+CASE --niah --prompt-len 4096
+Mon Dec 14 04:36:39 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=18.00 GiB in 8.50s
+NIAH CUDA (3961 toks, TP=1 (NVIDIA GB10)): pass=true | pf 0.99s (3982.9 tok/s) | dec 57.90 t/s | VRAM=17.88 GiB | ans="AMBER-QUARTZ-94812<|im_end|>"
+OK --niah --prompt-len 4096
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 04:36:49 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=18.42 GiB in 10.51s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=3367.0 t/s (152.1 ms) | tg128=64.56 t/s (15.49 ms/tok) | VRAM=18.00 GiB
+OK --prompt-len 512 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 04:37:02 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=18.57 GiB in 7.92s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=4096 tok -> pf=4177.9 t/s (980.4 ms) | tg128=70.51 t/s (14.18 ms/tok) | VRAM=18.79 GiB
+OK --prompt-len 4096 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 04:37:14 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=18.52 GiB in 8.11s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=4096 tok -> pf=2057.4 t/s (1990.9 ms) | tg128=60.66 t/s (16.48 ms/tok) | VRAM=18.78 GiB
+OK --prompt-len 4096 --iters 128
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 04:37:27 AM UTC 2026
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=17.63 GiB in 7.89s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=3320.6 t/s (154.2 ms) | tg128=57.48 t/s (17.40 ms/tok) | VRAM=17.50 GiB
+OK --prompt-len 512 --iters 128
+Mon Dec 14 04:37:38 AM UTC 2026
