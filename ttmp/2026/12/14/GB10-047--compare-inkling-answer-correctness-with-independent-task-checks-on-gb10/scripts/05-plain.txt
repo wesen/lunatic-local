@@ -1,0 +1,123 @@
+PASS 40 positive, 40 fenced, 160 negative, arithmetic and JSON type/duplicate tests
+PASS exact conditional two-sided sign test edge cases
+INPUT 04-direct.txt.gz e7d06ccbbd944d0d0f0fa36142d33681a8b898c62ea03d85d338d09bb3996b2d
+INPUT 04-draft.txt.gz fad709deaf96b6ce27247c3ff425be7245a6f929ddd0f19a8d13b084d0114b61
+INPUT 04-ordinary.txt.gz 56aa9c6998141eda06d04ffe7af7015f8125d9b2ca3db40b88968451cdc3442d
+INPUT 04-fixed-direct.txt.gz c2df80dca5fff05158cdb8856eec4378247b4f30424dc5eb52ad8f18fc9cdabf
+INPUT 04-fixed-draft.txt.gz bb0b0bb98d3a7ab58328d0a6b00a171b67ddb102693f60d36a7a8dc9b1c6cab9
+PROMPTS 40 18000 39 1248
+ANSWERS arithmetic0 ["5148", "5148", "5148", "5148", "5148"]
+ANSWERS json0 ["{\"id\":\"A3\",\"count\":24}", "{\"id\":\"A3\",\"count\":24}", "{\"id\":\"A3\",\"count\":24}", "{\"id\":\"A3\",\"count\":24}", "{\"id\":\"A3\",\"count\":24}"]
+ANSWERS copy0 ["Dk8KV-bH5HN-txf2R", "Dk8KV-bH5HN-txf2R", "Dk8KV-bH5HN-txf2R", "Dk8KV-bH5HN-txf2R", "Dk8KV-bH5HN-txf2R"]
+ANSWERS retrieval0 ["321152", "321152", "321152", "321152", "321152"]
+ANSWERS arithmetic1 ["9985", "9985", "9985", "9985", "9985"]
+ANSWERS json1 ["{\"id\":\"A2\",\"count\":35}", "{\"id\":\"A2\",\"count\":35}", "{\"id\":\"A2\",\"count\":35}", "{\"id\":\"A2\",\"count\":35}", "{\"id\":\"A2\",\"count\":35}"]
+ANSWERS copy1 ["6j244-LUi6R-A4xpS-en4yF", "6j244-LUi6R-A4xpS-en4yF", "6j244-LUi6R-A4xpS-en4yF", "6j244-LUi6R-A4xpS-en4yF", "6j244-LUi6R-A4xpS-en4yF"]
+ANSWERS retrieval1 ["393981", "393981", "393981", "393981", "393981"]
+ANSWERS arithmetic2 ["16", "16", "16", "16", "16"]
+ANSWERS json2 ["{\"id\":\"A2\",\"count\":30}", "{\"id\":\"A2\",\"count\":30}", "{\"id\":\"A2\",\"count\":30}", "{\"id\":\"A2\",\"count\":30}", "{\"id\":\"A2\",\"count\":30}"]
+ANSWERS copy2 ["VN2Tp-cTnaa-KMrSx-NutEL-Mk4jz", "VN2Tp-cTnaa-KMrSx-NutEL-Mk4jz", "VN2Tp-cTnaa-KMrSx-NutEL-Mk4jz", "VN2Tp-cTnaa-KMrSx-NutEL-Mk4jz", "VN2Tp-cTnaa-KMrSx-NutEL-Mk4jz"]
+ANSWERS retrieval2 ["375028", "375028", "375028", "375028", "375028"]
+ANSWERS arithmetic3 ["158440", "158440", "158440", "158440", "158440"]
+ANSWERS json3 ["{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}"]
+ANSWERS copy3 ["aXXv9-MMyQ7-JgmXv", "aXXv9-MMyQ7-JgmXv", "aXXv9-MMyQ7-JgmXv", "aXXv9-MMyQ7-JgmXv", "aXXv9-MMyQ7-JgmXv"]
+ANSWERS retrieval3 ["562105", "562105", "562105", "562105", "562105"]
+ANSWERS arithmetic4 ["5577", "5577", "5577", "5616", "5616"]
+ANSWERS json4 ["{\"id\":\"A4\",\"count\":31}", "{\"id\":\"A4\",\"count\":31}", "{\"id\":\"A4\",\"count\":31}", "{\"id\":\"A4\",\"count\":31}", "{\"id\":\"A4\",\"count\":31}"]
+ANSWERS copy4 ["hAgb4-gApnD-ViknZ-QFTs3", "hAgb4-gApnD-ViknZ-QFTs3", "hAgb4-gApnD-ViknZ-QFTs3", "hAgb4-gApnD-ViknZ-QFTs3", "hAgb4-gApnD-ViknZ-QFTs3"]
+ANSWERS retrieval4 ["674112", "674112", "674112", "674112", "674112"]
+ANSWERS arithmetic5 ["38315", "38315", "38315", "38315", "38315"]
+ANSWERS json5 ["{\"id\":\"A5\",\"count\":35}", "{\"id\":\"A5\",\"count\":35}", "{\"id\":\"A5\",\"count\":35}", "{\"id\":\"A5\",\"count\":35}", "{\"id\":\"A5\",\"count\":35}"]
+ANSWERS copy5 ["MLsNS-yriAj-6chW5-smc4s-5BTQm", "MLsNS-yriAj-6chW5-smc4s-5BTQm", "MLsNS-yriAj-6chW5-smc4s-5BTQm", "MLsNS-yriAj-6chW5-smc4s-5BTQm", "MLsNS-yriAj-6chW5-smc4s-5BTQm"]
+ANSWERS retrieval5 ["370735", "370735", "370735", "370735", "370735"]
+ANSWERS arithmetic6 ["47286", "47286", "47286", "47286", "47286"]
+ANSWERS json6 ["{\"id\":\"A5\",\"count\":38}", "{\"id\":\"A5\",\"count\":38}", "{\"id\":\"A5\",\"count\":38}", "{\"id\":\"A5\",\"count\":38}", "{\"id\":\"A5\",\"count\":38}"]
+ANSWERS copy6 ["tcVEt-X4np4-dUMFk", "tcVEt-X4np4-dUMFk", "tcVEt-X4np4-dUMFk", "tcVEt-X4np4-dUMFk", "tcVEt-X4np4-dUMFk"]
+ANSWERS retrieval6 ["833214", "833214", "833214", "833214", "833214"]
+ANSWERS arithmetic7 ["17", "17", "17", "17", "17"]
+ANSWERS json7 ["{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}", "{\"id\":\"A3\",\"count\":37}"]
+ANSWERS copy7 ["Utr6S-HyiER-vsDU3-rmfPu", "Utr6S-HyiER-vsDU3-rmfPu", "Utr6S-HyiER-vsDU3-rmfPu", "Utr6S-HyiER-vsDU3-rmfPu", "Utr6S-HyiER-vsDU3-rmfPu"]
+ANSWERS retrieval7 ["205857", "205857", "205857", "205857", "205857"]
+ANSWERS arithmetic8 ["50711", "50711", "50711", "50711", "50711"]
+ANSWERS json8 ["{\"id\":\"A8\",\"count\":37}", "{\"id\":\"A8\",\"count\":37}", "{\"id\":\"A8\",\"count\":37}", "{\"id\":\"A8\",\"count\":37}", "{\"id\":\"A8\",\"count\":37}"]
+ANSWERS copy8 ["in8Ag-syXzp-QRQYN-Za2h8-i4acG", "in8Ag-syXzp-QRQYN-Za2h8-i4acG", "in8Ag-syXzp-QRQYN-Za2h8-i4acG", "in8Ag-syXzp-QRQYN-Za2h8-i4acG", "in8Ag-syXzp-QRQYN-Za2h8-i4acG"]
+ANSWERS retrieval8 ["885597", "885597", "885597", "885597", "885597"]
+ANSWERS arithmetic9 ["18620", "18620", "18620", "18620", "18620"]
+ANSWERS json9 ["{\"id\":\"A0\",\"count\":31}", "{\"id\":\"A0\",\"count\":31}", "{\"id\":\"A0\",\"count\":31}", "{\"id\":\"A0\",\"count\":31}", "{\"id\":\"A0\",\"count\":31}"]
+ANSWERS copy9 ["LFuLy-dpQW4-LBxtz", "LFuLy-dpQW4-LBxtz", "LFuLy-dpQW4-LBxtz", "LFuLy-dpQW4-LBxtz", "LFuLy-dpQW4-LBxtz"]
+ANSWERS retrieval9 ["383166", "383166", "383166", "383166", "383166"]
+SCORE all 04-direct 40 pass=40 exact=40 format=40 fence=40 length=0 empty=0 n=3873
+SCORE all 04-draft 40 pass=40 exact=40 format=40 fence=40 length=0 empty=0 n=3873
+SCORE all 04-ordinary 40 pass=40 exact=40 format=40 fence=40 length=0 empty=0 n=4083
+SCORE all 04-fixed-direct 40 pass=39 exact=39 format=40 fence=39 length=0 empty=0 n=4138
+SCORE all 04-fixed-draft 40 pass=39 exact=39 format=40 fence=39 length=0 empty=0 n=4138
+PAIR all 04-direct 04-draft tokens_equal 40 answers_equal 40 wins [] loss [] exact_sign 1
+PAIR all 04-direct 04-ordinary tokens_equal 0 answers_equal 40 wins [] loss [] exact_sign 1
+PAIR all 04-direct 04-fixed-direct tokens_equal 0 answers_equal 39 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR all 04-direct 04-fixed-draft tokens_equal 0 answers_equal 39 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR all 04-draft 04-ordinary tokens_equal 0 answers_equal 40 wins [] loss [] exact_sign 1
+PAIR all 04-draft 04-fixed-direct tokens_equal 0 answers_equal 39 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR all 04-draft 04-fixed-draft tokens_equal 0 answers_equal 39 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR all 04-ordinary 04-fixed-direct tokens_equal 5 answers_equal 39 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR all 04-ordinary 04-fixed-draft tokens_equal 5 answers_equal 39 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR all 04-fixed-direct 04-fixed-draft tokens_equal 40 answers_equal 40 wins [] loss [] exact_sign 1
+SCORE arithmetic 04-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1180
+SCORE arithmetic 04-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1180
+SCORE arithmetic 04-ordinary 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1288
+SCORE arithmetic 04-fixed-direct 10 pass=9 exact=9 format=10 fence=9 length=0 empty=0 n=1248
+SCORE arithmetic 04-fixed-draft 10 pass=9 exact=9 format=10 fence=9 length=0 empty=0 n=1248
+PAIR arithmetic 04-direct 04-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR arithmetic 04-direct 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR arithmetic 04-direct 04-fixed-direct tokens_equal 0 answers_equal 9 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR arithmetic 04-direct 04-fixed-draft tokens_equal 0 answers_equal 9 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR arithmetic 04-draft 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR arithmetic 04-draft 04-fixed-direct tokens_equal 0 answers_equal 9 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR arithmetic 04-draft 04-fixed-draft tokens_equal 0 answers_equal 9 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR arithmetic 04-ordinary 04-fixed-direct tokens_equal 3 answers_equal 9 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR arithmetic 04-ordinary 04-fixed-draft tokens_equal 3 answers_equal 9 wins ['arithmetic4'] loss [] exact_sign 1
+PAIR arithmetic 04-fixed-direct 04-fixed-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+SCORE json 04-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=936
+SCORE json 04-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=936
+SCORE json 04-ordinary 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=968
+SCORE json 04-fixed-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1022
+SCORE json 04-fixed-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1022
+PAIR json 04-direct 04-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-direct 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-direct 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-direct 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-draft 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-draft 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-draft 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-ordinary 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-ordinary 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR json 04-fixed-direct 04-fixed-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+SCORE copy 04-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1186
+SCORE copy 04-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1186
+SCORE copy 04-ordinary 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1165
+SCORE copy 04-fixed-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1246
+SCORE copy 04-fixed-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=1246
+PAIR copy 04-direct 04-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-direct 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-direct 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-direct 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-draft 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-draft 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-draft 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-ordinary 04-fixed-direct tokens_equal 1 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-ordinary 04-fixed-draft tokens_equal 1 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR copy 04-fixed-direct 04-fixed-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+SCORE retrieval 04-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=571
+SCORE retrieval 04-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=571
+SCORE retrieval 04-ordinary 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=662
+SCORE retrieval 04-fixed-direct 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=622
+SCORE retrieval 04-fixed-draft 10 pass=10 exact=10 format=10 fence=10 length=0 empty=0 n=622
+PAIR retrieval 04-direct 04-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-direct 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-direct 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-direct 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-draft 04-ordinary tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-draft 04-fixed-direct tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-draft 04-fixed-draft tokens_equal 0 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-ordinary 04-fixed-direct tokens_equal 1 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-ordinary 04-fixed-draft tokens_equal 1 answers_equal 10 wins [] loss [] exact_sign 1
+PAIR retrieval 04-fixed-direct 04-fixed-draft tokens_equal 10 answers_equal 10 wins [] loss [] exact_sign 1

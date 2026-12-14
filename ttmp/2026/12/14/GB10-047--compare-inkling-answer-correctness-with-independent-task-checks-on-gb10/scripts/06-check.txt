@@ -1,0 +1,33 @@
+INPUT 04-direct.txt.gz e7d06ccbbd944d0d0f0fa36142d33681a8b898c62ea03d85d338d09bb3996b2d
+MODE 04-direct.txt.gz Counter({'direct': 40})
+FINISH 04-direct.txt.gz Counter({('stop', 200006): 40})
+LENGTH 04-direct.txt.gz min 47 max 212 sum 3873
+DRAFT 04-direct.txt.gz accepted=0 drafted=0 rounds=0 cached=0
+INPUT 04-draft.txt.gz fad709deaf96b6ce27247c3ff425be7245a6f929ddd0f19a8d13b084d0114b61
+MODE 04-draft.txt.gz Counter({'draft': 40})
+FINISH 04-draft.txt.gz Counter({('stop', 200006): 40})
+LENGTH 04-draft.txt.gz min 47 max 212 sum 3873
+DRAFT 04-draft.txt.gz accepted=3087 drafted=5152 rounds=796 cached=0
+INPUT 04-ordinary.txt.gz 56aa9c6998141eda06d04ffe7af7015f8125d9b2ca3db40b88968451cdc3442d
+MODE 04-ordinary.txt.gz Counter({'ordinary': 40})
+FINISH 04-ordinary.txt.gz Counter({('stop', 200006): 40})
+LENGTH 04-ordinary.txt.gz min 47 max 223 sum 4083
+CONTENT_API 04-ordinary.txt.gz exactly_equal 40 of 40
+INPUT 04-spec.txt.gz 49cf642432579d72dd4cd1d6b53f81db8e7571b03bd6aa58d26d11ca94718a32
+MODE 04-spec.txt.gz Counter({'spec': 40})
+FINISH 04-spec.txt.gz Counter({('stop', 200006): 40})
+LENGTH 04-spec.txt.gz min 47 max 221 sum 4248
+CONTENT_API 04-spec.txt.gz exactly_equal 40 of 40
+INPUT 04-fixed-direct.txt.gz c2df80dca5fff05158cdb8856eec4378247b4f30424dc5eb52ad8f18fc9cdabf
+MODE 04-fixed-direct.txt.gz Counter({'direct': 40})
+FINISH 04-fixed-direct.txt.gz Counter({('stop', 200006): 40})
+LENGTH 04-fixed-direct.txt.gz min 47 max 230 sum 4138
+DRAFT 04-fixed-direct.txt.gz accepted=0 drafted=0 rounds=0 cached=0
+FAIL 04-fixed-direct.txt.gz arithmetic4 5577 5616
+INPUT 04-fixed-draft.txt.gz bb0b0bb98d3a7ab58328d0a6b00a171b67ddb102693f60d36a7a8dc9b1c6cab9
+MODE 04-fixed-draft.txt.gz Counter({'draft': 40})
+FINISH 04-fixed-draft.txt.gz Counter({('stop', 200006): 40})
+LENGTH 04-fixed-draft.txt.gz min 47 max 230 sum 4138
+DRAFT 04-fixed-draft.txt.gz accepted=3305 drafted=5381 rounds=862 cached=0
+FAIL 04-fixed-draft.txt.gz arithmetic4 5577 5616
+ARITHMETIC4 26 52 377 5577

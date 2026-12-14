@@ -47,3 +47,35 @@ bash repo/$D/scripts/04-server.sh spec gb47-spec >gb47-spec.log 2>&1
 ```
 
 The native runner reads only the prompt set baked into the CLI and uses default fast settings with `INK_FULL_MTP=1`. The external arms retain GB10-009’s settings including Humming and the overlay’s INT8 body and INT4 G128 draft head. `03-native.sh` uses the native runner directly and `04-server.sh` uses chat HTTP. Both save the full prompt IDs and generated IDs and pass the resulting data to the same channel decoder. This is a quality test. Timer boundaries differ. Native execution can overlap CPU compilation of NInfer while both vLLM launches wait for that compilation and artifact transfer to finish. The shared GPU remains serial.
+
+## Q04. Collect actual input and output records
+
+On 2026-12-14 UTC the original native runs spanned [19:22:10–19:23:55 direct](../scripts/04-direct.txt.gz) and [19:23:55–19:24:59 draft](../scripts/04-draft.txt.gz). While the external arms were waiting, GB10-048 identified a learned-scale ordering defect. Preserve the original results and add both corrected arms explicitly as post-registration comparisons. See [A07](../../GB10-048--localize-and-repair-the-inkling-native-cuda-arithmetic-discrepancy/reference/02-experiment-log-and-numerical-results.md) for the commands. The Docker runs then completed [19:43:24–19:48:04 ordinary](../scripts/04-ordinary.txt.gz) and [19:48:06–19:52:34 speculative](../scripts/04-spec.txt.gz). All six jobs returned zero. NInfer's transfer was still active, and the server commands used the serial GPU opportunity before the artifact arrived. CPU builds also ran. Wall times here identify artifacts only.
+
+In this scripts directory, use Bash to run the following after `gzip -n` on each raw UTF-8 log. The scorer records hashes of decompressed inputs. The [intermediate score](../scripts/05-plain.txt) used the same order with the speculative external file absent.
+
+```bash
+logs=(04-{direct,draft,ordinary,spec}.txt.gz ../../GB10-048--*/scripts/04-fixed-{direct,draft}.txt.gz)
+python3 02-score.py "${logs[@]}" >05-results.txt
+python3 06-channels.py "${logs[@]}" >06-check.txt
+python3 07-locations.py "${logs[@]}" >07-locations.txt
+```
+
+## Q05. Score actual answers and independently check the decoder
+
+The [six-arm score](../scripts/05-results.txt) validates equality of the full vector of prompt IDs for every key, 18,000 per arm, range 39–1,248. The [channel cross-check](../scripts/06-check.txt) verifies returned usage, stop status and token 200006 for all 240 rows. Its decoded answer agreed with the HTTP assistant content on 80/80. No response was empty, malformed or cut off. Allowing one outer code fence added no passes.
+
+| Greedy configuration | Correct | Completion IDs | Per request | Accepted / drafted | Rounds reported |
+|---|---:|---:|---:|---:|---:|
+| Native before, direct | 40 | 3873 | 47–212 | 0 / 0 | 0 |
+| Native before, draft | 40 | 3873 | 47–212 | 3087 / 5152 | 796 |
+| vLLM ordinary | 40 | 4083 | 47–223 | unavailable | unavailable |
+| vLLM speculative | 40 | 4248 | 47–221 | unavailable | unavailable |
+| Native corrected, direct | 39 | 4138 | 47–230 | 0 / 0 | 0 |
+| Native corrected, draft | 39 | 4138 | 47–230 | 3305 / 5381 | 862 |
+
+The only discordance was `arithmetic4` in both corrected modes. Enumerating multiples of 13 from 42 through 389 gives 52 through 377, 26 terms, sum 5577. Both returned 5616. Every comparison with one discordant prompt has two-sided exact conditional p = 1 under symmetric independent signs. These are deterministic fixtures. The calculation measures how little evidence a single discordance can provide. It does not establish equivalence or estimate future accuracy. All JSON, retrieval and copy rows passed in all six arms.
+
+## Q06. Separate channel lengths and common prefixes after scoring
+
+The [post hoc analysis](../scripts/07-locations.py) checks the ordered list of control IDs before slicing at the assistant text marker. [The output](../scripts/07-locations.txt) shows 357 answer IDs and 280 control IDs per arm. The remaining totals were 3236 native before, 3501 native corrected, 3446 ordinary and 3611 speculative external. The two vLLM runs agreed on 7/40 complete ID lists and 40/40 answer ID lists. Among the 33 different reasoning lists, common-prefix lengths ranged from 2 to 78, median 15. Corrected native matched ordinary on five complete lists and speculative on three. It matched each on 39 answer lists. Both native versions individually had 40/40 full direct versus draft agreement. Old versus corrected direct had zero identical full lists. Keep this conditional analysis separate from the registered task score.
