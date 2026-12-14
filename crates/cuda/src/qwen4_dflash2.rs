@@ -1,7 +1,7 @@
 //! Native `sm_120a` Blackwell CUDA DFlash 2 block drafter (`RadixArk/Qwen4-35B-A3B-Dflash2`).
 //!
 //! Zero-VRAM host-mapped codebooks (`242 MiB` saved), FP8/MXFP8 draft projections,
-//! `49,152`-row shortlist LM head (`32,768` static prior + `16,384` dynamic context),
+//! `40,960`-row Qwen4 shortlist LM head (`36,864` static prior + `4,096` dynamic context),
 //! and 100% CUDA-Graph-capturable `commit_ctx` + `propose_block8`!
 
 use crate::params::{
@@ -121,7 +121,7 @@ fn load_ascii_code_mask(model_dir: &Path, vocab_size: usize) -> Vec<bool> {
     mask
 }
 
-fn qwen_static_ids(
+fn qwen_initial_ids(
     model_dir: &Path,
     vocab_size: usize,
     rank: usize,
@@ -130,7 +130,7 @@ fn qwen_static_ids(
 ) -> Vec<u32> {
     let ascii_mask = load_ascii_code_mask(model_dir, vocab_size);
     let mut pinned: HashSet<u32> = HashSet::with_capacity(2048);
-    let mut static_ids: Vec<u32> = Vec::with_capacity(SL_STATIC);
+    let mut static_ids: Vec<u32> = Vec::with_capacity(SL_TOTAL);
     for id in 0..1024u32.min(vocab_size as u32) {
         pinned.insert(id);
         static_ids.push(id);
@@ -160,19 +160,23 @@ fn qwen_static_ids(
         }
         scored.push((ss.sqrt() * bonus, vu));
     }
-    let need = SL_STATIC.saturating_sub(static_ids.len());
-    if need < scored.len() {
-        scored.select_nth_unstable_by(need, |a, b| b.0.total_cmp(&a.0));
-        for &(_, id) in &scored[..need] {
-            static_ids.push(id);
-        }
-    } else {
-        for &(_, id) in &scored {
-            static_ids.push(id);
-        }
-    }
-    static_ids.sort_unstable();
-    static_ids
+    finish_qwen_prior(static_ids, &mut scored)
+}
+
+// The projection and top-k scan the full buffer, even for an empty prompt.
+// Start the ring with the next best rows, evicting the weakest first.
+fn finish_qwen_prior(mut ids: Vec<u32>, scored: &mut [(f32, u32)]) -> Vec<u32> {
+    let need = SL_STATIC - ids.len();
+    // The loader selects this path only for vocabularies larger than SL_TOTAL.
+    let by_score = |a: &(f32, u32), b: &(f32, u32)| b.0.total_cmp(&a.0);
+    scored.select_nth_unstable_by(need, by_score);
+    ids.extend(scored[..need].iter().map(|&(_, id)| id));
+    ids.sort_unstable();
+    let tail = &mut scored[need..];
+    tail.select_nth_unstable_by(SL_DYNAMIC, by_score);
+    tail[..SL_DYNAMIC].sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    ids.extend(tail[..SL_DYNAMIC].iter().map(|&(_, id)| id));
+    ids
 }
 
 impl Qwen4DFlash2 {
@@ -335,26 +339,26 @@ impl Qwen4DFlash2 {
             && !crate::runner::env_flag("Q4_NO_SHORTLIST");
         let shortlist = if fixed_ids.is_some() || use_qwen_prior {
             if lm_head_sharded || lm_head.fp8_ptrs().is_some() {
-                let (static_ids, dynamic_len) = if let Some(ids) = fixed_ids {
+                let (full_ids, dynamic_len) = if let Some(ids) = fixed_ids {
                     ensure!(!ids.is_empty() && ids.iter().all(|&id| (id as usize) < vocab_size),
                         "invalid DFlash2 draft vocabulary");
                     (ids, 0)
                 } else {
-                    (qwen_static_ids(model_dir, vocab_size, cfg.selector_rank, pred_bytes, succ_bytes), SL_DYNAMIC)
+                    (qwen_initial_ids(model_dir, vocab_size, cfg.selector_rank, pred_bytes, succ_bytes), SL_DYNAMIC)
                 };
-                let static_len = static_ids.len();
-                let total_len = static_len + dynamic_len;
-                let static_set: HashSet<u32> = static_ids.iter().copied().collect();
-                let mut full_ids = vec![0i32; total_len];
-                for (i, &id) in static_ids.iter().enumerate() {
-                    full_ids[i] = id as i32;
-                }
-                let sl_ids = upload_bytes(ctx, bytemuck::cast_slice(&full_ids))?;
+                let total_len = full_ids.len();
+                let static_len = total_len - dynamic_len;
+                let static_set = full_ids[..static_len].iter().copied().collect();
+                let dyn_ring = full_ids[static_len..].to_vec();
+                let dyn_map = dyn_ring.iter().enumerate().map(|(i, &id)| (id, static_len + i)).collect();
+                let sl_ids = DeviceBuffer::alloc(ctx, total_len * 4)?;
                 let sl_codes = DeviceBuffer::alloc(ctx, total_len * h)?;
                 let sl_scales = DeviceBuffer::alloc(ctx, total_len * 4)?;
                 let gather_pairs = DeviceBuffer::alloc(ctx, 4096 * 8)?;
 
                 let lm_head_st = if lm_head_sharded {
+                    // The sharded path copies rows directly, bypassing the gather that writes IDs.
+                    sl_ids.write_async(0, bytemuck::cast_slice(&full_ids), stream)?;
                     let st_m = Safetensors::open_dir(model_dir)?;
                     let lm_name = if st_m.has("lm_head.weight") {
                         "lm_head.weight".to_string()
@@ -365,8 +369,8 @@ impl Qwen4DFlash2 {
                     };
                     let raw_lm = st_m.get(&lm_name, Dtype::Bf16, &[vocab_size, h])?;
                     let row_b = h * 2;
-                    for chunk_start in (0..static_len).step_by(4096) {
-                        let cnt = (static_len - chunk_start).min(4096);
+                    for chunk_start in (0..total_len).step_by(4096) {
+                        let cnt = (total_len - chunk_start).min(4096);
                         let mut bf_rows = Vec::with_capacity(cnt * row_b);
                         for j in 0..cnt {
                             let tok = full_ids[chunk_start + j] as usize;
@@ -392,13 +396,13 @@ impl Qwen4DFlash2 {
                     Some((st_m, lm_name))
                 } else {
                     let (lm_codes_ptr, lm_scales_ptr) = lm_head.fp8_ptrs().unwrap();
-                    for chunk_start in (0..static_len).step_by(4096) {
-                        let cnt = (static_len - chunk_start).min(4096);
+                    for chunk_start in (0..total_len).step_by(4096) {
+                        let cnt = (total_len - chunk_start).min(4096);
                         let mut pairs = Vec::with_capacity(cnt * 2);
                         for j in 0..cnt {
                             let slot = (chunk_start + j) as i32;
                             pairs.push(slot);
-                            pairs.push(full_ids[chunk_start + j]);
+                            pairs.push(full_ids[chunk_start + j] as i32);
                         }
                         gather_pairs.write_async(0, bytemuck::cast_slice(&pairs), stream)?;
                         let mut ga = Ink2ShortlistGatherArgs {
@@ -432,8 +436,8 @@ impl Qwen4DFlash2 {
                     sl_ids,
                     gather_pairs,
                     static_set,
-                    dyn_map: HashMap::with_capacity(dynamic_len),
-                    dyn_ring: vec![0u32; dynamic_len],
+                    dyn_map,
+                    dyn_ring,
                     dyn_cursor: 0,
                     total_len,
                     lm_head_st,
@@ -524,9 +528,7 @@ impl Qwen4DFlash2 {
             let ring_idx = sl.dyn_cursor;
             sl.dyn_cursor = (sl.dyn_cursor + 1) % SL_DYNAMIC;
             let old = sl.dyn_ring[ring_idx];
-            if old != 0 {
-                sl.dyn_map.remove(&old);
-            }
+            sl.dyn_map.remove(&old);
             sl.dyn_ring[ring_idx] = tok;
             let slot = SL_STATIC + ring_idx;
             sl.dyn_map.insert(tok, slot);
@@ -997,5 +999,29 @@ impl Qwen4DFlash2 {
         d_verify_toks: u64,
     ) -> Result<()> {
         self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, 0, None, None)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn qwen_prior_populates_every_projection_row() {
+        // Smallest eligible vocabulary, with token zero pinned and one excluded row.
+        let mut scored: Vec<_> = (1..=SL_TOTAL as u32).map(|id| (id as f32, id)).collect();
+        let ids = finish_qwen_prior(vec![0], &mut scored);
+        assert_eq!(ids.len(), SL_TOTAL);
+        assert_eq!(ids[0], 0);
+        assert!(ids[1..SL_STATIC].iter().copied().eq(SL_DYNAMIC as u32 + 2..=SL_TOTAL as u32));
+        assert!(ids[SL_STATIC..].iter().copied().eq(2..=SL_DYNAMIC as u32 + 1));
+
+        // Score ties can change the cutoff token but must never duplicate an ID.
+        for row in &mut scored {
+            row.0 = 1.0;
+        }
+        let ids = finish_qwen_prior(vec![0], &mut scored);
+        assert_eq!(ids.len(), SL_TOTAL);
+        assert_eq!(ids.iter().copied().collect::<HashSet<_>>().len(), SL_TOTAL);
     }
 }
