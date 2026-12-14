@@ -1,0 +1,7 @@
+DIRECT 00-baseline.txt
+release n 512 pp [2594.9, 2609.4] tg [104.65, 107.4] medians 2602.15 106.025
+release n 4096 pp [4717.5, 4749.5] tg [101.32, 103.1] medians 4733.5 102.21
+CONTROL 01-llama.txt
+pp 512 tg 0 mean 2501.816567 sd 69.566399 median 2532.36 repeats 5
+pp 4096 tg 0 mean 2393.493122 sd 45.164929 median 2405.5 repeats 5
+pp 0 tg 128 mean 103.697383 sd 0.465312 median 103.762 repeats 5
