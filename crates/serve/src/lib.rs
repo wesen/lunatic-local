@@ -639,18 +639,24 @@ impl Engine {
                     let is_qwen35 = matches!(arch, "qwen35" | "qwen35moe");
                     drop(g);
                     let ctx_usize = ctx as usize;
-                    let vram0 = cuda::runtime::min_device_total_vram_bytes(tp_size, devices_spec);
+                    let pp_size = std::env::var("LUNATIC_PP")
+                        .ok()
+                        .and_then(|s| s.parse::<usize>().ok())
+                        .filter(|&p| (1..=8).contains(&p))
+                        .unwrap_or(1);
+                    let vram0 = cuda::runtime::min_device_total_vram_bytes_pp_tp(pp_size, tp_size, devices_spec);
                     let def_qsc_chunk = cuda::runtime::default_prefill_chunk(tp_size, vram0);
                     let runner = if is_qwen4 {
                         let eff_nd = if n_draft == usize::MAX { 1 } else { n_draft };
-                        let eff_chunk = chunk.unwrap_or_else(|| cuda::qwen4::default_qwen4_prefill_chunk(tp_size, vram0, ctx_usize));
-                        cuda::CudaEngine::open_qwen4(
+                        let eff_chunk = chunk.unwrap_or_else(|| cuda::qwen4::default_qwen4_prefill_chunk(pp_size * tp_size, vram0, ctx_usize));
+                        cuda::CudaEngine::open_qwen4_pp_tp(
                             model,
                             ctx_usize,
                             eff_chunk,
                             eff_nd,
                             None,
                             cuda::PleModePref::from_env(),
+                            pp_size,
                             tp_size,
                             devices_spec,
                         )?
@@ -767,7 +773,11 @@ impl Engine {
                 let cfg = model::qwen4::Qwen4Config::from_gguf(&g)?;
                 let load_mtp = eff_nd > 0 || draft_path.is_some();
                 let batch_m = if load_mtp { (eff_nd + 1).max(8) } else { 1 };
-                let q4 = model::qwen4_gpu::Qwen4Gpu::new_with_draft(
+                let slots = std::env::var("LUNATIC_SLOTS")
+                    .ok()
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .unwrap_or(1);
+                let mut q4 = model::qwen4_gpu::Qwen4Gpu::new_with_slots(
                     &g,
                     &cfg,
                     &sc,
@@ -777,7 +787,11 @@ impl Engine {
                     None,
                     load_mtp,
                     draft_path,
+                    slots,
                 )?;
+                if chunk.is_some() {
+                    q4.set_prefill_chunk_cap(chunk);
+                }
                 let final_nd = if q4.dflash2.is_some() {
                     q4.dflash2.as_ref().unwrap().cfg.block_size - 1
                 } else if n_draft == usize::MAX {
@@ -1620,6 +1634,7 @@ pub struct QueuedGenReq {
     pub prediction_tokens: Option<Vec<u32>>,
     pub shadow_views: Vec<Vec<u32>>,
     pub cached_out: Option<Arc<std::sync::atomic::AtomicUsize>>,
+    pub cancel: Arc<std::sync::atomic::AtomicBool>,
     pub max_new: usize,
     pub sample: Option<(SampleCfg, u64)>,
     pub stops: Vec<u32>,
@@ -1698,25 +1713,46 @@ pub fn drain_generation_queue(
         }
         if front_is_mm || max_slots <= 1 || (q_len == 1 && !front_is_sampled_cuda) {
             let item = queue.lock().unwrap().pop_front().unwrap();
+            if item.tx.is_closed() || item.cancel.load(std::sync::atomic::Ordering::Acquire) {
+                continue;
+            }
+            #[cfg(feature = "vulkan")]
+            if let Backend::Vulkan { graph: ModelGraph::Qwen4(q4, _), .. } = &mut eng.backend {
+                q4.set_cancel_flag(Some(item.cancel.clone()));
+            }
             let sample_ref = item.sample.as_ref().map(|(c, s)| (c, *s));
             let stops = item.stops;
             let tx = item.tx;
+            let cancel = item.cancel;
             if let Some((prompt_str, img_bytes_list)) = item.mm {
                 let res = (|| -> Result<usize> {
                     let mut enc_imgs = Vec::with_capacity(img_bytes_list.len());
                     for b in &img_bytes_list {
+                        if tx.is_closed() || cancel.load(std::sync::atomic::Ordering::Acquire) {
+                            bail!("client disconnected before image encoding completed");
+                        }
                         enc_imgs.push(eng.encode_image_bytes(b)?);
                     }
                     let chunks = eng.split_prompt_with_images(&prompt_str, enc_imgs.len())?;
                     eng.chat_tokens_mm(&chunks, &enc_imgs, item.max_new, sample_ref, &mut |t| {
-                        if stops.contains(&t) {
+                        if stops.contains(&t) || cancel.load(std::sync::atomic::Ordering::Acquire) {
                             return false;
                         }
-                        tx.send(t).is_ok()
+                        if tx.send(t).is_err() {
+                            cancel.store(true, std::sync::atomic::Ordering::Release);
+                            return false;
+                        }
+                        true
                     })
                 })();
+                #[cfg(feature = "vulkan")]
+                if let Backend::Vulkan { graph: ModelGraph::Qwen4(q4, _), .. } = &mut eng.backend {
+                    q4.set_cancel_flag(None);
+                }
                 if let Err(e) = res {
-                    eprintln!("multimodal chat error: {e:#}");
+                    if !cancel.load(std::sync::atomic::Ordering::Acquire) && !tx.is_closed() {
+                        eprintln!("multimodal chat error: {e:#}");
+                    }
                 }
                 continue;
             }
@@ -1727,15 +1763,23 @@ pub fn drain_generation_queue(
                 item.prediction_tokens.as_deref(),
                 &item.shadow_views,
                 &mut |t| {
-                    if stops.contains(&t) {
+                    if stops.contains(&t) || cancel.load(std::sync::atomic::Ordering::Acquire) {
                         return false;
                     }
-                    tx.send(t).is_ok()
+                    if tx.send(t).is_err() {
+                        cancel.store(true, std::sync::atomic::Ordering::Release);
+                        return false;
+                    }
+                    true
                 },
             ) {
                 if let Some(ref c_out) = item.cached_out {
                     c_out.store(cached, std::sync::atomic::Ordering::Release);
                 }
+            }
+            #[cfg(feature = "vulkan")]
+            if let Backend::Vulkan { graph: ModelGraph::Qwen4(q4, _), .. } = &mut eng.backend {
+                q4.set_cancel_flag(None);
             }
             continue;
         }
@@ -1762,7 +1806,12 @@ pub fn drain_generation_queue(
                     let mut q = queue.lock().unwrap();
                     while !free_slots.is_empty() && !q.is_empty() {
                         let req = q.pop_front().unwrap();
-                        if req.ids.is_empty() || req.max_new == 0 || req.ids.len() as u32 + 2 >= ig.ctx {
+                        if req.tx.is_closed()
+                            || req.cancel.load(std::sync::atomic::Ordering::Acquire)
+                            || req.ids.is_empty()
+                            || req.max_new == 0
+                            || req.ids.len() as u32 + 2 >= ig.ctx
+                        {
                             continue;
                         }
                         let sl = free_slots.pop().unwrap();
@@ -1866,7 +1915,12 @@ pub fn drain_generation_queue(
                     let mut q = queue.lock().unwrap();
                     while !free_slots.is_empty() && !q.is_empty() {
                         let req = q.pop_front().unwrap();
-                        if req.ids.is_empty() || req.max_new == 0 || req.ids.len() + 2 >= slot_ctx_cap {
+                        if req.tx.is_closed()
+                            || req.cancel.load(std::sync::atomic::Ordering::Acquire)
+                            || req.ids.is_empty()
+                            || req.max_new == 0
+                            || req.ids.len() + 2 >= slot_ctx_cap
+                        {
                             continue;
                         }
                         let sl = free_slots.pop().unwrap();
