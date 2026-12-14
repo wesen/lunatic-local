@@ -1,0 +1,7 @@
+
+running 1 test
+test native_qwen4_verification_covers_active_slots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Binding of the launch capacity to target, draft and logit allocations verified
