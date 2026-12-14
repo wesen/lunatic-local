@@ -1,0 +1,72 @@
+Mon Dec 14 06:34:35 PM UTC 2026
+3aa8bd644ad19f833520493276fda1abe6d0583f3dcc1b5359c5d21c6278ccfe  crates/cli/src/bin/perf_inkling.rs
+06017079b5a84f60d6d758cdb17a1ed12e373024cc889811ede811b4efe1033a  crates/cuda/src/runner.rs
+d66909198b337fda49759eefa22763f95967b9187faa3bffa1538da95cedbdec  crates/cuda/src/engine.rs
+f9efe64dc37726182aef463f4bf2966e6b3866592f5afc8384822403d0c51e80  crates/cuda/src/weights.rs
+bcad1fd1a34da5bc70d1fbcef9d9ba9c665c3dfdf4c8a2628d2adbf004c60396  /tmp/lunatic-gb10-dev.lxr1jNC4/ink45/ttmp/2026/12/14/GB10-045--diagnose-inkling-target-disagreements-on-identical-histories/scripts/00-ids.rs
+c2079ad0a74e5a9bff84ff414f7dabb52ab38ab28bc81bb7d93e1d0d531670b0  /tmp/lunatic-gb10-dev.lxr1jNC4/ink45/ttmp/2026/12/14/GB10-045--diagnose-inkling-target-disagreements-on-identical-histories/scripts/01-forced.rs
+2dfb0a2bd52f20e6f4a35a994a6d16af7585c909c7782cdfc2445968c90e51fd  crates/cli/src/bin/perf_inkling.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.19
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling cudarc v0.19.10
+   Compiling serde v1.0.229
+   Compiling libloading v0.9.1
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling bit-set v0.8.0
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/cuda)
+   Compiling smallvec v1.16.6
+   Compiling http v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling generic-array v0.14.7
+   Compiling regex-automata v0.4.19
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling http-body v1.1.0
+   Compiling digest v0.10.7
+   Compiling http-body-util v0.1.5
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/tokenizer)
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink45/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 23.22s
+9fc8d7af54001b2a817f68c3b7c73b1d808b7be43c25d015b1b06a91d73d4711  target/debug/perf_inkling
+Mon Dec 14 06:34:59 PM UTC 2026
