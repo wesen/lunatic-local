@@ -1,0 +1,81 @@
+---
+Title: Investigation diary
+Ticket: GB10-008
+Status: active
+Topics:
+    - architecture
+    - intern-guide
+DocType: reference
+Intent: long-term
+Owners: []
+RelatedFiles: []
+ExternalSources: []
+Summary: "Price the proposal head, estimate token retention, validate the compact projection and confirm the complete target verifier."
+LastUpdated: 2026-12-13T20:55:15.286422203-05:00
+WhatFor: ""
+WhenToUse: ""
+---
+
+## Step 1: Test a checkpoint-derived vocabulary for draft scoring
+
+Profiling identified the second vocabulary read in each round. That read produces guesses only. I tried to remove rows without affecting the target's scoring, then verified the observable result against plain generation.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Use the existing CUDA implementation where it fits, measure the whole request and preserve the controls.
+
+**Inferred user intent** — Improve the Spark result without changing the answer or developing a benchmark-specific candidate list.
+
+### What I did
+
+Replayed the full candidate trace in NumPy, screened static rankings and checked what adding past context would recover. I factored the Markov BF16 row norm out of the DSpark shortlist, selected real token IDs, generalized the existing Qwen gather length and used it on GB10 for the Inkling FP8 proposer. I built three cap variants in a disposable tree and ran eight server launches in reverse order.
+
+### Why
+
+GB10-007 priced one draft vocabulary read at about 2.04 ms. Cropping the target could change its greedy maximum. Cropping only guesses gives the verifier the opportunity to correct any loss of draft accuracy.
+
+### What worked
+
+The Markov ranking missed seven of 7,567 selected guesses at 61,440 rows and none of the 3,596 correct prefix positions. The development streaming measurement went from 73.346931 to 77.608937 tokens/s. All 72 response digests agreed with plain.
+
+### What didn't work
+
+The original Qwen scoring rule missed 616 correct positions even with prompt and prior tokens added at its usual static size. Smaller tables reduced coverage and did not clearly improve throughput. I kept the per-run results, including the lower total verification time at 28,672.
+
+### What I learned
+
+Coverage of the selected ID cannot predict the full acceptance distribution. Changing the set of lower-ranked candidates changes the candidate selector's probabilities. The selected width went through nine extra rounds.
+
+### What was tricky to build
+
+The target head contains padding. I used the config's valid ID count before partitioning and verified IDs again before the gather. I had to avoid an empty dynamic ring reaching the cursor update, and preserve Qwen's earlier scoring and ring allocation.
+
+### What warrants a second pair of eyes
+
+Check that the fixed IDs always index the target FP8 head. Check the control paths when the target has no bundled MTP, when full scoring is forced and when loading Qwen4. The selected rows consume extra persistent memory.
+
+### What should be done in the future
+
+Run release HTTP and parity controls, validate continuation after a rejected guess, and use Compute Sanitizer on the gather and draft kernels.
+
+### Code review instructions
+
+Read P01 through P03, then follow `df2_static_ids` in `crates/cuda/src/mtp.rs`, `InklingCuda::open_on_device_with_slots` and `Qwen4DFlash2::load`. Recompute the eight launch results with GB10-004 `21-verify.py`.
+
+### Technical details
+
+Scripts `00-recall.py`, `02-build.sh` and `03-sweep.sh` are in this ticket. The compiled cap is 61,440 on SM 12.1. The existing `INK_FULL_MTP=1` switch keeps the full vocabulary and the target always scores all real tokens.

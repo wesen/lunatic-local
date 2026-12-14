@@ -532,6 +532,7 @@ impl Qwen4Cuda {
                     eff_chunk,
                     n_slots.min(64),
                     opts.fp8_mtp,
+                    None,
                     tp_ep.is_some(),
                 )?)
             } else {

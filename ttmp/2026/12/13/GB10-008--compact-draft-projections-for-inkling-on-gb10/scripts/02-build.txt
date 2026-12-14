@@ -1,0 +1,140 @@
+Mon Dec 14 02:13:41 AM UTC 2026
+5af58fb23351bedf352634ce8371753fe24d94f96dcd789fb73463b0cc4d35c7  crates/cuda/src/mtp.rs
+c822763f9dfb9eda0a59145ac490dd488aaaf6893e971df9405a32cd67f7146e  crates/cuda/src/runner.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+230a00a35fca88e4b1b5f836c70263631403571f0a396a91d9af1b48c04e2e06  crates/cuda/src/qwen4_runner.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling cudarc v0.19.10
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling libloading v0.9.1
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.19
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/gguf)
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling zerocopy-derive v0.8.63
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/model)
+    Finished `test` profile [optimized] target(s) in 30.50s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test mtp::df2_candidate_prior_excludes_padding_and_orders_equal_norms_by_id ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+    const CAP: usize = 36864;
+   Compiling bytes v1.12.2
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.12
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling syn v3.0.10
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling bit-set v0.8.0
+   Compiling http v1.5.0
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling regex-automata v0.4.19
+   Compiling fancy-regex v0.14.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/tokenizer)
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/model)
+   Compiling serde v1.0.229
+   Compiling hyper v1.13.0
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+   Compiling hyper-util v0.1.21
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 18.32s
+bbbe7d277325295469ac2e8f4c26919a5532e229fad749365d0a79f7ec0eec74  target/debug/36864/lunatic-local
+323b414d4a0d50e9a95798a81614614c322e1e319368b638fffbb571430e9751  target/debug/36864/perf_inkling
+    const CAP: usize = 28672;
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 2.14s
+7dc5300fadaf0b1b2426d9f0db859f25457fe0deccbee3385b40ccde36705373  target/debug/28672/lunatic-local
+a25af7f67d4dee9f596baf18364934b4db8447ff042cef20eadddb53d99bd1f4  target/debug/28672/perf_inkling
+    const CAP: usize = 61440;
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 1.92s
+01f931f134218edb71d4fe1374a1618589c69f19153c3afab093bb68f5ba2fa7  target/debug/61440/lunatic-local
+5630f16e1526fd8b17cdce71cbd09b04987667ea887bed2493bd5b88d90b4674  target/debug/61440/perf_inkling
+Mon Dec 14 02:14:34 AM UTC 2026
