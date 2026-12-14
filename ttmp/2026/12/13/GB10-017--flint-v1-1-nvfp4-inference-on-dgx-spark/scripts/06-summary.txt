@@ -1,0 +1,32 @@
+prefill-vs-step parity (pp512): 9/16 exact (pf 1835.0 t/s)
+graph free_common 9 same_indices 9 n 16
+graph ref 4.606025014
+graph 512 prefill_s 0.200062402 argmax_changes [9] diff_total 2402302 min_cosine 0.9959289209 median_relative 0.03366116645 max_relative 0.1381575416 max_abs 14.42651749
+FLIP graph 512 9 stepped 1688 partitioned 5552 step_gap 1.7732873 new_gap_vs_step 11.12594986 max_abs 14.42651749
+graph 256 prefill_s 0.300644108 argmax_changes [9] diff_total 2402302 min_cosine 0.9959289209 median_relative 0.03366116645 max_relative 0.1381575416 max_abs 14.42651749
+FLIP graph 256 9 stepped 1688 partitioned 5552 step_gap 1.7732873 new_gap_vs_step 11.12594986 max_abs 14.42651749
+graph 511 prefill_s 0.207258142 argmax_changes [9] diff_total 2402303 min_cosine 0.9961975177 median_relative 0.035198623799999995 max_relative 0.1442035938 max_abs 16.06409073
+FLIP graph 511 9 stepped 1688 partitioned 5552 step_gap 1.7732873 new_gap_vs_step 13.83445168 max_abs 16.06409073
+graph 1 prefill_s 4.960384891 argmax_changes [] diff_total 0 min_cosine 1.0 median_relative 0.0 max_relative 0.0 max_abs 0.0
+REPEAT graph 1 changed_scores 0
+graph 0 prefill_s 4.568090102 argmax_changes [] diff_total 0 min_cosine 1.0 median_relative 0.0 max_relative 0.0 max_abs 0.0
+REPEAT graph 0 changed_scores 0
+eager free_common 9 same_indices 9 n 16
+eager ref 4.95572086
+eager 512 prefill_s 0.197865637 argmax_changes [9] diff_total 2402302 min_cosine 0.9959289209 median_relative 0.03366116645 max_relative 0.1381575416 max_abs 14.42651749
+FLIP eager 512 9 stepped 1688 partitioned 5552 step_gap 1.7732873 new_gap_vs_step 11.12594986 max_abs 14.42651749
+eager 256 prefill_s 0.302340893 argmax_changes [9] diff_total 2402302 min_cosine 0.9959289209 median_relative 0.03366116645 max_relative 0.1381575416 max_abs 14.42651749
+FLIP eager 256 9 stepped 1688 partitioned 5552 step_gap 1.7732873 new_gap_vs_step 11.12594986 max_abs 14.42651749
+eager 511 prefill_s 0.206373126 argmax_changes [9] diff_total 2402303 min_cosine 0.9961975177 median_relative 0.035198623799999995 max_relative 0.1442035938 max_abs 16.06409073
+FLIP eager 511 9 stepped 1688 partitioned 5552 step_gap 1.7732873 new_gap_vs_step 13.83445168 max_abs 16.06409073
+eager 1 prefill_s 4.964939638 argmax_changes [] diff_total 0 min_cosine 1.0 median_relative 0.0 max_relative 0.0 max_abs 0.0
+REPEAT eager 1 changed_scores 0
+eager 0 prefill_s 4.93414025 argmax_changes [] diff_total 0 min_cosine 1.0 median_relative 0.0 max_relative 0.0 max_abs 0.0
+REPEAT eager 0 changed_scores 0
+GRAPH_EQUALS_EAGER ref ids True metrics True
+GRAPH_EQUALS_EAGER 512 ids True metrics True
+GRAPH_EQUALS_EAGER 256 ids True metrics True
+GRAPH_EQUALS_EAGER 511 ids True metrics True
+GRAPH_EQUALS_EAGER 1 ids True metrics True
+GRAPH_EQUALS_EAGER 0 ids True metrics True
+FREE_EQUALS True
