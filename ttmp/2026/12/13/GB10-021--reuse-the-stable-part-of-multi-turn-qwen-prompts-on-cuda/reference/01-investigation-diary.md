@@ -195,3 +195,60 @@ Inspect `05-abba.sh`, rerun `05-reduce.py` and compare P05 with the tables. Rege
 ### Technical details
 
 The old and new release binaries begin `fc30cf2d` and `e29e9984`. The 6,801-token common prefix is longer than the 6,144-token saved state.
+
+## Step 3: Publish the Qwen conversation cache study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen conversation cache investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I compared stable chunk and end-of-prompt checkpoint policies. I explained causal state ownership, reported the fixed-length disagreement and linked both GPU probes and the repeated server measurements.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-021 - Restoring a Qwen conversation at a stable prefill boundary.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `53aebfc7cf87169157ade5a3758f268e96e79546` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+Two runs per release and a fixed short response establish the measured result on this conversation. They leave shorter prefixes and competing requests for later study.
+
+### What I learned
+
+The next user message can share thousands of IDs without preserving the four final generation markers of its predecessor.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review the existing prefix-slot ownership test and the explicit priming API independently of automatic saves.
+
+### What should be done in the future
+
+Carry the same distinctions into future draft checkpoints and samples of shorter prompts.
+
+### Code review instructions
+
+Start with `analysis/01-keeping-qwen-recurrent-state-at-the-last-reusable-prompt-chunk.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 53aebfc7c`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figure entered the vault commit.
