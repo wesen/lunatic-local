@@ -1,7 +1,7 @@
 ---
 Title: Split Flint reasoning and final content in OpenAI chat responses
 Ticket: GB10-035
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Return Flint answer text through content and optional model-generated reasoning separately in streaming and buffered chat."
-LastUpdated: 2026-12-14T11:49:58.443178324-05:00
+Summary: Return Flint answer text through content and optional model-generated reasoning separately in streaming and buffered chat.
+LastUpdated: 2026-12-14T13:42:56.185367426-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
