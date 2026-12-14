@@ -347,6 +347,12 @@ fn run_cuda(
                 exact_matches += 1;
             }
             let common = p_out.iter().zip(&s_out).take_while(|(a, b)| a == b).count();
+            if !same {
+                println!(
+                    "prompt #{pi}: first mismatch at output {common} (zero based), plain={:?} speculative={:?}",
+                    p_out.get(common), s_out.get(common)
+                );
+            }
             let acc_pct = if stats.drafted > 0 { 100.0 * stats.accepted as f64 / stats.drafted as f64 } else { 0.0 };
             println!(
                 "prompt #{pi}: exact={same} common={}/{} accept={}/{} ({acc_pct:.1}%)",
@@ -357,6 +363,9 @@ fn run_cuda(
             );
         }
         println!("5-prompt plain vs DSpark greedy summary: {exact_matches}/5 exact");
+        if exact_matches != prompts.len() {
+            bail!("greedy verification disagreed with plain decoding");
+        }
         return Ok(());
     }
 
