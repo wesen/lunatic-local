@@ -1,0 +1,30 @@
+Mon Dec 14 01:47:22 AM UTC 2026
+NVIDIA Nsight Systems version 2025.3.2.474-253236389321v0
+5a1b86b9a7f93c1a529c97158b0f101a0e57a5bc388a06e3e81e00a78188a685  df/target/debug/perf_inkling
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 13.06s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=101.18 GiB
+[spec] out=34 rounds=8 drafted=42 accepted=27 (4.12 tok/rnd) v_ms=355.4 w_hist=[0, 0, 1, 0, 2, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.523264, 30.391396, 34.13445, 37.15844, 39.56353, 43.589634, 47.502804, 50.36734, 52.957787, 55.54823, 56.97161, 58.394993, 59.959763, 61.524536, 63.089306, 64.654076]
+[spec] out=96 rounds=13 drafted=99 accepted=82 (7.31 tok/rnd) v_ms=706.1 w_hist=[0, 0, 0, 0, 0, 2, 0, 9, 0, 0, 0, 1, 0, 0, 0, 1] costs=[25.523264, 30.391396, 34.13445, 37.15844, 39.56353, 43.589634, 47.502804, 50.36734, 52.957787, 55.54823, 56.97161, 58.394993, 59.959763, 61.524536, 63.089306, 64.654076]
+[spec] out=77 rounds=35 drafted=106 accepted=41 (2.17 tok/rnd) v_ms=1361.7 w_hist=[0, 7, 5, 8, 12, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.523264, 30.391396, 34.13445, 37.15844, 39.56353, 43.589634, 47.502804, 50.36734, 52.957787, 55.54823, 56.97161, 58.394993, 59.959763, 61.524536, 63.089306, 64.654076]
+[spec] out=96 rounds=15 drafted=93 accepted=80 (6.33 tok/rnd) v_ms=734.7 w_hist=[0, 0, 1, 0, 2, 0, 1, 11, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.523264, 30.391396, 34.13445, 37.15844, 39.56353, 43.589634, 47.502804, 50.36734, 52.957787, 55.54823, 56.97161, 58.394993, 59.959763, 61.524536, 63.089306, 64.654076]
+[spec] out=96 rounds=42 drafted=113 accepted=52 (2.26 tok/rnd) v_ms=1585.4 w_hist=[0, 11, 10, 7, 12, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.523264, 30.391396, 34.13445, 37.15844, 39.56353, 43.589634, 47.502804, 50.36734, 52.957787, 55.54823, 56.97161, 58.394993, 59.959763, 61.524536, 63.089306, 64.654076]
+prompt #0: exact=true common=34/34 accept=27/42 (64.3%)
+prompt #1: exact=true common=96/96 accept=82/99 (82.8%)
+prompt #2: exact=true common=77/77 accept=41/106 (38.7%)
+prompt #3: exact=true common=96/96 accept=80/93 (86.0%)
+prompt #4: exact=true common=96/96 accept=52/113 (46.0%)
+5-prompt plain vs DFlash2 greedy summary: 5/5 exact
+Collecting data...
+Generating '/tmp/nsys-report-b836.qdstrm'
+[1/1] [0%                          ] trace.nsys-rep[1/1] [0%                          ] trace.nsys-rep[1/1] [==19%                       ] trace.nsys-rep[1/1] [==20%                       ] trace.nsys-rep[1/1] [==21%                       ] trace.nsys-rep[1/1] [===22%                      ] trace.nsys-rep[1/1] [==18%                       ] trace.nsys-rep[1/1] [==19%                       ] trace.nsys-rep[1/1] [=16%                        ] trace.nsys-rep[1/1] [14%                         ] trace.nsys-rep[1/1] [12%                         ] trace.nsys-rep[1/1] [11%                         ] trace.nsys-rep[1/1] [==20%                       ] trace.nsys-rep[1/1] [==18%                       ] trace.nsys-rep[1/1] [=17%                        ] trace.nsys-rep[1/1] [=15%                        ] trace.nsys-rep[1/1] [14%                         ] trace.nsys-rep[1/1] [13%                         ] trace.nsys-rep[1/1] [12%                         ] trace.nsys-rep[1/1] [11%                         ] trace.nsys-rep[1/1] [10%                         ] trace.nsys-rep[1/1] [9%                          ] trace.nsys-rep[1/1] [8%                          ] trace.nsys-rep[1/1] [7%                          ] trace.nsys-rep[1/1] [9%                          ] trace.nsys-rep[1/1] [11%                         ] trace.nsys-rep[1/1] [14%                         ] trace.nsys-rep[1/1] [=16%                        ] trace.nsys-rep[1/1] [==18%                       ] trace.nsys-rep[1/1] [==19%                       ] trace.nsys-rep[1/1] [==21%                       ] trace.nsys-rep[1/1] [===23%                      ] trace.nsys-rep[1/1] [====25%                     ] trace.nsys-rep[1/1] [====28%                     ] trace.nsys-rep[1/1] [=====29%                    ] trace.nsys-rep[1/1] [=====31%                    ] trace.nsys-rep[1/1] [======33%                   ] trace.nsys-rep[1/1] [======35%                   ] trace.nsys-rep[1/1] [=======37%                  ] trace.nsys-rep[1/1] [=======38%                  ] trace.nsys-rep[1/1] [========40%                 ] trace.nsys-rep[1/1] [========42%                 ] trace.nsys-rep[1/1] [=========44%                ] trace.nsys-rep[1/1] [=========46%                ] trace.nsys-rep[1/1] [==========47%               ] trace.nsys-rep[1/1] [==========49%               ] trace.nsys-rep[1/1] [===========51%              ] trace.nsys-rep[1/1] [===========53%              ] trace.nsys-rep[1/1] [============54%             ] trace.nsys-rep[1/1] [============56%             ] trace.nsys-rep[1/1] [=============58%            ] trace.nsys-rep[1/1] [========================100%] trace.nsys-rep[1/1] [========================100%] trace.nsys-rep
+Generated:
+	/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-007--cost-and-acceptance-of-gb10-verification-widths/scripts/runs/base/trace.nsys-rep
+acdb81be498d003ad08e731071b5aea8b4ec5f3698f31d320e0e216970a24d32  trace.nsys-rep
+041b9d6e0538b88bf6564e73de8cc4679f18138b5d9a332b3d7fdd57cd683f6a  trace.sqlite
+d7aa1debf13f0037527f8ee7153aca8df310849cec108ef6b5db68a3322f7286  profile.txt
+28d11ba7b1f0944735b5c92f635973239cf5f5447542b3d27a4a1b8f1c2bfe87  summary.csv
+14M	trace.nsys-rep
+39M	trace.sqlite
+Mon Dec 14 01:48:05 AM UTC 2026
