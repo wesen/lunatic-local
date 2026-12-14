@@ -1,0 +1,7 @@
+probe 2 5 5 8 0.625 2.5 25.0 25.0 100.0 0 {2: 1, 8: 1}
+probe 2 4 5 8 0.625 2.0 25.0 25.0 80.0 0 {2: 1, 8: 1}
+REJECTED n
+REJECTED acc
+REJECTED draft
+REJECTED rounds
+REJECTED count
