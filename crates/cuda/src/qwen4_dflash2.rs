@@ -752,13 +752,11 @@ impl Qwen4DFlash2 {
             lcfg_ap.pdl = use_pdl;
             unsafe { kernels.launch("q4_df2_attn_prep", &lcfg_ap, &mut aa)? };
 
-            let (name, blocks, threads) = if kernels.sm == Sm::Sm121a
-                && (aa.nh, aa.nkv, aa.hd, aa.win, aa.causal) == (16, 2, 128, 2048, 1)
-            {
-                // One CTA per pair of queries sharing a KV head.
-                ("q4_df2_attn_ring_g8", aa.nh / 2, 256)
-            } else {
-                ("q4_df2_attn_ring", aa.nkv, 32 * (aa.nh / aa.nkv))
+            // One CTA per pair of queries sharing a KV head on the measured GB10 shapes.
+            let (name, blocks, threads) = match (kernels.sm, aa.nh, aa.nkv, aa.hd, aa.win, aa.causal) {
+                (Sm::Sm121a, 16, 2, 128, 2048, 1) => ("q4_df2_attn_ring_g8", aa.nh / 2, 256),
+                (Sm::Sm121a, 32, 8, 128, 2048, 0) => ("q4_df2_attn_ring_g4", aa.nh / 2, 256),
+                _ => ("q4_df2_attn_ring", aa.nkv, 32 * (aa.nh / aa.nkv)),
             };
             let mut lcfg_ar = LaunchConfig::new(
                 [blocks as u32, bs as u32, batch_b as u32], [threads as u32, 1, 1], stream,
