@@ -12,6 +12,7 @@ sha256sum 01-reference.* "$math" 00-ids.json
 docker run --rm --network none --pull=never --cap-drop ALL --security-opt no-new-privileges \
   --mount "type=bind,src=$model,dst=/model,readonly" \
   --mount "type=bind,src=$here,dst=/work,readonly" \
+  --user "$(stat -c '%u:%g' "$results")" \
   --mount "type=bind,src=$results,dst=/out" \
   --mount "type=bind,src=$math,dst=/math.py,readonly" \
   -w /work --entrypoint python3 --gpus all "$image" -B -u 01-reference.py "$@"

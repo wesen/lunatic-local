@@ -1,0 +1,25 @@
+Mon Dec 14 20:07:40 UTC 2026
+  "overlay/vllm/models/inkling2/nvidia/dspark.py:vllm/models/inkling2/nvidia/dspark.py:6eb1e24f9d305674721440c533ce6730fcedf67f433c7d1458e0a4aab8586464"
+  "overlay/vllm/models/inkling2/nvidia/ops/gemv.py:vllm/models/inkling2/nvidia/ops/gemv.py:a95c674196e994da456aec19ef777a25de6ea9206ef3d27b5e3039057ef16b02"
+  "overlay/vllm/models/inkling2/nvidia/ops/gemv_q8.py:vllm/models/inkling2/nvidia/ops/gemv_q8.py:b3deb328d4106d5f53a958b13f838a77eb637a949fb77817ab5c25e5820fa2ba"
+  "overlay/dflash2/vllm/models/inkling2/nvidia/ops/gemv.py:vllm/models/inkling2/nvidia/ops/gemv.py:9fac49b224ff4e2d9593dfe0eba97f4bb288a27de04c4229f53ae23561b45117"
+  "overlay/vllm/models/inkling2/nvidia/ops/gemv_q8.py:vllm/models/inkling2/nvidia/ops/gemv_q8.py:b3deb328d4106d5f53a958b13f838a77eb637a949fb77817ab5c25e5820fa2ba"
+  "overlay/dflash2/vllm/models/inkling2/nvidia/ops/gemv_q4.py:vllm/models/inkling2/nvidia/ops/gemv_q4.py:682f822a6803ef84379871f4281d24647c0abe177b8220da38e35c20768fafa8"
+  "overlay/dflash2/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py:vllm/v1/worker/gpu/spec_decode/dflash/speculator.py:2c29e2412419aaaa0572b81a8fc32f7197f08c983861b0b2062508855cdf0060"
+  "overlay/dflash2/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:vllm/v1/worker/gpu/spec_decode/dflash/utils.py:3cb949afb98772ed8ff3bb6afe9ffb9896a5e8b65cba3cd322406120af324bc2"
+  "overlay/dflash2/vllm/model_executor/models/qwen3_dflash2.py:vllm/model_executor/models/qwen3_dflash2.py:f31c2792c23ba34e126e0855830e570acadfba49634575e56b668180105b51bd"
+VERSION 0.1.dev25855+g7cb5dae22.cu130
+SOURCE vllm/v1/worker/cpu/logprob.py 92dae962250969102f78a1852d2d9a3717df4e1bed3c601255e36f20b6276e61
+310 def compute_prompt_logprobs(
+SOURCE vllm/v1/worker/cpu/standalone_model_runner.py f77c90764f7491960fe744083334b0b62263f8c5a8583757426753ce24c7a25f
+528 logits = self.model.compute_logits(hidden_states)
+930 logits = self.model.compute_logits(sample_hidden_states)
+1199 prompt_logprobs_dict = self.prompt_logprobs_worker.compute_prompt_logprobs(
+SOURCE vllm/v1/worker/gpu/async_utils.py 260d9de31fdea3e4206480957d9d6d973f44a326be29a493e8557246332cdd5b
+SOURCE vllm/v1/worker/gpu/model_runner.py 8be0e35c282b19853143334f484178144d30efc18eb0b434a74a3ec34279690d
+1068 logits = self.model.compute_logits(hidden_states)
+2335 prompt_logprobs_dict = self.prompt_logprobs_worker.compute_prompt_logprobs(
+SOURCE vllm/v1/worker/gpu/sample/prompt_logprob.py 036b982086001ce26478275975e00553dcd4907505b50f1e3b58bdd1c8bd1f1f
+124 def compute_prompt_logprobs(
+SOURCE vllm/v1/worker/gpu/warmup.py 70877f1579a7f776a3906f380f0e4404a3abea87b4fe1a7f55671fac78c7a858
+Mon Dec 14 20:07:41 UTC 2026

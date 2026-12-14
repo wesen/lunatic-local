@@ -1,0 +1,12 @@
+Mon Dec 14 20:09:12 UTC 2026
+PATCH sampler.py 984b334c4d996550481d9bae4d9ccd57b3c208ad3fe1579d9c9f794e0be58b40 04082377b98c47c1795ca3b3b93473af58e1296ee7d277f3088cc8626371639e
+PATCH prompt_logprob.py 036b982086001ce26478275975e00553dcd4907505b50f1e3b58bdd1c8bd1f1f 30060c749bfd0c1083e077db159a491174e06ad2b559aa8594593ee161aec41f
+/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-045--diagnose-inkling-target-disagreements-on-identical-histories/scripts/../../../13/GB10-009--matched-spark-requests-and-independent-vllm-control/scripts/03-vllm.sh: OK
+7ddbe684c2da41e7f512476ec119d693b366adbf2afd811beaedb83f3d1a870d  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-045--diagnose-inkling-target-disagreements-on-identical-histories/scripts/replay-gb49-probe.sh
+8777e44b9642dd0da1cd3b2dfa194b5ad8075c3c371c392bec87ca494fe521a5  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/replay-gb49-probe.sh
+98f04b2aaf53374c6242ba05d13be816772834988108934e1648089345db0bfe  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/03-client.py
+7fdf278edca5fbd30ce6e5e230d6c1fa3c53418492b24a42541fd658c8d127d9  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/00-ids.json
+622a9eed77f89343190070ce84e123e0f0d59c4d301ed3e16597a66711ffa3fc  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/replay-gb49-probe.sh
+036fea731f109cff73419befe69f4796eebebfca0c17a7531a17427d157cd5d3  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/06-joined.py
+faeec2132a3ef8c492d1efed482b19b7e53eb86978791a8355159822af376f77  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/06-instrument.py
+Mon Dec 14 20:09:12 UTC 2026
