@@ -1,0 +1,9 @@
+SYNTHETIC CONTROL ONLY
+RATE tg128 trials 125.56 125.56 125.56 125.56 serial 125.56 pair 125.56 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+RATE 8192 trials 106.48 106.48 106.48 106.48 serial 106.48 pair 106.48 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+RATE 31744 trials 90.33 90.33 90.33 90.33 serial 90.33 pair 90.33 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+RATE short trials 75.27269 75.27269 75.27269 75.27269 serial 75.27269 pair 75.27269 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+RATE types trials 108.6 108.6 108.6 108.6 serial 108.6 pair 108.6 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+RATE types_wall trials 87.23921 87.23921 87.23921 87.23921 serial 87.23921 pair 87.23921 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+RATE types_decode trials 93.60335 93.60335 93.60335 93.60335 serial 93.60335 pair 93.60335 gain_pct 0.0 gain_by_order_pct 0.0 0.0
+Mismatched final position rejected
