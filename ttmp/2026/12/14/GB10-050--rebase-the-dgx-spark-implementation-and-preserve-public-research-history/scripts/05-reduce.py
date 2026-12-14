@@ -9,9 +9,9 @@ def read(name):
     if p.suffix==".gz":b=gzip.decompress(b)
     print("INPUT",p.name,hashlib.sha256(b).hexdigest())
     return b.decode()
-def compare(s,partial=False):
+def compare(s,partial=False,control="old50",candidate="merge50"):
     trials=defaultdict(list)
-    arms=["old50","merge50","merge50","old50"]
+    arms=[control,candidate,candidate,control]
     for section in s.split("\nBENCH ")[1:]:
         head,body=section.split("\n",1)
         name,r,tree=head.split()

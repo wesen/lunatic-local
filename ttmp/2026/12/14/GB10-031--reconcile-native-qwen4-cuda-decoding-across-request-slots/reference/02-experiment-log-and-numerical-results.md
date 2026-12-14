@@ -85,3 +85,7 @@ Execute `bash equal31/$D/scripts/04-width.sh equal31`. The baseline uses both ch
 ## M07. Verify the repaired no-graph control
 
 The [eager check](../scripts/02-graph.sh) spanned 19:16:53–19:18:37 UTC on the Spark, after `6e08dfd`, with `LUNATIC_SLOTS=2` and the same short no-draft harness as M05. It enabled and disabled `Q4_NO_GRAPH` for both greedy and sampled cases. Use `python3 02-graph.py 02-graph.txt >02-check.txt` in this scripts directory. The [raw output](../scripts/02-graph.txt) has SHA-256 `f6a0d999229db360afa6820ed66771137f35354932163e3006e8b3cd044784bd`. All [12 pairs](../scripts/02-check.txt) agree on all 192 tokens, including the comparisons for individual slots. This isolates the execution switch. Agreement across different execution widths remains a separate test.
+
+## M08 · 23:01 UTC · Reuse the stream comparator before opening the width result
+
+The original comparator expects nine sections in one exact order. The [new switch](../scripts/03-reduce.py) checks the six registered sections for the two variants in M06, then uses the original per-row and within-shape calculation. Run `python3 03-reduce.py 01-matrix.txt | cmp - 03-summary.txt` and `python3 03-probe.py | cmp - 03-probe.txt` from the scripts directory. Both comparisons returned zero, with identical bytes. For the new run, use `python3 03-reduce.py 04-width.txt.gz --width >04-summary.txt`. The names `both` and `wide` denote experiments. No production choice follows solely from the matrix.

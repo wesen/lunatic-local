@@ -57,12 +57,14 @@ def compare(rows):
             print("RATE",mode,case,len(tuples),count,round(step,6),round(count/step,4),
                   "same_as_native",hits if ref else "no_ref")
 
-def main(path):
+def main(path, width):
     data=path.read_bytes()
     if path.suffix==".gz":data=gzip.decompress(data)
     runs=sections(data.decode())
     expected={"base":["primary","graph","mixed","sample"],"hc":["ablate"],"f32":["ablate"],
               "both":["primary","mixed","sample","sweep"]}
+    if width:
+        expected={k:["reference","twin","sweep"] for k in ("both","wide")}
     assert list(runs)==[(k,t) for k,v in expected.items() for t in v]
     with tempfile.TemporaryDirectory(dir=here) as tmp:
         paths=[]
@@ -78,4 +80,5 @@ def main(path):
         subprocess.run([sys.executable,here/"01-analyze.py",*paths],check=True)
 
 if __name__=="__main__":
-    main(Path(sys.argv[1]))
+    assert sys.argv[2:] in ([],["--width"])
+    main(Path(sys.argv[1]), len(sys.argv)==3)
