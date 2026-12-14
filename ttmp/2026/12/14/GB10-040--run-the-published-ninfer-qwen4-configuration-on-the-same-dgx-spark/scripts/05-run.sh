@@ -3,16 +3,16 @@
 set -euo pipefail
 test -f slim/.probe-root
 # Independent arithmetic and answer checks run before the local NInfer server.
-for name in gb46-math gb47-direct gb47-draft gb47-ordinary gb47-spec gb36-repeat;do
+for name in gb40-transfer gb46-math gb48-draft gb47-direct gb47-draft gb47-ordinary gb47-spec gb36-repeat;do
     while tmux has-session -t "=$name" 2>/dev/null;do sleep 1;done
 done
 d=$(realpath "$(dirname "$0")")
 client=repo/ttmp/2026/12/13/GB10-022--compare-qwen4-on-a-fixed-public-gb10-workload/scripts/03-run.py
 shared=repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
-bin=$d/.external/ninfer/build/dgx-spark-release/apps/ninfer-serve
+bin=$d/.external/ninfer/build/dgx-spark-134/apps/ninfer-serve
 model=weights/ninfer/qwen4_35b_a3b.ninfer
 lib=$d/.external/deps/usr/lib/aarch64-linux-gnu
-export LD_LIBRARY_PATH="$lib:/usr/local/cuda/lib64"
+export LD_LIBRARY_PATH="$lib:$d/.external/cuda134/usr/local/cuda-13.4/lib64"
 test "$(cat gb40-build.rc)" = 0 && test "$(cat gb40-fetch.rc)" = 0 || exit 1
 test "$(stat -c %s "$model")" = 34205682944
 grep -Eq '^(OK|EXISTS) e9a56be3a40a0976a3cb1a6fe9d9bffcd8da44afcf72d96daeed51f5e1854d85' gb40-fetch.log

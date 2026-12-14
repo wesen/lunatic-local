@@ -1,0 +1,230 @@
+HEADER_OK
+Mon Dec 14 07:43:21 PM UTC 2026
+processors 20 jobs 10
+               total        used        free      shared  buff/cache   available
+Mem:     130660978688 56101363712 27848765440   877973504 48764940288 74559614976
+Swap:    17179865088  6340534272 10839330816
+Preset CMake variables:
+
+  BUILD_TESTING="OFF"
+  CMAKE_BUILD_TYPE="Release"
+  NINFER_BUILD_APPS="ON"
+  NINFER_BUILD_BENCHMARKS="OFF"
+  NINFER_BUILD_ENGINE="ON"
+  NINFER_TARGET="dgx_spark"
+
+-- NInfer target: dgx_spark (aarch64, sm_121a)
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/ninfer/build/dgx-spark-134
+CMAKE_CUDA_COMPILER:UNINITIALIZED=/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/cuda134/usr/local/cuda-13.4/bin/nvcc
+[51/54] Linking CXX static library src/models/libninfer_model_execution.a
+[52/54] Linking CXX static library src/runtime/libninfer_engine.a
+[53/54] Linking CXX static library src/serve/libninfer_serve.a
+[54/54] Linking CXX executable apps/ninfer-serve
+[1/54] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/executor/measurement.cpp.o
+[2/54] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/observability/snapshot.cpp.o
+[3/54] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/contract/sampling.cpp.o
+[4/54] Building CXX object src/runtime/CMakeFiles/ninfer_runtime_support.dir/observability/execution.cpp.o
+[5/54] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/pretty_format.cpp.o
+[6/54] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/logging.cpp.o
+[7/54] Building CXX object src/product/CMakeFiles/ninfer_media_acquire.dir/media_acquire/acquire.cpp.o
+[8/54] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/configuration.cpp.o
+[9/54] Linking CUDA static library src/ops/libninfer_ops_non_rdc.a
+[10/54] Linking CXX static library src/runtime/libninfer_runtime_support.a
+[11/54] Building CXX object src/product/CMakeFiles/ninfer_product_config.dir/config/schema.cpp.o
+[12/54] Building CXX object src/product/CMakeFiles/ninfer_product_config.dir/config/configuration.cpp.o
+[13/54] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/logging/startup_log.cpp.o
+[14/54] Building CXX object src/product/CMakeFiles/ninfer_product_config.dir/config/options.cpp.o
+[15/54] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/statistics.cpp.o
+[16/54] Building CXX object src/product/CMakeFiles/ninfer_product_config.dir/config/file.cpp.o
+[17/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/request_validation.cpp.o
+[18/54] Building CXX object src/product/CMakeFiles/ninfer_product_logging.dir/observations.cpp.o
+[19/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_chat_request.cpp.o
+[20/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_chat_response.cpp.o
+[21/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_common.cpp.o
+[22/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_state.cpp.o
+[23/54] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/startup.cpp.o
+[24/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/http_transport.cpp.o
+[25/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_request.cpp.o
+[26/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_messages_request.cpp.o
+[27/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_store.cpp.o
+[28/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_response.cpp.o
+[29/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/request_events.cpp.o
+[30/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_messages_response.cpp.o
+[31/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/generation_service.cpp.o
+[32/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_chat_http.cpp.o
+[33/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/operational_log.cpp.o
+[34/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/translate.cpp.o
+[35/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/observations.cpp.o
+[36/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/metrics.cpp.o
+[37/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/request_log.cpp.o
+[38/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/anthropic_messages_http.cpp.o
+[39/54] Building CXX object apps/CMakeFiles/ninfer-serve.dir/serve/main.cpp.o
+[40/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/monitor.cpp.o
+[41/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/openai_responses_http.cpp.o
+[42/54] Building CXX object src/serve/CMakeFiles/ninfer_serve.dir/http_server.cpp.o
+[43/54] Building CXX object src/runtime/CMakeFiles/ninfer_engine.dir/engine/engine.cpp.o
+[44/54] Linking CXX shared library CMakeFiles/ninfer_ops.dir/cmake_device_link.o
+[45/54] Linking CXX static library src/product/libninfer_media_acquire.a
+[46/54] Linking CXX shared library lib/libninfer_ops.so
+[47/54] Linking CXX static library src/product/libninfer_product_logging.a
+[48/54] Linking CXX static library src/models/libninfer_model_loading.a
+[49/54] Linking CXX static library src/product/libninfer_product_config.a
+[50/54] Linking CXX static library src/models/libninfer_model_control.a
+[51/54] Linking CXX static library src/models/libninfer_model_execution.a
+[52/54] Linking CXX static library src/runtime/libninfer_engine.a
+[53/54] Linking CXX static library src/serve/libninfer_serve.a
+[54/54] Linking CXX executable apps/ninfer-serve
+
+real	1m23.582s
+user	4m50.532s
+sys	0m21.400s
+Mon Dec 14 07:44:46 PM UTC 2026
+7041f0acaaab5273b7d50ff9f94e95c7e2415fdc07ec7b40a9a0d486fee03598  build/dgx-spark-134/apps/ninfer-serve
+	libavformat.so.60 => /lib/aarch64-linux-gnu/libavformat.so.60 (0x0000e410df650000)
+	libjpeg.so.8 => /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu/libjpeg.so.8 (0x0000e410dd0f0000)
+	libcurl.so.4 => /lib/aarch64-linux-gnu/libcurl.so.4 (0x0000e410dd020000)
+	libcudart.so.13 => /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/cuda134/usr/local/cuda-13.4/lib64/libcudart.so.13 (0x0000e410dcf40000)
+	libcuda.so.1 => /lib/aarch64-linux-gnu/libcuda.so.1 (0x0000e410d6d70000)
+	liburing.so.2 => /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu/liburing.so.2 (0x0000e410d6d40000)
+	libhwloc.so.15 => /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu/libhwloc.so.15 (0x0000e410d6cc0000)
+	libicudata.so.74 => /lib/aarch64-linux-gnu/libicudata.so.74 (0x0000e410ce770000)
+usage: build/dgx-spark-134/apps/ninfer-serve [--config FILE] [model.ninfer] [options]
+
+Command-line values override TOML settings. See ninfer.example.toml.
+Configuration is logged automatically before startup.
+
+model:
+  --chat-template FILE
+      Chat template override; empty uses the artifact.
+  --vision / --no-vision
+      Load Vision resources.
+
+vision:
+  --vision-memory-budget SIZE
+      Per-rank Vision activation and output-window budget (1GiB); excludes weights.
+
+engine:
+  --device N
+      Local CUDA device ordinal.
+  --max-context N
+      Per-request context limit (8192; perplexity defaults to its scoring window).
+  --kv-dtype bf16|int8|fp8|nvfp4|k8v4
+      KV representation.
+  --swa-kv-dtype bf16|fp8
+      Sliding-window attention KV representation (bf16).
+  --linear-state-dtype fp32|bf16
+      Linear attention recurrent state representation (fp32).
+  --ple-placement auto|host|disk
+      Placement for the Qwen4 PLE table (auto).
+  --context-capacity SIZE|auto
+      Per-rank Device capacity shared by KV and State; auto uses the startup budget.
+  --memory-headroom SIZE
+      Per-rank planning headroom (512MiB); startup may consume it. 0B adds no headroom.
+  --prefill-chunk N|default
+      Positive multiple of 128; default is resolved by the model.
+  --cuda-graph / --no-cuda-graph
+      Enable CUDA Graph execution.
+
+observability:
+  --gpu-timing / --no-gpu-timing
+      Collect result/commit CUDA stream intervals at existing completion boundaries.
+
+engine:
+  --max-concurrency N
+      Resident execution lane capacity.
+  --max-pending-requests N
+      Pending request capacity (16).
+  --pending-timeout DURATION
+      Queue timeout before execution (30s).
+
+context_cache:
+  --prefix-reuse / --no-prefix-reuse
+      Cross-request history reuse; also accepts =default.
+  --checkpoint-interval N
+      Target token spacing for intermediate prefill checkpoints (8192).
+  --host-cache-capacity SIZE|default
+      Shared Host State/KV and in-flight capacity; 0B disables backing.
+  --context-cost-presets FILE
+      Context-cost JSON overrides; empty uses built-in defaults.
+
+speculative:
+  --spec none|mtp|dflash|dflash2|dspark
+      Speculative backend; none resets drafts, proposal head, and length policy.
+  --draft-tokens N
+      MTP: 1..5; DFlash/DFlash2: 1..15; DSpark: 1..7 (default 7); none: 0.
+  --proposal-head full|optimized
+      Proposal head representation.
+  --spec-length-policy default|adaptive|fixed
+      Draft verification length policy; CLI fixed, serve adaptive.
+
+media:
+  --media-cache-capacity SIZE
+      Retained media cache (1GiB); 0B disables reuse.
+  --media-live-capacity SIZE
+      All live BF16 patch payloads, including retained cache (2GiB).
+  --media-preprocess-threads N|auto
+      Explicit workers: 1..64; auto: at most 16.
+
+generation:
+  --max-tokens N|default
+      Output budget; CLI 128, serve request default 8192.
+  --thinking / --no-thinking
+      Thinking override; also accepts =model.
+  --preserve-thinking / --no-preserve-thinking
+      Retain closed-turn reasoning; also accepts =model.
+  --thinking-budget N|none
+      Model-origin thinking token budget.
+  --temperature F|model
+      Sampling temperature [0,2]; 0 selects greedy.
+  --top-k N|model
+      Candidate limit [0,20]; 0 uses the current limit of 20.
+  --top-p F|model
+      Cumulative probability cutoff [0,1].
+  --min-p F|model
+      Relative probability cutoff [0,1].
+  --presence-penalty F|model
+      Presence penalty [-2,2].
+  --frequency-penalty F|model
+      Frequency penalty [-2,2].
+  --seed N|default|random
+      uint64 seed; CLI default 0, serve default random per request.
+
+server:
+  --host ADDRESS
+      Listen address (127.0.0.1).
+  --port N
+      Listen port (8080).
+  --api-key KEY
+      Authentication key; empty disables authentication.
+  --model-id ID
+      Public model alias; empty uses the artifact name.
+  --cors / --no-cors
+      Permissive CORS headers.
+  --max-request-size SIZE
+      HTTP body limit before JSON parsing (384MiB).
+  --response-store-max-records N
+      Responses store record limit (1024).
+  --response-store-max-size SIZE
+      Responses store capacity (256MiB).
+
+logging:
+  --log-level LEVEL
+      trace/debug/info/warning/error/critical/off.
+  --stats-interval DURATION
+      Throughput log interval (5s); 0ms disables it.
+  --request-log-jsonl FILE
+      Structured startup/request log; empty disables it.
+
+process:
+  --config FILE
+  --help, -h
+
+Capacities: bytes or B/KiB/MiB/GiB; durations: milliseconds or ms/s.
+Boolean options also accept --flag=true|false.
+Default prefill chunk: Qwen4/GLM5Next/CPU expert offload 4096, otherwise 1024.
+Context capacity defaults to auto; KV and State share each rank's Device budget.
+Host context: CLI 0B; serve RTX 5090 8GiB + 8 StateImages, Spark 0B.
+Environment: NINFER_VRAM_BUDGET_MIB, NINFER_CUDA_SYNC.
+Mon Dec 14 07:44:46 PM UTC 2026

@@ -61,3 +61,24 @@ At 19:11 UTC `05-run.sh` gained a wait on the single tmux session `gb46-math` be
 At 19:17 UTC I appended the four GB10-047 groups to the readiness check in `05-run.sh`. The two native arms may run during the host build. Both vLLM arms wait for the build and download. No timing result in the NInfer experiment includes these checks.
 
 GB10-036’s follow-up repeats use the same serial GPU interval after GB10-047 and before server launch. The readiness list includes `gb36-repeat`.
+
+## N05. Reproduce the compiler errors instead of changing a kernel
+
+The transfer and isolated build began at 19:20:37 UTC. This table uses the Spark's clock and retains the errors from unsuccessful commands. Compressed logs are the original byte streams. The two source integrity checks are `git diff --exit-code --stat` and the equivalent cached check against `c64a4600f9603ab41c2455845907d754b33c495b`.
+
+| Step | Elapsed or time | Observation and next control |
+|---|---|---|
+| [First build](../scripts/04-initial.txt.gz) | 13.198 s | Compilation of system.cpp could not find `hwloc/autogen/config.h`. The development package provides it under `include/aarch64-linux-gnu`. A minimal C++20 syntax check including `hwloc.h` and requiring the v2 API worked after adding the target include directory. |
+| [Installed compiler](../scripts/04-assembler.txt.gz) | 19:22:12, 395.983 s | CUDA 13.0.88 assembled other shapes, then rejected the BF16-pair conversions from E2M1 and E4M3 in `h2048_i512_e256_k8.cu`. The final diagnostic was a PTX assembler abort. |
+| [Isolated probe](../scripts/04-cuda.txt) | 19:30 | With `-arch=sm_121a` the extra target was ordinary `sm_121`. The new assembler recognized both instructions but rejected the non-architecture-specific target. |
+| [Exact code generation](../scripts/04-ccprobe.txt) | 19:32 | Passing the build's exact `--generate-code=arch=compute_121a,code=[compute_121a,sm_121a]` failed for both instructions on 13.0 and passed both on 13.4. |
+| [Fresh 13.4 build](../scripts/04-profiler.txt.gz) | 19:32:34, 590.758 s | Compilation reached `src/runtime/executor/measurement.cpp` and required `cuda_profiler_api.h`. The installed header belongs to `cuda-profiler-api-13-0`. Add the 13.4 counterpart to the scratch toolkit. |
+| [Complete dependency probe](../scripts/04-final-probe.txt) | 19:43:11–19:43:21 | Driver stubs, runtime, compiler, profiler and NVTX headers all present. The 13.4 conversion probe including the profiler header passed. |
+| [Final link](../scripts/04-release.txt) | 19:43:21–19:44:46, 83.582 s build | CMake reused the completed products. All 54 remaining Ninja steps succeeded. The help command executed and the dynamic library inspection found no missing objects. |
+| [Pinned replay](../scripts/04-pinned.txt) | through 19:47:16 | Repeated the conversion probe with the package versions fixed to the successful run. Same outcomes for 13.0 and 13.4. |
+
+The original build remains under `build/dgx-spark-release`. The successful binary is `build/dgx-spark-134/apps/ninfer-serve` with SHA-256 `7041f0acaaab5273b7d50ff9f94e95c7e2415fdc07ec7b40a9a0d486fee03598`. A clean rerun uses `bash "$d/04-cuda.sh"` followed by `bash "$d/04-build.sh"` after N01–N02. The toolkit [extractor](../scripts/04-cuda.sh) verifies every downloaded file against the package index and uses `dpkg-deb -x` under the ticket. Ten packages use 13.4.92-1 and CCCL uses 13.3.4.3.1-1. No package was installed. The [builder](../scripts/04-build.sh) uses the upstream Spark release preset with a new build directory and paths to the temporary toolkit. The system driver stays at 580.178.04. A working help command establishes neither successful GPU execution nor model compatibility.
+
+## N06. Separate the download from GPU measurements
+
+At 19:40 the tmux session for `gb40-fetch` was renamed `gb40-transfer`, retaining `gb40-fetch.log`, `gb40-fetch.rc` and the original resumable part file. At 19:47:44 the part file contained 8,580,403,200 bytes of 34,205,682,944. The rename allowed GB10-047's untimed answer checks to start after GB10-048's corrected replay. The server launcher requires a finished transfer, matching model SHA-256, a successful compiler status and the earlier GPU runs to have exited. The release timings in GB10-036 are serialized with the held-out GB10-049 tests. The synthetic inputs used for quality experiments never count toward NInfer throughput.
