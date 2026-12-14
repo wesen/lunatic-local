@@ -137,3 +137,103 @@ Read sections 1, 5 and 8 for correctness review. Sections 3 and 6 identify the b
 ### Technical details
 
 The local checkout still differs from upstream only in research documents at the starting revision 3674a59. Engine work is isolated in subsequent commits.
+
+## Step 3: Reconcile direct decoding, first-event latency and full requests
+
+Several feature tickets answered the original single-user question from different measurement boundaries. I reconstructed B03–B08 from the committed scientific logs so a reader can see both positive and negative results.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+
+**Assistant interpretation** — Keep cross-model learning explicit and decide when another Inkling attempt is warranted.
+
+**Inferred user intent** — Keep enough context to revisit performance work after other model families reveal new opportunities.
+
+### What I did
+
+I linked the Inco work, the exact controls, forty-question study, graph analysis, projection candidates, long-context checks, independent engine comparison and prefix snapshots. I checked the denominators with `02-check-record.py`.
+
+### Why
+
+Direct decode, first event, pooled decode and category medians have different numerators or denominators. A single cumulative speedup overstates what users see.
+
+### What worked
+
+The 22-link audit and eight ratio reconstructions passed. The original survey’s published vault commit is included in origin/main. Its legacy ticket is now closed in `df1065d`.
+
+### What didn't work
+
+Grouped controller projection reduced the device cost, but replicate throughput differences were larger than the observed change. The static prior and prefix restoration showed substantially clearer effects.
+
+### What I learned
+
+The matched-template test gave the same input IDs in two engines, yet 39 response digests differed. Native generated 24,184 tokens and vLLM 23,684. The measured speed gap includes output-selection effects.
+
+### What was tricky to build
+
+Each short trial uses repeated prompts. More launches on those prompts improve stability estimates without creating new task coverage.
+
+### What warrants a second pair of eyes
+
+Review the original full and compact paired runs before attributing speed to the prior. The old full-head baseline also changes slightly between sessions.
+
+### What should be done in the future
+
+Test the Qwen4 reduction on Inco's noncausal grouped heads in GB10-036. Keep concurrent-service findings separate from the original single-user target.
+
+### Code review instructions
+
+Start with B03–B08. Follow each link to a feature record and reproduce aggregate arithmetic with `python3 scripts/02-check-record.py` from this ticket.
+
+### Technical details
+
+The transfer target has five layers, 32 query heads, 8 KV heads and 128 components per head. The attention window holds 2,048 context positions and the model is noncausal over the proposal positions.
