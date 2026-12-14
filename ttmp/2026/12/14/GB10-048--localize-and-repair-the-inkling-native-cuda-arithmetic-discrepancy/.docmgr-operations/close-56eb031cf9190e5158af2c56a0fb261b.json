@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "c7cec5535642d74bf370e78476ec5b8f00cb34b7434fe57c64c8ad0bc1076364",
+  "request": {
+    "ticket": "GB10-048",
+    "status": "complete",
+    "intent": "",
+    "entry": "The scale-before-clip correction in 6771267 raised default agreement from 752 to 816 of 860 fixed histories. It changed one answer and gave 47.477466 vs 47.480300 steps/s in the matched release control. Vault report 86c7344a4."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-56eb031cf9190e5158af2c56a0fb261b",
+    "state": "committed",
+    "created_at": "2026-12-14T21:50:36.267884808Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "9ae2f2c2ec93f1abf00290588d2242fbb477caec2c4b3a715a6ba3b9f55cd26d",
+      "index.md": "eaa94b3e8e38a6b6972ff71374d513f36a6051db4c76c7fbeb9920d592664cc1"
+    },
+    "after": {
+      "changelog.md": "d7e07dda5fd0efd21ac5bcd5db32499044fef7891dd3685eed7eeb28198d7420",
+      "index.md": "7398d4e40079ae54ecfbcc9191c1117686a58dbfe1fdaf12ab7d72e7ca95bf49"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "9ae2f2c2ec93f1abf00290588d2242fbb477caec2c4b3a715a6ba3b9f55cd26d",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKRml4IHRoZSBsZWFybmVkIHNjYWxlIGFuZCBjbGlwcGluZyBvcmRlciBpbiBjZDgzNzAxLiBQYXNzIDQ1IEdQVSB0ZXN0cyBhbmQgMyBzYW5pdGl6ZXIgY2hlY2tzLiBSZXBsYXkgYm90aCBoaXN0b3JpZXMuCgojIyAyMDI2LTEyLTE0CgpDb25maXJtZWQgdGhlIGNvcnJlY3Rpb24gYWdhaW5zdCA4NjAgZGlzdGluY3QgcHJlZml4ZXMgd2l0aCBsaXZlIGZpbmFsLXJvdyBleHRlcm5hbCBjb250cm9scy4KCiMjIDIwMjYtMTItMTQKClRoZSBzY2FsZS1iZWZvcmUtY2xpcCBjb3JyZWN0aW9uIGluIDY3NzEyNjcgcmFpc2VkIGRlZmF1bHQgYWdyZWVtZW50IGZyb20gNzUyIHRvIDgxNiBvZiA4NjAgZml4ZWQgaGlzdG9yaWVzLiBJdCBjaGFuZ2VkIG9uZSBhbnN3ZXIgYW5kIGdhdmUgNDcuNDc3NDY2IHZzIDQ3LjQ4MDMwMCBzdGVwcy9zIGluIHRoZSBtYXRjaGVkIHJlbGVhc2UgY29udHJvbC4gVmF1bHQgcmVwb3J0IDg2YzczNDRhNC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "eaa94b3e8e38a6b6972ff71374d513f36a6051db4c76c7fbeb9920d592664cc1",
+      "after": "LS0tClRpdGxlOiBMb2NhbGl6ZSBhbmQgcmVwYWlyIHRoZSBJbmtsaW5nIG5hdGl2ZSBDVURBIGFyaXRobWV0aWMgZGlzY3JlcGFuY3kKVGlja2V0OiBHQjEwLTA0OApTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBJbnZlc3RpZ2F0ZSB0aGUgNzUyIG9mIDg2MCBuYXRpdmUgYWdyZWVtZW50IHJlc3VsdCBpbiBHQjEwLTA0NiB1c2luZyBtYXRjaGluZyBvcGVyYXRvciBpbnB1dHMgYW5kIGNvbnRyb2xsZWQgaW50ZXJ2ZW50aW9ucy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTY6NTA6MzYuMjY3ODA2MjM1LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIExvY2FsaXplIGFuZCByZXBhaXIgdGhlIElua2xpbmcgbmF0aXZlIENVREEgYXJpdGhtZXRpYyBkaXNjcmVwYW5jeQoKVGhlIG5hdGl2ZSBmYXN0IGFuZCByZWR1Y2VkLWNvbnZlcnNpb24gY29uZmlndXJhdGlvbnMgZGlzYWdyZWUgd2l0aCBhbiBpbmRlcGVuZGVudCBmdWxsLXByZWNpc2lvbiBleHBhbnNpb24gc3Vic3RhbnRpYWxseSBtb3JlIG9mdGVuIHRoYW4gdGhlIGV4dGVybmFsIHNjb3Jlci4gVHJhY2UgdGhlIGFjdHVhbCBvcGVyYXRpb25zIHVuZGVyIHRoZSBzYW1lIGZpeGVkIHByZWZpeGVzLiBTZXBhcmF0ZSBleHBlY3RlZCBwcmVjaXNpb24gbG9zcyBmcm9tIGFuIGltcGxlbWVudGF0aW9uIGVycm9yIGFuZCBrZWVwIHRoZSBvcmlnaW5hbCBldmlkZW5jZSBhdmFpbGFibGUuCg=="
+    }
+  ]
+}

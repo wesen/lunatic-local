@@ -1,7 +1,7 @@
 ---
 Title: Localize and repair the Inkling native CUDA arithmetic discrepancy
 Ticket: GB10-048
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Investigate the 752 of 860 native agreement result in GB10-046 using matching operator inputs and controlled interventions."
-LastUpdated: 2026-12-14T14:23:30.381615289-05:00
+Summary: Investigate the 752 of 860 native agreement result in GB10-046 using matching operator inputs and controlled interventions.
+LastUpdated: 2026-12-14T16:50:36.267806235-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

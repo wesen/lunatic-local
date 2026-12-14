@@ -147,3 +147,7 @@ Completed GB10-036. Retain paired Inco on GB10. Corrected 8K and 31,744-token fo
 ## 2026-12-14
 
 Completed GB10-049. All 768 histories in both vLLM workers and all native conditions measured. Repaired default 0.015030 KL versus last-row 0.011357, exploratory mask 12 cost 27.75 percent. Vault report 46db06eff.
+
+## 2026-12-14
+
+Completed GB10-048. The scale-before-clip correction in 6771267 raised default agreement from 752 to 816 of 860 fixed histories. It changed one answer and gave 47.477466 vs 47.480300 steps/s in the matched release control. Vault report 86c7344a4.

@@ -130,3 +130,120 @@ Read `crates/model/src/inkling.rs::l2_clip` first. Compare `crates/cuda/tests/ke
 ### Technical details
 
 The input, intervention, SHA-256s, job times and counts are in A01–A05. The scripts include every injector, GPU entry point and analysis program. `05-compare.py` accepts the original experiment log as a zero-change control.
+
+## Step 2: Separate the cost of a corrected norm from the cost of changing precision
+
+I built a pair of isolated binaries on the new base. The only change between the two is the handling of Inkling head scales in the three CUDA files. I measured prompt and forced next-token work on exactly the same histories.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+
+**Assistant interpretation** — Measure the earlier clip repair on the rebased production precision settings.
+
+**Inferred user intent** — Find out whether better agreement came at the expense of the GB10's decode rate.
+
+### What I did
+
+Restored the old calculation in a disposable copy with a reverse patch, computed source hashes and built both release variants. Reused the GB10-049 clock and held histories fixed in eight processes. Added the operator, answer and timing sections to the report.
+
+### Why
+
+Different generated text changes later expert selections. Using the same saved IDs on both arms fixes that part of the work.
+
+### What worked
+
+6,144 of 6,144 top predictions matched the score capture for their own setting. Mean throughput changed by +0.005969% for one-row decode. All four short prefill pairs improved.
+
+### What didn't work
+
+The first load took 21.45 s and overlapped a separate build on this host. The reason for the longer startup cannot be distinguished from cold file access. The measured window started after both build and load. No difference of a few thousandths of a step per second is resolvable here.
+
+### What I learned
+
+Moving the scale inside the norm has a different cost from disabling the precision conversions. GB10-049 measures the latter directly.
+
+### What was tricky to build
+
+Building both source states in sequence can reuse a stale device module. I hashed the files, required successful restoration and compared the two prediction traces to the separately evaluated winners.
+
+### What warrants a second pair of eyes
+
+Verify that the reverse patch corresponds only to `6771267` device changes, and that step positions and the original forced histories match `05-clock.rs`. Check the one answer regression in A07.
+
+### What should be done in the future
+
+Keep both task-level and per-operator checks when evaluating the remaining 44 differing histories.
+
+### Code review instructions
+
+Read A06–A09, then `07-time.sh` and `07-reduce.py`. Use the complete original inputs in GB10-049 when running the reducer.
+
+### Technical details
+
+Mask 15, one GB10, 32,768-token context, no draft or prefix reuse, three histories per process, 255 prefill tokens and 256 steps per history. The computation excludes startup.
+
+## Step 3: Publish the the repaired Inkling calculation study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the the repaired Inkling calculation investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+Published the equation, the intermediate tensor checks, the independent prediction panel, the changed arithmetic answer and the release control in a single chapter.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-048 - Tracing native Inkling activations to the first numerical divergence.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `86c7344a4f6de9117edfd62d4a6d83e4b8b8c01d` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+One saved arithmetic answer changed from correct to incorrect. Verification covered one Spark and the stated short histories.
+
+### What I learned
+
+A correct operator can reduce the score on a small answer panel. Keep the arithmetic and quality tests distinct.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Compare the common device helper against the scalar computation, then read the reductions for history agreement and throughput separately.
+
+### What should be done in the future
+
+Use the held-out evaluation in GB10-049 and the last-row repetitions in GB10-045 to study remaining differences.
+
+### Code review instructions
+
+Start with `analysis/01-tracing-native-inkling-activations-to-the-first-numerical-divergence.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 86c7344a4`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
