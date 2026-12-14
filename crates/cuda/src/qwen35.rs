@@ -1091,6 +1091,15 @@ impl Qwen35Cuda {
         }
     }
 
+    pub(crate) fn save_generation_prefix(&mut self) -> Result<()> {
+        // For a routed multi-chunk history, use the checkpoint saved by prefill.
+        // Reusing a partial tail changes the row grouping of the next turn.
+        if self.full_cfg.routed.is_some() && self.tok_hist.len() > self.chunk {
+            return Ok(());
+        }
+        self.save_prefix_ckpt()
+    }
+
     pub fn save_prefix_ckpt(&mut self) -> Result<()> {
         let len = self.tok_hist.len();
         if len < 16 || self.prefix_slots.is_empty() {
@@ -1962,6 +1971,15 @@ impl Qwen35Cuda {
             self.record_kv_written(pos0, slice);
             self.tok_hist.extend_from_slice(slice);
 
+            // The assistant's generation markers can disappear on the next turn.
+            // Retain the last complete chunk before the tail without repartitioning
+            // prefill. Dense generation also saves the prompt and response ends.
+            if !use_mtp && !is_last && ids.len() - (off + m) <= self.chunk
+                && (self.full_cfg.routed.is_some() || self.prefix_slots.len() >= 3)
+            {
+                self.save_prefix_ckpt()?;
+            }
+
             if use_mtp {
                 // Prime MTP KV for every prompt token (note: MTP pos i takes `(tok[i+1], h[i])`; for prompt priming
                 // we process pairs `(tok[pos+1], h[pos])` inside this chunk; the last token waits for next_tok!).
@@ -2102,7 +2120,7 @@ impl Qwen35Cuda {
                 next_tok = sample_host_logits(&logits, cfg, &mut rng);
             }
         }
-        let _ = self.save_prefix_ckpt();
+        let _ = self.save_generation_prefix();
         stats.prefill_secs = t0.elapsed().as_secs_f64();
 
         let mut pos = self.tok_hist.len();
@@ -2125,7 +2143,7 @@ impl Qwen35Cuda {
             stats.rounds += 1;
             pos += 1;
         }
-        let _ = self.save_prefix_ckpt();
+        let _ = self.save_generation_prefix();
         Ok(stats)
     }
 
@@ -2143,7 +2161,7 @@ impl Qwen35Cuda {
         let mut stats = CudaSpecStats::default();
         let t0 = std::time::Instant::now();
         let mut cur_tok = self.prefill(prompt, true)?;
-        let _ = self.save_prefix_ckpt();
+        let _ = self.save_generation_prefix();
         stats.prefill_secs = t0.elapsed().as_secs_f64();
 
         let e = self.full_cfg.n_embd as usize;
@@ -2214,7 +2232,7 @@ impl Qwen35Cuda {
                 stats.draft_secs += td.elapsed().as_secs_f64();
             }
         }
-        let _ = self.save_prefix_ckpt();
+        let _ = self.save_generation_prefix();
         Ok(stats)
     }
 }
