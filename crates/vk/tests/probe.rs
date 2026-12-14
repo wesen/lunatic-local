@@ -25,6 +25,7 @@ fn info_uses_only_reported_memory_entries() {
         ty.heap_index = 0;
     }
     let info = gpu.info();
+    assert!(info.contains(&format!("max workgroup count: {:?}", gpu.props.limits.max_compute_work_group_count)));
     assert_eq!(info.lines().filter(|line| line.starts_with("heap[")).count(), heaps);
     assert_eq!(info.lines().filter(|line| line.starts_with("  type[")).count(), types);
 }
