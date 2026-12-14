@@ -1,0 +1,30 @@
+e5389accd3765bd534f78329414361eaaee2285dc5b28f10694e8c9fc9a765b5  ctrl/target/debug/lunatic-local
+81505db7dbf01cbdc4ffc43b4b6367b6ac7e9b6ad4a77aafb8efa77dc4e562ef  ctrl/target/debug/perf_inkling
+Mon Dec 14 03:05:53 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.90s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=100.79 GiB
+[spec] out=34 rounds=8 drafted=40 accepted=27 (4.12 tok/rnd) v_ms=340.6 w_hist=[0, 0, 1, 0, 3, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.036915, 29.00251, 33.214607, 36.02557, 38.26697, 42.5743, 45.951385, 49.683914, 51.93877, 54.193626, 55.71476, 57.235893, 58.350895, 59.465897, 60.5809, 61.6959]
+[spec] out=96 rounds=13 drafted=102 accepted=82 (7.31 tok/rnd) v_ms=684.2 w_hist=[0, 0, 0, 0, 0, 2, 0, 9, 0, 0, 0, 0, 0, 0, 1, 1] costs=[24.036915, 29.00251, 33.214607, 36.02557, 38.26697, 42.5743, 45.951385, 49.683914, 51.93877, 54.193626, 55.71476, 57.235893, 58.350895, 59.465897, 60.5809, 61.6959]
+[spec] out=77 rounds=35 drafted=108 accepted=41 (2.17 tok/rnd) v_ms=1339.3 w_hist=[1, 6, 3, 7, 16, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.036915, 29.00251, 33.214607, 36.02557, 38.26697, 42.5743, 45.951385, 49.683914, 51.93877, 54.193626, 55.71476, 57.235893, 58.350895, 59.465897, 60.5809, 61.6959]
+[spec] out=96 rounds=15 drafted=93 accepted=80 (6.33 tok/rnd) v_ms=708.8 w_hist=[0, 0, 1, 0, 2, 0, 1, 11, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.036915, 29.00251, 33.214607, 36.02557, 38.26697, 42.5743, 45.951385, 49.683914, 51.93877, 54.193626, 55.71476, 57.235893, 58.350895, 59.465897, 60.5809, 61.6959]
+[spec] out=96 rounds=42 drafted=110 accepted=52 (2.26 tok/rnd) v_ms=1521.2 w_hist=[1, 11, 8, 7, 14, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.036915, 29.00251, 33.214607, 36.02557, 38.26697, 42.5743, 45.951385, 49.683914, 51.93877, 54.193626, 55.71476, 57.235893, 58.350895, 59.465897, 60.5809, 61.6959]
+prompt #0: exact=true common=34/34 accept=27/40 (67.5%)
+prompt #1: exact=true common=96/96 accept=82/102 (80.4%)
+prompt #2: exact=true common=77/77 accept=41/108 (38.0%)
+prompt #3: exact=true common=96/96 accept=80/93 (86.0%)
+prompt #4: exact=true common=96/96 accept=52/110 (47.3%)
+5-prompt plain vs DFlash2 greedy summary: 5/5 exact
+START 1 old
+ffdb017df7e890c29b66acf4973a43f054d1eacdc086607ec49ced88111c11ef  ctrl10-1-old.txt
+MEDIANS {"pooled": 73.83153382226813, "code": 73.83153382226813, "prose": 72.58318319817633, "math": 105.11319174542773}
+START 2 four
+286fd6b86e6be8aa9ef331a8f46e68f029808f3be4ea23e91571757ac7e50661  ctrl10-2-four.txt
+MEDIANS {"pooled": 74.72258408839737, "code": 74.72258408839737, "prose": 72.58938155623756, "math": 105.85336147948028}
+START 3 four
+b0ecc1a3eff7ae8a6427e73a9d0fadad83315f74b40818a70014fddf62bc9601  ctrl10-3-four.txt
+MEDIANS {"pooled": 74.43005919450694, "code": 74.43005919450694, "prose": 73.05461061369445, "math": 105.56059971090563}
+START 4 old
+6a8f8347cdcc5389b5509ccb2516478a4792f45323c59fa75c1d47295839e5de  ctrl10-4-old.txt
+MEDIANS {"pooled": 74.85481019778547, "code": 74.85481019778547, "prose": 70.88844336715906, "math": 106.76473228914605}
+Mon Dec 14 03:08:51 AM UTC 2026

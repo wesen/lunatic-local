@@ -1,0 +1,7 @@
+Mon Dec 14 02:52:30 AM UTC 2026
+7ab13c71ba6c0bb2dd50f709a05d6ff7cdc3fd004a1caf254adffa5e9bc4635e  crates/cuda/cu/inkling2_norm_res.cu
+b2a06f2acd0d6c636733ab23cc1213aa1108b91869e41bfec3dd181633795a51  crates/cuda/cu/inkling2_common.cuh
+38895ffad9f14e8f442a0932b0518d3768b3487fbce2d0f0ff5112efd9b12f7a  crates/cuda/cu/common.cuh
+6c1f6beb747ba3d64cadfb4899a1d16bc7907e5b7c357b02c9293d5541204bd6  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-010--target-projection-costs-and-fused-gpu-work-for-inkling-on-gb10/scripts/group.cuh
+1f71fb3325aa3cf21a6ab37ac91de3db2c7db83ed0b6ff1637901af236b1ab3c  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-010--target-projection-costs-and-fused-gpu-work-for-inkling-on-gb10/scripts/ctrl
+Mon Dec 14 02:52:42 AM UTC 2026
