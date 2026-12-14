@@ -23,6 +23,10 @@ const SAMPLE_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 const BATCH_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
 const MAX_BATCH_SLOTS: usize = 64;
 
+fn sample_seed(seed: u64, position: usize) -> u64 {
+    seed.wrapping_add(SAMPLE_STEP.wrapping_mul(position as u64))
+}
+
 fn sampling_row(cfg: &CudaSampleCfg) -> [f32; 4] {
     [cfg.temp, cfg.top_p, cfg.min_p, cfg.top_k as f32]
 }
@@ -2035,6 +2039,8 @@ impl Qwen4Cuda {
     }
 
     fn sample_logits_gpu(&self, x_ptr: u64, m: usize, cfgs: &[Option<(CudaSampleCfg, u64)>]) -> Result<Vec<u32>> {
+        let mut params = [[0.0f32; 4]; MAX_BATCH_SLOTS];
+        let mut seeds = [0u64; MAX_BATCH_SLOTS];
         if cfgs.iter().any(|c| c.is_some_and(|(s, _)| s.temp > 0.0)) {
             if let Some(ep) = &self.tp_ep {
                 ensure!(m == 1, "TP=2 HF Qwen4 stochastic sampling currently supports m=1, got {m}");
@@ -2075,8 +2081,6 @@ impl Qwen4Cuda {
                 self.scratch.out_toks.read(0, bytemuck::cast_slice_mut(&mut raw))?;
                 return Ok(vec![raw[0] as u32]);
             }
-            let mut params = [[0.0f32; 4]; MAX_BATCH_SLOTS];
-            let mut seeds = [0u64; MAX_BATCH_SLOTS];
             for (i, c) in cfgs.iter().enumerate() {
                 if let Some((sc, sd)) = c {
                     params[i] = sampling_row(sc);
@@ -2328,8 +2332,10 @@ impl Qwen4Cuda {
             return Ok(stats);
         }
         let mut emitted = 1usize;
+        let mut cur_tok = tok0;
+        let room_for_round = |pos: usize, cap: usize| pos + MAX_VERIFY_W + 2 < cap;
 
-        if use_df2 {
+        if use_df2 && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
             self.suffix.push_tokens(prompt);
             self.suffix.push_tokens(&[tok0]);
             let allow_w16 = !env_flag("Q4_NO_W16");
@@ -2360,7 +2366,7 @@ impl Qwen4Cuda {
             }
             let mut ema_acc = 3.5f32;
             let t_dec = std::time::Instant::now();
-            while emitted < max_new && self.slots[0].pos + MAX_VERIFY_W + 2 < self.slot_ctx_cap {
+            while emitted < max_new && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
                 // Read `[anchor, d1..d7]` from pinned `verify_toks_host`
                 let mut block = [0u32; MAX_VERIFY_W];
                 {
@@ -2398,7 +2404,7 @@ impl Qwen4Cuda {
                 let mut seeds = [0u64; MAX_VERIFY_W];
                 if let Some((_, seed)) = sampling {
                     for (i, s) in seeds[..w].iter_mut().enumerate() {
-                        *s = seed.wrapping_add(SAMPLE_STEP.wrapping_mul((emitted + i) as u64));
+                        *s = sample_seed(seed, emitted + i);
                     }
                     self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..w]), &self.stream)?;
                 }
@@ -2428,25 +2434,20 @@ impl Qwen4Cuda {
                 stats.drafted += w - 1;
                 stats.accepted += n_acc;
 
-                let mut stopped = false;
                 for &t in &out_toks[..produced] {
-                    if emitted >= max_new || !sink(t) {
-                        stopped = true;
-                        break;
-                    }
                     emitted += 1;
-                }
-                if stopped {
-                    break;
+                    if !sink(t) || emitted == max_new {
+                        stats.verify_secs = t_dec.elapsed().as_secs_f64();
+                        return Ok(stats);
+                    }
+                    cur_tok = t;
                 }
             }
             stats.verify_secs = t_dec.elapsed().as_secs_f64();
-            return Ok(stats);
         }
 
-        // Plain `m = 1` decode (CUDA-Graphed for greedy, direct for stochastic sampling)
-        let mut cur_tok = tok0;
-        let mut seed = sample.map_or(1u64, |(_, s)| s);
+        // Plain decode also completes the tail when a full round no longer fits.
+        // The last output is the next input. Its KV state has not been committed yet.
         let t_dec = std::time::Instant::now();
         while emitted < max_new && self.slots[0].pos + 2 < self.slot_ctx_cap {
             let short_ctx = self.slots[0].pos + 1 <= self.cfg.indexer_budget;
@@ -2475,8 +2476,7 @@ impl Qwen4Cuda {
                 raw[0] as u32
             } else {
                 self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
-                seed = seed.wrapping_add(SAMPLE_STEP);
-                let sc = sample.map(|(c, _)| (*c, seed));
+                let sc = sample.map(|(c, seed)| (*c, sample_seed(seed, emitted)));
                 self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), 1, &[sc])?[0]
             };
 
@@ -2487,7 +2487,7 @@ impl Qwen4Cuda {
             cur_tok = next_tok;
             emitted += 1;
         }
-        stats.verify_secs = t_dec.elapsed().as_secs_f64();
+        stats.verify_secs += t_dec.elapsed().as_secs_f64();
         Ok(stats)
     }
 
