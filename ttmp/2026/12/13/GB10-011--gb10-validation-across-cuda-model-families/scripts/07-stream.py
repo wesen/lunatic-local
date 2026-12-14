@@ -25,14 +25,14 @@ def msg(text):
     return {"role":"user","content":text}
 
 
-def send(port,model,name,turns,limit,rep=0,stream=True,gate=None,**extra):
+def send(port,model,name,turns,limit,rep=0,stream=True,gate=None,timeout=1800,**extra):
     body=dict(model=model,messages=turns,max_tokens=limit,temperature=0,top_p=1,stream=stream,
               reasoning_effort="none",chat_template_kwargs={"enable_thinking":False})
     body.update(extra)
     if stream:
         body["stream_options"]={"include_usage":True}
     wire=json.dumps(body,separators=(",",":"))
-    c=http.client.HTTPConnection("127.0.0.1",port,timeout=1800)
+    c=http.client.HTTPConnection("127.0.0.1",port,timeout=timeout)
     times=[]; reason=[]; answer=[]; usage=None; finish=None; done=False; timings=None
     if gate is not None:
         gate.wait()
@@ -110,10 +110,10 @@ def main():
     if suite=="long":
         prompt=background()
         ans=ask("long",prompt,32)
-        print("RETRIEVAL","485217" in ans["text"],flush=True)
+        print("RETRIEVAL",ans["finish"]=="stop" and ans["text"].strip()=="485217",flush=True)
         turns=[msg(prompt),dict(role="assistant",content=ans["text"]),msg("Repeat that code in reverse order. Give only the digits.")]
         turn=send(port,model,"follow",turns,32)
-        print("REVERSE","712584" in turn["text"],flush=True)
+        print("REVERSE",turn["finish"]=="stop" and turn["text"].strip()=="712584",flush=True)
         return
     if suite=="features":
         answer=ask("json",SCHEMA,64)

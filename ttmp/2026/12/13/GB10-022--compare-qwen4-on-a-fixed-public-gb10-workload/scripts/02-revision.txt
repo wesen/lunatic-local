@@ -1,0 +1,8 @@
+Mon Dec 14 04:25:50 UTC 2026
+dc60e8e94c3562386389b3ded024223e7000ffd1
+true
+c64a4600f9603ab41c2455845907d754b33c495b
+c64a4600f9603ab41c2455845907d754b33c495b 2026-12-07 00:51:37 +0800 docs(qwen4): document single-Spark support and align example config
+b2514a7ae2e1ccf8755fcdf9f6353ee4b2cba918 2026-11-27 14:44:25 +0800 chore(bench): support dspark7, swa-kv-dtype, and synthetic jsonl fixture
+2cf0c34853c8fe66851c2aabf57e8e3fa8e8c197b0c6c8305dac589e09900d2b  -
+Mon Dec 14 04:25:56 UTC 2026

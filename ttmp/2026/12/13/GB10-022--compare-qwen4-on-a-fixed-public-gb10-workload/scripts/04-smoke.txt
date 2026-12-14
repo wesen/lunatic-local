@@ -1,0 +1,38 @@
+Mon Dec 14 04:46:59 AM UTC 2026
+RUN q4 df2 16384 1 --client repo/ttmp/2026/12/13/GB10-022--compare-qwen4-on-a-fixed-public-gb10-workload/scripts/03-run.py smoke greedy
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.70 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  weights/q4/config.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  weights/draft/config.json
+BOUND 2873093298551336
+COMMAND routed/target/release/lunatic-local serve weights/q4 --tp 1 --slots 1 --ctx 16384 --reasoning-effort none --draft weights/draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 16384, cuda qwen4-hf dflash2, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797223628,"id":"q4","max_model_len":16384,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2873103370116450
+7cbae434567df068f604d416f5c24838f0717e8456707f33bcd52767f6db68be  repo/ttmp/2026/12/13/GB10-022--compare-qwen4-on-a-fixed-public-gb10-workload/scripts/03-run.py
+PROFILE c64a4600f9603ab41c2455845907d754b33c495b smoke greedy 7632647173703958409
+SERVICE q4 16384
+SUITE q4 smoke
+SEND -1 -1 text_smoke_zh 7632647173703958409 8 warmup {"reasoning_effort":"none","chat_template_kwargs":{"enable_thinking":false},"seed":7632647173703958409}
+REPLY {"name":"text_smoke_zh","rep":-1,"model":"q4","stream":false,"limit":8,"request_sha256":"b307d6162c4b73e9a273954ac5a1440af5309cda971397f91c318a0dd80b1948","history_sha256":"cd1e6eba24e54a00d908054202e5e04b592273d2b4553a88a4d0338e617db66f","usage":{"completion_tokens":2,"prompt_tokens":41,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":43},"finish":"stop","digest":"12c76361ff32013c4b04017c1de5990bfc257018e3e048f1ac9df4d39da89f65","text":"42","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":224.58502099999998,"tps":null,"wall_tps":8.905313413578014,"timings":null}
+SEND 0 0 scenario_structured_jsonl 7632647173703958409 128 structured {"reasoning_effort":"none","chat_template_kwargs":{"enable_thinking":false},"seed":7632647173703958409}
+REPLY {"name":"scenario_structured_jsonl","rep":0,"model":"q4","stream":false,"limit":128,"request_sha256":"b853173562c50d8826b75592e0d43939da1f7751cc535e513ec66eeb42564f45","history_sha256":"b93514be5df13181beff8dfb5452b4b7451d0f28aa920a3fd14898fe60f884ef","usage":{"completion_tokens":128,"prompt_tokens":150,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":278},"finish":"length","digest":"9e948168bb60b7464ee74d802ce38cd1f42d1e627cd271b9700a0603b81e645e","text":"{\"id\":\"RUN-0001\",\"model\":\"synthetic-model-a\",\"prompt_tokens\":100,\"completion_tokens\":50,\"decode_tok_s\":10.0,\"mtp_acceptance\":0.90,\"status\":\"ok\",\"tags\":[\"synthetic\",\"fixture\"]}\n{\"id\":\"RUN-0002\",\"model\":\"synthetic-model-b\",\"prompt_tokens\":110,\"completion_tokens\":55,\"decode_tok_s\":11.0,\"mtp_acceptance\":0.89,\"status\":\"ok\",\"tags\":[\"synthetic\",\"fixture\"]}\n{\"id\":\"RUN-0","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":882.501778,"tps":null,"wall_tps":145.04220069684663,"timings":null}
+DONE 0 scenario_structured_jsonl prompt 150 output 128 reason_chars 0 finish length wall_tps 145.0422 elapsed_s 0.882709618
+SEND 1 1 long_decode_aime26_01 7632647173703958409 128 aime {"reasoning_effort":"high","chat_template_kwargs":{"enable_thinking":true},"seed":7632647173703958409}
+REPLY {"name":"long_decode_aime26_01","rep":1,"model":"q4","stream":false,"limit":128,"request_sha256":"c5262683812fe2c61576a6ee9eff9de6c8990cfa1c6597cc0338bead96d19ea9","history_sha256":"e6396a56ec7c221b0c4920bb6cac060cb2d355425ce081d282043f97ec8b7050","usage":{"completion_tokens":128,"prompt_tokens":198,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":326},"finish":"length","digest":"c8f3cbd4aa5411a1b7e9958f604f9da3a7a9a744de7cc3d7656e3753a97f441c","text":"","reasoning_chars":337,"event_ns":[],"first_ms":null,"wall_ms":2665.00166,"tps":null,"wall_tps":48.02998884435967,"timings":null}
+DONE 1 long_decode_aime26_01 prompt 198 output 128 reason_chars 337 finish length wall_tps 48.03 elapsed_s 3.547910558
+SUMMARY requests 2 totals [348, 256, 254] elapsed 3.547927262 throughput 71.59109565758622
+Mon Dec 14 04:47:13 AM UTC 2026
+Mon Dec 14 04:47:13 AM UTC 2026
