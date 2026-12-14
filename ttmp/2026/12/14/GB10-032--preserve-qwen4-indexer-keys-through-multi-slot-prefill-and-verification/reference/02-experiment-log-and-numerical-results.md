@@ -67,3 +67,15 @@ Every recovered ID agreed even with the old implementation. The original one-slo
 ## I06 · 17:59:36 UTC · Establish a separate original serial reference
 
 Keep the original arithmetic and model path intact. The additional `serial` mode in [02-run.sh](../scripts/02-run.sh) on `qsa32` calls `generate_stream` with an always-true sink and 17 requested tokens, one slot, BF16 state, ordinary greedy selection and no drafter. It never switches the indexer to pointer-table mode. Its 16 forward steps should agree with both patched layouts. For the copy prior to adding this option, the original probe hash starts `7c1aaf13`. The comparison [04-verify.py](../scripts/04-verify.py) checks exact inputs, sizes, digests, IDs and all bytes for each of the three prompt lengths. Run it from this ticket's scripts directory after retrieving `02-serial.txt` and `observed/serial-1-*-post.bin.gz`.
+
+## I07 · 22:05:51–22:06:04 UTC · Compare the original serial API directly
+
+Run `bash qsa32/$D/scripts/02-run.sh qsa32 serial` in the parent of the Spark checkouts. The [serial capture](../scripts/02-serial.txt) includes all input IDs, 17 generated IDs per prompt, and SHA-256 for all three uncompressed dumps. Preserve the outputs as [46](../scripts/observed/serial-1-46-post.bin.gz), [2,051](../scripts/observed/serial-1-2051-post.bin.gz) and [4,099](../scripts/observed/serial-1-4099-post.bin.gz) in the same `observed` directory as the prior captures. Locally in the ticket scripts directory run `python3 04-verify.py >04-serial-check.txt`. The [result](../scripts/04-serial-check.txt) checks the exact source hashes, sizes and previous inputs before comparing the bytes. At this point we have 27 stored snapshots.
+
+| Prompt IDs | Committed groups per layer | Serial bytes | Original one-slot batch differences | Original two-slot differences | Repaired one / two |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 46 | 15 | 19,500 | 1,250 | 13,766 | 0 / 0 |
+| 2,051 | 516 | 670,800 | 1,270 | 637,807 | 0 / 0 |
+| 4,099 | 1,028 | 1,336,400 | 1,273 | 1,272,502 | 0 / 0 |
+
+Each size is `floor((prompt + 16)/4) × (128 + 2) × 10`. The 17th generated token is the prediction from the last step. It has not itself been consumed. Both repaired paths reproduced all 2,026,700 bytes and 51 output IDs for this panel. Prior to repair the original single-slot path that switched to a batched step was also a bad reference. Its token IDs agreed in spite of the corrupted bytes. This check concerns the pooled keys in ten layers. It does not establish identical arithmetic in other batched computations. See [the slot isolation experiment](../../GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/reference/02-experiment-log-and-numerical-results.md).

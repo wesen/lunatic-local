@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "2883353cd692f76bef91ff52219807028526a7390daa1e0d8c68c50aa3038833",
+  "request": {
+    "ticket": "GB10-032",
+    "status": "complete",
+    "intent": "",
+    "entry": "The original single- and two-slot transitions mismatched 1,273 and 1,272,502 bytes at 4,099 tokens. Both corrected layouts matched all 2,026,700 reference bytes across the three inputs. Vault report 71d767b9b."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-33964c8ac67e8d309dc1d21b7e858f67",
+    "state": "committed",
+    "created_at": "2026-12-14T22:11:18.758093121Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "3df584379770252b2f83168bc8dbe03e633cd39334696db02ec5afe7cae2367e",
+      "index.md": "208f857145fe1cbaa985d9f2f597799b6bbeaecf302dabc9d2a2f2c1fae57f8e"
+    },
+    "after": {
+      "changelog.md": "f8a131d26eda15581a0e0b384752ef16350adbfa5ce031c338738449517d0a2b",
+      "index.md": "cd23b39d45a80dc7feff1b9f923af3b1bd33c6f25ac45d4483d55245087a6454"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "3df584379770252b2f83168bc8dbe03e633cd39334696db02ec5afe7cae2367e",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUmVwcm9kdWNlZCBtdWx0aS1yb3cgaW5kZXggb3ZlcmxhcCwgYWRkZWQgYThmMmU3MyBhbmQgY2hhbmdlZCB0aGUgYWxsb2NhdGlvbiBhbmQgcG9vbCBhZGRyZXNzaW5nIGluIDRjNzFmMmYuIERldmljZSBjb250cm9scyBxdWV1ZWQuCgojIyAyMDI2LTEyLTE0CgpJc29sYXRlZCB0ZXN0IGZhaWxlZCBhdCBieXRlIDY0IG9uIHRoZSBwcmV2aW91cyBjb2RlLCB0aGVuIHBhc3NlZCB3aXRoIGV2ZXJ5IFF3ZW40IHRlc3QgYW5kIHNhbml0aXplci4gUmVjb3JkIHRoZSB1bmV4cGVjdGVkIHNwbGl0IGJldHdlZW4gb3JkaW5hcnkgYW5kIHBvaW50ZXItdGFibGUgYWNjZXNzLgoKIyMgMjAyNi0xMi0xNAoKVGhlIG9yaWdpbmFsIHNpbmdsZS0gYW5kIHR3by1zbG90IHRyYW5zaXRpb25zIG1pc21hdGNoZWQgMSwyNzMgYW5kIDEsMjcyLDUwMiBieXRlcyBhdCA0LDA5OSB0b2tlbnMuIEJvdGggY29ycmVjdGVkIGxheW91dHMgbWF0Y2hlZCBhbGwgMiwwMjYsNzAwIHJlZmVyZW5jZSBieXRlcyBhY3Jvc3MgdGhlIHRocmVlIGlucHV0cy4gVmF1bHQgcmVwb3J0IDcxZDc2N2I5Yi4K"
+    },
+    {
+      "path": "index.md",
+      "before": "208f857145fe1cbaa985d9f2f597799b6bbeaecf302dabc9d2a2f2c1fae57f8e",
+      "after": "LS0tClRpdGxlOiBQcmVzZXJ2ZSBRd2VuNCBpbmRleGVyIGtleXMgdGhyb3VnaCBtdWx0aS1zbG90IHByZWZpbGwgYW5kIHZlcmlmaWNhdGlvbgpUaWNrZXQ6IEdCMTAtMDMyClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IEtlZXAgcmF3IGluZGV4ZXIga2V5cyBkaXN0aW5jdCB1bnRpbCB0aGUgY29tcGxldGVkIHBvb2xzIGNvbnN1bWUgdGhlbSwgaW5jbHVkaW5nIHNwZWN1bGF0aXZlIHJvd3MgaW4gYSBwaHlzaWNhbCBzbG90LgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxNzoxMToxOC43NTgwMzcwNzItMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgUHJlc2VydmUgUXdlbjQgaW5kZXhlciBrZXlzIHRocm91Z2ggbXVsdGktc2xvdCBwcmVmaWxsIGFuZCB2ZXJpZmljYXRpb24KCk5hdGl2ZSBDVURBIFF3ZW40IHN0b3JlcyByYXcgaW5kZXhlciBrZXlzIGluIGEgcGVyLWxheWVyLCBwZXItc2xvdCByaW5nIGJlZm9yZSBwb29saW5nIHRoZW0uIEFkZHJlc3MgY29uY3VycmVuY3kgZHVyaW5nIHByZWZpbGwgYW5kIHNwZWN1bGF0aXZlIGxhdW5jaGVzIGluZGVwZW5kZW50bHkgb2YgdGFyZ2V0IHJvdW5kaW5nIGFuZCBIVFRQIHNjaGVkdWxpbmcgaW4gR0IxMC0wMzEuIFVzZSBleGlzdGluZyBsYXlvdXRzIGFuZCB0aGUgb3JkaW5hcnkgc2luZ2xlLXJvdyByZXN1bHQgYXMgYSBjb250cm9sLgo="
+    }
+  ]
+}

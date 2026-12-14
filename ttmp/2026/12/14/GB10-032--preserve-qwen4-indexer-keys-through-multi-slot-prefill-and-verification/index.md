@@ -1,7 +1,7 @@
 ---
 Title: Preserve Qwen4 indexer keys through multi-slot prefill and verification
 Ticket: GB10-032
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Keep raw indexer keys distinct until the completed pools consume them, including speculative rows in a physical slot."
-LastUpdated: 2026-12-14T10:59:28.492400969-05:00
+Summary: Keep raw indexer keys distinct until the completed pools consume them, including speculative rows in a physical slot.
+LastUpdated: 2026-12-14T17:11:18.758037072-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

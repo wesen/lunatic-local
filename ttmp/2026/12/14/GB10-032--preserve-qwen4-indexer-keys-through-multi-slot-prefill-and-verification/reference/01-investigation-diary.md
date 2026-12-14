@@ -217,3 +217,122 @@ Follow I04 through I06 and inspect the original 02-compare.py condition and 03-l
 ### Technical details
 
 Each layer stores 128 code bytes and two scale bytes per group. The first differing original one-slot groups were 11, 512 and 1024. The remaining groups agreed.
+
+## Step 3: Establish an independent reference without a pointer-table transition
+
+I replayed the old one-slot engine using its original serial API for the entire generation. This avoids the incorrect assumption that a single active slot always means the scalar layout.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Close a state-correctness question before relying on batched timing or a new sparse selector.
+
+**Inferred user intent** — Keep the evidence for the state and the visible output separately.
+
+### What I did
+
+Collected three independent serial snapshots using the earlier binary tree. I verified all source hashes and inputs, compared each copy with the four histories in the previous trial, and added I07.
+
+### Why
+
+The previous post-step comparison had discrepancies on the very path it used as the reference. We needed an execution which never changed its raw-address formula.
+
+### What worked
+
+Both repaired layouts matched a total of 2,026,700 reference bytes each. All 17 generated IDs matched at all three lengths.
+
+### What didn't work
+
+The original one-slot batch call still differed by 1,250 to 1,273 bytes. Comparing token choices alone would have missed both problems.
+
+### What I learned
+
+Every initial prediction follows prefill and every subsequent prediction consumes a previous token. With 17 predictions, exactly 16 newly appended rows enter the pool calculation.
+
+### What was tricky to build
+
+Changing only the caller was necessary. Switching back to the same API would use the addressing behavior under investigation.
+
+### What warrants a second pair of eyes
+
+Confirm that the old serial runner never invokes `step_batched_slots`. Review the equality of FP8 code and FP16 scale bytes separately from numerical quality of the full model.
+
+### What should be done in the future
+
+Retain the serial snapshot reference while examining residual multi-slot differences in GB10-031. Test any smaller storage design at both prompt boundaries.
+
+### Code review instructions
+
+Start with `00-probe.rs` and `02-read.rs`. Compare the three `SERIAL` records to `04-serial-check.txt`. Confirm the body of `q4_qsa_pool_update` in `4c71f2f`.
+
+### Technical details
+
+One CPU client, GB10, 8,192-token configured context, 4,096-token chunk, BF16 state, greedy, no drafter. Tested the short input and the two partial-pool boundaries.
+
+## Step 4: Publish the Qwen4 raw key lifetime study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 raw key lifetime investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+Published the capacity derivation, the pointer transition defect, the isolated synthetic case and the complete serial checkpoint comparison.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-032 - Why Qwen4 must retain unpooled keys across an entire CUDA append.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `71d767b9b161ac04e6ee43b62aa28ea7ecb025ae` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+Token identity on this short continuation did not establish state correctness. Full model snapshots covered one and two slots.
+
+### What I learned
+
+Compare the true serial API to a one-slot batch call before treating the latter as a reference.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the pool and scale addresses after a pointer-table transition and distinguish a 17-token response from 16 additional cache writes.
+
+### What should be done in the future
+
+Keep the pooled-state test with later batch and selection experiments. Investigate other numerical batch differences in GB10-031.
+
+### Code review instructions
+
+Start with `analysis/01-correct-per-slot-key-pooling-for-qwen4-sparse-attention-on-gb10.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 71d767b9b`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

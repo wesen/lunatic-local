@@ -159,3 +159,7 @@ Completed GB10-051. At 82f1cf0 the duplicated arithmetic response fell from nine
 ## 2026-12-14
 
 Completed GB10-050. Replayed 148 commits onto 2f366c8, verified the fork archives and published the review and complete histories. Measured 154.49 vs 152.90 tok/s after controlled Qwen4 read-ahead. The CUDA waits restored all 88 comparisons with serialized inference. Vault report 8f5334fdd.
+
+## 2026-12-14
+
+Completed GB10-032. The original single- and two-slot transitions mismatched 1,273 and 1,272,502 bytes at 4,099 tokens. Both corrected layouts matched all 2,026,700 reference bytes across the three inputs. Vault report 71d767b9b.

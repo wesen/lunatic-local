@@ -1,0 +1,12 @@
+SERIAL 46 pre 1 17 ids_equal True unequal 1250 of 19500
+SERIAL 46 pre 2 17 ids_equal True unequal 13766 of 19500
+SERIAL 46 post 1 17 ids_equal True unequal 0 of 19500
+SERIAL 46 post 2 17 ids_equal True unequal 0 of 19500
+SERIAL 2051 pre 1 17 ids_equal True unequal 1270 of 670800
+SERIAL 2051 pre 2 17 ids_equal True unequal 637807 of 670800
+SERIAL 2051 post 1 17 ids_equal True unequal 0 of 670800
+SERIAL 2051 post 2 17 ids_equal True unequal 0 of 670800
+SERIAL 4099 pre 1 17 ids_equal True unequal 1273 of 1336400
+SERIAL 4099 pre 2 17 ids_equal True unequal 1272502 of 1336400
+SERIAL 4099 post 1 17 ids_equal True unequal 0 of 1336400
+SERIAL 4099 post 2 17 ids_equal True unequal 0 of 1336400
