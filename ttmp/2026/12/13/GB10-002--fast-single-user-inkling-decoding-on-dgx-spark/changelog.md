@@ -67,3 +67,7 @@ Completed GB10-016. Implemented routed GGUF inference in 84a2c47 and 7774301. Pa
 ## 2026-12-14
 
 Completed GB10-028. Matched 1,133 graphs in two traces, evaluated a narrow-width control and retained the routed weight estimates in f618999. Vault report cdfa2f14f.
+
+## 2026-12-14
+
+Completed GB10-029. Shipped 0caab80, retained 7dfbdec and plotted a 686.714 to 48.453 microsecond kernel reduction and the 198.36 to 226.15 service pair. Vault report ce2e81154.

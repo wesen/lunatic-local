@@ -115,3 +115,60 @@ Read `git show 0caab80`, then follow K01–05. Run `bash 05-summary.sh` and `pyt
 ### Technical details
 
 NVCC 13.0.88, 256 threads per CTA, grid 8 × count × active batches, BF16 input/output, FP32 reductions. The production interface remains `Q4Df2AttnArgs`.
+
+## Step 2: Publish the causal draft attention study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the causal draft attention investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I derived the causal index range and the reduction equations, illustrated the launch and plotted the two timing series from the experiment records. Matplotlib 3.9.2 produced a legible figure at the requested width.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-029 - Parallel causal attention for the Qwen4 DFlash2 draft on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `ce2e8115418624ada3d6b0641aee94d2f7fb4263` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Inspect the old-to-new comparison on both sides of the ring wrap. The server trial also includes the sampling change, which the caption identifies.
+
+### What should be done in the future
+
+Track the proposal quality shift in GB10-030 and retain the direct and production measurements separately.
+
+### Code review instructions
+
+Start with `analysis/01-faster-sliding-window-attention-for-the-native-qwen4-proposer.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show ce2e81154`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figure entered the vault commit.

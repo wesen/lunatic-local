@@ -63,3 +63,7 @@ Build using [the locked six-binary release script](file:///home/manuel/code/othe
 | flash29, `0caab80` | 225.970426 | 226.328690 | 226.149558 | 5.248%, 5.452% |
 
 Rates are 8,191 divided by the client wave duration in seconds. The gain is 14.0072% with paired ratios 1.14826 and 1.13201. All four histories use 150 prompt tokens. All four output digests are `b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e`. The builds also differ by the bounded candidate-staging refinement `c0c10d9`. Attribute this effect to the release pair. Use K02 and the matched GB10-028 traces to isolate the attention effect. An earlier unpaired measurement at different load gave 182.645. The interleaved comparison in this table supersedes that as a control.
+
+## K06 · 15:42 UTC · Render the comparison
+
+A minimal import reported Matplotlib 3.9.2. Run `MPLCONFIGDIR=/tmp/gb10-mpl python3 07-figure.py` in scripts. The [article figure](../scripts/gb10-029-draft-window.png) uses the two final kernel series and four service measurements. I checked its axes, labels, legend and rate annotations against K02 and K05.

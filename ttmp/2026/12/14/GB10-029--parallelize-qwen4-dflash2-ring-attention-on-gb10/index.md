@@ -1,7 +1,7 @@
 ---
 Title: Parallelize Qwen4 DFlash2 ring attention on GB10
 Ticket: GB10-029
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Shorten Qwen4 draft attention by splitting the ring across cooperating threads. Confirm the final choices of the independent target."
-LastUpdated: 2026-12-14T00:27:38.653348687-05:00
+Summary: Shorten Qwen4 draft attention by splitting the ring across cooperating threads. Confirm the final choices of the independent target.
+LastUpdated: 2026-12-14T10:44:31.882004699-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

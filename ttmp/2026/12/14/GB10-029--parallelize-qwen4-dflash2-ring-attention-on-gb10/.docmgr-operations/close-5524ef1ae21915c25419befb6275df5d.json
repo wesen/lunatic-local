@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "5aea259c1ea46c7b9851f2917c80859c2f06535f8a8045be20fc3a1c033a880b",
+  "request": {
+    "ticket": "GB10-029",
+    "status": "complete",
+    "intent": "",
+    "entry": "Shipped 0caab80, retained 7dfbdec and plotted a 686.714 to 48.453 microsecond kernel reduction and the 198.36 to 226.15 service pair. Vault report ce2e81154."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-5524ef1ae21915c25419befb6275df5d",
+    "state": "committed",
+    "created_at": "2026-12-14T15:44:31.882064624Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "3d06d2221afbc3b42754e41c877fde5317e930ef598d9ed9426ec502f18222e0",
+      "index.md": "2ae93ce161d5433bb693ae97e83d649e8fe7e195732e2afdf6dd50a3d75f1b2d"
+    },
+    "after": {
+      "changelog.md": "392422c560d38988dba67a0caf03393fc55107609c7b967f56f959ca76efd118",
+      "index.md": "c78ffad119bae07e3a9b6e580a0d5fe16ee0dfb006bc5cdd98e62f8b7552146b"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "3d06d2221afbc3b42754e41c877fde5317e930ef598d9ed9426ec502f18222e0",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKSW50ZWdyYXRlZCBjYXVzYWwgMTYgdG8gMiByaW5nIGF0dGVudGlvbiBpbiAwY2FhYjgwLiBSZXBsYXllZCBudW1lcmljYWwsIHNhbml0aXplciwgdGFyZ2V0LXRva2VuIGFuZCBwYWlyZWQgc2VydmljZSBjb250cm9scy4KCiMjIDIwMjYtMTItMTQKClNoaXBwZWQgMGNhYWI4MCwgcmV0YWluZWQgN2RmYmRlYyBhbmQgcGxvdHRlZCBhIDY4Ni43MTQgdG8gNDguNDUzIG1pY3Jvc2Vjb25kIGtlcm5lbCByZWR1Y3Rpb24gYW5kIHRoZSAxOTguMzYgdG8gMjI2LjE1IHNlcnZpY2UgcGFpci4gVmF1bHQgcmVwb3J0IGNlMmU4MTE1NC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "2ae93ce161d5433bb693ae97e83d649e8fe7e195732e2afdf6dd50a3d75f1b2d",
+      "after": "LS0tClRpdGxlOiBQYXJhbGxlbGl6ZSBRd2VuNCBERmxhc2gyIHJpbmcgYXR0ZW50aW9uIG9uIEdCMTAKVGlja2V0OiBHQjEwLTAyOQpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBTaG9ydGVuIFF3ZW40IGRyYWZ0IGF0dGVudGlvbiBieSBzcGxpdHRpbmcgdGhlIHJpbmcgYWNyb3NzIGNvb3BlcmF0aW5nIHRocmVhZHMuIENvbmZpcm0gdGhlIGZpbmFsIGNob2ljZXMgb2YgdGhlIGluZGVwZW5kZW50IHRhcmdldC4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTA6NDQ6MzEuODgyMDA0Njk5LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFBhcmFsbGVsaXplIFF3ZW40IERGbGFzaDIgcmluZyBhdHRlbnRpb24gb24gR0IxMAoKVGhlIEdCMTAtMDI4IHRyYWNlIGZvdW5kIGZpdmUgcmluZyBhdHRlbnRpb24gY2FsbHMgY29uc3VtaW5nIG1vcmUgdGhhbiBzaXggbWlsbGlzZWNvbmRzIHBlciBpdGVyYXRpb24gYXQgYSBmdWxsIHdpbmRvdy4gVGhpcyB0aWNrZXQgbWVhc3VyZXMgb25lIGtlcm5lbCBpbiBpc29sYXRpb24gYW5kIHRoZW4gcmVwZWF0cyB0aGUgdmVyaWZpY2F0aW9uIHdvcmtsb2FkIHdpdGggdGhlIHdpbm5pbmcgaW1wbGVtZW50YXRpb24uCg=="
+    }
+  ]
+}
