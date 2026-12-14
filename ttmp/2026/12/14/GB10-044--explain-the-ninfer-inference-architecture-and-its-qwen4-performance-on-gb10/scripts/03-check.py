@@ -12,6 +12,7 @@ def verify(rev,file,start,end):
         file="measurements.md"
     else:
         assert rev==ref
+    if file.endswith(".md"):file+=".src"
     data=(d/".source"/file).read_bytes()
     assert 1<=start<=end<=len(data.splitlines()),(file,start,end)
     return hashlib.sha256(data).hexdigest()
