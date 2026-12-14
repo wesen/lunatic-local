@@ -1,7 +1,7 @@
 ---
 Title: Predict repeated structures in native Qwen4 without changing target decoding
 Ticket: GB10-030
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Measure whether the native Qwen4 suffix table can exploit repeated spans with predictable differences while preserving independent verification of every token."
-LastUpdated: 2026-12-14T00:44:14.115741088-05:00
+Summary: Measure whether the native Qwen4 suffix table can exploit repeated spans with predictable differences while preserving independent verification of every token.
+LastUpdated: 2026-12-14T10:54:43.647620624-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

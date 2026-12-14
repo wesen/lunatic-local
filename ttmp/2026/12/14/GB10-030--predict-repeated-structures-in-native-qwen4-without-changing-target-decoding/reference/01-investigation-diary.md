@@ -215,3 +215,60 @@ Run `06-release.py`, GB10-029's `06-analyze.py` and `06-audit.py` as specified i
 ### Technical details
 
 The four observations took 36.298822887, 25.292014959, 25.284706597 and 36.206977155 seconds. The relative gain over the previous kernel is 43.3578%.
+
+## Step 3: Publish the periodic proposal study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the periodic proposal investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I wrote a step-by-step explanation of fixed-anchor scoring, live verification and the HTTP timing boundary, including the failed quality checks. I plotted the paired per-prompt changes and the public single-request comparison.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-030 - Predicting repeated records during Qwen4 decoding on a single DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `b51c7f1f3fced25220ce17ddd015752570736d45` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the proposed 24 matches against the fixed-trace ablations. The paired tests validate the repetitive workload. The six other prompts did not demonstrate a material pooled improvement.
+
+### What should be done in the future
+
+Retain the fixture-specific result alongside the 75-request corpus in GB10-022. Carry the same ordinary-target controls into any future policy.
+
+### Code review instructions
+
+Start with `analysis/01-speculative-continuations-for-repeated-records-with-changing-fields.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show b51c7f1f3`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figure entered the vault commit.

@@ -102,3 +102,7 @@ All four 150-token prompts produced 8,192 completion tokens with zero reasoning 
 ## C07 · 15:51 UTC · Check the actual fixture constraints
 
 Run `python3 06-audit.py 06-abba.txt`. [Strict line checks](../scripts/06-audit.py), [results](../scripts/06-audit.txt). The first 130 lines are objects with exactly the expected keys, sequential IDs, alternating model labels and correct tags. Line 131 is truncated. Integer progressions advance by 10 and 5 throughout and the synthetic throughput value by 1. The synthetic acceptance field jumps once by +0.89 at record 91 instead of decreasing by 0.01. The observed statuses are 108 ok and 22 warn. A four-to-one distribution on 130 records would give 104 and 26. With the fourth ok followed by a warn, 40 positions differ. The two executables reproduce the same defects. This is a throughput workload. It gives neither a complete 160-record task nor evidence that speculative decoding improved target quality.
+
+## C08 · 15:52 UTC · Compare transfer visually
+
+Use `MPLCONFIGDIR=/tmp/gb10-mpl python3 07-figure.py` to regenerate [the figure](../scripts/gb10-030-periodic.png) from C05 and C06. The left panel preserves both ordered pair deltas per prompt. The right panel uses 8,191 divided by the wave duration. I inspected the rendered axes, legend and rates.
