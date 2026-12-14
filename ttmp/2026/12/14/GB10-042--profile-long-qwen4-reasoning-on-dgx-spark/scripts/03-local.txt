@@ -1,0 +1,5 @@
+056ea5b67228ccb409433df862251a49bf2f802116768512ce7ae635add316eb  crates/cuda/src/qwen4_runner.rs
+8d0be8d8effdb916e041415181e252f540660c679fb4936766798e4dcbae52ca  crates/cuda/cu/qwen4_qsa.cu
+bb016c5126a6303ea2e733be2992d7bac687fdaa4ed926448f4c4a9369417818  crates/cuda/src/qwen4_runner.rs
+5face93726d527b1940010831c2ce367fde17b0a9edd1c359b92e83cf29e70f9  crates/cuda/cu/qwen4_qsa.cu
+PARSED

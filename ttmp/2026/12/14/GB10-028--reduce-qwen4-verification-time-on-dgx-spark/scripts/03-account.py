@@ -65,4 +65,5 @@ def report(file):
     for field in fields:
         print(field,round(total[field]*1e-6/len(struct),4), "ms per round", round(100*total[field]/total["span"],3),"%")
 
-for path in sys.argv[1:]:report(Path(path))
+if __name__ == "__main__":
+    for path in sys.argv[1:]:report(Path(path))

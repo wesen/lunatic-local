@@ -49,3 +49,34 @@ The [probe](../scripts/02-probe.py) creates an irregular two-row dense-end round
 ## R04 · 22:06:04–22:06:08 UTC · Check the CUDA profiler interval
 
 The [profiler probe](../scripts/00-gate.txt.gz) reached exactly the intended launch. Nsight Systems reported one `inside_capture()` instance, 1,248 ns. Neither outside kernel appeared. This verifies the capture boundary and CSV conversion for the installed toolchain. It gives no cost estimate for a Qwen4 operation. The base run started at 22:09:23 UTC after the Flint matrix.
+
+## R05 · 22:09:23–22:22:27 UTC · Trace one complete AIME response
+
+Use [the raw trace](../scripts/01-base.txt.gz) and run `python3 02-timeline.py 01-base.txt.gz >01-base-summary.txt` under this ticket's scripts directory. The first clock is the build and process start. The development build finished in 22.65 seconds. It ran at 131,072 context capacity, 4,096 prefill chunk, seed index 0 and the R01 settings. The pre-instrumentation runner SHA-256 is `056ea5b67228ccb409433df862251a49bf2f802116768512ce7ae635add316eb`. The runner and DFlash2 source blobs match archived `5bcd081`. The test uses the earlier vocabulary and model implementation. It precedes the HC and QSA changes. The reference [reduction](../scripts/01-base-summary.txt) includes positions, rates, widths, prompt and output digests.
+
+There were 305 prompt tokens and 65,536 output tokens. No stop was observed. Prefill took 1.257974652 s. The synchronized loop took 706.534515494 s, including 48 ns beyond the last recorded timestamp. The external driver including output instrumentation took 707.804310197 s. The loop processed 65,535 visible intervals at 92.755553427/s, 21,665 rounds, 122,587 proposals and 43,874 accepted. Four extra positions were produced after accounting for the length cap. The mean was 3.024925 delivered intervals per round and 32.611794 ms per round. These numbers are a direct development diagnostic, separate from HTTP release rates.
+
+| Width | Rounds | Delivered | Accepted | Drafted | Mean ms per round | Delivered/s |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 14,256 | 35,482 | 21,226 | 42,768 | 29.068148 | 85.623513 |
+| 8 | 3,848 | 13,522 | 9,674 | 26,936 | 35.845533 | 98.032668 |
+| 12 | 122 | 638 | 516 | 1,342 | 39.511309 | 132.354718 |
+| 16 | 3,435 | 15,887 | 12,456 | 51,525 | 43.439373 | 106.471066 |
+
+The remaining four rounds used 9, 7, 3 or 1 rows at the dense boundary. Accepted progress can be smaller than the width there. Of all width-16 rounds, 218 used the periodic proposal. At positions 32,768–34,815, the mean was 3.090498 intervals per 31.431843 ms, or 98.323785/s. At 63,488–65,535 the mean was 3.747253 per 34.100021 ms, or 109.890041/s. The table conditions on each decision the runner actually made. Choosing 16 everywhere cannot be justified by these group rates because successful histories influence the decision.
+
+## R06 · 22:22–22:25 UTC · Intervene on the indexer alone
+
+A full rebased release would also change the vocabulary, kernels and prompt path. To isolate the two indexer operations with identical computation elsewhere, generate `git diff 9bc8650^ 9bc8650 -- crates/cuda/src/qwen4_runner.rs crates/cuda/cu/qwen4_qsa.cu | gzip -n >03-select.patch.gz`. The [patch](../scripts/03-select.patch.gz) has SHA-256 `0d071cf62772deaec885d5a784d065ef05ba8f7d395aad7a1b30dc243c11b939`. On the earlier tree `git apply --check`, both hashes, the instrumentation and Rust parsing succeeded [locally](../scripts/03-local.txt). Git 2.43 also accepted `git apply --check --no-index --reverse` on the patched sources.
+
+The [runner](../scripts/03-paired.sh) checks the original file pair and binary, builds a temporary intervention, and restores both sources on exit. The warm process order A1, B1, B2, A2 uses one fresh process per example after a repeated smoke input. Queue after `gb34-short`, followed by a separate profiled run on B. Issue the following from the Spark parent. The raw run logs use the corresponding `gb42-$arm.log` names.
+
+```bash
+d=timeline42/ttmp/2026/12/14/GB10-042--profile-long-qwen4-reasoning-on-dgx-spark/scripts
+for arm in a1 b1 b2 a2 profile
+do
+    bash "$d/03-paired.sh" timeline42 "$arm"
+done
+```
+
+GB10-028 `03-account.py` previously interpreted the caller's arguments at import time. A main guard now permits a second CLI to reuse its exact overlap rules. Running it on `ring.json.gz` still matched `04-ring.txt` byte for byte. The new [04-profile.py](../scripts/04-profile.py) charged all 566 historical graphs exactly in [its self-check](../scripts/04-check.txt). The [paired reducer](../scripts/04-compare.py) on four copies of R05 recovered the entire schedule and reported [zero differences](../scripts/04-zero.txt) in every stratum. Both require real event or schedule alignment before interpretation.

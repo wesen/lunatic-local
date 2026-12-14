@@ -1,0 +1,12 @@
+CHECKED a1 65536 21665 43874 122587 verify_s 706.534515494 delivered_per_s 92.7555534271086
+CHECKED b1 65536 21665 43874 122587 verify_s 706.534515494 delivered_per_s 92.7555534271086
+CHECKED b2 65536 21665 43874 122587 verify_s 706.534515494 delivered_per_s 92.7555534271086
+CHECKED a2 65536 21665 43874 122587 verify_s 706.534515494 delivered_per_s 92.7555534271086
+POOL all rounds 21665 intervals 65535 rates 92.7555534271086 92.7555534271086 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL dense rounds 583 intervals 1743 rates 69.77393782441014 69.77393782441014 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL sparse rounds 21082 intervals 63792 rates 93.59788783825455 93.59788783825455 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL last rounds 542 intervals 2048 rates 110.4342967171086 110.4342967171086 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL sparse4 rounds 13864 intervals 34478 rates 86.29882502211501 86.29882502211501 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL sparse8 rounds 3721 intervals 13095 rates 99.87430168710345 99.87430168710345 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL sparse12 rounds 116 intervals 606 rates 133.3764302365363 133.3764302365363 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
+POOL sparse16 rounds 3381 intervals 15613 rates 106.66312454969551 106.66312454969551 pct 0.0 saved_s 0.0 pair_pct 0.0 0.0
