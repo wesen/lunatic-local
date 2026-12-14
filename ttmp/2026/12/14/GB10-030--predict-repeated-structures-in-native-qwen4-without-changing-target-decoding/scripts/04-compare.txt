@@ -1,0 +1,14 @@
+FILE 04-slope.txt 40476a57a16732df1191d56e0d43fffd3c32b696db05cebd447346fd28bbb623
+slope draft prime equal 32 tg 76.5012 vs_baseline_pct 1.893 rounds 16 accepted 15 proposed 56 tokens_per_round 1.938 ms_per_round 25.326
+slope draft structured equal 2304 tg 303.803 vs_baseline_pct 39.561 rounds 190 accepted 2120 proposed 2751 tokens_per_round 12.121 ms_per_round 39.898
+slope draft sql equal 1024 tg 125.4275 vs_baseline_pct 42.459 rounds 269 accepted 754 proposed 1919 tokens_per_round 3.803 ms_per_round 30.32
+slope draft csv equal 1024 tg 122.2897 vs_baseline_pct 13.75 rounds 277 accepted 747 proposed 2283 tokens_per_round 3.693 ms_per_round 30.2
+slope draft columns equal 1024 tg 223.7318 vs_baseline_pct 8.276 rounds 124 accepted 903 proposed 1708 tokens_per_round 8.25 ms_per_round 36.875
+slope draft events equal 1024 tg 234.9158 vs_baseline_pct 8.517 rounds 110 accepted 920 proposed 1578 tokens_per_round 9.3 ms_per_round 39.589
+slope draft code equal 512 tg 120.0183 vs_baseline_pct 33.875 rounds 147 accepted 365 proposed 873 tokens_per_round 3.476 ms_per_round 28.964
+slope draft prose equal 512 tg 70.7643 vs_baseline_pct 29.306 rounds 289 accepted 222 proposed 875 tokens_per_round 1.768 ms_per_round 24.987
+MATCH slope draft 8 sequences 7456 IDs
+FILE 04-long.txt e53ae54f68377161e84e552eeec681e15ad847085998a7879c773892495e0cd2
+slope draft prime equal 32 tg 78.8229 vs_baseline_pct 4.985 rounds 16 accepted 15 proposed 56 tokens_per_round 1.938 ms_per_round 24.58
+slope draft structured equal 8192 tg 321.8142 vs_baseline_pct NA rounds 637 accepted 7562 proposed 9424 tokens_per_round 12.859 ms_per_round 39.957
+MATCH slope draft 2 sequences 8224 IDs

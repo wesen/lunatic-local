@@ -1,0 +1,20 @@
+FILE 00-base.txt 82bd3d4123e619266c2fe640ec8b7418e0e7fd110a67462ba1e4cd8a0dc75755
+base draft prime equal 32 tg 75.0803 vs_baseline_pct 0.0 rounds 16 accepted 15 proposed 56 tokens_per_round 1.938 ms_per_round 25.806
+base draft structured equal 2304 tg 217.684 vs_baseline_pct 0.0 rounds 268 accepted 2036 proposed 3576 tokens_per_round 8.593 ms_per_round 39.476
+base draft sql equal 1024 tg 88.0447 vs_baseline_pct 0.0 rounds 269 accepted 754 proposed 1895 tokens_per_round 3.803 ms_per_round 43.194
+base draft csv equal 1024 tg 107.5071 vs_baseline_pct 0.0 rounds 279 accepted 747 proposed 2269 tokens_per_round 3.667 ms_per_round 34.106
+base draft columns equal 1024 tg 206.631 vs_baseline_pct 0.0 rounds 131 accepted 896 proposed 1557 tokens_per_round 7.809 ms_per_round 37.793
+base draft events equal 1024 tg 216.4788 vs_baseline_pct 0.0 rounds 120 accepted 910 proposed 1464 tokens_per_round 8.525 ms_per_round 39.38
+base draft code equal 512 tg 89.6498 vs_baseline_pct 0.0 rounds 147 accepted 365 proposed 873 tokens_per_round 3.476 ms_per_round 38.775
+base draft prose equal 512 tg 54.7263 vs_baseline_pct 0.0 rounds 289 accepted 222 proposed 875 tokens_per_round 1.768 ms_per_round 32.309
+MATCH base draft 8 sequences 7456 IDs
+FILE 00-plain.txt 35455fc98de2f3a7b202c67f85b4d7e3d2432042cc50fb73e01bed3795b5b3b6
+base plain prime equal 32 tg 55.4198 vs_baseline_pct -26.186 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain structured equal 2304 tg 55.8209 vs_baseline_pct -74.357 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain sql equal 1024 tg 54.8503 vs_baseline_pct -37.702 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain csv equal 1024 tg 55.7948 vs_baseline_pct -48.101 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain columns equal 1024 tg 55.9392 vs_baseline_pct -72.928 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain events equal 1024 tg 56.0866 vs_baseline_pct -74.091 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain code equal 512 tg 55.2523 vs_baseline_pct -38.369 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+base plain prose equal 512 tg 55.4368 vs_baseline_pct 1.298 rounds 0 accepted 0 proposed 0 tokens_per_round NA ms_per_round NA
+MATCH base plain 8 sequences 7456 IDs
