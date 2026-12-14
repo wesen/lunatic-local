@@ -1,0 +1,15 @@
+Mon Dec 14 03:48:29 AM UTC 2026
+e745a76ee7a820817376a8fed3297a5bb01eb917c4795124142bd16ab503b9f4  crates/cuda/src/runner.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+62e09561d455987f52e5ea7ca900c93f4e60399be7bcd6337dfab9e237422ddc  crates/cuda/tests/mtp_spec.rs
+213eb730c0b00fb50c237c265282bd5e435295159803334c4c18d35b0fb75a01  crates/serve/src/lib.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 4.13s
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 5.43s
+  Executable tests/mtp_spec.rs (target/debug/build/cuda/3a8f626a3b2cfe6d/out/mtp_spec-3a8f626a3b2cfe6d)
+496577358403779309f5b83bd011f88016be94486dde57870d835665b2d10741  target/debug/lunatic-local
+45f2d452c05eb26424bf81cae207964b1d8f6ee3030d1ecf6be685ebe5b9d360  target/debug/perf_inkling
+Mon Dec 14 03:48:39 AM UTC 2026
