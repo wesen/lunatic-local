@@ -309,3 +309,105 @@ Review N08–N10, then `03-run.py` and `07-reduce.py`. Confirm the warm-up sits 
 ### Technical details
 
 The tmux session is `gb22-corpus`. The implementation and scripts use a single physical slot and 131,072 context positions.
+
+## Step 4: Close the mixed measurement and set a quantitative target
+
+The full single-user trial finished on the Spark. I reported the final rate and kept both the timed-out math draws and the fast structured cases in the result.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+
+**Assistant interpretation** — Calculate the actual rate over all measured sends and distinguish it from the rate on the easiest case.
+
+**Inferred user intent** — Identify the next important performance problem and preserve an honest external comparison.
+
+### What I did
+
+Checked the remote exit status and SHA, copied only the benchmark log, reduced all 75 responses and plotted two different workloads. Replaced the provisional row 54 note with its measured elapsed time.
+
+### Why
+
+A selective subset, or the average speed of short requests, gives a misleading estimate of what this machine can finish per hour.
+
+### What worked
+
+The prompt total agrees exactly with the public report. The 75 measured requests give 109.54052 intervals/s. Nine out of fifteen math responses supplied the right number.
+
+### What didn't work
+
+Six math sends exhausted their limit. Total time remains 1,675.476 s above the budget at published throughput for the same number of local intervals.
+
+### What I learned
+
+Two questions account for 71.7018% of the run. Structured prediction alone cannot achieve the required saving even with instantaneous generation.
+
+### What was tricky to build
+
+Distinguishing per-request means, pooled rates, client wave and decode-only fields. I kept the timing gap explicit and used one consistent denominator.
+
+### What warrants a second pair of eyes
+
+Check the evidence about identical inputs separately from any conclusion about numerical equivalence or answer quality. Published settings and our packed model differ.
+
+### What should be done in the future
+
+Run the other inference stack locally. Concentrate on measured long-context work and the number of accepted samples per verifier call.
+
+### Code review instructions
+
+Start with scripts/10-summary.txt and scripts/11-budget.txt. Rebuild both with the commands in N12. The plot has separate axes and identifies the complete wave.
+
+### Technical details
+
+Local binary SHA-256 begins d529510e. The client used corpus penalty, one slot and 131,072 tokens. Commit c35cf04 contains the analysis scripts.
