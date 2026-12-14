@@ -3,7 +3,7 @@
 set -euo pipefail
 test -f slim/.probe-root
 # Independent arithmetic and answer checks run before the local NInfer server.
-for name in gb46-math gb47-direct gb47-draft gb47-ordinary gb47-spec;do
+for name in gb46-math gb47-direct gb47-draft gb47-ordinary gb47-spec gb36-repeat;do
     while tmux has-session -t "=$name" 2>/dev/null;do sleep 1;done
 done
 d=$(realpath "$(dirname "$0")")
