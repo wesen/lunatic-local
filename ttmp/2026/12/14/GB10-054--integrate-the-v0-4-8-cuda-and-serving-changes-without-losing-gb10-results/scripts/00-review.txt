@@ -1,0 +1,73 @@
+git version 2.43.0
+2f366c82afd8957118ec0a5f4e38f74fd9995d72
+682bef81cfc2eb2f42bcbe01ad5363f15f071c5f 2026-12-14T13:44:06-05:00 feat(metal): retain independent Qwen4 prompt histories with --slots
+1771cbb26a16e47069af18747ff16a5655edfb7e 2026-12-14T13:44:06-05:00 docs: add M3 Max recipe for interleaved Qwen4 tool conversations
+9a46e42f2df65ae78e90f1dc88207ad5d9530fd8 2026-12-14T14:58:27-05:00 docs: measured M3 Max budget and benchmark tables for the Qwen4 slots recipe
+3b91532e0e2aecdfb1c0b24019dc54b2aefa9ef3 2026-12-14T12:52:44-08:00 fix(metal,qwen4,serve): fix Qwen4 Metal SRAM overflow, prefill chunk/cancel, /v1/messages thinking & Q8/QSA regressions
+6f3d76f8acc5bbc0e2dba179aefb61adaa8f9200 2026-12-14T13:16:30-08:00 feat(cuda): Qwen3.8-Flash-Next Q8_0 kernels & hybrid PP×TP (4x–8x RTX 3090, 256K ctx) (#29)
+e09cff24d80f6d6526edabc9c844aa4a4f6b6519 2026-12-14T13:24:43-08:00 Merge pull request #28 from dbmcco/feat/qwen4-metal-prefix-slots
+739e59fe97dde88a6ec6928cdfee8200101a6f70 2026-12-14T13:24:43-08:00 perf(metal,qwen4): multi-anchor conversation branching, delta KV sync, exact-retry cache, --slots MTP/spec & single-die L2 barriers
+9ce565ee775e8e487afc2bd94ff631d555b9a2e9 2026-12-14T13:52:45-08:00 chore(release): bump version to 0.4.8
+ 43 files changed, 7663 insertions(+), 888 deletions(-)
+OVERLAP
+README.md
+crates/cli/src/lib.rs
+crates/cuda/cu/qsc_gemv.cu
+crates/cuda/cu/qwen4_ops.cu
+crates/cuda/src/engine.rs
+crates/cuda/src/params.rs
+crates/cuda/src/qsc_cuda.rs
+crates/cuda/src/qwen4.rs
+crates/cuda/src/runtime.rs
+crates/model/tests/qwen4_q4km.rs
+crates/serve/src/http.rs
+crates/serve/src/lib.rs
+crates/serve/tests/pure.rs
+PREVIEW
+c9b9c48b559c9ae504442ddbfd101c1c762c7a44
+crates/cli/src/lib.rs
+crates/cuda/src/engine.rs
+crates/serve/src/http.rs
+crates/serve/tests/pure.rs
+
+Auto-merging README.md
+Auto-merging crates/cli/src/lib.rs
+CONFLICT (content): Merge conflict in crates/cli/src/lib.rs
+Auto-merging crates/cuda/cu/qsc_gemv.cu
+Auto-merging crates/cuda/cu/qwen4_ops.cu
+Auto-merging crates/cuda/src/engine.rs
+CONFLICT (content): Merge conflict in crates/cuda/src/engine.rs
+Auto-merging crates/cuda/src/params.rs
+Auto-merging crates/cuda/src/qsc_cuda.rs
+Auto-merging crates/cuda/src/qwen4.rs
+Auto-merging crates/cuda/src/runtime.rs
+Auto-merging crates/model/tests/qwen4_q4km.rs
+Auto-merging crates/serve/src/http.rs
+CONFLICT (content): Merge conflict in crates/serve/src/http.rs
+Auto-merging crates/serve/src/lib.rs
+Auto-merging crates/serve/tests/pure.rs
+CONFLICT (content): Merge conflict in crates/serve/tests/pure.rs
+CUDA_PATHS
+52	22	crates/cuda/cu/qsc_gemm_imma.cu
+12	0	crates/cuda/cu/qsc_gemv.cu
+658	33	crates/cuda/cu/qwen4_ops.cu
+211	0	crates/cuda/cu/tp_comm.cu
+775	17	crates/cuda/src/engine.rs
+37	0	crates/cuda/src/params.rs
+50	44	crates/cuda/src/qsc_cuda.rs
+1251	326	crates/cuda/src/qwen4.rs
+20	3	crates/cuda/src/runtime.rs
+426	1	crates/cuda/src/tp.rs
+1097	0	crates/cuda/tests/pp_qwen4_parity.rs
+570	84	crates/serve/src/http.rs
+65	11	crates/serve/src/lib.rs
+3	0	crates/serve/src/qwen4_chat.rs
+406	0	crates/serve/tests/pure.rs
+UNCHANGED REFERENCE BLOBS
+100644 blob 3b15ef6de503c644d36403fc67ea41b1ef42c846	crates/cuda/src/qwen4_runner.rs
+100644 blob 745fdf067086331d3079601ec4bb56ddc323ed21	crates/cuda/src/qwen4_dflash2.rs
+100644 blob f2977db9c524e93e7fe819ae9e2298864b595aa1	crates/cuda/cu/qwen4_qsa.cu
+100644 blob 6da588b3da2ea26cfaec7b08c161a97dd08086a0	crates/cuda/cu/qwen4_hc_ple.cu
+100644 blob 23efdf303b76a3ae84628270a854bca8ee82dd14	crates/cuda/cu/qwen4_dflash2.cu
+100644 blob 9be2ad0ef95e30e1eec308f42dde597b2b17eada	crates/cuda/cu/inkling2_mtp.cu
+100644 blob 1707ae92dbe6dfd6cbf4880bd06b155843d68085	crates/cuda/cu/inkling2_attn.cu
