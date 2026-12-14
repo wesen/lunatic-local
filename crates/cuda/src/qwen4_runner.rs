@@ -559,8 +559,12 @@ impl Qwen4Cuda {
         // Reserve ~1.4 GiB for scratch + driver headroom
         let scratch_reserve = 1_500_000_000usize;
         let avail_for_slots = free_after_w.saturating_sub(scratch_reserve);
+        // Pooling follows the entire append launch. Up to k - 1 previous
+        // keys can still be live when the next chunk writes all its rows.
+        let tail_cap = eff_chunk + cfg.indexer_compress_ratio - 1;
+        let tail_bytes = tail_cap * cfg.indexer_head_dim * size_of::<f32>();
         let fixed_per_slot = gdn_state_bytes_per_slot + ple_hist_bytes_per_slot
-            + n_qsa * 32 * cfg.indexer_head_dim * 4 + cfg.vocab_size + size_of::<f32>();
+            + n_qsa * tail_bytes + cfg.vocab_size + size_of::<f32>();
         let max_ctx_fit = if avail_for_slots > n_slots * fixed_per_slot {
             ((avail_for_slots - n_slots * fixed_per_slot) / (n_slots * kv_bytes_per_tok.max(1))) & !63
         } else {
@@ -568,11 +572,6 @@ impl Qwen4Cuda {
         };
         let slot_ctx_cap = ctx_len.min(max_ctx_fit.max(1024)).min(cfg.max_position_embeddings);
         let max_pools = slot_ctx_cap.div_ceil(cfg.indexer_compress_ratio).max(64);
-        let tail_cap = if n_slots > 1 {
-            cfg.indexer_compress_ratio
-        } else {
-            (eff_chunk + cfg.indexer_compress_ratio).next_power_of_two()
-        };
 
         let mut slots = Vec::with_capacity(n_slots);
         for _ in 0..n_slots {
@@ -595,7 +594,7 @@ impl Qwen4Cuda {
                 let k_cache = DeviceBuffer::alloc(&ctx, slot_ctx_cap * cfg.qsa_kv_dim() * kv_elem)?;
                 let v_cache = DeviceBuffer::alloc(&ctx, slot_ctx_cap * cfg.qsa_kv_dim() * kv_elem)?;
                 let kv_scales = DeviceBuffer::alloc(&ctx, if kv_fp8 { slot_ctx_cap * 2 * cfg.num_key_value_heads * 2 } else { 16 })?;
-                let idx_k_tail = DeviceBuffer::alloc(&ctx, tail_cap * cfg.indexer_head_dim * 4)?;
+                let idx_k_tail = DeviceBuffer::alloc(&ctx, tail_bytes)?;
                 let idx_k_pool_and_sc = DeviceBuffer::alloc(&ctx, max_pools * cfg.indexer_head_dim + max_pools * 2 + 64)?;
                 idx_k_tail.zero()?;
                 qsa.push(QsaSlotBufs {
@@ -1558,13 +1557,7 @@ impl Qwen4Cuda {
                     let qs = &self.slots[slot].qsa[qsa_idx];
                     let pool_ptr = qs.idx_k_pool_and_sc.ptr();
                     let pscale_ptr = pool_ptr + (self.scratch.max_pools * ihd) as u64;
-                    let tail_cap = if batched {
-                        self.scratch.max_pools
-                    } else if self.n_slots > 1 {
-                        kp
-                    } else {
-                        (self.chunk + kp).next_power_of_two()
-                    };
+                    let tail_cap = qs.idx_k_tail.len() / (ihd * size_of::<f32>());
 
                     let mut qp = Q4QsaPrepArgs {
                         qkv_idx: self.scratch.qsa_pack.ptr(),

@@ -83,18 +83,12 @@ LF_KERNEL(q4_qsa_prep_append, Q4QsaPrepArgs) {
     void* v_cache = a.v_cache;
     __half* kv_scales = a.kv_scales;
     float* idx_k_tail = a.idx_k_tail;
-    uint8_t* idx_k_pool = a.idx_k_pool;
-    __half* idx_k_pscale = a.idx_k_pscale;
     if (a.batched) {
         const uint64_t* sb = a.slot_kv_base + (int64_t)m * 5;
         k_cache = (void*)sb[0];
         v_cache = (void*)sb[1];
         kv_scales = (__half*)sb[2];
         idx_k_tail = (float*)sb[3];
-        // sb[4] points to `[idx_k_pool_bytes | idx_k_pscale]`? We store idx_k_pool at sb[4] and pscale right after!
-        // For clean alignment, pack pool & pscale using `tail_cap` as max_pools when batched:
-        idx_k_pool = (uint8_t*)sb[4];
-        idx_k_pscale = (__half*)(idx_k_pool + (int64_t)a.tail_cap * ihd);
     }
 
     // B) K & V heads -> QK norm + RoPE(K) + append to KV cache (FP8 or BF16)
@@ -202,7 +196,7 @@ LF_KERNEL(q4_qsa_prep_append, Q4QsaPrepArgs) {
     //    so multi-token chunks `M > 1` never race across tokens in the same 4-token pool!).
     if (tid < ihd) {
         const bf16_t* ik_src = row + q_tot + 2 * kv_tot + iq_tot;
-        int slot_t = a.batched ? (pos % a.kpool) : (pos % a.tail_cap);
+        int slot_t = pos % a.tail_cap;
         idx_k_tail[(int64_t)slot_t * ihd + tid] = lf_bf(ik_src[tid]);
     }
     lf_pdl_launch();
@@ -240,18 +234,20 @@ LF_KERNEL(q4_qsa_pool_update, Q4QsaPrepArgs) {
     const float* idx_k_tail = a.idx_k_tail;
     uint8_t* idx_k_pool = a.idx_k_pool;
     __half* idx_k_pscale = a.idx_k_pscale;
-    int tcap = a.batched ? kp : a.tail_cap;
     if (a.batched) {
         const uint64_t* sb = a.slot_kv_base + (int64_t)m * 5;
         idx_k_tail = (const float*)sb[3];
         idx_k_pool = (uint8_t*)sb[4];
-        idx_k_pscale = (__half*)(idx_k_pool + (int64_t)a.tail_cap * ihd);
+        // Every slot packs its scale array at the same offset after the FP8
+        // pools. The capacity of the unpooled key ring is independent.
+        auto scale_offset = (uint8_t*)a.idx_k_pscale - a.idx_k_pool;
+        idx_k_pscale = (__half*)(idx_k_pool + scale_offset);
     }
 
     int first_pos = pos - (kp - 1);
     float mean = 0.f;
     for (int j = 0; j < kp; ++j) {
-        int s = (first_pos + j) % tcap;
+        int s = (first_pos + j) % a.tail_cap;
         mean += idx_k_tail[(int64_t)s * ihd + tid];
     }
     mean *= (1.f / (float)kp);
