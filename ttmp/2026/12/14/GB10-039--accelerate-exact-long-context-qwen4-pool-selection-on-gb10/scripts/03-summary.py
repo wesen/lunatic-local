@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import median, geometric_mean
 import sys
 
-def load(text):
+def load(text,arms=19):
     samples=defaultdict(dict)
     exact=set()
     for line in text.splitlines():
@@ -24,7 +24,7 @@ def load(text):
     expected={(m,n,k) for m in (1,4,8,16) for n in (2048,2052,2063,8192,16384,32768,65536,131072)
               for k in (range(4) if n in (2063,8192,131072) else [0])}
     assert exact==expected
-    assert len(samples)==20 and all(len(row)==19 for row in samples.values())
+    assert len(samples)==20 and all(len(row)==arms for row in samples.values())
     print("samples",len(samples),"exact",len(exact))
     return samples
 

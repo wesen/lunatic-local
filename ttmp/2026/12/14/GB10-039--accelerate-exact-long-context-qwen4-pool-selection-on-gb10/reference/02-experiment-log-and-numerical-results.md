@@ -47,3 +47,26 @@ python3 "$d/03-summary.py" "$d/01-bench.txt" >"$d/03-summary.txt"
 On the Spark, 19:20:25–19:20:36 UTC, [the full launch sweep](../scripts/01-bench.txt) passed all 68 host-ordered cases and three sanitizer modes. The [reduction](../scripts/03-summary.txt) shows one query per warp and a total budget of six blocks per SM gave geometric speedups of 2.1853× for a single row and 3.3325× for four, eight and sixteen rows. Minimum improvements across those groups were 1.3462× and 1.4977×. This is a bound on queued work. The 1,536-thread SM can hold at most six 256-thread blocks even before register constraints. Eight consecutive ballots per warp without match aggregation gave 3.5277× and 3.1027× geometric speedups, minima 2.9488× and 2.6629×. For eight rows with 131,072 reserved positions, the score and top-k times at 8,192 visible positions fell from 83.776 and 20.7904 to 10.4256 and 6.1728 µs. At 131,072 they fell from 188.176 and 98.4128 to 116.8544 and 36.9568 µs.
 
 A [one-kernel compile](../scripts/04-arch.sh) at 20:11:23 confirmed [sm_121a and __CUDA_ARCH__ 1210](../scripts/04-arch.txt). Keep old launch behavior for unmeasured hardware. Verify the selected geometry inside the native runner after integrating upstream in GB10-050.
+
+## L04. Integrate the selected pair of kernels
+
+Stage `score39` from `0e1fd35ade61d0446b2851d993cd7cedf1ee51b6` and apply the three SHA-256-pinned files in [05-build.sh](../scripts/05-build.sh). This tree contains the 4×2 projection measured in GB10-038. Keep `merge50` as a source for the original indexer. [05-native.py](../scripts/05-native.py) retains an independent copy of both original symbols and splices the integrated implementations into the 68-case harness. Compare the untouched score function, the refactored generic function and the register-resident decode version. Compare the original and the new emission kernels. Use the same `lf_f32_mono_key` as before. The fixed FP32 histogram prefix is a lower bound for the selected bin if the scan reaches the exact target. Otherwise the final equal-score quota resolves the boundary by ascending pool ID.
+
+The runner gate uses the SM121a, nonbatched, unsharded path with 1–16 rows, four query heads, dimension 128, compression ratio four and budget 2,048. These are the observed dimensions, including partial verification widths. The row stride is 2,048 + 4 = 2,052 integers. Every row starts on an `int4` boundary. At most three tail IDs follow the 512 selected complete pools. Earlier dense and other model paths retain the existing implementation. The row grid cap is `ceil(48 × 6 / rows)` blocks along x. The kernel uses a grid-stride loop so every live pool is visited even when the graph was recorded for a much larger context.
+
+On 2026-12-14 the [build](../scripts/05-build.txt.gz) completed at 21:45:14 UTC. The release server SHA-256 was `fb55548413c3a169747c0c7f4d5c7b910a3006efa7efac429d41bd6a9c10b978`. Run [05-test.sh](../scripts/05-test.sh) with arguments `score39 gb39-build` from the Spark parent. The Rust test forces a one-block score grid and ranks exactly representable keys to cover tie handling and partial final pools. The sampler, attention mask and context cap remain fixed in this ticket.
+
+## L05. Check ordering, boundaries and speed after integration
+
+At 21:48:57–21:49:07 UTC the [native tests](../scripts/05-test.txt.gz) completed. In the ticket scripts directory use `python3 05-reduce.py 05-test.txt.gz >05-summary.txt`. The [reduction](../scripts/05-summary.txt) checks the three clean Compute Sanitizer summaries, the rank and tail test, all five measured kernel symbols and 68 exact cases. The Rust suite passed all 16 tests. The 20 timing groups cross row counts 1, 4, 8, 16 with five lengths from 8,192 to 131,072.
+
+| Kernel | Rows | Geometric speed ratio | Min | Max |
+|---|---|---:|---:|---:|
+| Refactored ordinary score | 1 | 1.0028 | 0.9890 | 1.0258 |
+| Register score | 1 | 2.2963 | 1.4454 | 3.4334 |
+| Refactored ordinary score | 4, 8, 16 | 1.0016 | 0.9774 | 1.0422 |
+| Register score | 4, 8, 16 | 3.4172 | 1.5215 | 9.8967 |
+| Ordered selection | 1 | 3.4927 | 2.8652 | 4.1759 |
+| Ordered selection | 4, 8, 16 | 3.1127 | 2.6620 | 3.6380 |
+
+At M=8, L=8,192 the score changed from 83.9040 to 10.3552 µs and selection from 20.8000 to 6.2464 µs. At M=8, L=131,072, score changed from 178.2720 to 116.9376 µs and selection from 98.4128 to 36.9696 µs. The empty-block reduction contributes most at low live length relative to graph capacity. These are indexer timings alone. Verify their whole-model impact separately using `06-context.sh` and `07-wave.sh` before deciding to retain the change.

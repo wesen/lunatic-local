@@ -117,3 +117,63 @@ Start with `crates/cuda/src/qwen4_runner.rs` around the `max_pools_vis` calculat
 ### Technical details
 
 `sm_121a`, CUDA 13.0, 256 threads per CTA, width 128, four query heads per token, 512 complete retained pools, stride 2,052, one unshared prefix position. The original kernel is compiled into the same driver.
+
+## Step 2: Keep a bounded decode grid and emit selected pools in input order
+
+The integrated decode symbols at `9bc8650` passed the CPU, frozen-kernel and sanitizer controls. The selector changed substantially, so I retained a separate matrix of cases that target rank ties and incomplete final pools.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+
+**Assistant interpretation** — Evaluate the new code against the post-rebase source and keep a measurable control.
+
+**Inferred user intent** — Reduce long-context cost without changing the attention set or increasing short-context allocation.
+
+### What I did
+
+Extracted the previous score and selection code with `05-native.py`. I kept the generic score path and used the shared arithmetic helper for two memory layouts. Added the new path to the single-rank SM121a runner with the measured dimensions. Captured the 68-case screen plus three Compute Sanitizer runs and executed the full CUDA Qwen4 test file.
+
+### Why
+
+A graph knows its allocation size at capture time, but the true sequence length is read on device during replay. The indexer should visit every live pool while avoiding a separate block for every possible pool.
+
+### What worked
+
+All 16 Rust tests passed and the exact comparisons and sanitizers were clean. M=4,8,16 geometric speedups were 3.4172× and 3.1127×. The refactored ordinary score was within 0.2% on geometric mean.
+
+### What didn't work
+
+The earlier microbenchmark's numbers cannot be reused as end-to-end speedups. Generic score timing varied from 0.9774× to 1.0422× at verification widths.
+
+### What I learned
+
+Reading unsorted keys in index order and tracking the number of strictly greater keys separately from admissible ties preserves stable output while permitting a parallel scan.
+
+### What was tricky to build
+
+The complete-prefix shortcut is legal only if the entire selected histogram bin fits. The fourth radix step can leave a partial equal group. The tie rank is relative to the full row across all strips.
+
+### What warrants a second pair of eyes
+
+Review the `int4` alignment calculation, all masks and prefix offsets, handling of partial visible pools and early returns in `q4_qsa_indexer_score_decode`.
+
+### What should be done in the future
+
+Compare eager and captured graph output IDs and timing against `hc38`. Inspect long-context graph utilization separately from short, repetitive text.
+
+### Code review instructions
+
+Start with the test fixture `qwen4_indexer_decode_respects_rank_ties_and_partial_pools`. Read L04–L05 and regenerate `05-summary.txt` before relying on the speed ratios.
+
+### Technical details
+
+GB10 48 SM, ceiling of six 256-thread blocks per SM across rows. One warp evaluates one pool per iteration, four heads × 128 coordinates. The 512 selected pools have four tokens each. The 2,052-entry output stride includes the tail.

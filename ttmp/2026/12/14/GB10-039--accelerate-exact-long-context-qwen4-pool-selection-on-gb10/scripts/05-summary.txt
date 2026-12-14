@@ -1,0 +1,54 @@
+INPUT 84ccb8fa058ac7a888dde8c3461808be39e190a10ed71e567d857ec94aa7deb0
+samples 20 exact 68
+US score score_base score_decode score_generic
+GRID score 1 8192 12.4032 4.208 12.4 best score_decode gain 2.94753
+GRID score 1 16384 14.4256 4.2016 14.4352 best score_decode gain 3.43336
+GRID score 1 32768 15.2704 6.2592 15.44 best score_decode gain 2.43967
+GRID score 1 65536 18.5376 10.3616 18.5376 best score_decode gain 1.78907
+GRID score 1 131072 25.3184 17.5168 24.6816 best score_decode gain 1.44538
+GRID score 4 8192 43.1136 6.3072 43.12 best score_decode gain 6.83562
+GRID score 4 16384 48.5856 10.3456 46.6176 best score_decode gain 4.69626
+GRID score 4 32768 53.3856 16.4832 54.6176 best score_decode gain 3.23879
+GRID score 4 65536 65.6352 30.8256 65.7984 best score_decode gain 2.12924
+GRID score 4 131072 90.5376 59.504 90.2176 best score_decode gain 1.52154
+GRID score 8 8192 83.904 10.3552 83.7856 best score_decode gain 8.1026
+GRID score 8 16384 90.2912 16.5152 90.2176 best score_decode gain 5.46716
+GRID score 8 32768 102.4992 31.1232 102.5088 best score_decode gain 3.29334
+GRID score 8 65536 127.0848 59.488 127.1328 best score_decode gain 2.13631
+GRID score 8 131072 178.272 116.9376 178.0736 best score_decode gain 1.52451
+GRID score 16 8192 163.984 16.5696 163.9488 best score_decode gain 9.89668
+GRID score 16 16384 176.3104 31.1392 176.2176 best score_decode gain 5.66201
+GRID score 16 32768 202.656 59.4976 202.368 best score_decode gain 3.40612
+GRID score 16 65536 252.0352 116.8384 252.2144 best score_decode gain 2.15713
+GRID score 16 131072 352.7456 229.7664 352.5792 best score_decode gain 1.53524
+RATIO score (1,) score_base geomean 1.0 min 1.0 max 1.0
+RATIO score (1,) score_decode geomean 2.2963 min 1.4454 max 3.4334
+RATIO score (1,) score_generic geomean 1.0028 min 0.989 max 1.0258
+RATIO score (4, 8, 16) score_base geomean 1.0 min 1.0 max 1.0
+RATIO score (4, 8, 16) score_decode geomean 3.4172 min 1.5215 max 9.8967
+RATIO score (4, 8, 16) score_generic geomean 1.0016 min 0.9774 max 1.0422
+US top top_base top_decode
+GRID top 1 8192 18.5344 4.4384 best top_decode gain 4.17592
+GRID top 1 16384 20.3872 6.2624 best top_decode gain 3.25549
+GRID top 1 32768 26.7264 9.328 best top_decode gain 2.86518
+GRID top 1 65536 49.3216 13.4624 best top_decode gain 3.66366
+GRID top 1 131072 98.4032 27.0176 best top_decode gain 3.64219
+GRID top 4 8192 20.608 6.3424 best top_decode gain 3.24924
+GRID top 4 16384 20.5792 7.2896 best top_decode gain 2.82309
+GRID top 4 32768 32.8608 10.3488 best top_decode gain 3.17532
+GRID top 4 65536 49.2544 14.6368 best top_decode gain 3.36511
+GRID top 4 131072 98.4064 32.8704 best top_decode gain 2.99377
+GRID top 8 8192 20.8 6.2464 best top_decode gain 3.32992
+GRID top 8 16384 24.2656 7.6064 best top_decode gain 3.19016
+GRID top 8 32768 33.136 10.3456 best top_decode gain 3.20291
+GRID top 8 65536 49.3408 14.656 best top_decode gain 3.36659
+GRID top 8 131072 98.4128 36.9696 best top_decode gain 2.66199
+GRID top 16 8192 22.7712 6.2592 best top_decode gain 3.63804
+GRID top 16 16384 24.48 8.0928 best top_decode gain 3.02491
+GRID top 16 32768 35.0368 10.9984 best top_decode gain 3.18563
+GRID top 16 65536 49.2544 16.496 best top_decode gain 2.98584
+GRID top 16 131072 98.496 36.9728 best top_decode gain 2.66401
+RATIO top (1,) top_base geomean 1.0 min 1.0 max 1.0
+RATIO top (1,) top_decode geomean 3.4927 min 2.8652 max 4.1759
+RATIO top (4, 8, 16) top_base geomean 1.0 min 1.0 max 1.0
+RATIO top (4, 8, 16) top_decode geomean 3.1127 min 2.662 max 3.638
