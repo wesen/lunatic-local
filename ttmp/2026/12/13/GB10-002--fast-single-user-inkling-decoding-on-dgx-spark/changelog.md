@@ -59,3 +59,7 @@ Completed GB10-019. 90ad14b corrected screened logits under graph replay and for
 ## 2026-12-13
 
 Completed GB10-020. Corrected native Qwen4 verification in c815ce8 and direct dispatch in 5c35f80. All six original answers retained and 8192 IDs matched on JSONL. Vault report a4fbea6a2.
+
+## 2026-12-14
+
+Completed GB10-016. Implemented routed GGUF inference in 84a2c47 and 7774301. Paired medians 73.152319 versus 65.340641 tokens/s on one GB10, single slot. Extra reasoning marker under investigation. Vault report 45745a033.

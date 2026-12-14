@@ -261,3 +261,60 @@ Read E07 and E08, then run `15-compare.py 14-paired.txt`. Use `11-direct.txt` to
 ### Technical details
 
 The isolated release had 65.924488 tokens/s. The balanced comparison gave median 73.152319 versus 65.340641, within a 2,405–2,411 MHz SM clock range.
+
+## Step 4: Publish the routed Qwen3.6 study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the routed Qwen3.6 investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I documented the tensor dimensions, mixed weight types, shared expert contribution, rank comparison and paired streaming rates. I linked the original divergent case and the separate prefix fix.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-016 - Routing quantized Qwen3.6 experts on a single DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `45745a03307ad6bbb51c42f18eb125024ae8e9db` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review out-of-order expert grouping and the two added fields in the CUDA argument block. Keep the exact arithmetic failure visible when using these performance figures.
+
+### What should be done in the future
+
+Trace the reasoning delimiter in the rendered arithmetic request and verify the fixed prefix path on the release build.
+
+### Code review instructions
+
+Start with `analysis/01-designing-and-verifying-cuda-inference-for-qwen35moe-gguf.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 45745a033`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
