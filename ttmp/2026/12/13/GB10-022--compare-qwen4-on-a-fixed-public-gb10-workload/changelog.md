@@ -19,3 +19,7 @@ Recorded the paired structured result and launched the 75-request corpus. Added 
 ## 2026-12-14
 
 Close all 75 public requests at 109.540517 decode intervals/s and quantify the 1675.476 second gap. See N12.
+
+## 2026-12-14
+
+Evidence in 148533c and scripts in c35cf04. Measured 109.5405 intervals/s and nine valid math answers in the 75-request public replay. Vault report c51b711f9.
