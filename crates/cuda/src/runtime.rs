@@ -1135,10 +1135,9 @@ impl Kernels {
                 if sm.has_clusters() {
                     let _ = f.allow_nonportable_cluster();
                 }
-                if name.starts_with("ink2_rows_gemm_nt")
-                    || name.starts_with("ink2_rows_gemv_")
-                    || name == "q4_gdn_prefill_chunk32"
-                {
+                // Only the rows kernels opt in to extra dynamic shared memory.
+                // q4_gdn_prefill_chunk32 uses static arrays and launches with zero dynamic bytes.
+                if name.starts_with("ink2_rows_gemm_nt") || name.starts_with("ink2_rows_gemv_") {
                     let _ = f.set_max_dyn_smem(98_304).or_else(|_| f.set_max_dyn_smem(65_536));
                 }
                 funcs.insert(name, f);
