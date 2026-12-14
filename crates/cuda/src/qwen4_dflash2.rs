@@ -1,7 +1,7 @@
 //! Native `sm_120a` Blackwell CUDA DFlash 2 block drafter (`RadixArk/Qwen4-35B-A3B-Dflash2`).
 //!
 //! Zero-VRAM host-mapped codebooks (`242 MiB` saved), FP8/MXFP8 draft projections,
-//! `40,960`-row Qwen4 shortlist LM head (`36,864` static prior + `4,096` dynamic context),
+//! Qwen4 shortlist LM head (40,960 or 61,440 rows including 4,096 rolling IDs),
 //! and 100% CUDA-Graph-capturable `commit_ctx` + `propose_block8`!
 
 use crate::params::{
@@ -17,8 +17,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 const SL_STATIC: usize = 36_864;
+const SL_STATIC_GB10: usize = 57_344;
 const SL_DYNAMIC: usize = 4_096;
-const SL_TOTAL: usize = SL_STATIC + SL_DYNAMIC;
 const TOPK_CHUNKS: usize = 32;
 
 pub struct Df2LayerWeights {
@@ -81,7 +81,7 @@ pub struct Qwen4DFlash2 {
     pub block_mlp_w13: DeviceBuffer,   // bf16 [8, 2 * inter]
     pub block_mlp_mid: DeviceBuffer,   // bf16 [8, inter]
     pub sel_h_out: DeviceBuffer,       // bf16 [7, rank]
-    pub logits_f32: DeviceBuffer,      // f32 [7, SL_TOTAL or vocab]
+    pub logits_f32: DeviceBuffer,      // f32 [proposal rows, shortlist or vocab]
     pub top_vals: DeviceBuffer,        // f32 [max_b * 8, top_k * (1 + TOPK_CHUNKS)]
     pub top_ids: DeviceBuffer,         // i32 [max_b * 8, top_k * (1 + TOPK_CHUNKS)]
     pub max_commit: usize,
@@ -127,10 +127,11 @@ fn qwen_initial_ids(
     rank: usize,
     pred_bytes: &[u8],
     succ_bytes: &[u8],
+    static_len: usize,
 ) -> Vec<u32> {
     let ascii_mask = load_ascii_code_mask(model_dir, vocab_size);
     let mut pinned: HashSet<u32> = HashSet::with_capacity(2048);
-    let mut static_ids: Vec<u32> = Vec::with_capacity(SL_TOTAL);
+    let mut static_ids: Vec<u32> = Vec::with_capacity(static_len + SL_DYNAMIC);
     for id in 0..1024u32.min(vocab_size as u32) {
         pinned.insert(id);
         static_ids.push(id);
@@ -160,14 +161,14 @@ fn qwen_initial_ids(
         }
         scored.push((ss.sqrt() * bonus, vu));
     }
-    finish_qwen_prior(static_ids, &mut scored)
+    finish_qwen_prior(static_ids, &mut scored, static_len)
 }
 
 // The projection and top-k scan the full buffer, even for an empty prompt.
 // Start the ring with the next best rows, evicting the weakest first.
-fn finish_qwen_prior(mut ids: Vec<u32>, scored: &mut [(f32, u32)]) -> Vec<u32> {
-    let need = SL_STATIC - ids.len();
-    // The loader selects this path only for vocabularies larger than SL_TOTAL.
+fn finish_qwen_prior(mut ids: Vec<u32>, scored: &mut [(f32, u32)], static_len: usize) -> Vec<u32> {
+    let need = static_len - ids.len();
+    // Leave at least one ID outside the projection for the second selection.
     let by_score = |a: &(f32, u32), b: &(f32, u32)| b.0.total_cmp(&a.0);
     scored.select_nth_unstable_by(need, by_score);
     ids.extend(scored[..need].iter().map(|&(_, id)| id));
@@ -335,7 +336,7 @@ impl Qwen4DFlash2 {
 
         // Qwen4 extends a static prior with a rolling set. Inkling can supply a
         // fixed, fully populated prior over its unpadded vocabulary.
-        let use_qwen_prior = vocab_size == cfg.vocab_size && vocab_size > SL_TOTAL
+        let use_qwen_prior = vocab_size == cfg.vocab_size && vocab_size > SL_STATIC + SL_DYNAMIC
             && !crate::runner::env_flag("Q4_NO_SHORTLIST");
         let shortlist = if fixed_ids.is_some() || use_qwen_prior {
             if lm_head_sharded || lm_head.fp8_ptrs().is_some() {
@@ -344,7 +345,17 @@ impl Qwen4DFlash2 {
                         "invalid DFlash2 draft vocabulary");
                     (ids, 0)
                 } else {
-                    (qwen_initial_ids(model_dir, vocab_size, cfg.selector_rank, pred_bytes, succ_bytes), SL_DYNAMIC)
+                    // Single-stream GB10 can cover more of the target vocabulary
+                    // without paying for a full projection on every proposal.
+                    let static_len = if kernels.sm == Sm::Sm121a
+                        && max_slots == 1
+                        && vocab_size > SL_STATIC_GB10 + SL_DYNAMIC
+                    {
+                        SL_STATIC_GB10
+                    } else {
+                        SL_STATIC
+                    };
+                    (qwen_initial_ids(model_dir, vocab_size, cfg.selector_rank, pred_bytes, succ_bytes, static_len), SL_DYNAMIC)
                 };
                 let total_len = full_ids.len();
                 let static_len = total_len - dynamic_len;
@@ -530,7 +541,7 @@ impl Qwen4DFlash2 {
             let old = sl.dyn_ring[ring_idx];
             sl.dyn_map.remove(&old);
             sl.dyn_ring[ring_idx] = tok;
-            let slot = SL_STATIC + ring_idx;
+            let slot = sl.total_len - sl.dyn_ring.len() + ring_idx;
             sl.dyn_map.insert(tok, slot);
             pairs.push(slot as i32);
             pairs.push(tok as i32);
@@ -1006,20 +1017,23 @@ mod tests {
 
     #[test]
     fn qwen_prior_populates_every_projection_row() {
-        // Smallest eligible vocabulary, with token zero pinned and one excluded row.
-        let mut scored: Vec<_> = (1..=SL_TOTAL as u32).map(|id| (id as f32, id)).collect();
-        let ids = finish_qwen_prior(vec![0], &mut scored);
-        assert_eq!(ids.len(), SL_TOTAL);
-        assert_eq!(ids[0], 0);
-        assert!(ids[1..SL_STATIC].iter().copied().eq(SL_DYNAMIC as u32 + 2..=SL_TOTAL as u32));
-        assert!(ids[SL_STATIC..].iter().copied().eq(2..=SL_DYNAMIC as u32 + 1));
+        for static_len in [SL_STATIC, SL_STATIC_GB10] {
+            let total_len = static_len + SL_DYNAMIC;
+            // Smallest eligible vocabulary, with token zero pinned and one excluded row.
+            let mut scored: Vec<_> = (1..=total_len as u32).map(|id| (id as f32, id)).collect();
+            let ids = finish_qwen_prior(vec![0], &mut scored, static_len);
+            assert_eq!(ids.len(), total_len);
+            assert_eq!(ids[0], 0);
+            assert!(ids[1..static_len].iter().copied().eq(SL_DYNAMIC as u32 + 2..=total_len as u32));
+            assert!(ids[static_len..].iter().copied().eq(2..=SL_DYNAMIC as u32 + 1));
 
-        // Score ties can change the cutoff token but must never duplicate an ID.
-        for row in &mut scored {
-            row.0 = 1.0;
+            // Score ties can change the cutoff token but must never duplicate an ID.
+            for row in &mut scored {
+                row.0 = 1.0;
+            }
+            let ids = finish_qwen_prior(vec![0], &mut scored, static_len);
+            assert_eq!(ids.len(), total_len);
+            assert_eq!(ids.iter().copied().collect::<HashSet<_>>().len(), total_len);
         }
-        let ids = finish_qwen_prior(vec![0], &mut scored);
-        assert_eq!(ids.len(), SL_TOTAL);
-        assert_eq!(ids.iter().copied().collect::<HashSet<_>>().len(), SL_TOTAL);
     }
 }
