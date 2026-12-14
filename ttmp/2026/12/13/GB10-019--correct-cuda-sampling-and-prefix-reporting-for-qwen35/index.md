@@ -1,7 +1,7 @@
 ---
 Title: Correct CUDA sampling and prefix reporting for Qwen35
 Ticket: GB10-019
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Trace repeated initial predictions on the CUDA Qwen35 path and report the true number of prefix tokens reused."
-LastUpdated: 2026-12-13T22:32:39.443414055-05:00
+Summary: Trace repeated initial predictions on the CUDA Qwen35 path and report the true number of prefix tokens reused.
+LastUpdated: 2026-12-13T23:32:21.089120871-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

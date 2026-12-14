@@ -95,3 +95,60 @@ Review `crates/cuda/src/qwen35.rs` and `tp2_qwen35_parity.rs` next to S01–S05.
 ### Technical details
 
 The test generator moved from `qsc_parity.rs` to `tests/common/mod.rs` unchanged apart from imports and visibility. `CudaSpecStats` is shared by GGUF and native paths. Native Inkling needs to supply its internally restored count independently.
+
+## Step 2: Publish the Qwen graph replay study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen graph replay investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I repeated the first HTTP experiment with the repaired CUDA release. Both 15-token samples stopped naturally and all 19 replies matched the development service. I explained how an in-bounds read can use a stale activation row.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-019 - How a CUDA graph replay selected the wrong Qwen logits.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `555cbcb15174dcf8a905bc5bd778043fc61296b0` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The model still wrapped JSON in a fence. One long follow-up had no prefix hit. Neither is counted as a successful feature check here.
+
+### What I learned
+
+Repeated wrong text can be deterministic. A logit identity is a more discriminating regression than the digest of two seeded draws.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Verify that every consumer requiring full logits sets the host row on each invocation, including a graph replay. Check the distinction between prompt length, generated count and row offset.
+
+### What should be done in the future
+
+Exercise further sampling controls under the same history. Use GB10-021 to investigate the remaining zero-token reuse on the document prompt.
+
+### Code review instructions
+
+Start with `analysis/01-verifying-cuda-sampling-positions-and-cache-reuse-at-the-chat-boundary.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 555cbcb15`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
