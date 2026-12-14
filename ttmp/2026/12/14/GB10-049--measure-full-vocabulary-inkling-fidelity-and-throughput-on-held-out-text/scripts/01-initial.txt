@@ -1,0 +1,14 @@
+Mon Dec 14 07:52:35 PM UTC 2026
+dbfb43535498f63440d6228aa2f80300448433281e575e1f64607c3d873aea81  01-reference.py
+39bc4bfdf38ad00b5120a8eb9014889017bd8ddfa7e11e1f0dc5cd433762db3d  01-reference.sh
+52e73a646c447d30e6c05bfdcaa99c07a2b365c05c43cb72f1ede3f5425091da  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-046--verify-the-inkling-forward-pass-against-independent-checkpoint-arithmetic/scripts/02-math.py
+7fdf278edca5fbd30ce6e5e230d6c1fa3c53418492b24a42541fd658c8d127d9  00-ids.json
+PASS GPU to CPU NumPy little-endian FP32 binary round trip
+Traceback (most recent call last):
+  File "/work/01-reference.py", line 38, in <module>
+    with name.open("xb") as file:
+         ~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/out/ref-bf.bin'

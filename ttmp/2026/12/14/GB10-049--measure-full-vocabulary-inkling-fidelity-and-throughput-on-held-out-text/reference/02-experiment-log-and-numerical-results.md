@@ -71,3 +71,35 @@ bash repo/$D/scripts/03-serve.sh gb49-serve >gb49-serve.log 2>&1
 bash prob49/$D/scripts/04-summary.sh >gb49-summary.log 2>&1
 bash prob49/$D/scripts/05-release.sh prob49 >gb49-release.log 2>&1
 ```
+
+## P04. Preserve the permission failure and complete all 20 full distributions
+
+At 19:52:35 UTC, the [first reference call](../scripts/01-initial.txt) passed the device round trip but exited when opening `/out/ref-bf.bin` with `PermissionError: [Errno 13] Permission denied`. The output directory belonged to the invoking user. The isolated image had dropped its capabilities. A short create/write test at 19:53:28 using the directory owner's numeric user and group succeeded. I passed that pair to Docker's `--user` option. All code and model mounts remained read-only. The only writable mount was the named result directory. The order below supersedes the plan in P03.
+
+- [Native](../scripts/02-native.txt.gz) ran from 19:52:38 through 20:02:35. The two versioned binaries, SHA prefixes `b6359e2c` and `78b7a5ac`, each processed 768 histories per configuration. Both masks 15 and 0 ran before and after `cd83701`. The remaining fourteen ran after. Every target had a finite vector with the reported ID at its maximum.
+- [Reference](../scripts/01-reference.txt.gz) ran from 20:02:35 through 20:03:56. SHA prefixes `49ae2845` and `a2567a59` identify BF16-boundary and FP32 outputs. Each of the twenty little-endian FP32 files has 614,578,176 bytes. Keep the 12,291,563,520 bytes in `prob49/$D/scripts/.external/dist` on the Spark. Source, IDs, row results and all hashes are versioned here.
+- [Ordinary vLLM](../scripts/03-serve.txt.gz) ran from 20:03:57 through 20:06:00. It passed the small prompt query and all input ID checks. There were 761 sets of 20 scores and seven of 21 including the label.
+- [Full reduction](../scripts/04-full.txt.gz) ended at 20:06:36, with 35.325 s elapsed. Grouping moved the highest category into the residual for 176 positions under the P03 rule. The maximum reported mass was 1.0000002805207036. No inference speed follows from these logging runs.
+
+## P05. Compare the two precision references, check hashes and select a timing arm
+
+Archive the four logs with `gzip -n`. From this ticket's scripts directory run `python3 04-reduce.py >04-summary.txt`. The [reducer](../scripts/04-reduce.py) validates each mask against the logged kernel options, all 13,824 native argmax IDs, all twenty SHA-256 values against their producers, all prompt labels and all 32,256 paired scores. Every full KL is at least the grouped value on its row, including exact self-comparisons. I verified the Python mean and exponential on the pair 1,3 and on zero before using them. The [summary](../scripts/04-summary.txt) uses natural logarithms and equal weight per label. Below, reference means the BF16-boundary profile.
+
+| Arm | Agreements of 768 | Label perplexity | Full KL | Grouped KL |
+|---|---:|---:|---:|---:|
+| Pre-fix 15 | 725 | 1.423203 | 0.08588541 | 0.08370694 |
+| Pre-fix 0 | 729 | 1.432319 | 0.08560382 | 0.08369882 |
+| Corrected 15 | 753 | 1.351890 | 0.01502959 | 0.01444820 |
+| Corrected 0 | 756 | 1.338714 | 0.01276303 | 0.01222832 |
+| Corrected 14 | 754 | 1.338914 | 0.01205884 | 0.01142104 |
+| vLLM prefill | 754 | 1.347104 | pending observation | 0.00918540 |
+
+Full KL fell by 82.5% after the repair with mask 15. Single omissions from mask 15 give means of 0.01205884 (14), 0.01262875 (13), 0.01490504 (11) and 0.01285969 (7). Choose 14, retaining MXFP8 output projection, FP8 unembedding and FP8 KV while disabling FP8 dense input. Mask 14 is also the winner among the single omissions using the FP32 profile. By BF16 source, the best single omission gives 7 for prose, 14 for code and 13 for the tool trace. The average effect of toggling each bit across the eight matching backgrounds changes sign within its range. This is a conditional choice and the same texts were used to select it.
+
+## P06. Plan the graph timing and obtain the complete external distribution
+
+[The release build](../scripts/05-release.txt) took 16m05.430s, finishing at 20:06:52. SHA-256 `8c8f1ef26a8f4f6795ed68e29d61625f6622184a39f15dfb46699100a4aca1ad`. The [timing launcher](../scripts/05-speed.sh) passed `bash -n`. Run `bash prob49/$D/scripts/05-speed.sh 14 >gb49-speed.log 2>&1` after GB10-036. It enumerates all six permutations once to place each arm in each ordinal position twice and balance all ordered transitions within blocks. The [clock](../scripts/05-clock.rs) warms the one-row path on two calls, corresponding to eager warm-up and graph capture in `CudaEngine::step_m1`. Prompt caching is disabled. Time 255 input IDs in prefill, then 256 one-row steps per text. Compare every returned ID with P04.
+
+The P01 measurement leaves unknown mass outside the API response. To remove that limitation I added a follow-up observation. A CPU [package probe](../scripts/06-locate.txt) located the exact vLLM workers in the pinned container. `bash repo/$D/scripts/06-capture.sh gb49-probe check` ran at 20:09:12 and [verified](../scripts/06-probe.txt) both source digests, Python compilation and the derived shell launcher. A two-value NumPy save/load with pickle disabled returned the exact array. The [observation script](../scripts/06-instrument.py) appends helpers to transient copies of the two already installed files. The new mounts are read-only. The first observation is immediately after `logits_fn` in the prompt scorer. The second is before sampling for a request for one generated token. The [client](../scripts/06-client.py) enables one capture at a time on just the three fixtures. Both observations synchronize the worker. Discard their times.
+
+Run `bash repo/$D/scripts/06-capture.sh gb49-capture >gb49-capture.log 2>&1` after GB10-045's early repeats. Preserve the original grouped results, check new prompt scores against the uninstrumented HTTP log, and verify positions, labels and last-row top choices before comparing distributions. The external one-token calls use growing prompts and may reuse prefix blocks. They do not have identical scheduling to a native one-row decode.
