@@ -137,6 +137,20 @@ pub(crate) struct PrefixCache {
     pub host_buf: Option<crate::runtime::HostMappedBuffer>,
 }
 
+// The target and DSpark keep their local state at the start of the slot arena.
+// Inco's sliding K/V rings live outside that arena. Global KV remains in place.
+fn prefix_regions<'a>(slot: &SingleSlot, draft: Option<&'a InklingDraft>) -> impl Iterator<Item = (u64, usize)> + 'a {
+    let rings = match draft {
+        Some(InklingDraft::DFlash2 { model, .. }) => Some(model),
+        _ => None,
+    };
+    std::iter::once((slot.arena.ptr(), slot.local_state_bytes)).chain(
+        rings.into_iter()
+            .flat_map(|m| m.k_rings.iter().chain(&m.v_rings))
+            .map(|b| (b.ptr(), b.len())),
+    )
+}
+
 pub const MAX_SPEC_WIDTH: usize = 16;
 pub const MAX_BATCH_SLOTS: usize = 64;
 const MSLOT_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
@@ -1537,9 +1551,9 @@ impl InklingCuda {
         } else {
             1
         };
-        // DFlash2 has separate context KV rings outside the slot snapshot.
-        let pf_enabled = !df2 && !env_flag("INK_NO_PREFIX_CACHE");
-        let pf_host_buf = if pf_enabled && ctx_len >= chunk * 2 {
+        let pf_enabled = !env_flag("INK_NO_PREFIX_CACHE");
+        // Allocate the larger DFlash2 snapshot only when a prompt crosses a chunk.
+        let pf_host_buf = if pf_enabled && !df2 && ctx_len >= chunk * 2 {
             crate::runtime::HostMappedBuffer::alloc_zeroed(&ctx, slot.local_state_bytes).ok()
         } else {
             None
@@ -2387,7 +2401,24 @@ impl InklingCuda {
         self.launch("ink2_residual_add_bf16", [(n_elems as u32).div_ceil(256), 1, 1], [256, 1, 1], &mut c)
     }
 
+    fn copy_prefix_state(&self, host: &crate::runtime::HostMappedBuffer, capture_taps: bool, restore: bool) -> Result<()> {
+        let draft = if capture_taps { self.mtp.as_ref() } else { None };
+        let mut offset = 0;
+        for (device, bytes) in prefix_regions(&self.slot, draft) {
+            debug_assert!(offset + bytes <= host.len());
+            let saved = host.ptr() + offset as u64;
+            let (dst, src) = if restore { (device, saved) } else { (saved, device) };
+            crate::runtime::copy_uva_async(dst, src, bytes, &self.stream)?;
+            offset += bytes;
+        }
+        Ok(())
+    }
+
     pub fn prefill(&mut self, ids: &[u32], capture_taps: bool) -> Result<u32> {
+        self.prefill_with_stats(ids, capture_taps).map(|(token, _)| token)
+    }
+
+    fn prefill_with_stats(&mut self, ids: &[u32], capture_taps: bool) -> Result<(u32, usize)> {
         if ids.is_empty() {
             bail!("prefill requires at least 1 token");
         }
@@ -2412,12 +2443,7 @@ impl InklingCuda {
             if can_hit {
                 if let Some(hm) = &self.prefix_cache.host_buf {
                     let cached_len = self.prefix_cache.tokens.len();
-                    crate::runtime::copy_uva_async(
-                        self.slot.arena.ptr(),
-                        hm.ptr(),
-                        self.slot.local_state_bytes,
-                        &self.stream,
-                    )?;
+                    self.copy_prefix_state(hm, cap_taps, true)?;
                     self.slot.pos = cached_len;
                     if cap_taps {
                         self.slot.mtp_len = cached_len;
@@ -2443,6 +2469,7 @@ impl InklingCuda {
             }
         }
 
+        let cached_tokens = cursor;
         let save_boundary = if was_at_zero && ids.len() > self.chunk {
             ((ids.len() - 1) / self.chunk) * self.chunk
         } else {
@@ -2503,18 +2530,14 @@ impl InklingCuda {
 
             if self.prefix_cache.enabled && save_boundary >= self.chunk && cursor == save_boundary {
                 if self.prefix_cache.host_buf.is_none() {
-                    match crate::runtime::HostMappedBuffer::alloc_zeroed(&self.ctx, self.slot.local_state_bytes) {
+                    let bytes = prefix_regions(&self.slot, self.mtp.as_ref()).map(|(_, len)| len).sum();
+                    match crate::runtime::HostMappedBuffer::alloc_zeroed(&self.ctx, bytes) {
                         Ok(hm) => self.prefix_cache.host_buf = Some(hm),
                         Err(_) => self.prefix_cache.enabled = false,
                     }
                 }
                 if let Some(hm) = &self.prefix_cache.host_buf {
-                    crate::runtime::copy_uva_async(
-                        hm.ptr(),
-                        self.slot.arena.ptr(),
-                        self.slot.local_state_bytes,
-                        &self.stream,
-                    )?;
+                    self.copy_prefix_state(hm, cap_taps, false)?;
                     self.prefix_cache.tokens.clear();
                     self.prefix_cache.tokens.extend_from_slice(&ids[..save_boundary]);
                     self.prefix_cache.has_mtp = cap_taps;
@@ -2526,9 +2549,9 @@ impl InklingCuda {
             self.stream.synchronize()?;
             let mut id_bytes = [0u8; 4];
             self.scratch.d_argmax_ids.read(0, &mut id_bytes)?;
-            Ok(i32::from_le_bytes(id_bytes) as u32)
+            Ok((i32::from_le_bytes(id_bytes) as u32, cached_tokens))
         } else {
-            self.argmax_row0()
+            Ok((self.argmax_row0()?, cached_tokens))
         }
     }
 
@@ -2686,17 +2709,21 @@ impl InklingCuda {
         Ok(out)
     }
 
-    /// Single-pass evaluation returning `(softcapped_final_logits[..unpadded_vocab_size], cached_tokens=0)`.
+    /// Single-pass evaluation returning `(softcapped_final_logits[..unpadded_vocab_size], cached_tokens)`.
     pub fn eval_logits(&mut self, ids: &[u32]) -> Result<(Vec<f32>, usize)> {
         if ids.is_empty() {
             bail!("empty prompt");
         }
         self.reset()?;
-        if ids.len() > 1 {
-            let _ = self.prefill(&ids[..ids.len() - 1], false)?;
-        }
-        let (_, logits) = self.step_logits_inner(ids[ids.len() - 1], ids.len() - 1, false)?;
-        Ok((logits, 0))
+        self.prefill_logits(ids)
+    }
+
+    // Evaluate the final prompt row separately so sampling can read the full logits.
+    fn prefill_logits(&mut self, ids: &[u32]) -> Result<(Vec<f32>, usize)> {
+        let (&last, prefix) = ids.split_last().expect("nonempty prompt");
+        let cached = if prefix.is_empty() { 0 } else { self.prefill_with_stats(prefix, false)?.1 };
+        let (_, logits) = self.step_logits_inner(last, self.slot.pos, false)?;
+        Ok((logits, cached))
     }
 
     fn step_logits_inner(&mut self, tok: u32, pos: usize, capture_taps: bool) -> Result<(u32, Vec<f32>)> {
@@ -3098,16 +3125,13 @@ impl InklingCuda {
         let mut rng = sample.map_or(1u64, |(_, seed)| seed.max(1));
 
         let t_pre = std::time::Instant::now();
-        let mut anchor = if greedy {
-            self.prefill(ids, use_spec)?
+        let (mut anchor, cached_tokens) = if greedy {
+            self.prefill_with_stats(ids, use_spec)?
         } else {
-            if ids.len() > 1 {
-                let _ = self.prefill(&ids[..ids.len() - 1], false)?;
-            }
-            let pos = self.slot.pos;
-            let (_, logits) = self.step_logits_inner(ids[ids.len() - 1], pos, false)?;
-            sample_host_logits(&logits, sample.unwrap().0, &mut rng)
+            let (logits, cached) = self.prefill_logits(ids)?;
+            (sample_host_logits(&logits, sample.unwrap().0, &mut rng), cached)
         };
+        stats.cached_tokens = cached_tokens;
         stats.prefill_secs = t_pre.elapsed().as_secs_f64();
 
         let mut out = Vec::with_capacity(max_new);
