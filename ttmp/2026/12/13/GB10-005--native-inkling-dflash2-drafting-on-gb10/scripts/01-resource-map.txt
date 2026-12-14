@@ -1,0 +1,24 @@
+Mon Dec 14 01:01:37 UTC 2026
+https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/raw/4f9088ea66c21f2b99ed657d1941c306b03e84d2/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  sources/config.json.txt
+https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/raw/4f9088ea66c21f2b99ed657d1941c306b03e84d2/sglang_inkling_dflash2.py
+14223ae2f3aa1d661da67cf0143ec33070d952a6e28a119e6cec64fcc0bebe50  sources/sglang_inkling_dflash2.py.txt
+https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/raw/4f9088ea66c21f2b99ed657d1941c306b03e84d2/README.md
+e809da60c54b754707657585ef479981925cfc9a14d3d4fe5223189b354a8a91  sources/README.md.txt
+https://raw.githubusercontent.com/sxuff/inkling-2-mini-spark/8a4ed98b6b6d8e493adb569640194b4a36c5c4a2/scripts/bench.py
+47a1ada8082a615aa24a4f05323378e51595da09270d18635595994c1073e7aa  sources/bench.py.txt
+sources/bench.py.txt
+prompt lengths [('code', 177), ('prose', 167), ('math', 170)]
+32 request
+38 post
+46 chat
+50 stream
+76 spec_counters
+86 png
+98 vision
+87 chunk
+sources/sglang_inkling_dflash2.py.txt
+8 apply
+14 read
+18 edit
+23 undo

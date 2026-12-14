@@ -1,0 +1,8 @@
+https://raw.githubusercontent.com/z-lab/dflash/1a3834c3bcadca24a3b996ef102ec8dd957514a0/dflash/model.py
+Git blob 532f83ff913abe05e5efacab9a3c18e9b0d3cd09
+a001a79f20a93bd911d79dacccb747e39971409926986e0372b54b3fab5e5bfd  sources/model.py.txt
+157:def _attention_mask(query, key, *, is_causal, sliding_window):
+340:class Qwen3DFlashAttention(nn.Module):
+474:def _grouped_dynamic_convolve(hidden, dynamic, base, group_size):
+511:class CandidateSelector(nn.Module):
+626:class DFlash2DraftModel(DFlashDraftModel):
