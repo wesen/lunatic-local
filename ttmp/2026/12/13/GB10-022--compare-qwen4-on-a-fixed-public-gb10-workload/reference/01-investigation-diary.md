@@ -411,3 +411,60 @@ Start with scripts/10-summary.txt and scripts/11-budget.txt. Rebuild both with t
 ### Technical details
 
 Local binary SHA-256 begins d529510e. The client used corpus penalty, one slot and 131,072 tokens. Commit c35cf04 contains the analysis scripts.
+
+## Step 5: Publish the Qwen4 workload study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 workload investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+Compared 323.90 against 250.34 on the separate 8K request and 109.54 against 143.46 on the full workload. I recorded the response length calculation and the share of wall time in the two long math tasks.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-022 - Why Qwen4 wins a structured benchmark and trails a mixed workload on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `c51b711f9106e388f90edc0a5eca596a2c09deb6` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The chart's first layout exceeded a narrow reader width. I changed the flowchart direction in both copies, verified the final rendered size and rechecked body identity. Weights and toolchains still differ between the benchmark sites.
+
+### What I learned
+
+The best one-request result predicts very little of the full mixed throughput. Only 5.18% of this trial involved structured output.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Verify the distinction between 8,191 structured intervals and 4,095 per mixed JSONL response. Every rate in the main comparison includes prefill.
+
+### What should be done in the future
+
+Use the 1,675.48 s deficit to evaluate measured verifier and draft optimizations, then compare the alternative on this Spark.
+
+### Code review instructions
+
+Start with `analysis/01-how-ninfer-computes-single-user-throughput-and-what-transfers-to-lunatic-local.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show c51b711f9`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figure entered the vault commit.

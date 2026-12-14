@@ -1,7 +1,7 @@
 ---
 Title: Compare Qwen4 on a fixed public GB10 workload
 Ticket: GB10-022
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Compare the GB10 Qwen4 stack with a documented high-throughput implementation on controlled inputs."
-LastUpdated: 2026-12-13T22:58:07.645875602-05:00
+Summary: Compare the GB10 Qwen4 stack with a documented high-throughput implementation on controlled inputs.
+LastUpdated: 2026-12-14T12:54:19.446390481-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

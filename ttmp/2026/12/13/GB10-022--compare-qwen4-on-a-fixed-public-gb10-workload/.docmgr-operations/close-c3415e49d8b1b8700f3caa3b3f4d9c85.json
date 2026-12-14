@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "6267a02862b3a60dac9dc9aeae7eb0e636474b43ecff1312638be10b108fae7a",
+  "request": {
+    "ticket": "GB10-022",
+    "status": "complete",
+    "intent": "",
+    "entry": "Evidence in 148533c and scripts in c35cf04. Measured 109.5405 intervals/s and nine valid math answers in the 75-request public replay. Vault report c51b711f9."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-c3415e49d8b1b8700f3caa3b3f4d9c85",
+    "state": "committed",
+    "created_at": "2026-12-14T17:54:19.446470941Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "636623b7839ee9fcef5726660b261c4aa8823dfe5562a8c9402e35d73e91af75",
+      "index.md": "c6dd4254c19edafba9e4734c3abcc4f62d47ebec17b585fff2675ccf7830fd15"
+    },
+    "after": {
+      "changelog.md": "d40bfa591ea15a3e4e6735af3f9c9d59e72d666451cbece39986bb7707656efb",
+      "index.md": "730accbc085d5631dd88bb8f28361c1de181b0d4a8e1470500421e04730e0e55"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "636623b7839ee9fcef5726660b261c4aa8823dfe5562a8c9402e35d73e91af75",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKTjAx4oCTTjA0IHBpbm5lZCB0aGUgcHVibGlzaGVkIFNwYXJrIHdvcmtsb2FkIGFuZCBtZWFzdXJlZCB0aGUgZXhpc3RpbmcgZ3JlZWR5IHJlbGVhc2Ugb24gaXRzIDE1MC10b2tlbiBzdHJ1Y3R1cmVkIHByb21wdCBhbmQgMTIgc2NlbmFyaW9zLgoKIyMgMjAyNi0xMi0xNAoKUGlubmVkIHRoZSBjYWxpYnJhdGVkIHNlcnZpY2Ugc2V0dGluZ3MsIG1lYXN1cmVkIHRoZSBwYXJhbGxlbCBhdHRlbnRpb24gcmVsZWFzZSBhbmQgdmVyaWZpZWQgdGhlIGZ1bGwgY29udGV4dCBiZWZvcmUgcnVubmluZyA3NSByZXF1ZXN0cy4KCiMjIDIwMjYtMTItMTQKClJlY29yZGVkIHRoZSBwYWlyZWQgc3RydWN0dXJlZCByZXN1bHQgYW5kIGxhdW5jaGVkIHRoZSA3NS1yZXF1ZXN0IGNvcnB1cy4gQWRkZWQgZ3JvdXBlZCB3YWxsIHJhdGVzIGFuZCBhIHRva2VuIG1peCBlc3RpbWF0ZSB3aXRoIHJlZ3Jlc3Npb24gY2hlY2tzLgoKIyMgMjAyNi0xMi0xNAoKQ2xvc2UgYWxsIDc1IHB1YmxpYyByZXF1ZXN0cyBhdCAxMDkuNTQwNTE3IGRlY29kZSBpbnRlcnZhbHMvcyBhbmQgcXVhbnRpZnkgdGhlIDE2NzUuNDc2IHNlY29uZCBnYXAuIFNlZSBOMTIuCgojIyAyMDI2LTEyLTE0CgpFdmlkZW5jZSBpbiAxNDg1MzNjIGFuZCBzY3JpcHRzIGluIGMzNWNmMDQuIE1lYXN1cmVkIDEwOS41NDA1IGludGVydmFscy9zIGFuZCBuaW5lIHZhbGlkIG1hdGggYW5zd2VycyBpbiB0aGUgNzUtcmVxdWVzdCBwdWJsaWMgcmVwbGF5LiBWYXVsdCByZXBvcnQgYzUxYjcxMWY5Lgo="
+    },
+    {
+      "path": "index.md",
+      "before": "c6dd4254c19edafba9e4734c3abcc4f62d47ebec17b585fff2675ccf7830fd15",
+      "after": "LS0tClRpdGxlOiBDb21wYXJlIFF3ZW40IG9uIGEgZml4ZWQgcHVibGljIEdCMTAgd29ya2xvYWQKVGlja2V0OiBHQjEwLTAyMgpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBDb21wYXJlIHRoZSBHQjEwIFF3ZW40IHN0YWNrIHdpdGggYSBkb2N1bWVudGVkIGhpZ2gtdGhyb3VnaHB1dCBpbXBsZW1lbnRhdGlvbiBvbiBjb250cm9sbGVkIGlucHV0cy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTI6NTQ6MTkuNDQ2MzkwNDgxLTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIENvbXBhcmUgUXdlbjQgb24gYSBmaXhlZCBwdWJsaWMgR0IxMCB3b3JrbG9hZAoKVXNlIHRoZSBwdWJsaWMgNzUtcmVxdWVzdCB3b3JrbG9hZCB3aGVuIGF2YWlsYWJsZS4gS2VlcCB0aHJvdWdocHV0IHRlc3RzIHNlcGFyYXRlIGZyb20gbm9ybWFsIHNlcnZpbmcsIHVzZSB0aGUgc2FtZSBnZW5lcmF0ZWQtdG9rZW4gcG9saWN5IGFuZCByZWNvcmQgZGV2aWF0aW9ucy4gU291cmNlLCBjb21tYW5kcywgbG9ncywgYW5hbHlzaXMgYW5kIGRlY2lzaW9ucyBhcmUgbGlua2VkIGZyb20gdGhpcyB0aWNrZXQuCg=="
+    }
+  ]
+}
