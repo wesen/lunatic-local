@@ -232,3 +232,60 @@ Run the S03 command. Inspect `01-run.sh` for the probe boundary and verify that 
 ### Technical details
 
 Four arms, nine waves, 14 requests, five paired waves and 11 repeats per arm. S03 records each denominator.
+
+## Step 3: Publish the CUDA seed ownership study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the CUDA seed ownership investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I explained the initial seed, per-output advancement, slot and admission index, with all 56 requests and within-pair and across-width comparisons.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-037 - Who owns the random seed in a batched CUDA inference server.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `3d1683c965e76fc337cb5b7e83e465c1c9638298` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The observed seed and the resulting text are independently measurable. Inkling's original equal outputs had hidden the seed perturbation.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the register at admission and compare both outputs under reversal before attributing any single-row discrepancy to the sampler.
+
+### What should be done in the future
+
+Carry Qwen4 width-sensitive work in GB10-031.
+
+### Code review instructions
+
+Start with `analysis/01-sample-ownership-and-scheduling-for-simultaneous-cuda-generation.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 3d1683c96`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

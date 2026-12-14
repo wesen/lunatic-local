@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "1aec99519457b0e6bbfc85b1ce7b3fc52c1bc0ddb2ea7ccd01a657f99d63c43f",
+  "request": {
+    "ticket": "GB10-037",
+    "status": "complete",
+    "intent": "",
+    "entry": "GB10-037 fixed CUDA seed conversion in 62c176a. The two engines retained 28/28 supplied seeds and matched all reversed pairs. Single-row Qwen4 still differs in GB10-031. Vault report 3d1683c96."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-e1b7bab7789c4189468829426bc941c2",
+    "state": "committed",
+    "created_at": "2026-12-14T20:01:02.08686019Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "1cfc096a970fafd0e467ff09365203ea5052a3c0ad7021aed78a866b3f802a80",
+      "index.md": "04f69d972cf7c33bc7c5680ea646050f4ba46a2652144ae38c618147af2f671a"
+    },
+    "after": {
+      "changelog.md": "0bba1313d961b93d7155ad419e3318039e4c319635638426ef4fa91c7d3c2a9a",
+      "index.md": "35077033bcd481c1e41e7b6f3f43c6324bd59b3410da2bcd043e2618ceae21a5"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "1cfc096a970fafd0e467ff09365203ea5052a3c0ad7021aed78a866b3f802a80",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUzAx4oCTUzAyIGlzb2xhdGVkIGFuZCByZW1vdmVkIHNsb3QtZGVwZW5kZW50IHNlZWQgbWl4aW5nIGluIDYyYzE3NmEuIFZlcmlmaWVkIGFsbCAxOCBob3N0IGFzc2lnbm1lbnRzIGFuZCBxdWV1ZWQgdGhlIGFjdHVhbCByZXF1ZXN0IHJlcGxheS4KCiMjIDIwMjYtMTItMTQKCkNoZWNrIDU2IGFkbWlzc2lvbnMgYW5kIGlzb2xhdGUgcmVxdWVzdCBvcmRlciBmcm9tIGNoYW5nZXMgaW4gYmF0Y2ggd2lkdGgKCiMjIDIwMjYtMTItMTQKCkdCMTAtMDM3IGZpeGVkIENVREEgc2VlZCBjb252ZXJzaW9uIGluIDYyYzE3NmEuIFRoZSB0d28gZW5naW5lcyByZXRhaW5lZCAyOC8yOCBzdXBwbGllZCBzZWVkcyBhbmQgbWF0Y2hlZCBhbGwgcmV2ZXJzZWQgcGFpcnMuIFNpbmdsZS1yb3cgUXdlbjQgc3RpbGwgZGlmZmVycyBpbiBHQjEwLTAzMS4gVmF1bHQgcmVwb3J0IDNkMTY4M2M5Ni4K"
+    },
+    {
+      "path": "index.md",
+      "before": "04f69d972cf7c33bc7c5680ea646050f4ba46a2652144ae38c618147af2f671a",
+      "after": "LS0tClRpdGxlOiBIb25vciB1c2VyIHNlZWRzIGluZGVwZW5kZW50bHkgb2YgQ1VEQSBzbG90IGFzc2lnbm1lbnQKVGlja2V0OiBHQjEwLTAzNwpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBLZWVwIHRoZSBjYWxsZXIncyBSTkcgc2VlZCB3aGVuIGFzc2lnbmluZyBhIHJlcXVlc3QgdG8gYSBDVURBIHNsb3QsIGFuZCBkaXN0aW5ndWlzaCBzZWVkZWQgc2FtcGxpbmcgZnJvbSBmbG9hdGluZy1wb2ludCBiYXRjaCBlZmZlY3RzLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxNTowMTowMi4wODY4MDkxOTMtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgSG9ub3IgdXNlciBzZWVkcyBpbmRlcGVuZGVudGx5IG9mIENVREEgc2xvdCBhc3NpZ25tZW50CgpUaGUgSFRUUCBwYXJzZXIgYWxyZWFkeSBwcm92aWRlcyBhIHNlZWQgZm9yIGVhY2ggc2FtcGxlZCByZXF1ZXN0LiBUaGUgQ1VEQSBxdWV1ZSBhZGRzIGEgc2Vjb25kIHRyYW5zZm9ybWF0aW9uIGRlcGVuZGluZyBvbiBwaHlzaWNhbCBzbG90IGFuZCBhZG1pc3Npb24gb3JkZXIuIFByb3ZlIGFuZCBmaXggdGhhdCB0cmFuc2Zvcm1hdGlvbiB3aXRob3V0IGNoYW5naW5nIHRoZSBzYW1wbGVyIG9yIG1ha2luZyB1bnN1cHBvcnRlZCBjbGFpbXMgYWJvdXQgY3Jvc3MtZW5naW5lIG91dHB1dHMuCg=="
+    }
+  ]
+}
