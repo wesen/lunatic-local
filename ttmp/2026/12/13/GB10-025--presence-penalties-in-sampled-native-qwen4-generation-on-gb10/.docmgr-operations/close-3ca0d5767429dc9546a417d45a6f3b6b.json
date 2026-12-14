@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "790fae6bc6c05390b9b4c52c13fdb78f3b2aefb86998e12cd9b31cfc71bd4ad5",
+  "request": {
+    "ticket": "GB10-025",
+    "status": "complete",
+    "intent": "",
+    "entry": "Native Qwen4 positive-temperature presence in f0225f3. Five exact service comparisons and 24.832 to 25.408 microsecond kernel medians. Vault report 90db141b1."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-3ca0d5767429dc9546a417d45a6f3b6b",
+    "state": "committed",
+    "created_at": "2026-12-14T16:16:04.389536366Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "853fff9dc51cda3cb965ba550e4194190ac07af60fa6000dac7698a2c5dd7517",
+      "index.md": "32cfd33c7eb1bb21cbce406c9499092b2ce523780da67357f788ae0c162a645b"
+    },
+    "after": {
+      "changelog.md": "96d5d62f36695b2069a38df42cba0d4f2621d728ecbfd093395aede40f9d6693",
+      "index.md": "97fc5c1d2e63a406264dd1764d7dbced747dc54fa8e8bdec3a3aa3f55055f462"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "853fff9dc51cda3cb965ba550e4194190ac07af60fa6000dac7698a2c5dd7517",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKSW1wbGVtZW50ZWQgZ2VuZXJhdGVkLW9ubHkgcHJlc2VuY2UgaW4gZjAyMjVmMy4gQWxsIDM4IGNvbXBvbmVudCBjaGVja3MgYW5kIGZpdmUgcGFpcmVkIHN0cmVhbWVkIHJlcGxpZXMgcGFzc2VkLgoKIyMgMjAyNi0xMi0xNAoKQWRkZWQgYW4gaXNvbGF0ZWQgdGltaW5nIG9mIHRoZSBzY29yZSBhZGp1c3RtZW50IGZyb20gMTA2NSB0cmFjZWQgbGF1bmNoZXMgYW5kIHRoZSBjb3JyZWN0ZWQgbG9uZy1jb250ZXh0IGV2aWRlbmNlLgoKIyMgMjAyNi0xMi0xNAoKTmF0aXZlIFF3ZW40IHBvc2l0aXZlLXRlbXBlcmF0dXJlIHByZXNlbmNlIGluIGYwMjI1ZjMuIEZpdmUgZXhhY3Qgc2VydmljZSBjb21wYXJpc29ucyBhbmQgMjQuODMyIHRvIDI1LjQwOCBtaWNyb3NlY29uZCBrZXJuZWwgbWVkaWFucy4gVmF1bHQgcmVwb3J0IDkwZGIxNDFiMS4K"
+    },
+    {
+      "path": "index.md",
+      "before": "32cfd33c7eb1bb21cbce406c9499092b2ce523780da67357f788ae0c162a645b",
+      "after": "LS0tClRpdGxlOiBQcmVzZW5jZSBwZW5hbHRpZXMgaW4gc2FtcGxlZCBuYXRpdmUgUXdlbjQgZ2VuZXJhdGlvbiBvbiBHQjEwClRpY2tldDogR0IxMC0wMjUKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogTWF0Y2ggdGhlIHB1YmxpYyBRd2VuNCBzYW1wbGVy4oCZcyBwcmVzZW5jZSB0ZXJtIGFjcm9zcyBvcmRpbmFyeSBhbmQgc3BlY3VsYXRpdmUgZ2VuZXJhdGlvbi4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTE6MTY6MDQuMzg5NDgyMTIxLTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFByZXNlbmNlIHBlbmFsdGllcyBpbiBzYW1wbGVkIG5hdGl2ZSBRd2VuNCBnZW5lcmF0aW9uIG9uIEdCMTAKCkFwcGx5IHRoZSBleGlzdGluZyBPcGVuQUkgcHJlc2VuY2VfcGVuYWx0eSBmaWVsZCBvbiB0aGUgcmVxdWVzdGVkIHBvc2l0aXZlLXRlbXBlcmF0dXJlIHNpbmdsZS11c2VyIG5hdGl2ZSBRd2VuNCBwYXRoIGZvciB0aGUgR0IxMCB3b3JrbG9hZC4gTWF0Y2ggdGhlIGdlbmVyYXRlZC1vbmx5IGhpc3Rvcnkgb2YgdGhlIHJlZmVyZW5jZSBiZW5jaG1hcmsuIFVzZSBkaXN0aW5jdCBoaXN0b3JpZXMgcGVyIHJlcXVlc3QsIGVuc3VyZSB0aGUgc2FtcGxlciBjYW4gbmV2ZXIgcmVhZCBhIHJlamVjdGVkIGZ1dHVyZSwgYW5kIGxlYXZlIHRoZSB6ZXJvLXBlbmFsdHkgZmFzdCBwYXRoIGludGFjdC4gVGhlIGJlbmNobWFyayBzZXRzIGZyZXF1ZW5jeV9wZW5hbHR5IHRvIHplcm8uCg=="
+    }
+  ]
+}
