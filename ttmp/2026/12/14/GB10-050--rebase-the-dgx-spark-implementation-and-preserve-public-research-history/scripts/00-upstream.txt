@@ -1,0 +1,105 @@
+99a6532f11d8027bfc66f53eccc879ac1080e1c5 fix(vk): Intel Panther Lake / Arc B390 support for Qwen4 DFlash 2, Swift-Qwen4, SIMD32 & BurstEdit (#21)
+8fb9bc87368fd20e69769bc58a93a3e237892dd1 perf(cuda): optimize 1x & 2x RTX 5060 Ti 16GB across all CUDA engines + HF Qwen4 NVFP4 TP=2 (#22)
+2f69662db85b4c8167e530222aaa20a7aa5277b7 docs(cuda,rtx5060ti): memorialize 1x/2x RTX 5060 Ti 16GB architecture, fixes & benchmarks
+e5b627fede5527cfefe5bb1e9c7c26ed035d8291 chore(release): bump version to 0.4.6
+217da9e7894a052162583e66ffa24066859f59f1 feat(serve): OpenAI Responses API /v1/responses + empty-turn fixes (#16)
+3507e1cb5e36af58b6cb19ce0edb08f618848452 perf(cuda): Qwen4 TP=2 2x RTX 3090 depth-prefill and decode levers (#23)
+3302df902c4c309effc674a610a58fba85c8eb25 perf(metal): native MSL ports for generic/Inkling/Flint/DFlash kernels + Inkling prefix cache (#24)
+1fc348ff719d5b9f3462bb9032e9d547663e4c78 chore(release): bump version to 0.4.7
+653eeee16677134961878537b8cc8a6f91189768 docs: memorialize Arc B390 multi-context-length benchmarks & Qwen4 recipe (#25)
+4657e39cfe2bd7060e7b4bd88ebb2946e51eebb7 docs(vulkan,arc-b390): add Intel Panther Lake architecture & multi-context benchmark spec (#26)
+2f366c82afd8957118ec0a5f4e38f74fd9995d72 docs(cuda,rtx3090): memorialize v0.4.7 1x/2x RTX 3090 benchmarks across all models
+ AGENTS.md                                          |  39 +-
+ Cargo.lock                                         |  20 +-
+ Cargo.toml                                         |   2 +-
+ README.md                                          | 115 ++-
+ crates/cli/Cargo.toml                              |   5 +
+ crates/cli/src/bin/m_batch_probe.rs                |  71 ++
+ crates/cli/src/bin/perf_inkling.rs                 | 271 +++++-
+ crates/cli/src/bin/perf_qwen4_cuda.rs              |  75 +-
+ crates/cli/src/budget.rs                           |   7 +-
+ crates/cli/src/main.rs                             |   2 +-
+ crates/cli/tests/budget.rs                         |  12 +
+ crates/cuda/cu/flint_ops.cu                        |  34 +-
+ crates/cuda/cu/inkling2_moe_sm120.cu               |   2 +-
+ crates/cuda/cu/inkling2_norm_res.cu                |   5 +-
+ crates/cuda/cu/qsc_common.cuh                      | 115 +++
+ crates/cuda/cu/qsc_gemm_imma.cu                    | 899 +++++++++++++++++--
+ crates/cuda/cu/qsc_gemv.cu                         | 283 ++++--
+ crates/cuda/cu/qwen4_ops.cu                        | 127 ++-
+ crates/cuda/cu/tp_comm.cu                          |  12 +-
+ crates/cuda/src/engine.rs                          | 236 +++++
+ crates/cuda/src/flint.rs                           |  35 +-
+ crates/cuda/src/qsc_cuda.rs                        | 132 ++-
+ crates/cuda/src/qwen35.rs                          |  78 +-
+ crates/cuda/src/qwen4.rs                           |  51 +-
+ crates/cuda/src/qwen4_config.rs                    |  48 +
+ crates/cuda/src/qwen4_dflash2.rs                   | 151 +++-
+ crates/cuda/src/qwen4_runner.rs                    | 435 ++++++++-
+ crates/cuda/src/qwen4_weights.rs                   | 321 +++++--
+ crates/cuda/src/runner.rs                          |  28 +-
+ crates/cuda/src/runtime.rs                         |  20 +-
+ crates/cuda/tests/kernels_smoke.rs                 |  57 +-
+ crates/cuda/tests/qsc_parity.rs                    | 601 ++++++++++++-
+ crates/cuda/tests/qwen4_kernels.rs                 |   4 +-
+ crates/cuda/tests/tp2_qwen4_hf_parity.rs           | 284 ++++++
+ crates/kernels/build.rs                            |  36 +
+ crates/kernels/src/flint.rs                        |  14 +-
+ crates/kernels/src/inkling.rs                      | 108 ++-
+ crates/kernels/src/lib.rs                          |  21 +-
+ crates/kernels/src/qwen4.rs                        | 104 ++-
+ crates/kernels/src/vision.rs                       |  11 +-
+ crates/kernels/tests/inkling_ops.rs                |   2 +-
+ crates/kernels/tests/qwen4_mm.rs                   |  16 +-
+ crates/model/src/dflash_gpu.rs                     | 120 +--
+ crates/model/src/dspark_gpu.rs                     |  94 +-
+ crates/model/src/flint_gpu.rs                      |  12 +-
+ crates/model/src/inkling_gpu.rs                    | 464 +++++++++-
+ crates/model/src/qwen35_gpu.rs                     |  47 +-
+ crates/model/src/qwen35_prefill.rs                 |  10 +-
+ crates/model/src/qwen4_dflash2_gpu.rs              |  38 +-
+ crates/model/src/qwen4_gpu.rs                      |  28 +-
+ crates/model/src/suffix.rs                         |  42 +-
+ crates/model/tests/all_models_23_quants.rs         |  14 +-
+ crates/model/tests/dspark_gpu.rs                   |   4 +-
+ crates/model/tests/qwen4_q4km.rs                   |  22 +-
+ crates/serve/src/http.rs                           | 323 ++++++-
+ crates/serve/src/lib.rs                            | 193 +++-
+ crates/serve/src/responses.rs                      | 326 +++++++
+ crates/serve/tests/responses.rs                    | 255 ++++++
+ crates/vk/metal_shaders/dspark_ops.metal           | 621 +++++++++++++
+ crates/vk/metal_shaders/flint_ops.metal            | 590 +++++++++++++
+ crates/vk/metal_shaders/gemm_f32.metal             | 138 +++
+ crates/vk/metal_shaders/gemm_misc_moe.metal        | 348 ++++++++
+ crates/vk/metal_shaders/gemv.metal                 | 495 +++++++++++
+ crates/vk/metal_shaders/gemv_nvfp4_id.metal        | 245 ++++--
+ crates/vk/metal_shaders/ink_attn.metal             | 241 +++++
+ crates/vk/metal_shaders/ink_attn_prefill.metal     | 285 ++++++
+ crates/vk/metal_shaders/ink_kv_prep.metal          | 177 ++++
+ crates/vk/metal_shaders/ink_ops.metal              | 978 +++++++++++++++++++++
+ crates/vk/metal_shaders/qwen4_ops.metal            |   8 +-
+ crates/vk/metal_shaders/qwen4_pf_ops.metal         |   8 +-
+ crates/vk/metal_shaders/vit_ops.metal              | 393 +++++++++
+ crates/vk/shaders/deltarule.comp                   |   7 +-
+ crates/vk/shaders/qwen4_ops.comp                   |  87 +-
+ crates/vk/shaders/qwen4_pf_ops.comp                |   8 +-
+ crates/vk/src/device.rs                            |  17 +-
+ crates/vk/src/metal.rs                             |   8 +-
+ crates/vk/src/pipe.rs                              |   8 +-
+ .../plans/2026-12-13-rtx5060ti-16gb-opt.md         | 481 ++++++++++
+ ...-rtx3090-sm86-tp-architecture-and-benchmarks.md |  24 +-
+ ...er-lake-arc-b390-architecture-and-benchmarks.md |  95 ++
+ .../specs/2026-12-13-rtx5060ti-16gb-benchmarks.md  | 110 +++
+ .../specs/2026-12-13-rtx5060ti-16gb-opt-design.md  | 137 +++
+ ...026-12-14-rtx3090-v047-full-model-benchmarks.md |  74 ++
+ recipes/flint-v1.1/flint-v1.1-rtx3090.md           |   4 +-
+ recipes/flint-v1.1/flint-v1.1-rtx5060ti.md         |  75 ++
+ recipes/inkling-2-mini/inkling-2-mini-rtx3090.md   |  20 +-
+ recipes/inkling-2-mini/inkling-2-mini-rtx5060ti.md |  72 ++
+ recipes/qwen35-27b/qwen35-27b-rtx3090.md           |   4 +-
+ recipes/qwen35-27b/qwen35-27b-rtx5060ti.md         |  78 ++
+ recipes/qwen35-qwen36/qwen35-qwen36-arc-b390.md    |  28 +-
+ recipes/qwen4-35b-a3b/qwen4-35b-a3b-arc-b390.md    |  96 ++
+ recipes/qwen4-35b-a3b/qwen4-35b-a3b-rtx3090.md     |  24 +-
+ recipes/qwen4-35b-a3b/qwen4-35b-a3b-rtx5060ti.md   |  89 ++
+ 93 files changed, 12022 insertions(+), 932 deletions(-)
