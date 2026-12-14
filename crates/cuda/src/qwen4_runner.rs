@@ -386,7 +386,7 @@ impl Qwen4Cuda {
         };
 
         // Compute per-slot context capacity that safely fits remaining VRAM
-        let (free_after_w, _) = ctx.mem_info()?;
+        let free_after_w = ctx.memory_for_slots()?;
         let n_gdn = cfg.num_gdn_layers();
         let n_qsa = cfg.num_qsa_layers();
         let state_is_bf16 = n_slots > 1 || env_flag("Q4_SSM_BF16");
