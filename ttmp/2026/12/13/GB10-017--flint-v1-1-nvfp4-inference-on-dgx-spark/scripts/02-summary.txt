@@ -1,0 +1,57 @@
+FILE 02-local.txt 0538c37b9a25e8c3c24f95050af6e4bd6049c60e975166bdf96bb4e868f03e14
+RUN flint plain 8192 1 single features long
+CASE single canary 0 17 20 0 stop None 226.215 0 '<think>We need answer only number. 17*24=408. Need nothing else.</think>408'
+CANARY False
+CASE single warmup 0 9 32 0 length 36.916 300.871 0 '<think>We need answer concise. Need solve. Fresh snow looks white because ice crystals scatter/refle'
+CASE features canary 0 17 20 0 stop None 235.592 0 '<think>We need answer only number. 17*24=408. Need nothing else.</think>408'
+CANARY False
+CASE features json 0 29 53 0 stop 89.755 545.546 0 '<think>We need answer only valid JSON with two keys. count integer 37, zone string "eu". Need no ext'
+JSON_MATCH False
+CASE features seed 0 12 64 0 length 49.566 603.044 0 '<think>1.  The user asks for three common database indexes in a short sentence.\n2.  Common indexes: '
+CASE features seed 1 12 64 0 length 40.108 591.021 0 '<think>1.  The user asks for three common database indexes in a short sentence.\n2.  Common indexes: '
+CASE features stop 0 17 40 0 stop 47.208 381.407 0 '<think>We need answer user asks: "Count from 1 to 10 using commas, starting with 1." Need likely out'
+CASE long canary 0 17 20 0 stop None 220.807 0 '<think>We need answer only number. 17*24=408. Need nothing else.</think>408'
+CANARY False
+CASE long long 0 5962 32 0 length 1455.269 1763.869 0 '<think>We need answer six digits only. Need parse record: "LAB RECORD: The unique locker code for te'
+RETRIEVAL True
+CASE long follow 0 6008 31 0 stop 90.208 393.732 0 '<think>We need answer digits in reverse order of "485217". Reverse digits: 712584. Need only digits.'
+REVERSE True
+RATES code 3 tps/whole/first_ms 115.408103 108.184106 80.56545 prompt [23] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 115.926923 109.189715 79.695704 prompt [15, 23, 24] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 115.926923 112.122734 44.38525 prompt [15] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 116.100913 108.988641 79.695704 prompt [24] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+FILE 02-llama-http.txt 7faad0d018ef36463f65de0a294328ed5f280e70a890ff996515284d86e8fc64
+RUN flint llama 8192 1 single features long
+CASE single canary 0 17 21 0 stop None 311.097 57 '408'
+CANARY True
+CASE single warmup 0 9 32 0 length 83.706 391.184 155 ''
+CASE features canary 0 17 21 0 stop None 269.691 57 '408'
+CANARY True
+CASE features json 0 29 54 0 stop 108.238 624.611 161 '{"count":37,"zone":"eu"}'
+JSON_MATCH True
+CASE features seed 0 12 64 0 length 112.631 727.189 274 ''
+CASE features seed 1 12 64 0 length 111.002 725.924 274 ''
+CASE features stop 0 17 40 0 stop 78.918 454.539 110 ''
+CASE long canary 0 17 21 0 stop None 313.382 57 '408'
+CANARY True
+CASE long long 0 5962 32 0 length 2671.187 3008.192 120 ''
+RETRIEVAL False
+CASE long follow 0 5976 32 0 length 2739.944 3078.219 138 ''
+REVERSE False
+RATES code 3 tps/whole/first_ms 101.083605 94.339118 90.692263 prompt [23] completion [128] digests 1 reasoning_chars 1908 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 101.707776 95.679382 90.644422 prompt [15, 23, 24] completion [128] digests 3 reasoning_chars 5385 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 101.890715 96.410243 78.950356 prompt [15] completion [128] digests 1 reasoning_chars 1791 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 102.153695 95.679382 94.541762 prompt [24] completion [128] digests 1 reasoning_chars 1686 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+COMPARE features common 5 history 5 prompt_lengths 5 digest 0 finish 5 completion_counts 3 different [('canary', 0), ('json', 0), ('seed', 0), ('seed', 1), ('stop', 0)]
+COMPARE long common 3 history 2 prompt_lengths 2 digest 0 finish 2 completion_counts 1 different [('canary', 0), ('follow', 0), ('long', 0)]
+COMPARE single common 11 history 11 prompt_lengths 11 digest 0 finish 11 completion_counts 10 different [('canary', 0), ('code', 0), ('code', 1), ('code', 2), ('prose', 0), ('prose', 1), ('prose', 2), ('struct', 0), ('struct', 1), ('struct', 2), ('warmup', 0)]

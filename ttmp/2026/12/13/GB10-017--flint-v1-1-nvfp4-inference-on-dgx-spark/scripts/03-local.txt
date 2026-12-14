@@ -1,0 +1,39 @@
+Mon Dec 14 05:07:24 AM UTC 2026
+RUN flint plain 16384 1 --client repo/ttmp/2026/12/13/GB10-017--flint-v1-1-nvfp4-inference-on-dgx-spark/scripts/03-complete.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.09 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/flint/Flint-v1.1-NVFP4.gguf: 49 blocks (49 full-attention, 0 linear), hidden 2048, arch flint
+
+  ctx 16384 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  21.33 GiB
+  kv        0.26 GiB
+  state     0.03 GiB
+  fixed     0.29 GiB
+  ------------------
+  total    21.91 GiB / card   (GPU heap 121.69 GiB / card)
+22624090944 weights/flint/Flint-v1.1-NVFP4.gguf
+BOUND 2874318659233822
+COMMAND routed/target/release/lunatic-local serve weights/flint/Flint-v1.1-NVFP4.gguf --tp 1 --slots 1 --ctx 16384 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 16384, cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797224883,"id":"Flint-v1.1-NVFP4","max_model_len":16384,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2874357893751783
+e5d56c76cfcff017a09c324af960c7d87e7add4a626b00adae98e51c425e4bff  repo/ttmp/2026/12/13/GB10-017--flint-v1-1-nvfp4-inference-on-dgx-spark/scripts/03-complete.py
+SUITE Flint-v1.1-NVFP4 complete
+REPLY {"name":"arithmetic","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"18059c5f55e3b889f9b16e7c43970550fa9c85ce34dc3bce819a1d3923080420","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":20,"prompt_tokens":17,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"9abb2595be3a0b0fdbb246619ca49b111894510ff96858597f082689ad8225a9","text":"<think>We need answer only number. 17*24=408. Need nothing else.</think>408","reasoning_chars":0,"event_ns":[51349298,61777655,74811405,83700200,93085174,101948816,110822635,119702661,128609488,137827245,146959577,156439703,165426546,175152771,184619473,193339706,202447767,211726372,221222914,230428319],"first_ms":51.349298,"wall_ms":240.180159,"tps":106.09841339259945,"wall_tps":83.27082504762602,"timings":null}
+FINAL arithmetic stop 20 reasoning_chars 0 literal False parsed True '408'
+REPLY {"name":"key","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"893d304745a57cd3d950711e4e08b4c5867bcf687bef7da601a028c52a53b08e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":44,"prompt_tokens":5962,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6006},"finish":"stop","digest":"a7a686637fa29eb1444e922586ad1d38dd65ffc3f5a9910f3ee244f3a40fbc4a","text":"<think>We need answer six digits only. Need parse record: \"LAB RECORD: The unique locker code for team OSPREY is 485217.\" So answer 485217. Need ensure only six digits.</think>485217","reasoning_chars":0,"event_ns":[1451108070,1461428377,1471227050,1481039595,1491490559,1501522929,1512039255,1522439019,1533112161,1542659664,1552625682,1562447058,1573091784,1582977914,1593541007,1603363632,1613222033,1623046177,1632957554,1642839315,1652651876,1662547301,1672368629,1682173078,1691932742,1701871767,1711649432,1721447144,1731206536,1741176250,1751027450,1760859707,1770588315,1780393516,1790139804,1799999372,1809820461,1819600301,1829400078,1839247214,1849104143,1858838527,1868655840,1878325183],"first_ms":1451.10807,"wall_ms":1888.81586,"tps":100.6513987654797,"wall_tps":23.295018287277617,"timings":null}
+FINAL key stop 44 reasoning_chars 0 literal False parsed True '485217'
+REPLY {"name":"reverse","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"bc96e2c5e57f312db579b1e1f1b053af57ff5af977c8f48beaaaddcd6b112d63","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":47,"prompt_tokens":5978,"prompt_tokens_details":{"cached_tokens":5962},"total_tokens":6025},"finish":"stop","digest":"2526cc8a67cd9dbdca0779e467d439b13b9a2dfeace5cac4c58919fcf953a4bb","text":"<think>We need answer only digits, reverse order of 485217 -> 712584. Need ensure only digits. User asks \"Repeat that code in reverse order. Give only the digits.\" So output 712584.</think>712584","reasoning_chars":0,"event_ns":[87357902,97436672,107247697,117205746,127064803,136779491,146616196,156449636,166379846,176151222,186601707,196553260,206326572,216178253,226146991,235837838,245645215,255443407,265254528,275144705,284780512,294698257,304509394,314216322,324180387,333740994,343546595,353349507,363071139,372966468,382814885,392633429,402477462,412206678,422064311,431815527,442066554,451837978,461267896,471126729,480727048,490734810,501072958,510369211,520209292,530231950,540389873],"first_ms":87.357902,"wall_ms":550.97095,"tps":101.538087694919,"wall_tps":85.3039529579554,"timings":null}
+FINAL reverse stop 47 reasoning_chars 0 literal False parsed True '712584'
+Mon Dec 14 05:08:06 AM UTC 2026
+Mon Dec 14 05:08:07 AM UTC 2026

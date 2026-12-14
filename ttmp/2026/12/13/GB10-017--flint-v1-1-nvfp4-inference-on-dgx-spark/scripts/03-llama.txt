@@ -1,0 +1,72 @@
+Mon Dec 14 05:08:07 AM UTC 2026
+RUN flint llama 16384 1 --client repo/ttmp/2026/12/13/GB10-017--flint-v1-1-nvfp4-inference-on-dgx-spark/scripts/03-complete.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2411 MHz, 21.77 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/flint/Flint-v1.1-NVFP4.gguf: 49 blocks (49 full-attention, 0 linear), hidden 2048, arch flint
+
+  ctx 16384 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  21.33 GiB
+  kv        0.26 GiB
+  state     0.03 GiB
+  fixed     0.29 GiB
+  ------------------
+  total    21.91 GiB / card   (GPU heap 121.69 GiB / card)
+22624090944 weights/flint/Flint-v1.1-NVFP4.gguf
+BOUND 2874361536726359
+3a89c272c480d5035ae0a90a91e09b3f4318400c4143643b97c6f0385badd8ba  /home/manuel/code/wesen/2026-11-21--inkling-small/vendor/llama.cpp/build/bin/llama-server
+COMMAND /home/manuel/code/wesen/2026-11-21--inkling-small/vendor/llama.cpp/build/bin/llama-server -m weights/flint/Flint-v1.1-NVFP4.gguf -c 16384 -np 1 -fa on --reasoning off --no-cache-prompt --host 127.0.0.1 --port 18671
+0.00.002.415 I srv  llama_server: initializing ...
+0.00.239.856 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.241.003 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.243.043 I srv    load_model: loading model 'weights/flint/Flint-v1.1-NVFP4.gguf'
+0.20.988.313 I cmn          init: llama threadpool init, n_threads = 20
+0.21.094.572 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 16384, kv_unified = 'false'
+0.21.100.460 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.21.100.475 I srv  server_run_i: model loaded
+0.21.100.478 I srv  server_on_li: listening on http://127.0.0.1:18671
+{"models":[{"name":"weights/flint/Flint-v1.1-NVFP4.gguf","model":"weights/flint/Flint-v1.1-NVFP4.gguf","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"weights/flint/Flint-v1.1-NVFP4.gguf","aliases":["weights/flint/Flint-v1.1-NVFP4.gguf"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1797224909,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":150144,"n_ctx":16384,"n_ctx_train":262144,"n_embd":2048,"n_params":39785323896,"size":22618568160,"ftype":"NVFP4"}}]}
+READY 2874383758634124
+e5d56c76cfcff017a09c324af960c7d87e7add4a626b00adae98e51c425e4bff  repo/ttmp/2026/12/13/GB10-017--flint-v1-1-nvfp4-inference-on-dgx-spark/scripts/03-complete.py
+SUITE weights/flint/Flint-v1.1-NVFP4.gguf complete
+0.21.980.059 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.21.980.083 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.22.297.948 I slot print_timing: id  0 | task 0 | prompt eval time =     109.65 ms /    17 tokens (    6.45 ms per token,   155.04 tokens per second)
+0.22.297.952 I slot print_timing: id  0 | task 0 |        eval time =     208.19 ms /    21 tokens (   10.41 ms per token,    96.06 tokens per second)
+0.22.297.952 I slot print_timing: id  0 | task 0 |       total time =     317.84 ms /    38 tokens
+0.22.297.953 I slot print_timing: id  0 | task 0 |    graphs reused =         20
+0.22.297.954 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.22.297.965 I slot      release: id  0 | task 0 | stop processing: n_tokens = 37, truncated = 0
+REPLY {"name":"arithmetic","rep":0,"model":"weights/flint/Flint-v1.1-NVFP4.gguf","stream":true,"limit":1024,"request_sha256":"18a4ffe8e9aa915931f40157cb26b1def30983a12a78d0d114f1965d3bfea2bb","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":21,"prompt_tokens":17,"total_tokens":38,"prompt_tokens_details":{"cached_tokens":0}},"finish":"stop","digest":"6d73fee2f4017544025442338d12d931c91962330385d9dfbcbf968610467b46","text":"408","reasoning_chars":57,"event_ns":[126279509,137890879,148069280,158139040,168341633,178437537,188255184,198156927,208855219,218697538,228607649,238426544,249086004,258934994,269027011,279211028,289288868,309009314],"first_ms":126.27950899999999,"wall_ms":319.578789,"tps":109.45121952053744,"wall_tps":65.71149501414502,"timings":{"cache_n":0,"prompt_n":17,"prompt_ms":109.647,"prompt_per_token_ms":6.449823529411765,"prompt_per_second":155.04300163251162,"predicted_n":21,"predicted_ms":208.193,"predicted_per_token_ms":10.409650000000001,"predicted_per_second":96.0647091881091}}
+FINAL arithmetic stop 21 reasoning_chars 57 literal True parsed True '408'
+0.22.318.605 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 37, t_last = 2874384123853
+0.22.343.475 I slot launch_slot_: id  0 | task 23 | processing task, is_child = 0
+0.25.669.928 I slot print_timing: id  0 | task 23 | prompt eval time =    2855.98 ms /  5962 tokens (    0.48 ms per token,  2087.55 tokens per second)
+0.25.669.931 I slot print_timing: id  0 | task 23 |        eval time =     470.44 ms /    41 tokens (   11.76 ms per token,    85.03 tokens per second)
+0.25.669.932 I slot print_timing: id  0 | task 23 |       total time =    3326.43 ms /  6003 tokens
+0.25.669.933 I slot print_timing: id  0 | task 23 |    graphs reused =         59
+0.25.669.933 I slot print_timing: id  0 | task 23 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.25.670.100 I slot      release: id  0 | task 23 | stop processing: n_tokens = 6002, truncated = 0
+REPLY {"name":"key","rep":0,"model":"weights/flint/Flint-v1.1-NVFP4.gguf","stream":true,"limit":1024,"request_sha256":"1c98e0e7a01826f26e8a568eff3fe4b48c48305ed6999bcfd9fa50e362b06506","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":41,"prompt_tokens":5962,"total_tokens":6003,"prompt_tokens_details":{"cached_tokens":0}},"finish":"stop","digest":"63e292928eb2b8900d60fdd3215632416ce0ac97ed4071e6a3ead2690f17257d","text":"485217","reasoning_chars":145,"event_ns":[2905688998,2918555272,2929903360,2941816491,2953172067,2964585020,2976045013,2987817423,3000092301,3011241892,3022667101,3033976388,3045337692,3056876150,3068288062,3079509413,3090753437,3102038804,3113219595,3124598708,3135506425,3147286516,3158773724,3170200229,3181596845,3193032902,3204123788,3215667734,3226761692,3237869187,3248818488,3259989903,3272975377,3286595016,3298916710,3311044083,3334916939,3349328838],"first_ms":2905.688998,"wall_ms":3361.5004989999998,"tps":90.16322790126333,"wall_tps":12.19693408113339,"timings":{"cache_n":0,"prompt_n":5962,"prompt_ms":2855.983,"prompt_per_token_ms":0.47903102985575313,"prompt_per_second":2087.5474398832202,"predicted_n":41,"predicted_ms":470.444,"predicted_per_token_ms":11.7611,"predicted_per_second":85.02606048753944}}
+FINAL key stop 41 reasoning_chars 145 literal True parsed True '485217'
+0.25.686.771 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.997 (> 0.100 thold), f_keep = 0.993
+0.25.686.813 I slot launch_slot_: id  0 | task 69 | processing task, is_child = 0
+0.28.924.164 I slot print_timing: id  0 | task 69 | prompt eval time =    2695.54 ms /  5978 tokens (    0.45 ms per token,  2217.74 tokens per second)
+0.28.924.167 I slot print_timing: id  0 | task 69 |        eval time =     541.80 ms /    49 tokens (   11.29 ms per token,    88.59 tokens per second)
+0.28.924.168 I slot print_timing: id  0 | task 69 |       total time =    3237.34 ms /  6027 tokens
+0.28.924.168 I slot print_timing: id  0 | task 69 |    graphs reused =        106
+0.28.924.168 I slot print_timing: id  0 | task 69 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.28.924.383 I slot      release: id  0 | task 69 | stop processing: n_tokens = 6026, truncated = 0
+REPLY {"name":"reverse","rep":0,"model":"weights/flint/Flint-v1.1-NVFP4.gguf","stream":true,"limit":1024,"request_sha256":"dcca0e7ade845c5a8f04f8aa5138d7e77b0e17e41ad8552138f08024827c4a18","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":49,"prompt_tokens":5978,"total_tokens":6027,"prompt_tokens_details":{"cached_tokens":0}},"finish":"stop","digest":"9d748a8b3380d7210a1a3047803cdd65b4a837ba4af69b06bcfa90b9f2a155a8","text":"712584","reasoning_chars":178,"event_ns":[2726621786,2738790391,2750126238,2761224245,2772439756,2783463729,2794589144,2805672638,2817085334,2828359149,2839804181,2851241518,2862392836,2873681276,2884622033,2895614278,2906653548,2917783747,2928914297,2939990687,2951069925,2962212188,2973394738,2984455976,2995769280,3006823590,3017975484,3029240003,3040445450,3051768898,3062945016,3074200256,3085306246,3096448972,3107666131,3118729657,3130449251,3141556202,3152888833,3164064072,3175801154,3186780984,3198370689,3209625400,3232375224,3243295821],"first_ms":2726.6217859999997,"wall_ms":3254.2138259999997,"tps":92.90190090547128,"wall_tps":15.057400226287404,"timings":{"cache_n":0,"prompt_n":5978,"prompt_ms":2695.537,"prompt_per_token_ms":0.4509095015055202,"prompt_per_second":2217.7399160167347,"predicted_n":49,"predicted_ms":541.8,"predicted_per_token_ms":11.2875,"predicted_per_second":88.59357696567}}
+FINAL reverse stop 49 reasoning_chars 178 literal True parsed True '712584'
+Mon Dec 14 05:08:36 AM UTC 2026
+0.28.931.774 I srv    operator(): operator(): cleaning up before exit...
+Mon Dec 14 05:08:37 AM UTC 2026

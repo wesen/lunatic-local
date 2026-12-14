@@ -1,0 +1,63 @@
+Mon Dec 14 03:34:33 AM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.44 W
+5cc6c90935869365b3d85abbfa492b1a5166e5ef7669dbbe731b0e5824b9b57d  multi/target/release/lunatic-local
+e374438362e2f1ecd585ba960aeb99da58b13eca60fc78bd23ea7c92f09775d9  multi/target/release/perf_flint
+f4a6e31e25ceb96a9b774d3981242e9fc702cb85003290d355cc917e94ed8529  weights/flint/Flint-v1.1-NVFP4.gguf
+weights/flint/Flint-v1.1-NVFP4.gguf: 49 blocks (49 full-attention, 0 linear), hidden 2048, arch flint
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  21.33 GiB
+  kv        0.14 GiB
+  state     0.03 GiB
+  fixed     0.29 GiB
+  ------------------
+  total    21.79 GiB / card   (GPU heap 121.69 GiB / card)
+CASE --iters 32
+Mon Dec 14 03:34:47 AM UTC 2026
+building sidecar weights/flint/Flint-v1.1-NVFP4.qsc (align 4096) ...
+built sidecar: 1264 tensors in 67.0s
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=24.23 GiB in 86.59s
+Flint CUDA (TP=1 (NVIDIA GB10)): prompt=5 tok -> pf=236.8 t/s (21.1 ms) | tg32=113.12 t/s (8.84 ms/tok) | VRAM=24.25 GiB
+out_ids (32): [15251, 72709, 9837, 12015, 2747, 9837, 12015, 2747, 269, 6963, 297, 9865, 332, 12834, 13, 450, 1464, 332, 9690, 260, 2747, 366, 332, 260, 9837, 12015, 2747, 11, 3558, 4983, 488, 331]
+text: " Lesotho magic trick question magic trick question the capital of France is Paris. The user is asking a question that is a magic trick question, likely testing if I"
+OK --iters 32
+total 44184744
+-rw-rw-r-- 1 manuel manuel 22624090944 Dec 13 22:18 Flint-v1.1-NVFP4.gguf
+-rw-rw-r-- 1 manuel manuel 22621077504 Dec 13 22:35 Flint-v1.1-NVFP4.qsc
+CASE --prefill-parity --prompt-len 512
+Mon Dec 14 03:36:15 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=21.18 GiB in 25.30s
+prefill-vs-step parity (pp512): 9/16 exact (pf 2617.8 t/s)
+OK --prefill-parity --prompt-len 512
+CASE --prefix-test --prompt-len 1024
+Mon Dec 14 03:36:45 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=22.67 GiB in 9.20s
+prefix-cache test (len 1052 -> hit 1036 [98.5%]): cold pf 291.5 ms | cached pf 55.6 ms (5.2x faster TTFT) | turn1 pf 282.8 ms | parity 16/16
+OK --prefix-test --prompt-len 1024
+CASE --niah --prompt-len 4096
+Mon Dec 14 03:36:56 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=22.38 GiB in 8.69s
+NIAH CUDA (3945 toks, TP=1 (NVIDIA GB10)): pass=true | pf 0.88s (4495.4 tok/s) | dec 94.45 t/s | VRAM=22.28 GiB | ans="AMBER-QUARTZ-94812<|user|><think>We need answer only passphrase. Need parse. User asks exact secret project passphrase mentioned in ARCHIVE RECORD"
+OK --niah --prompt-len 4096
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 03:37:07 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=19.38 GiB in 10.20s
+Flint CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=2594.9 t/s (197.3 ms) | tg128=104.65 t/s (9.56 ms/tok) | VRAM=19.75 GiB
+OK --prompt-len 512 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 03:37:19 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=21.02 GiB in 8.46s
+Flint CUDA (TP=1 (NVIDIA GB10)): prompt=4096 tok -> pf=4717.5 t/s (868.3 ms) | tg128=101.32 t/s (9.87 ms/tok) | VRAM=21.48 GiB
+OK --prompt-len 4096 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 03:37:30 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=25.44 GiB in 8.70s
+Flint CUDA (TP=1 (NVIDIA GB10)): prompt=4096 tok -> pf=4749.5 t/s (862.4 ms) | tg128=103.10 t/s (9.70 ms/tok) | VRAM=26.06 GiB
+OK --prompt-len 4096 --iters 128
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 03:37:41 AM UTC 2026
+loaded flint CUDA (cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0) | ctx=8192 chunk=2048 | max_rank_VRAM=19.96 GiB in 8.57s
+Flint CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=2609.4 t/s (196.2 ms) | tg128=107.40 t/s (9.31 ms/tok) | VRAM=19.69 GiB
+OK --prompt-len 512 --iters 128
+Mon Dec 14 03:37:52 AM UTC 2026
