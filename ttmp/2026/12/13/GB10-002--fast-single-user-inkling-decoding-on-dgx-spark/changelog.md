@@ -83,3 +83,7 @@ Completed GB10-030. Implemented d57cf0b and recorded 888fea3 and 461be83. Verifi
 ## 2026-12-14
 
 Completed GB10-026. Repaired global maximum and cutoff selection in d439739 and c0c10d9. Measured 155.974 to 90.009 microseconds for 16 top-20 rows. Device checks clean. Vault report 3120c095d.
+
+## 2026-12-14
+
+Completed GB10-024. Enabled seeded target-draw verification in e2c5832 and ordinary context tails in 71ef538. Both long controls match with b575051. Vault report d0f3b6c83.

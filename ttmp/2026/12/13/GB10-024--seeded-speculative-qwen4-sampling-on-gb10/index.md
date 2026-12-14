@@ -1,7 +1,7 @@
 ---
 Title: Seeded speculative Qwen4 sampling on GB10
 Ticket: GB10-024
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Keep one random draw per output position while allowing the native Qwen4 drafter to suggest useful continuations."
-LastUpdated: 2026-12-13T23:35:45.938850118-05:00
+Summary: Keep one random draw per output position while allowing the native Qwen4 drafter to suggest useful continuations.
+LastUpdated: 2026-12-14T11:13:46.22724803-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
