@@ -1,7 +1,7 @@
 ---
 Title: Fix host engine shutdown after the v0.4.8 live disconnect test
 Ticket: GB10-055
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "A new default-feature regression finishes its HTTP request and then exits on signal 11. Trace the application resource lifetime and verify a minimal repair."
-LastUpdated: 2026-12-14T17:45:30.469023492-05:00
+Summary: A new default-feature regression finishes its HTTP request and then exits on signal 11. Trace the application resource lifetime and verify a minimal repair.
+LastUpdated: 2026-12-14T17:52:55.896858788-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

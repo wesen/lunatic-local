@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "916e23e6762fd1b124a5f511c4825448b2c3cb87cadda99c5632c60a1af3013b",
+  "request": {
+    "ticket": "GB10-055",
+    "status": "complete",
+    "intent": "",
+    "entry": "43ed07d restored dependency order on the default backend. The same live test failed on unmodified 9ce565e, then passed within the 22-case suite after the fix. Vault report b57391847."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-517b06ba63a301e79faf24936be5f7cb",
+    "state": "committed",
+    "created_at": "2026-12-14T22:52:55.896911392Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "599ff12200248141b214d0b591e5c8cc53090911e4218f64004a2d463ec54e0d",
+      "index.md": "20cd434db4fa7f6efa2dad25071245c7fd192651fe70feafcc6813a7c969b492"
+    },
+    "after": {
+      "changelog.md": "d7d3b8fed4f7a7dc857c0d8020fb031bfaaa4c4d1f1a4a793c157e4dcbdb9ae7",
+      "index.md": "80575b964fdbd440f2bb434d6d6dd5aa47bba02075b3182d9b2104069199af8e"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "599ff12200248141b214d0b591e5c8cc53090911e4218f64004a2d463ec54e0d",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKNDNlZDA3ZCBmaXhlZCBncmFwaCB0ZWFyZG93bi4gVW5tb2RpZmllZCB1cHN0cmVhbSByZXByb2R1Y2VkIHNpZ25hbCAxMS4gQm90aCBjb21tYW5kIGJ1ZmZlcnMgbm93IHJlbGVhc2UgYmVmb3JlIHRoZSBkZXZpY2UgYW5kIGFsbCAyMiBIVFRQIHRlc3RzIHBhc3MuCgojIyAyMDI2LTEyLTE0Cgo0M2VkMDdkIHJlc3RvcmVkIGRlcGVuZGVuY3kgb3JkZXIgb24gdGhlIGRlZmF1bHQgYmFja2VuZC4gVGhlIHNhbWUgbGl2ZSB0ZXN0IGZhaWxlZCBvbiB1bm1vZGlmaWVkIDljZTU2NWUsIHRoZW4gcGFzc2VkIHdpdGhpbiB0aGUgMjItY2FzZSBzdWl0ZSBhZnRlciB0aGUgZml4LiBWYXVsdCByZXBvcnQgYjU3MzkxODQ3Lgo="
+    },
+    {
+      "path": "index.md",
+      "before": "20cd434db4fa7f6efa2dad25071245c7fd192651fe70feafcc6813a7c969b492",
+      "after": "LS0tClRpdGxlOiBGaXggaG9zdCBlbmdpbmUgc2h1dGRvd24gYWZ0ZXIgdGhlIHYwLjQuOCBsaXZlIGRpc2Nvbm5lY3QgdGVzdApUaWNrZXQ6IEdCMTAtMDU1ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IEEgbmV3IGRlZmF1bHQtZmVhdHVyZSByZWdyZXNzaW9uIGZpbmlzaGVzIGl0cyBIVFRQIHJlcXVlc3QgYW5kIHRoZW4gZXhpdHMgb24gc2lnbmFsIDExLiBUcmFjZSB0aGUgYXBwbGljYXRpb24gcmVzb3VyY2UgbGlmZXRpbWUgYW5kIHZlcmlmeSBhIG1pbmltYWwgcmVwYWlyLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxNzo1Mjo1NS44OTY4NTg3ODgtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgRml4IGhvc3QgZW5naW5lIHNodXRkb3duIGFmdGVyIHRoZSB2MC40LjggbGl2ZSBkaXNjb25uZWN0IHRlc3QKClRoaXMgcmVsZWFzZSBpbnRlZ3JhdGlvbiB0aWNrZXQgY292ZXJzIHNodXRkb3duIG9mIHRoZSBleGlzdGluZyBWdWxrYW4gYXBwbGljYXRpb24gYmFja2VuZCBkdXJpbmcgdGhlIG5ldyB1cHN0cmVhbSBzZXJ2ZXIgcmVncmVzc2lvbi4gUHJlc2VydmUgdGhlIHVwc3RyZWFtIHRlc3QgYXNzZXJ0aW9ucyBhbmQgcmVydW4gdGhlIENQVS1vbmx5LCBkZWZhdWx0IGFuZCBDVURBIGNoZWNrcyB1bmRlciBHQjEwLTA1NCBhbmQgR0IxMC0wNTMuIEl0IGhhcyBubyBDVURBIHNwZWVkIGNsYWltLgo="
+    }
+  ]
+}

@@ -77,3 +77,60 @@ Read S01–S03 and inspect [the failing stack](../scripts/00-stack.txt), [the co
 ### Technical details
 
 Ubuntu x86_64, Rust 1.90.0, build CI shaderc package. Branch a8ee69c plus the field-order patch. Focused run 1/1, server 22/22, no ignored cases. The Spark tests remain in GB10-054.
+
+## Step 2: Publish the Vulkan lifetime study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Vulkan lifetime investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+Published the paired upstream and integrated failure traces, the five-field dependency order, the unmodified HTTP test, the isolated compiler probe and the reference rules for Rust and Vulkan.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-055 - Why a Vulkan inference server crashed after a successful HTTP response.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `b57391847aee32a623050ba468f48071ef62d9d2` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+This control used Vulkan on the Linux host, with a tiny text-only fixture. It says nothing about generation rate on CUDA or the lifecycle of a real vision model.
+
+### What I learned
+
+The command pool must survive each recorded command, even when the request that used it has already returned.
+
+### What was tricky to build
+
+The sequence diagram rendered on the first attempt, but the original checker counted only flowchart paths. Adding actor and message selectors checked all 13 arrows and the second diagram's five dependencies. I shortened that diagram for narrow screens.
+
+### What warrants a second pair of eyes
+
+The initial temporary GPU shutdown is expected. Review the two attempts after the HTTP follow-up and the final normal process exit.
+
+### What should be done in the future
+
+Keep the existing live test and rerun it on other drivers when those releases are validated.
+
+### Code review instructions
+
+Start with `analysis/01-resource-lifetimes-when-a-vulkan-inference-server-stops.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show b57391847`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

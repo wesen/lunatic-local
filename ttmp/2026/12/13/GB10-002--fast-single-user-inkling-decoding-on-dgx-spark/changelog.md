@@ -163,3 +163,7 @@ Completed GB10-050. Replayed 148 commits onto 2f366c8, verified the fork archive
 ## 2026-12-14
 
 Completed GB10-032. The original single- and two-slot transitions mismatched 1,273 and 1,272,502 bytes at 4,099 tokens. Both corrected layouts matched all 2,026,700 reference bytes across the three inputs. Vault report 71d767b9b.
+
+## 2026-12-14
+
+Completed GB10-055. 43ed07d restored dependency order on the default backend. The same live test failed on unmodified 9ce565e, then passed within the 22-case suite after the fix. Vault report b57391847.
