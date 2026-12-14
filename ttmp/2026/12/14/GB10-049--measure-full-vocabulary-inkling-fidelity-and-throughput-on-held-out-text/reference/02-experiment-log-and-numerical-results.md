@@ -134,3 +134,17 @@ From `scripts` run `python3 07-reduce.py >07-summary.txt` to [join the two exper
 | Native 0 | 756 | 0.012763034 | 752 | 0.014246671 | 0.291709423 |
 
 By the primary metric the external worker won overall. The native default led on code at 0.005890653 versus 0.008946649 for the last row, lost on prose at 0.031643658 versus 0.021108883 and lost on tool JSONL at 0.007554452 versus 0.004015274. The best pooled native condition, 12, differed from the last row by +1.93% under BF and −2.33% under FP32. This is an exploratory selection on three texts. It cannot decide overall answer quality. To quantify the cost of this exploratory point, allowed 12 as an extra input to the P07 scripts and reproduced `05-summary.txt` byte-for-byte with the original arm before scheduling the extra timing.
+
+## P09. Time the exploratory mask and verify the graph predictions
+
+2026-12-14 21:27:34–21:37:17 UTC. Run `bash prob49/$D/scripts/05-speed.sh 12` on the Spark from the GB10-002 parent. This reused the release timing binary `8c8f1ef26a8f4f6795ed68e29d61625f6622184a39f15dfb46699100a4aca1ad` from P07 and fixed text windows. Transfer the [completed run](../scripts/08-best.txt.gz) to scripts, preserving the original bytes with `gzip -n`. From the same directory `python3 05-reduce.py 08-best.txt.gz 12 >08-summary.txt` checks all six order permutations, three sources, four flag bits and every one of the 4,608 predictions per condition against the uninstrumented runner's saved winners. [The full output](../scripts/08-summary.txt) contains the individual per-block rates. All 13,824 predicted IDs match.
+
+| Mask | Pooled prefill tokens/s | Pooled steps/s | Mean paired step change | Sample SD in points |
+| ---: | ---: | ---: | ---: | ---: |
+| 15 | 1330.220215 | 47.665742 | Reference | 0 |
+| 12 | 1152.782762 | 34.432724 | −27.752267% | 0.815242 |
+| 0 | 1140.180876 | 31.907274 | −33.052572% | 0.603922 |
+
+Every comparison for 12 vs 15 fell between −29.142411 and −27.015680 percent. This is the result of a post-selection experiment. P07 remains the registered single-omission comparison. No configuration measured here dominates the default on both throughput and mean primary divergence. Keep mask 15 as the production default. For numerical inspection the choice of reference can reverse the ranking of mask 12 against the last-row vLLM path. Neither reference is an answer oracle.
+
+For the report, `MPLCONFIGDIR=/tmp/gb10-mpl python3 09-figure.py` reads the two timing reductions and P08. The [figure](../scripts/gb10-049-precision.png) averages equal work across panels via the harmonic mean of pooled rates at masks 15 and 0. The paired percentages always use within-panel controls. Inspection verified the axis labels, legend, tick marks, source order and right-hand labels.

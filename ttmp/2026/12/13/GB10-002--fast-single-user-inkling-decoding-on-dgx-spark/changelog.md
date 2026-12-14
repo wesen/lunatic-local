@@ -143,3 +143,7 @@ Completed GB10-046. Measured 752 to 816 corrected FP32 top choices out of 860. L
 ## 2026-12-14
 
 Completed GB10-036. Retain paired Inco on GB10. Corrected 8K and 31,744-token follow-up rates improved 8.05 and 5.59 percent. All 196 HTTP checks passed. Vault report 90aa45f9d.
+
+## 2026-12-14
+
+Completed GB10-049. All 768 histories in both vLLM workers and all native conditions measured. Repaired default 0.015030 KL versus last-row 0.011357, exploratory mask 12 cost 27.75 percent. Vault report 46db06eff.

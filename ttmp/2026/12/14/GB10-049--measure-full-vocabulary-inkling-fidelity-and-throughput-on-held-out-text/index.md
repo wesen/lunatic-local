@@ -1,7 +1,7 @@
 ---
 Title: Measure full vocabulary Inkling fidelity and throughput on held out text
 Ticket: GB10-049
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Compare complete target distributions after GB10-048 using held-out text and independent checkpoint arithmetic."
-LastUpdated: 2026-12-14T14:42:00.470983924-05:00
+Summary: Compare complete target distributions after GB10-048 using held-out text and independent checkpoint arithmetic.
+LastUpdated: 2026-12-14T16:38:45.588079289-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

@@ -245,3 +245,118 @@ Read P04–P06, then run 04-reduce.py. Compare observed arm hashes to 02-native.
 ### Technical details
 
 CUDA observations cover 12,291,563,520 bytes across twenty stored files including two independent calculations. The full condition log and byte hashes are committed.
+
+## Step 3: Measure the fastest and most faithful native settings on identical inputs
+
+I ran the exploratory timing after completing the full worker-logit comparison. This distinguishes an accurate calculation of a specified model from a favorable teacher loss or faster one-step throughput.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> which one is better, it's not necessarily vllm, right
+>
+> where are we at, and what's the current benchmarks / results
+
+**Assistant interpretation** — Use the independent calculation as a stated reference and report the trade-off against both measured vLLM paths.
+
+**Inferred user intent** — Select execution settings on the strength of measurements without assuming either engine is inherently better.
+
+### What I did
+
+I measured all six orders of 15,12,0, checked 13,824 graph predictions against exported scores, recomputed both panel summaries and rendered the paired speed and fidelity results.
+
+### Why
+
+The best native mean divergence came from jointly disabling two conversions. A single omission alone did not measure its cost.
+
+### What worked
+
+The final panel has 4,608 matched predictions per configuration. Mask 12 reached 34.432724 against 47.665742 steps/s for 15. This run confirms a 27.75% average paired cost on these inputs.
+
+### What didn't work
+
+The exploratory setting improved divergence at a clear latency cost. Its apparent ordering against vLLM on the last row depends on the numerical reference. The comparison cannot identify a general best engine.
+
+### What I learned
+
+The largest systematic discrepancy was the learned scale repair. The post-repair differences are smaller, depend on text type and involve multiple interacting conversions.
+
+### What was tricky to build
+
+An equal-weight mean of two rates is not the pooled rate for equal work. The chart uses a harmonic mean across panels for shared settings and keeps treatment comparisons within panels.
+
+### What warrants a second pair of eyes
+
+Confirm that every sampled history was matched across engines, that the denominators distinguish prefill from step clocks and that the post-selection condition is labeled.
+
+### What should be done in the future
+
+Preserve the default, reserve a fresh validation set before recommending any precision change and treat answer-level correctness as a separate outcome.
+
+### Code review instructions
+
+Start at P08 and P09. Run 05-reduce.py for 14 and 12, compare the measured winners against 02-native.txt.gz, and regenerate the figure from the summaries.
+
+### Technical details
+
+Full scores span 200,058 vocabulary entries per position. Each panel comprises six orders, three settings, three texts and 256 predictions. The scoring transcripts stay independent of the release latency measurement.
+
+## Step 4: Publish the Inkling precision and throughput study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Inkling precision and throughput investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I connected the scale fix, source-specific divergence, sensitivity to arithmetic conventions and both graph timing experiments in one chapter.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-049 - How to measure Inkling precision and throughput on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `46db06eff25a631c9ed2cf0ef3cb6dcfea341ad0` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+A nearly identical top-choice count can accompany a different ordering of full divergence, single-label loss and speed.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check that the figure pools equal work, that each reported treatment uses its own paired default, and that versioned observations are distinguished from current serving throughput.
+
+### What should be done in the future
+
+Retain the timing and observer scripts for a new corpus and test downstream answer quality independently.
+
+### Code review instructions
+
+Start with `analysis/01-how-to-measure-the-inkling-distribution-and-choose-cuda-precision-on-a-dgx-spark.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 46db06eff`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figure entered the vault commit.

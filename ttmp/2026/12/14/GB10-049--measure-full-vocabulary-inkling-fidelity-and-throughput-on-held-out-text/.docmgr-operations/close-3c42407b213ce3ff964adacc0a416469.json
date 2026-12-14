@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "0c6b54e55df62f8609c4dd37b127b767a72048006299ad3101c4f8fa7f2bd9dc",
+  "request": {
+    "ticket": "GB10-049",
+    "status": "complete",
+    "intent": "",
+    "entry": "All 768 histories in both vLLM workers and all native conditions measured. Repaired default 0.015030 KL versus last-row 0.011357, exploratory mask 12 cost 27.75 percent. Vault report 46db06eff."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-3c42407b213ce3ff964adacc0a416469",
+    "state": "committed",
+    "created_at": "2026-12-14T21:38:45.588130088Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "553c1eb44a1ce77d90c18d9cc13e703316697ad72f7993d34f99080fdb58d362",
+      "index.md": "024dd3094a02d90b56f3549f2e215e4f5f76e8d8e617410558b1de7ab83ee7ba"
+    },
+    "after": {
+      "changelog.md": "58b79a926b13b230981f627bcc58791df9a3c502b8b8a1511aa74a932a56366f",
+      "index.md": "f3fa9ee159f5564388108f156cfa6e49eef6735f0883804e08a6efbcfb241a10"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "553c1eb44a1ce77d90c18d9cc13e703316697ad72f7993d34f99080fdb58d362",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKRnJlZXplIDMgdW5zZWVuIHdpbmRvd3MgYW5kIGJ1aWxkIG1hdGNoZWQgYmVmb3JlIGFuZCBhZnRlciBwcm9iZXMgZm9yIGZ1bGwgZGlzdHJpYnV0aW9uIHNjb3JpbmcKCiMjIDIwMjYtMTItMTQKCkNoZWNrZWQgYm90aCBpbmRlcGVuZGVudCByZWZlcmVuY2VzIGFuZCBhbGwgbmF0aXZlIGNvbnZlcnNpb24gbWFza3MuIFJlZ2lzdGVyZWQgMTUsIDE0IGFuZCAwIGZvciBncmFwaCB0aW1pbmcuIEFkZGVkIGZ1bGwgZXh0ZXJuYWwgZGlzdHJpYnV0aW9uIG9ic2VydmF0aW9uIHdpdGggdW5tb2RpZmllZCBBUEkgY29udHJvbC4KCiMjIDIwMjYtMTItMTQKClZlcmlmaWVkIGdyYXBoIGVxdWFsaXR5IG9uIDEzLDgyNCBwcmVkaWN0aW9ucy4gRGVuc2UtaW5wdXQgY29udmVyc2lvbiBjb3N0cyAyMS40NCBwZXJjZW50IG9mIGRpcmVjdCB0aHJvdWdocHV0IHdoZW4gZGlzYWJsZWQuIFN0YWdlZCBmdWxsLXdvcmtlciBzY29yaW5nLgoKIyMgMjAyNi0xMi0xNAoKUDA5IG1lYXN1cmVkIHRoZSBleHBsb3JhdG9yeSBwcmVjaXNpb24gYXJtIGF0IDM0LjQzMyB2ZXJzdXMgNDcuNjY2IHN0ZXBzIHBlciBzZWNvbmQuIEFsbCAxMyw4MjQgcHJlZGljdGlvbnMgbWF0Y2hlZCB0aGUgc2NvcmUgY2FwdHVyZS4gTm8gZGVmYXVsdCBjaGFuZ2VkLgoKIyMgMjAyNi0xMi0xNAoKQWxsIDc2OCBoaXN0b3JpZXMgaW4gYm90aCB2TExNIHdvcmtlcnMgYW5kIGFsbCBuYXRpdmUgY29uZGl0aW9ucyBtZWFzdXJlZC4gUmVwYWlyZWQgZGVmYXVsdCAwLjAxNTAzMCBLTCB2ZXJzdXMgbGFzdC1yb3cgMC4wMTEzNTcsIGV4cGxvcmF0b3J5IG1hc2sgMTIgY29zdCAyNy43NSBwZXJjZW50LiBWYXVsdCByZXBvcnQgNDZkYjA2ZWZmLgo="
+    },
+    {
+      "path": "index.md",
+      "before": "024dd3094a02d90b56f3549f2e215e4f5f76e8d8e617410558b1de7ab83ee7ba",
+      "after": "LS0tClRpdGxlOiBNZWFzdXJlIGZ1bGwgdm9jYWJ1bGFyeSBJbmtsaW5nIGZpZGVsaXR5IGFuZCB0aHJvdWdocHV0IG9uIGhlbGQgb3V0IHRleHQKVGlja2V0OiBHQjEwLTA0OQpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBDb21wYXJlIGNvbXBsZXRlIHRhcmdldCBkaXN0cmlidXRpb25zIGFmdGVyIEdCMTAtMDQ4IHVzaW5nIGhlbGQtb3V0IHRleHQgYW5kIGluZGVwZW5kZW50IGNoZWNrcG9pbnQgYXJpdGhtZXRpYy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTY6Mzg6NDUuNTg4MDc5Mjg5LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIE1lYXN1cmUgZnVsbCB2b2NhYnVsYXJ5IElua2xpbmcgZmlkZWxpdHkgYW5kIHRocm91Z2hwdXQgb24gaGVsZCBvdXQgdGV4dAoKVGhlIGNvcnJlY3RlZCBrZXJuZWwgY2FuIG1hdGNoIHRoZSByZWZlcmVuY2Ugb24gODI4IG9mIDg2MCBwcmVmaXhlcyB3aXRoIHRoZSBvcHRpb25hbCBjb252ZXJzaW9ucyBkaXNhYmxlZC4gVGhlIHRva2VuIHBhbmVsIHdhcyB1c2VkIGluIGRpYWdub3Npcy4gTWVhc3VyZSB1bnNlZW4gaW5wdXRzLCBjaGFyYWN0ZXJpemUgdGhlIHJlc2lkdWFsIHByb2JhYmlsaXR5IGVycm9yIGFuZCB0aGUgY29zdCBvZiB0aGUgZm91ciBjb252ZXJzaW9ucywgYW5kIGdpdmUgYSBkZXBsb3ltZW50IHJlY29tbWVuZGF0aW9uLiBUaGUgYW5zd2VyIHRhc2tzIGluIEdCMTAtMDQ3IHJlbWFpbiBzZXBhcmF0ZS4K"
+    }
+  ]
+}
