@@ -1,0 +1,96 @@
+Mon Dec 14 12:37:26 AM UTC 2026
+3b3fc97b35c64f1d2980006cc24f518d61032932
+ce9f91e5e708418d0b5ac476cf1db334ade8fe8431c3fbd28753ec8b9ffe0e44  crates/cuda/build.rs
+9dd4a5024866375465c685353e67a5710cbf48b68b5ad0b1f920a9d876c77d9c  crates/cuda/src/lib.rs
+f12189287ac2917b0b2e463a948ef655afb0fb12cab1f110f86a6232c514c2c9  crates/cuda/src/runtime.rs
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+target_arch="aarch64"
+target_os="linux"
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling libloading v0.9.1
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/cuda)
+   Compiling atomic-waker v1.1.2
+   Compiling aho-corasick v1.1.5
+   Compiling bit-set v0.8.0
+   Compiling http v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling sha2 v0.10.9
+   Compiling regex-automata v0.4.19
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling half v2.7.1
+   Compiling hyper-util v0.1.21
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/repo/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 16m 09s
+
+real	16m9.556s
+user	18m53.830s
+sys	0m9.834s
+target/release/build/cuda/0e931b35265209f7/out/cubins.rs:pub const BUILD_SM: &str = "sm_121a";
+target/release/build/cuda/0e931b35265209f7/out/cubins.rs:pub const EXTRA_SM: &str = "";
+4eeabff602da8440f3060a431c37b5466e1160dbc5d7c7028e3bb5bb79197537  target/release/perf_inkling
+5e57b3f4925bb0e5ecf67a4a4340138579c007f08fb0d4e24bcc1a5b5945890f  target/release/lunatic-local
+lunatic-local 0.4.5
+Mon Dec 14 12:53:36 AM UTC 2026

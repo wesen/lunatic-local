@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "a41d948f098bcafcbb6ad5d0cc69576da0308c14f2dfc8ba9870c880511f5be0",
+  "request": {
+    "ticket": "GB10-003",
+    "status": "complete",
+    "intent": "",
+    "entry": "Native support landed in 327d51a. Native and triple tests passed and two runs reproduced the original 3/5 behavior. Report pushed at go-go-parc 984f1e6."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-f7acfc0def255927c97181d57508ddd3",
+    "state": "committed",
+    "created_at": "2026-12-14T01:00:37.254029195Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "8c10fa19a2c8761d0a74c63d5a5c28a99b63e793dedca7966e8949ce6e4cc7e5",
+      "index.md": "28808ecd7e1748a8aa7e97980f682ff9008745fe4c739c2959b162725b71c80f"
+    },
+    "after": {
+      "changelog.md": "d7106e531035d89924cbde4fba62becf6825da4ced542dc68c8ce1e103923acf",
+      "index.md": "5883c88212361539f1c8e6881377c1e851a8b13e148958347f66a1e96b2d8500"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "8c10fa19a2c8761d0a74c63d5a5c28a99b63e793dedca7966e8949ce6e4cc7e5",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKSW1wbGVtZW50ZWQgbmF0aXZlIExpbnV4IEFBcmNoNjQgbW9kdWxlIHNlbGVjdGlvbi4gU3RhcnRlZCBjbGVhbiByZWxlYXNlLCBkZXZpY2UgYW5kIHBhY2thZ2luZyBjaGVja3MuCgojIyAyMDI2LTEyLTEzCgpOYXRpdmUgc3VwcG9ydCBsYW5kZWQgaW4gMzI3ZDUxYS4gTmF0aXZlIGFuZCB0cmlwbGUgdGVzdHMgcGFzc2VkIGFuZCB0d28gcnVucyByZXByb2R1Y2VkIHRoZSBvcmlnaW5hbCAzLzUgYmVoYXZpb3IuIFJlcG9ydCBwdXNoZWQgYXQgZ28tZ28tcGFyYyA5ODRmMWU2Lgo="
+    },
+    {
+      "path": "index.md",
+      "before": "28808ecd7e1748a8aa7e97980f682ff9008745fe4c739c2959b162725b71c80f",
+      "after": "LS0tClRpdGxlOiBOYXRpdmUgQ1VEQSBtb2R1bGUgc2VsZWN0aW9uIGZvciBER1ggU3BhcmsKVGlja2V0OiBHQjEwLTAwMwpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBTZWxlY3QgdGhlIGNvcnJlY3QgbmF0aXZlIENVREEgaW1hZ2Ugb24gTGludXggQUFyY2g2NCBhbmQgdmVyaWZ5IGRldmljZSBsb2FkaW5nLCBidWlsZCBjb3ZlcmFnZSBhbmQgZnVsbC1tb2RlbCBiZWhhdmlvci4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTNUMjA6MDA6MzcuMjUzODY0NjI3LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIE5hdGl2ZSBDVURBIG1vZHVsZSBzZWxlY3Rpb24gZm9yIERHWCBTcGFyawoKQSBuYXRpdmUgc291cmNlIGJ1aWxkIG9uIHRoZSBTcGFyayBzaG91bGQgbG9hZCBhbGwgb2YgSW5rbGluZ+KAmXMgbW9kdWxlcyB3aXRob3V0IGFuIG91dC1vZi10cmVlIHBhdGNoLiBUaGUgcGFyZW50IGlzIEdCMTAtMDAyLiBUaGlzIHRpY2tldCBvd25zIHBhY2thZ2luZywgYXJjaGl0ZWN0dXJlIG1hcHBpbmcgYW5kIHRoZSBmaXJzdCB1bm1vZGlmaWVkIHRpbWluZyBjb250cm9sLiBPdXRwdXQgZXF1aXZhbGVuY2UgYmVsb25ncyB0byBHQjEwLTAwNC4KCi0gW0J1aWxkIGFuZCBsb2FkaW5nIGFuYWx5c2lzXShhbmFseXNpcy8wMS1idWlsZGluZy1hbmQtbG9hZGluZy1uYXRpdmUtZ2IxMC1jdWRhLW1vZHVsZXMubWQpCi0gW0ludmVzdGlnYXRpb24gZGlhcnldKHJlZmVyZW5jZS8wMS1pbnZlc3RpZ2F0aW9uLWRpYXJ5Lm1kKQotIFtSZXByb2R1Y3Rpb24gc2NyaXB0cyBhbmQgcmF3IGV2aWRlbmNlXShzY3JpcHRzLykK"
+    }
+  ]
+}

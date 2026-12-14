@@ -1,7 +1,7 @@
 ---
 Title: Native CUDA module selection for DGX Spark
 Ticket: GB10-003
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Select the correct native CUDA image on Linux AArch64 and verify device loading, build coverage and full-model behavior."
-LastUpdated: 2026-12-13T19:36:07.214689078-05:00
+Summary: Select the correct native CUDA image on Linux AArch64 and verify device loading, build coverage and full-model behavior.
+LastUpdated: 2026-12-13T20:00:37.253864627-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

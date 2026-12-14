@@ -1,0 +1,30 @@
+Mon Dec 14 12:56:37 AM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.25 W
+4eeabff602da8440f3060a431c37b5466e1160dbc5d7c7028e3bb5bb79197537  target/release/perf_inkling
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6  /home/manuel/data/inkling/models/Inkling-2-Mini/tokenizer.json
+CudaEngine loaded in 10.03s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=89.28 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 48.97 tok/s (20.42 ms/tok) | total = 46.70 tok/s | prefill = 126.6ms | VRAM = 88.42 GiB
+CudaEngine loaded in 12.52s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=89.03 GiB
+[spec] out=24 rounds=6 drafted=28 accepted=17 (3.83 tok/rnd) v_ms=246.4 w_hist=[0, 1, 0, 1, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.574905, 27.21522, 31.142351, 33.395958, 35.459293, 36.944702, 38.32976, 39.9859, 41.42575, 42.865604, 43.51364, 44.16168, 44.94668, 45.73168, 46.516685, 47.301685]
+[spec] out=128 rounds=26 drafted=172 accepted=100 (4.88 tok/rnd) v_ms=1239.8 w_hist=[0, 2, 1, 1, 2, 1, 4, 12, 0, 0, 0, 0, 0, 0, 1, 2] costs=[22.574905, 27.21522, 31.142351, 33.395958, 35.459293, 36.944702, 38.32976, 39.9859, 41.42575, 42.865604, 43.51364, 44.16168, 44.94668, 45.73168, 46.516685, 47.301685]
+lunatic-local CUDA DSpark (bs=8, 128 tok, prompt=39 tok): decode = 103.07 tok/s (9.70 ms/tok) | total = 93.81 tok/s | VRAM = 88.80 GiB
+  accept = 100/172 (58.1%, mean 4.85 tok/round, 26 rounds) | verify=1239.8ms draft=1.7ms prefill=122.6ms
+CudaEngine loaded in 12.52s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=88.89 GiB
+lunatic-local CUDA prefill (pp512, chunk=4096): 2502.57 tok/s (204.59 ms total, VRAM=89.26 GiB)
+CudaEngine loaded in 12.12s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=94.31 GiB
+[spec] out=34 rounds=10 drafted=57 accepted=26 (3.30 tok/rnd) v_ms=437.7 w_hist=[0, 0, 0, 0, 3, 2, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.707298, 27.733181, 31.95906, 35.026527, 36.578083, 38.20222, 41.816635, 40.677177, 42.24071, 43.804245, 44.668526, 45.53281, 46.311142, 47.089474, 47.867805, 48.646137]
+[spec] out=96 rounds=20 drafted=131 accepted=75 (4.75 tok/rnd) v_ms=966.9 w_hist=[0, 0, 2, 0, 1, 3, 0, 12, 0, 1, 0, 0, 0, 0, 0, 1] costs=[22.707298, 27.733181, 31.95906, 35.026527, 36.578083, 38.20222, 41.816635, 40.677177, 42.24071, 43.804245, 44.668526, 45.53281, 46.311142, 47.089474, 47.867805, 48.646137]
+[spec] out=95 rounds=44 drafted=140 accepted=50 (2.14 tok/rnd) v_ms=1597.6 w_hist=[1, 15, 4, 5, 11, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.707298, 27.733181, 31.95906, 35.026527, 36.578083, 38.20222, 41.816635, 40.677177, 42.24071, 43.804245, 44.668526, 45.53281, 46.311142, 47.089474, 47.867805, 48.646137]
+[spec] out=96 rounds=20 drafted=135 accepted=75 (4.75 tok/rnd) v_ms=949.0 w_hist=[0, 0, 1, 0, 2, 1, 0, 14, 1, 0, 0, 0, 0, 0, 1, 0] costs=[22.707298, 27.733181, 31.95906, 35.026527, 36.578083, 38.20222, 41.816635, 40.677177, 42.24071, 43.804245, 44.668526, 45.53281, 46.311142, 47.089474, 47.867805, 48.646137]
+[spec] out=96 rounds=53 drafted=101 accepted=42 (1.79 tok/rnd) v_ms=1657.5 w_hist=[7, 20, 11, 6, 6, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.707298, 27.733181, 31.95906, 35.026527, 36.578083, 38.20222, 41.816635, 40.677177, 42.24071, 43.804245, 44.668526, 45.53281, 46.311142, 47.089474, 47.867805, 48.646137]
+prompt #0: exact=true common=34/34 accept=26/57 (45.6%)
+prompt #1: exact=true common=96/96 accept=75/131 (57.3%)
+prompt #2: exact=false common=1/77 accept=50/140 (35.7%)
+prompt #3: exact=true common=96/96 accept=75/135 (55.6%)
+prompt #4: exact=false common=26/96 accept=42/101 (41.6%)
+5-prompt plain vs DSpark greedy summary: 3/5 exact
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 57 %, 2411 MHz, 17.52 W
+Mon Dec 14 12:57:59 AM UTC 2026
