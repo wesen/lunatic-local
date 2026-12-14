@@ -1,7 +1,7 @@
 ---
 Title: Restore Inkling DFlash2 across reused prompt prefixes
 Ticket: GB10-018
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Reduce repeated long-prompt cost without changing the native draft or accepted tokens."
-LastUpdated: 2026-12-13T22:28:32.881160019-05:00
+Summary: Reduce repeated long-prompt cost without changing the native draft or accepted tokens.
+LastUpdated: 2026-12-13T23:20:15.732362096-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

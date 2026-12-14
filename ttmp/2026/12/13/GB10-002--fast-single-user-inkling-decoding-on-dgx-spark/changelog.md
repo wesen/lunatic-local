@@ -47,3 +47,7 @@ Completed GB10-014. Selected the tied quantized vocabulary projection in a9b2bdd
 ## 2026-12-13
 
 Completed GB10-012. Corrected full pp8192 measured 3257.88 tokens/s. Both 128-token follow-ups matched after visible transcript reconstruction in c1e77d6 and 1c9b8e8. Vault report ee57fd01f.
+
+## 2026-12-13
+
+Completed GB10-018. 9243e64 restored single-slot Inkling DFlash2. Paired follow-up latency fell from 2414.166 to 528.174 ms. All 14 responses matched across four runs. Vault report e1abbda73.
