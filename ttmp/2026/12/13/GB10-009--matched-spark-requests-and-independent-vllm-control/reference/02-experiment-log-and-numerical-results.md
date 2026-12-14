@@ -73,3 +73,42 @@ Run `bash repo/ttmp/2026/12/13/GB10-009--matched-spark-requests-and-independent-
 | Native with checkpoint framing | 101.1 | 104.9 | 109.1 | 95.7 | 85.5 | 85.4 | 88.2 | 153.1 | 102.875 |
 
 The long arm emitted 24,184 tokens with 64,072 reasoning characters, 31 stops and 9 length finishes. The 5,386 rounds checked 28,894 guesses with 18,828 accepted, 252,667.0 ms in verification and 4.482733 visible positions per round after the first. No prompt cache hits. Median first event 206.2289345 ms. One of 40 output digests matched vLLM, although all prompt lengths agreed. Unlike the three low-effort prompts, only lengths were compared at this point for the 40 prompts. These measurements compare service configurations with different outputs. Rerun explicitly against the native plain decoder before interpreting exactness.
+
+## R05 · 02:31:55–02:41:34 UTC · Matched single-token control
+
+Run `bash repo/ttmp/2026/12/13/GB10-009--matched-spark-requests-and-independent-vllm-control/scripts/05-matched.sh df plain` in the same working directory. [Plain log](../scripts/05-plain.txt) and [independent comparison](../scripts/06-plain.txt) result from appending `05-plain.txt` to the R04 verification command. The nine short streams had median 48.47293362158998 tokens/s and first event at 176.248 ms. The eight-category mean on the 40 longer questions was 47.425. The plain arm generated 24,184 tokens and 64,072 reasoning characters with 31 stops and 9 length finishes. The ordered digests, finish reasons and usage all match R04 on **49/49** measured requests. The warmups and canary are excluded. No reference answer changed between the native arms.
+
+## R06 · 02:41:34–02:42:25 UTC · Force both output sequences through the same local proposer
+
+Run `bash repo/ttmp/2026/12/13/GB10-009--matched-spark-requests-and-independent-vllm-control/scripts/07-force.sh df`, with GB10-007 `03-trace.py` and `03-prompts.txt` present in its sibling ticket. The [generator](../scripts/07-force.py) reuses the earlier code, changing the source of the next input ID. At each position, evaluate the local single-token target and record the local proposal. For one path feed the locally predicted ID. For the other path feed the corresponding stored vLLM ID. The hidden states in both cases are from the local target. This distinction matters. The second experiment measures a counterfactual proposal on the other sequence. It is neither local greedy decoding nor a direct capture of vLLM internal activations.
+
+The [954-anchor record](../scripts/07-force.txt) holds 3 questions × 2 paths × 159 starts with 7 proposed tokens per start. `python3 08-progress.py` reproduces [08-progress.txt](../scripts/08-progress.txt). Walk each sequence by selecting the first failed proposal or one token beyond a fully accepted block. Truncate progress at 160. Include the last one-token pass in the total. The first analysis found 55 passes compared with 54 logged for local code. At position 158 the engine handles one remaining token via `step_m1_taps`, charging time but never incrementing the speculative-round counter. That exact accounting also affected math. The script now checks the full local pass count against logged speculative rounds plus those single-token steps.
+
+| Input | Target agrees on forced history | Seven hits on local history | Seven hits on forced history | Local passes | Forced passes | vLLM reported speculative rounds |
+|---|---:|---:|---:|---:|---:|---:|
+| Code | 152/160 | 22 | 63 | 55 | 34 | 37 |
+| Prose | 132/160 | 33 | 30 | 41 | 52 | 50 |
+| Math | 149/160 | 46 | 28 | 38 | 39 | 39 |
+| Total | 433/480 | 101 | 121 | 134 | 125 | 126 |
+
+Every local greedy history matches its earlier R03 plain IDs. The 21-pass coding reduction exceeds the **net** nine-pass difference because prose requires 11 additional passes and math one. The vLLM counter grows in complete draft blocks and can include proposal work past the output cap. A one-pass aggregate difference is too small to attribute across these counting rules. A direct, reproducible conclusion is that the same proposer running on the two code answers needs materially different numbers of target passes even when the user prompt and inference code remain fixed.
+
+## R07 · 02:50:33–02:55:35 UTC · Repeat the checkpoint-template experiment with the compact head
+
+Use the GB10-008 source tree containing 08d119c. The timed renderer remains a disposable diagnostic change and uses the same development profile as R04. Run `bash repo/ttmp/2026/12/13/GB10-009--matched-spark-requests-and-independent-vllm-control/scripts/05-matched.sh compact df2`, capture [the complete log](../scripts/05-compact.txt) and execute the following from the ticket's `scripts` directory. See [all reductions](../scripts/06-all.txt).
+
+```bash
+python3 06-reconcile.py 04-boundary.txt 05-matched.txt 05-plain.txt 05-compact.txt
+```
+
+The short stream median was 94.59168247958995 tokens/s, median first event 199.039114 ms. Coding, prose and math were respectively 69.5187167037975, 94.59168247958995 and 107.57397790913967 tokens/s. The counts per request were 58, 42 and 37 speculative rounds. Relative to the local vLLM control we gained 16.12% on this pooled number. The coding request itself was slower than vLLM (69.52 vs 81.46). All nine digests matched local plain and all nine differed from vLLM.
+
+The category medians were 108.2, 108.3, 110.9, 96.4, 88.1, 88.3, 91.7 and 160.2 tokens/s in the order used in R04. The mean was 106.5125. This exceeds the local 84.425 by 26.16% under these configurations. The independent runtime produced 500 fewer completion tokens. Relative to the full native head we used 59 more rounds (5,445 vs 5,386), 584 fewer guesses (28,310 vs 28,894), 57 fewer accepts (18,771 vs 18,828) and 7,021.7 fewer verification milliseconds (245,645.3 vs 252,667.0). Median first event 204.7853575 ms. The same 24,184 completion tokens, reasoning length, stop counts and ordered digests as R04–R05 matched all 40 local responses. These are two diagnostic streaming comparisons and one native release result in GB10-008. Do not merge them or change the default template to improve a score.
+
+## R08 · 03:12:50–03:16:29 UTC · Audit all forty sets of prompt IDs independently
+
+The earlier R04 check showed that reported lengths agreed. To rule out token substitutions at the same length, run `bash repo/ttmp/2026/12/13/GB10-009--matched-spark-requests-and-independent-vllm-control/scripts/09-tokens.sh df tokens9` after R02. The [generator and client](../scripts/09-ids.py) reuse the GB10-006 parser rather than executing the upstream data script. A minimal probe produced 80 NUL-delimited fields (forty pairs of label and string). The disposable Rust harness uses the normal HF tokenizer and truncates the rendered request exactly before the first model message, identical to R04 on these single-turn prompts. It restores the original source. For the independent check the wrapper reuses the R02 image, model, exact overlays and server flags. Only the measurement client changes. In nonstream mode it asks for one token and requests raw IDs. The other compilation in progress at this point was unrelated to ID equality. No numbers from this run enter timing aggregates.
+
+[Complete ID lists](../scripts/09-tokens.txt), [isolated server log](../scripts/09-server.log.gz) and [hash comparison](../scripts/10-check-ids.txt) give 40/40 token sequences equal, 3,870 input tokens total. Running `python3 10-check-ids.py` checks all 160 earlier length records and compares every ID rather than the hashes alone. This is a fresh reconstruction, not a capture of the timed SSE call. Python's multiprocessing tracker printed a semaphore cleanup warning on server shutdown. The clients had completed all 40 records and the disposable container exited.
+
+The matched-frame digest and token differences are therefore generation differences at the same reproduced input. They do not establish that either model is more accurate. For future comparisons retain the rendered prompt IDs, output digest, counts by channel, finish reason, draft counters and clock together.
