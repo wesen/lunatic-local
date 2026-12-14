@@ -241,7 +241,7 @@ impl MultiSlotPool {
         let fixed_per_slot = conv_bytes + num_local * per_local_kv;
         let total_slots = n_slots + 1;
 
-        let slot_ctx_cap = if let Ok((free_bytes, _total_bytes)) = ctx.mem_info() {
+        let slot_ctx_cap = if let Ok(free_bytes) = ctx.memory_for_slots() {
             let reserve = (1152usize) << 20; // leave 1.125 GiB headroom for CUDA Graphs & driver
             let avail = free_bytes.saturating_sub(reserve);
             let avail_per_slot = avail / total_slots.max(1);

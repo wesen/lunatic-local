@@ -1,0 +1,13 @@
+Mon Dec 14 04:32:30 AM UTC 2026
+MemTotal:       127598612 kB
+MemFree:         7723668 kB
+MemAvailable:   62050720 kB
+Cached:         55599852 kB
+SwapFree:       11180920 kB
+SReclaimable:     742564 kB
+kernel 7.0.0-1019-nvidia
+CGROUP 0 [('memory.max', 'max'), ('memory.current', '32865845248')]
+CGROUP 1 [('memory.max', 'max'), ('memory.current', '64857772032')]
+CGROUP 2 [('memory.max', 'max'), ('memory.current', '64859025408')]
+CGROUP 3 []
+Mon Dec 14 04:32:30 AM UTC 2026

@@ -1,0 +1,12 @@
+Mon Dec 14 04:13:24 AM UTC 2026
+d21a06a1e23620174824d8f3a517a709f080cfde7ace9ae6ad104fd620c04a28  crates/cuda/src/runtime.rs
+5ad3a82d5c4409c6821ea7f81fa0ba128acfa981ca6ce3d0359fc846d04cef5b  crates/cuda/src/qwen4_runner.rs
+184e890645e2b92503a902f387ae96ecab5fffdb8f17f33aa420dbbd9ae19bec  crates/cli/src/bin/perf_qwen4_cuda.rs
+f7dd420e97447c317d6eb9e19acb0377f8f65f813bfa60e2b30853df011e0612  crates/cuda/src/runtime.rs
+b230f2a759f00343d79e99fafffc596f570ba00709f92e2f904905a4f6b1f549  crates/cuda/src/qwen4_runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 4.08s
+ab20da4fb5d1443a5afb9284e643f437ac2c2aa184fc112af9e7a7e0f7693db4  /tmp/lunatic-gb10-dev.lxr1jNC4/qnative/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/perf-before
+Mon Dec 14 04:13:28 AM UTC 2026
