@@ -346,21 +346,23 @@ LF_KERNEL(q4_df2_attn_ring, Q4Df2AttnArgs) {
     lf_pdl_launch();
 }
 
-// GB10, RadixArk draft model (16 Q heads, 2 KV heads, head size 128).
-// One CTA handles two heads sharing the same K/V. Each 16-lane group
-// follows every 16th key, then we merge the softmax partials in FP32.
-LF_KERNEL(q4_df2_attn_ring_g8, Q4Df2AttnArgs) {
+// GB10. One CTA handles two heads sharing the same K/V. Each 16-lane
+// group follows every 16th key. Merge the softmax partials in FP32.
+template <int NH, int NKV, bool CAUSAL>
+LF_DEV void q4_df2_attn_ring_pair(const Q4Df2AttnArgs& a) {
     constexpr int G = 16, Q = 2;
     __shared__ float ma[Q][G], mass[Q][G], numer[Q][G][128], weight[Q][G];
     lf_pdl_wait();
     const int tid = threadIdx.x, i = tid / 16, lane = tid % 16;
     const int h = blockIdx.x * Q, t = blockIdx.y, b = blockIdx.z;
-    const int kh = h / 8;
+    const int kh = h / (NH / NKV);
     const int ctx = a.d_pos ? a.d_pos[b] : a.pos_offset;
     const int slot = a.d_slot_ids ? a.d_slot_ids[b] : 0;
     const int first = max(0, ctx + t - 2047);
-    const int end = ctx + t + 1;
-    const int base = ((b * a.count + t) * 16 + h) * 128;
+    // Inco sees all noise rows. The lower bound on the context still
+    // advances with the query, just as in the serial implementation.
+    const int end = ctx + (CAUSAL ? t + 1 : a.count);
+    const int base = ((b * a.count + t) * NH + h) * 128;
     float q[Q][8], acc[Q][8] = {}, m[Q], z[Q] = {};
 #pragma unroll
     for (int r = 0; r < Q; ++r) {
@@ -370,12 +372,11 @@ LF_KERNEL(q4_df2_attn_ring_g8, Q4Df2AttnArgs) {
         for (int j = 0; j < 8; ++j)
             q[r][j] = lf_bf(((const bf16_t*)&raw)[j]) * rsqrtf(128.f);
     }
-    // At a full window, the t+1 visible noise keys displace t+1 ring keys.
 #pragma unroll 4
     for (int p = first + i; p < end; p += G) {
         const bool noise = p >= ctx;
         const int row = noise ? b * a.count + p - ctx : slot * 2048 + (p & 2047);
-        const int offset = (row * 2 + kh) * 128 + lane * 8;
+        const int offset = (row * NKV + kh) * 128 + lane * 8;
         const uint4 k = *(const uint4*)((noise ? a.k_noise : a.k_ring) + offset);
         const uint4 v = *(const uint4*)((noise ? a.v_noise : a.v_ring) + offset);
 #pragma unroll
@@ -417,6 +418,14 @@ LF_KERNEL(q4_df2_attn_ring_g8, Q4Df2AttnArgs) {
     for (int j = 0; j < G; ++j) sum = fmaf(numer[r][j][d], weight[r][j], sum);
     a.out_bf16[base + tid] = lf_tobf(sum);
     lf_pdl_launch();
+}
+
+LF_KERNEL(q4_df2_attn_ring_g8, Q4Df2AttnArgs) {
+    q4_df2_attn_ring_pair<16, 2, true>(a);
+}
+
+LF_KERNEL(q4_df2_attn_ring_g4, Q4Df2AttnArgs) {
+    q4_df2_attn_ring_pair<32, 8, false>(a);
 }
 
 // 6a. DFlash2 Top-16 Stage 1 (32 parallel CTAs per step -> 224 CTAs saturating all 170 SMs!):
