@@ -1766,10 +1766,11 @@ LF_KERNEL(ink2_gqa_splitk_reduce, Ink2GqaArgs) {
     int eff_splits = num_splits;
     bool simt_g3 = ((a._pad & 0x20000) != 0);
     bool mslot_m1 = ((a._pad & 0x10000) != 0);
+    bool per_row = (a._pad & 0x40000) != 0;
     if (!simt_g3 && (mslot_m1 || a.tokens <= 24)) {
         int base_pos = mslot_m1
             ? a.pos_ptr[tok]
-            : (a.pos_ptr ? a.pos_ptr[0] : a.start_pos);
+            : (a.pos_ptr ? a.pos_ptr[0] : a.start_pos) + (per_row ? tok : 0);
         int k_lo = a.is_local ? max(0, base_pos + 1 - a.sliding_window) : 0;
         int split_k_cap = mslot_m1 ? (base_pos + 1 - k_lo) : (base_pos + 24 - k_lo);
         int split_num_tiles = (split_k_cap + INK2_FA_KT - 1) / INK2_FA_KT;
@@ -1813,10 +1814,13 @@ extern "C" __global__ __launch_bounds__(192, 1) void ink2_gqa_verify_tc_splitk(c
     int kh = blockIdx.x;
     int split = blockIdx.y;
     int b_slot = blockIdx.z;
-    int num_batches = max(1, (int)gridDim.z);
+    // A sliding window advances at every query. For exact single-slot verification,
+    // z indexes rows of one sequence, with the same tile origins as independent decode.
+    bool per_row = (a._pad & 0x40000) != 0;
+    int num_batches = per_row ? 1 : (int)gridDim.z;
     int num_splits = max(1, a._pad & 0xFFFF);
     int group = a.n_heads / a.n_kv_heads;
-    int sub_tokens = a.tokens / num_batches;
+    int sub_tokens = per_row ? 1 : a.tokens / num_batches;
     int row_base = b_slot * sub_tokens;
     int total_q = sub_tokens * group;
     lf_pdl_wait();
@@ -1832,7 +1836,7 @@ extern "C" __global__ __launch_bounds__(192, 1) void ink2_gqa_verify_tc_splitk(c
     int kv_dim = a.n_kv_heads * 128;
     int base_pos = (num_batches > 1)
         ? a.pos_ptr[b_slot]
-        : (a.pos_ptr ? a.pos_ptr[0] : a.start_pos);
+        : (a.pos_ptr ? a.pos_ptr[0] : a.start_pos) + (per_row ? row_base : 0);
     const bf16_t* k_cache_ptr = (num_batches > 1) ? ((const bf16_t* const*)a.k_cache)[b_slot] : a.k_cache;
     const bf16_t* v_cache_ptr = (num_batches > 1) ? ((const bf16_t* const*)a.v_cache)[b_slot] : a.v_cache;
 

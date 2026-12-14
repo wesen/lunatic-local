@@ -70,3 +70,57 @@ Review first unequal row in 03-first.csv, the old and new TLS IDs in the three l
 ### Technical details
 
 Probe timing is discarded. Clock times in diagnostic logs include model initialization and host synchronizations. The persistent results are the raw text, SHA-256 per row, positions and deltas. Raw BF16 byte arrays live in tr-first, tr-attention and tr-simt in the isolated Spark directory.
+
+## Step 2: Check forward state across the moving attention window
+
+After global attention matched I added a controlled sequence of forced acceptance cases. A hidden difference survived a completely correct output prefix. The local kernel now derives both its tile origin and its effective split count from each query's own position.
+
+### Prompt Context
+
+**User prompt (verbatim)** — See GB10-002, Step 1, including both follow-up instructions.
+
+**Assistant interpretation** — Test the actual state transition beyond short prefix equality.
+
+**Inferred user intent** — A longer follow-up must be as trustworthy as a one-turn short reply. Preserve negative results.
+
+### What I did
+
+- Added the rank-64, 3:1 GQA fixture using real device captures. Patched only the predicate in a disposable copy for the negative control. Ran 07–09. Committed the isolated global change and data at 98eb5b4.
+- Ran the full-model continuation test at six lengths. Compared every ID, post-round position and four subsequent M=1 decisions with a serial reference. Read the local tile calculation and split reduction, then changed both in the single-slot Spark path and repeated the exact test.
+- Started release builds using `10-release.sh` and `13-row-release.sh rows` in separate tmux sessions. Built the HTTP client, checked Bash syntax and tested Python monotonic nanosecond stamps locally and on Spark. The server canary answered 408. Queued the release measurements in `17-release-sequence.sh`.
+
+### Why
+
+The original five fixtures never move a 1024-key local window. With multiple verification rows, its left edge used to stay at the first position while masking later scores. This changes tile membership even if the mathematical mask is the same.
+
+### What worked
+
+The actual production controller rank is 64. With the old global branch the new small test failed at tap 2 column 0. With the new branch it passed. The full-model continuation result improved from 15/24 to 24/24 after the local change. All subsequent checks use the new state and original plain reference.
+
+### What didn't work
+
+The first toy rank 16 run disagreed at tap 2 column 5. Six geometry controls in 08-geometry.txt showed why it was an incomplete proxy. See P05. The raw log had an extra final blank line, flagged by `git diff --cached --check`. Removed only that blank line. Original SHA-256 09e2c03a13950e9875e05a063ea1ecc9aa655bb852c2f8cf5ae378587fc7b9f6. Full-model P06 failed for nine cases, including one where all 25 IDs agreed and the continuation did not.
+
+### What I learned
+
+Testing controlled rejection depths matters. Every forced first-position rejection agreed even with the broken local verifier, because it never retained a second row. The mismatch after complete acceptance identified a valid-prefix state issue.
+
+### What was tricky to build
+
+The CUDA z axis also indexes independent slots. The new mode distinguishes rows sharing a single KV base from slots using a table of KV pointers. The matching reduction reads one position and adds the token index. A dynamic position must stay on the device during graph replay.
+
+### What warrants a second pair of eyes
+
+Inspect `a._pad` flags against the multi-slot and SIMT layouts. A grouped fast path is worthwhile only when it can be shown to give identical tile and split behavior. Check numerical invariance at changes in effective split count.
+
+### What should be done in the future
+
+Compare the two corrected generations in the server. Add GPU sanitizer or equivalent bounds checks on the new launch geometry. Measure where preserving row order costs the most.
+
+### Code review instructions
+
+Inspect `git diff 98eb5b4 -- crates/cuda/cu/inkling2_attn.cu crates/cuda/src/runner.rs` at this checkpoint. Compare 11-global-only.txt with 12-per-row.txt for `len=1019 corruption=Some(0)`.
+
+### Technical details
+
+The complete experiment sequence is P04–P08 in reference/02. Shell script 12-rows expects a compiled source overlay named rows. The three base trees repo, probe and rows use the same upstream checkpoint. Test source digest 43c1f2cf0810ebfb33ca75bde8bf6defcbd29d5ba6f4fc928b411f99db238140.
