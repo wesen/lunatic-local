@@ -47,3 +47,14 @@ Repeat H02 with `penalty/target/debug`, first `df2`, then `plain`, and client ar
 | 4 | 1 | 58.721227 | 182.366744 | 94e744d0 |
 
 The two +1 cases share the same history and answer, but one had a cold graph. Zero- versus nonzero-penalty rates involve different generated text. They cannot isolate kernel cost. This validation used the original GPU candidate sampler, whose independent behavior on dense score distributions is being corrected under GB10-026. Long-context equivalence needs GB10-027.
+
+## H05 · 05:24–05:43 UTC GPU captures, 16:14 UTC extraction · Time the actual presence operation
+
+Use the existing GB10-028 [baseline](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-028--reduce-qwen4-verification-time-on-dgx-spark/scripts/runs/base/summary.csv) and [ring](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-028--reduce-qwen4-verification-time-on-dgx-spark/scripts/runs/ring/summary.csv) tables from Nsight Systems 2025.3.2. Both cover mixed draft workloads. The initial CSV probe encountered an IndexError because diagnostic lines precede the header. A first path check used the day of GB10-025 for both tickets and raised FileNotFoundError. [05-cost.py](../scripts/05-cost.py) resolves the neighboring day explicitly and starts at the table header. Run `python3 05-cost.py >05-cost.txt`. [The output](../scripts/05-cost.txt) includes both input digests. It divides the kernel's total nanoseconds by its launch count and separately by the sum of all listed kernel durations.
+
+| Build | Launches | Kernel total ms | Mean µs | Median µs | Share of kernel time |
+|---|---:|---:|---:|---:|---:|
+| Base | 533 | 15.747008 | 29.544105 | 25.408 | 0.077898% |
+| Ring | 532 | 15.347648 | 28.848962 | 24.832 | 0.079160% |
+
+This counts only `q4_apply_presence`. It excludes host staging, buffer reset, synchronization and changes in acceptance due to different sampled text. The denominator is all kernels in the captured application, including kernels unrelated to verification. The [subsequent direct replay](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/03-summary.txt) at the public setting matched all 8,192 IDs with a coefficient of one and also with the term removed. Each comparison is within a setting.

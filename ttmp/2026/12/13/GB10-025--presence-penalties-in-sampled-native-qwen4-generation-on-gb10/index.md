@@ -1,7 +1,7 @@
 ---
 Title: Presence penalties in sampled native Qwen4 generation on GB10
 Ticket: GB10-025
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Match the public Qwen4 sampler’s presence term across ordinary and speculative generation."
-LastUpdated: 2026-12-13T23:55:10.508532025-05:00
+Summary: Match the public Qwen4 sampler’s presence term across ordinary and speculative generation.
+LastUpdated: 2026-12-14T11:16:04.389482121-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

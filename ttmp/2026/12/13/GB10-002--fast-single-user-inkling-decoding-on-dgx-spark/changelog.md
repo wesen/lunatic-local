@@ -87,3 +87,7 @@ Completed GB10-026. Repaired global maximum and cutoff selection in d439739 and 
 ## 2026-12-14
 
 Completed GB10-024. Enabled seeded target-draw verification in e2c5832 and ordinary context tails in 71ef538. Both long controls match with b575051. Vault report d0f3b6c83.
+
+## 2026-12-14
+
+Completed GB10-025. Native Qwen4 positive-temperature presence in f0225f3. Five exact service comparisons and 24.832 to 25.408 microsecond kernel medians. Vault report 90db141b1.
