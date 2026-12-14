@@ -115,3 +115,105 @@ Start with M01 and M02 and inspect `crates/cuda/src/qwen4_runner.rs` and the CUD
 ### Technical details
 
 Worker ingress uses the same two user messages as GB10-011. The Rust parser accepted the combined 2021 edition client. The capture distinguishes ordinary, forced eager, direct batch and speculative execution.
+
+## Step 2: Restore the forward pass when disabling CUDA graphs
+
+While preparing to distinguish batch geometries, I found that one of the controls did not actually execute the requested forward pass.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+
+**Assistant interpretation** — Make the comparison between recorded graphs and ordinary dispatch meaningful before attributing multi-request differences.
+
+**Inferred user intent** — Require the same correctness standard on the diagnostic route as on the optimized route.
+
+### What I did
+
+I traced `step_batched_slots` through `ensure_graph_batch_short`. I moved the existing environment flag test to the point that selects a graph bucket and committed `6e08dfd`. The matching script runs the original worker through greedy and sampled requests.
+
+### Why
+
+Short batches of supported sizes selected an empty graph branch when capture was disabled. The process could return plausible tokens from stale scratch.
+
+### What worked
+
+The local Rust parse and diff checks passed. The existing worker probe can reproduce the affected shape without a second implementation.
+
+### What didn't work
+
+The optional graph guard hid the missing launch. Single-row experiments would not exercise the bucket.
+
+### What I learned
+
+Testing graph capture and testing the presence of a graph object concern separate decisions. The schedule must choose between a real graph and ordinary work.
+
+### What was tricky to build
+
+The live test must hold the row order and sampler constant. Comparing to a different shape would also measure reduction changes.
+
+### What warrants a second pair of eyes
+
+Review every caller of `ensure_graph_batch_short` and the disabled-graph branch on the speculative path. The latter already has an eager fallback.
+
+### What should be done in the future
+
+Read the original matrix first. Confirm all 192 generated IDs on the new paired controls independently from isolated-prompt parity.
+
+### Code review instructions
+
+Inspect `git show 6e08dfd`, `02-graph.sh` and `02-graph.py`.
+
+### Technical details
+
+The new probe shares the isolated `slots37` tree with the seed study. It runs before the HTTP overlay. Only the diagnostic server build logs admissions.
