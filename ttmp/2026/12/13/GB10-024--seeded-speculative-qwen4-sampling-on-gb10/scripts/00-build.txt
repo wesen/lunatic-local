@@ -1,0 +1,16 @@
+Mon Dec 14 04:38:29 AM UTC 2026
+184e890645e2b92503a902f387ae96ecab5fffdb8f17f33aa420dbbd9ae19bec  crates/cli/src/bin/perf_qwen4_cuda.rs
+efa5d5f677c55a881ee53abb6380c8a707c466fb43b6580a3cfe54f68cf851f0  crates/cuda/src/qwen4_runner.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+e553f5155f768e6758bf0395b560e9fb100d791185972d6f6d859cbe0d4620d6  crates/cuda/src/params.rs
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+a215f4d6c81f4b3b744c5ab3038ca0393bce64cf3398f8a48fa2d92640e18924  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/request.txt
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 3.83s
+ebef455f821bbc49e34ccb80a119424e603d0021a6ab492a80604f7a82b68d83  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/probe-before
+84f8bf5b6ec8340302ebb74c6c90a53e2437175543a40da8177f98e4b8df3e1e  target/debug/lunatic-local
+Mon Dec 14 04:38:33 AM UTC 2026

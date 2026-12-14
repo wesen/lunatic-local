@@ -1,0 +1,14 @@
+CASE 04-short.txt baseline
+prime n 32 prefix 32 orig_plain True tg 75.839 57.381 rounds 16 accepted 15 guesses 56
+structured n 329 prefix 329 orig_plain True tg 196.201 57.347 rounds 45 accepted 283 guesses 539
+SCORE 04-short.txt baseline 1 / 2 original plain 2
+CASE 04-tail.txt baseline
+prime n 32 prefix 32 orig_plain True tg 76.495 57.538 rounds 16 accepted 15 guesses 56
+structured n 361 prefix 361 orig_plain True tg 161.251 57.721 rounds 45 accepted 283 guesses 539
+greedy n 128 prefix 128 orig_plain False tg 119.559 59.201 rounds 34 accepted 100 guesses 210
+prose n 128 prefix 128 orig_plain False tg 68.969 57.598 rounds 72 accepted 55 guesses 224
+stop n 5 prefix 5 orig_plain False tg 48.745 58.004 rounds 3 accepted 2 guesses 17
+code n 128 prefix 128 orig_plain False tg 123.518 57.652 rounds 37 accepted 95 guesses 203
+wrap n 128 prefix 128 orig_plain False tg 70.605 57.926 rounds 70 accepted 59 guesses 218
+repeat n 128 prefix 128 orig_plain False tg 73.014 57.898 rounds 72 accepted 55 guesses 224
+SCORE 04-tail.txt baseline 8 / 8 original plain 2
