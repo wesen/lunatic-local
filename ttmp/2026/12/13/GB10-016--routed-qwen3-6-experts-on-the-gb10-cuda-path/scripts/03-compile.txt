@@ -1,0 +1,57 @@
+Mon Dec 14 04:03:20 AM UTC 2026
+70bc0d2ed4356c8803da184aa397b5e7e61e97e95a72b69dd6cb641623735677  crates/cuda/cu/flint_ops.cu
+7a25b16b9b5b2e25ecab2bf17b9258098cad87a095a0c8918644a3a9f2a78842  crates/cuda/src/flint.rs
+e553f5155f768e6758bf0395b560e9fb100d791185972d6f6d859cbe0d4620d6  crates/cuda/src/params.rs
+2abb3eff88c568ac390933aebbad9c31263df14479d7b7de891c575130e65c06  crates/cuda/src/qsc_cuda.rs
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.6
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling cudarc v0.19.10
+   Compiling getrandom v0.4.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+   Compiling libloading v0.9.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/gguf)
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/model)
+error[E0063]: missing fields `dst2src`, `exp_partials`, `expert_offsets` and 3 other fields in initializer of `FlintMoeArgs`
+    --> crates/cuda/src/flint.rs:1246:34
+     |
+1246 |                     let mut ma = FlintMoeArgs {
+     |                                  ^^^^^^^^^^^^ missing `dst2src`, `exp_partials`, `expert_offsets` and 3 other fields
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `cuda` (lib) due to 1 previous error
