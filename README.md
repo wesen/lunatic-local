@@ -124,6 +124,12 @@ cargo build --locked --release --no-default-features --features cuda --bin perf_
 # NVIDIA RTX 5090 (CUDA sm_120a): loads Thinking Machines' native safetensors + mtp.safetensors (w<=16 DSpark + SuffixHashTable, zero-cuBLAS, 18.93 GiB / 19,380 MiB VRAM @ 32K default)
 ./target/release/lunatic-local serve /path/to/Inkling-2-Mini --port 8080 --ctx 32768
 
+# DGX Spark, native target with the optional Inco Inkling-2-Mini-DFlash2 checkpoint.
+# Both paths must be directories containing config.json and safetensors.
+# One CUDA device, one slot, greedy decoding. Prefix snapshots are disabled in this mode.
+./target/release/lunatic-local serve /path/to/Inkling-2-Mini --draft /path/to/Inkling-2-Mini-DFlash2 --tp 1 --slots 1 --ctx 32768
+./target/release/perf_inkling --model /path/to/Inkling-2-Mini --draft /path/to/Inkling-2-Mini-DFlash2 --verify-parity
+
 # NVIDIA RTX 5090 single-user near-lossless overdrive (700–1,001 tok/s on code/structured generation)
 ./target/release/lunatic-local serve /path/to/Inkling-2-Mini --port 8080 --ctx 32768 --spec-margin 0.7
 

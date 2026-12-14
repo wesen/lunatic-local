@@ -682,6 +682,7 @@ impl Qwen4DFlash2 {
         d_slot_ids: u64,
         d_verify_toks: u64,
         confidences: u64,
+        embed_norm: Option<(u64, f32)>,
         mxfp8_scratch: Option<(u64, u64)>,
     ) -> Result<()> {
         ensure!(batch_b >= 1 && batch_b <= self.max_slots, "DFlash2 batch_b {batch_b} > max_slots {}", self.max_slots);
@@ -707,6 +708,23 @@ impl Qwen4DFlash2 {
         let mut lcfg_init = LaunchConfig::new([bs as u32, batch_b as u32, 1], [256, 1, 1], stream);
         lcfg_init.pdl = use_pdl;
         unsafe { kernels.launch("q4_df2_init_block8", &lcfg_init, &mut init_a)? };
+
+        // Inkling uses the target's learned embedding normalization on both the
+        // known anchor and every mask. This precedes the first residual branch.
+        if let Some((weight, eps)) = embed_norm {
+            let mut norm = Ink2RmsNormArgs {
+                x: self.block_res.ptr(),
+                weight,
+                out: self.block_res.ptr(),
+                rows: total_bs as i32,
+                dim: h as i32,
+                eps,
+                input_is_f32: 0,
+            };
+            let mut launch = LaunchConfig::new([total_bs as u32, 1, 1], [256, 1, 1], stream);
+            launch.pdl = use_pdl;
+            unsafe { kernels.launch("ink2_rms_norm_bf16", &launch, &mut norm)? };
+        }
 
         // 2. Sliding-window GQA and grouped dynamic convolution.
         for (l, lw) in self.layers.iter().enumerate() {
@@ -949,6 +967,6 @@ impl Qwen4DFlash2 {
         d_anchor: u64,
         d_verify_toks: u64,
     ) -> Result<()> {
-        self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, 0, None)
+        self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, 0, None, None)
     }
 }
