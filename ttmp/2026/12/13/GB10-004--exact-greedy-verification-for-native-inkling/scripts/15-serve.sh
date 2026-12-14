@@ -5,6 +5,11 @@ here=$(realpath "$(dirname "$0")")
 bin=$1/lunatic-local
 mode=$2
 shift 2
+client=$here/14-http.py
+if [[ ${1:-} == --client ]]; then
+    client=$2
+    shift 2
+fi
 model=/home/manuel/data/inkling/models/Inkling-2-Mini
 port=18671
 date -u
@@ -40,7 +45,7 @@ until curl -fsS "http://127.0.0.1:$port/v1/models" 2>/dev/null; do
     sleep 1
 done
 echo
-python3 "$here/14-http.py" "$port" "$ref"
+python3 "$client" "$port" "$ref"
 kill -TERM "$pid" 2>/dev/null || true
 wait "$pid" || true
 trap - EXIT

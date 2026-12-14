@@ -1,7 +1,7 @@
 ---
 Title: Exact greedy verification for native Inkling
 Ticket: GB10-004
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Find the first numerical divergence when the same target sees a single token or a speculative block. Check token IDs, state and latency after a repair."
-LastUpdated: 2026-12-13T19:40:23.709847704-05:00
+Summary: Find the first numerical divergence when the same target sees a single token or a speculative block. Check token IDs, state and latency after a repair.
+LastUpdated: 2026-12-13T20:25:46.230417263-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

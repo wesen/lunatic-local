@@ -11,3 +11,7 @@ Verified the models and target baseline. Uploaded the implementation guide to /a
 ## 2026-12-13
 
 Completed GB10-003. Native support landed in 327d51a. Native and triple tests passed and two runs reproduced the original 3/5 behavior. Report pushed at go-go-parc 984f1e6.
+
+## 2026-12-13
+
+Completed GB10-004. Preserve the original greedy reference and all 24 continuations. Verify 36 release responses and sanitizer checks. Changes 98eb5b4, 1017fb0 and 5f0628a. Vault 7f6a4f5 pushed and verified.

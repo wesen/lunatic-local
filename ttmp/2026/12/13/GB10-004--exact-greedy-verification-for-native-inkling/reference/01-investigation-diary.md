@@ -192,3 +192,57 @@ Review 98eb5b4 and 1017fb0 in order. Inspect the small loader diff separately. R
 ### Technical details
 
 Release perf_inkling SHA-256 15cf1fef1c0419144d415026133197499f497862d21dfefb813da31d1e91e225. Server 762b6dae40959ff8823766efadf50cf53822334a8f95a850cd690b685bd034c3. Local GB10 device, TP1, context 32768, streaming SSE, three prompt families × three repeats × four launches.
+
+## Step 4: Publish the evidence and preserve a benchmark control
+
+I wrote the report around the 1,019-token counterexample so that a new engineer can work from the state contract to the kernel changes. It includes the negative branches and describes the scope of the tests. The go-go-parc copy and the ticket have the same article body.
+
+### Prompt Context
+
+**User prompt (verbatim)** — See GB10-002, Step 1, including both follow-up instructions.
+
+**Assistant interpretation** — Deliver the deep dive after the numerical checks and keep the investigation reproducible.
+
+**Inferred user intent** — A reader should be able to examine the control that failed and understand exactly how a later optimization might regress it.
+
+### What I did
+
+- Added the technical article, connected the prior report and referenced the source checkpoints and raw fixture.
+- Checked the two diagrams using Chromium and Mermaid, verified file links and metadata, and parsed the Markdown with Pandoc.
+- Added the optional client argument to 15-serve.sh for GB10-006. Its default remains 14-http.py.
+
+### Why
+
+The exact tests should be repeatable even after the next drafter has replaced the previous experimental executable. A common launch script keeps server settings stable.
+
+### What worked
+
+The vault push advanced 984f1e6 to 7f6a4f5ea13894f05c6dd21728ae773468bfb4d2. The push check returned the identical SHA for remote main. All 2,878 words of the Markdown body matched the ticket. Both rendered diagrams had eight nodes.
+
+### What didn't work
+
+Nothing failed during publication. The fixture limitations and first sanitizer failure remain in P05 and P11.
+
+### What I learned
+
+Observed agreement across multiple generations of code is easier to verify when the original unspecialized executable survives alongside the candidate.
+
+### What was tricky to build
+
+One common client hook supports the second benchmark without changing the first protocol or leaving multiple servers active.
+
+### What warrants a second pair of eyes
+
+Verify each local source URL and the two links to the upstream client and previous vault article. A collaborator on another machine will need the project checkout to resolve local file links.
+
+### What should be done in the future
+
+Use GB10-006 for the longer public benchmark, including counts and digests, and continue GB10-005.
+
+### Code review instructions
+
+Read the report's state diagram alongside 11-state.rs. Recompute scripts/21-verify.txt before reusing the result. No change to the numerical reference is implied by closing the ticket.
+
+### Technical details
+
+Runtime cleanup 5f0628a. Vault Projects/2026/12/13/PROJECT REPORT - GB10-004 - Why two greedy Inkling decoders disagreed on DGX Spark.md. Only this vault note was staged.
