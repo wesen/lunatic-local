@@ -1,0 +1,9 @@
+# Changelog
+
+## 2026-12-13
+
+- Initial workspace created
+
+## 2026-12-13
+
+Recomputed the public averages and recorded plain and DSpark results on all 40 native requests in C01–C02.
