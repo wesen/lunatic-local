@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "a69c359193ba3049070f17a31cce3c7bf16b26d9aceafb5d1e3fbe7c7a311434",
+  "request": {
+    "ticket": "GB10-007",
+    "status": "complete",
+    "intent": "",
+    "entry": "Measured 86106 nodes in 113 graphs and traced 1081 proposal positions per precision in ce5e840. Retained the adaptive policy and published go-go-parc f10a4660."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-39cf6990b10f163cd473a7069cbbdcd5",
+    "state": "committed",
+    "created_at": "2026-12-14T02:39:28.020516923Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "adb63cb163fd025f29d08b47cad3f1609933c9d0aca2454d3abbd567f7bc88b4",
+      "index.md": "3b635c44b13ccfdf2a26635abc46188de1ff2e1cccc08a943e0e2129db12aba4"
+    },
+    "after": {
+      "changelog.md": "2116d4cc4bfc4b647c9bdb5114be2f68b922dad58ce42eab605a6bb80d4fb5e9",
+      "index.md": "f235ae69b7a3a927a4c0c4ce0218208fb3286356588558b6774105bc9705bb85"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "adb63cb163fd025f29d08b47cad3f1609933c9d0aca2454d3abbd567f7bc88b4",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKTWVhc3VyZWQgMTEzIGdyYXBoIHNwYW5zIGFuZCAxMDgxIHN0YXJ0cyBwZXIgZHJhZnQgcHJlY2lzaW9uLiBWYWxpZGF0ZWQgdHdvIGFsdGVybmF0aXZlIHNjaGVkdWxlcnMgaW4gZnJlc2ggbGl2ZSBzZXJ2ZXJzIGFuZCByZXRhaW5lZCB0aGUgY2FsaWJyYXRlZCBkZWZhdWx0LgoKIyMgMjAyNi0xMi0xMwoKTWVhc3VyZWQgODYxMDYgbm9kZXMgaW4gMTEzIGdyYXBocyBhbmQgdHJhY2VkIDEwODEgcHJvcG9zYWwgcG9zaXRpb25zIHBlciBwcmVjaXNpb24gaW4gY2U1ZTg0MC4gUmV0YWluZWQgdGhlIGFkYXB0aXZlIHBvbGljeSBhbmQgcHVibGlzaGVkIGdvLWdvLXBhcmMgZjEwYTQ2NjAuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "3b635c44b13ccfdf2a26635abc46188de1ff2e1cccc08a943e0e2129db12aba4",
+      "after": "LS0tClRpdGxlOiBDb3N0IGFuZCBhY2NlcHRhbmNlIG9mIEdCMTAgdmVyaWZpY2F0aW9uIHdpZHRocwpUaWNrZXQ6IEdCMTAtMDA3ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IElkZW50aWZ5IHRoZSBjb3N0cyBvZiB2ZXJpZmljYXRpb24gYW5kIGRyYWZ0aW5nIG9uIHRoZSBHQjEwLCByZWNvbnN0cnVjdCBleGFjdCBwcm9ncmVzcyBmcm9tIHRyYWNlZCBndWVzc2VzIGFuZCBtZWFzdXJlIHJlYWwgcmVxdWVzdHMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTEzVDIxOjM5OjI4LjAyMDMyMzkwNi0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBDb3N0IGFuZCBhY2NlcHRhbmNlIG9mIEdCMTAgdmVyaWZpY2F0aW9uIHdpZHRocwoKVXNlIHRoZSBzYW1lIG5hdGl2ZSB0YXJnZXQgYW5kIGV4cGxpY2l0IGRyYWZ0IGZyb20gR0IxMC0wMDUuIFNlcGFyYXRlIG91dHB1dCBpZGVudGl0eSwgcGVyLXJvdW5kIGxhdGVuY3ksIGFjY2VwdGFuY2UgYW5kIHVzZXItdmlzaWJsZSB0aW1lLiBUaGUgc2NyaXB0cyBhbmQgcmVmZXJlbmNlIG5vdGVzIHByZXNlcnZlIGNvbnN0cnVjdGl2ZSBhbmQgbmVnYXRpdmUgcmVzdWx0cy4K"
+    }
+  ]
+}

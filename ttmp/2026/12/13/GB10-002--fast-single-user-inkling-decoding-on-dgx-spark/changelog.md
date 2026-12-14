@@ -23,3 +23,7 @@ Completed GB10-005. Engine 1d37473. Native DFlash2 reached 124.93 tok/s on tg128
 ## 2026-12-13
 
 Completed GB10-006. Verified 120 streams and recalculated five throughput measures in b01efbe. Published the full study to go-go-parc a036bf10.
+
+## 2026-12-13
+
+Completed GB10-007. Measured 86106 nodes in 113 graphs and traced 1081 proposal positions per precision in ce5e840. Retained the adaptive policy and published go-go-parc f10a4660.

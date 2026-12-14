@@ -81,3 +81,58 @@ Start with W01–W04. Re-run scripts/02-nodes.py and 04-replay.py against the sa
 ### Technical details
 
 The Spark workload was serialized. The development profile built the same optimized CUDA modules. The uninstrumented release crossover is in GB10-005. Traced GPU spans exclude client time.
+
+## Step 2: Publish the width costs and separate observations from simulations
+
+I consolidated the GPU profile, the per-position trace and the negative policy tests into a standalone article. Each graph in the cost chart comes from the same timeline used in the numeric audit.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Teach how the adaptive policy is evaluated and where its predictions are approximate.
+
+**Inferred user intent** — Make the measurements reproducible and preserve the evidence behind keeping the default.
+
+### What I did
+
+I generated a Matplotlib figure from all 113 measured spans, separated expert time from the remaining time and included the observed counts at each width. I checked the equations against `pick_calibrated_verify_width`, documented the extra fixed-width control in GB10-009 and linked the raw data.
+
+### Why
+
+The means can obscure the spread of a width and the fact that the extended widths only have a single sample each.
+
+### What worked
+
+The article passed Pandoc, link and browser diagram checks. Visual inspection confirmed that the actual GPU cost spread is readable.
+
+### What didn't work
+
+The first diagram was very wide at 2043 by 94. The vertical version measures 276 by 766. The default Matplotlib cache was unwritable, so the plot used a temporary library cache.
+
+### What I learned
+
+From two to eight rows the routed projections account for 18.746 of 20.856 additional milliseconds per graph.
+
+### What was tricky to build
+
+The ticket stores its plot in scripts. The vault stores it under `_assets`. I verified byte equality and normalized that one figure location when checking the bodies.
+
+### What warrants a second pair of eyes
+
+Review the treatment of overlapping intervals and the difference between a policy with future knowledge and an achievable implementation.
+
+### What should be done in the future
+
+Use the separate compact projection controls in GB10-008. Return to selection after quantifying the effect of the token history.
+
+### Code review instructions
+
+Run `python3 scripts/02-nodes.py`, `python3 scripts/04-replay.py` and `python3 scripts/06-figure.py`. Open `Projects/2026/12/13/PROJECT REPORT - GB10-007 - Choosing how many draft tokens to verify on DGX Spark.md` in go-go-parc.
+
+### Technical details
+
+Data checkpoint ce5e840. Vault commit `f10a4660a5e4f18f39709682da269eb4548e44c4` matched remote main after push. Two files were published.
