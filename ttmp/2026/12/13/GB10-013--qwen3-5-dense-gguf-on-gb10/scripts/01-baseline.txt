@@ -1,0 +1,49 @@
+Mon Dec 14 03:00:00 AM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2411 MHz, 17.00 W
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  slim/target/release/lunatic-local
+c567567a55ce44058521629068cebc13e3f86cf899c2d89cc733117562e063ce  slim/target/release/perf_qwen35
+00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4  weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+CASE --iters 32
+Mon Dec 14 03:00:02 AM UTC 2026
+building sidecar weights/dense/Qwen3.5-4B-Q4_K_M.qsc ...
+built sidecar: 426 tensors in 7.7s
+Error: missing .qsc tensor output.weight
+FAIL --iters 32
+total 5343332
+-rw-rw-r-- 1 manuel manuel 2740937888 Dec 13 21:56 Qwen3.5-4B-Q4_K_M.gguf
+-rw-rw-r-- 1 manuel manuel 2730622976 Dec 13 22:00 Qwen3.5-4B-Q4_K_M.qsc
+CASE --prefix-test --prompt-len 1024
+Mon Dec 14 03:00:12 AM UTC 2026
+Error: missing .qsc tensor output.weight
+FAIL --prefix-test --prompt-len 1024
+CASE --niah --prompt-len 4096
+Mon Dec 14 03:00:14 AM UTC 2026
+Error: missing .qsc tensor output.weight
+FAIL --niah --prompt-len 4096
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 03:00:17 AM UTC 2026
+Error: missing .qsc tensor output.weight
+FAIL --prompt-len 512 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 03:00:19 AM UTC 2026
+Error: missing .qsc tensor output.weight
+FAIL --prompt-len 4096 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 03:00:21 AM UTC 2026
+Error: missing .qsc tensor output.weight
+FAIL --prompt-len 4096 --iters 128
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 03:00:23 AM UTC 2026
+Error: missing .qsc tensor output.weight
+FAIL --prompt-len 512 --iters 128
+Mon Dec 14 03:00:26 AM UTC 2026
