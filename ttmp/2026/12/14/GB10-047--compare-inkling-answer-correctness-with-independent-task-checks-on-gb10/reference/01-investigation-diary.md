@@ -245,3 +245,60 @@ Start at 00-cases.py and 02-score.py in 10a2de2. Reproduce Q04 from the six logs
 ### Technical details
 
 The post hoc check sees 280 control IDs per condition, seven per request. Reasoning totals vary by 375 IDs between the two extremes. 357 assistant text IDs occur in each condition.
+
+## Step 3: Publish the greedy Inkling answer checks study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the greedy Inkling answer checks investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I wrote a standalone analysis of all six conditions, showed how to reproduce the channel and task checks and explained the arithmetic miss.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-047 - When two Inkling decoders disagree on tokens and agree on the answer.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `7990e645e85d1be00dbfcafdfe899edd89a3d0d4` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+Changing the numerical implementation can improve operator fidelity and lose one answer on this particular panel.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the exact answer 5577, guard against treating repeated greedy runs as extra independent cases, and distinguish a direct versus draft check from cross-engine identity.
+
+### What should be done in the future
+
+Test distributional fidelity on the independent histories in GB10-049.
+
+### Code review instructions
+
+Start with `analysis/01-testing-greedy-inkling-answers-across-native-cuda-and-vllm.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 7990e645e`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
