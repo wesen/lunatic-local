@@ -50,3 +50,26 @@ For N02–N04, from the GB10-002 experiment root, set `a=repo/ttmp/2026/12/13/GB
 | Structured | 3 | 386 | 12288 | 12285 | 86.943583 | 141.298524 | 3 |
 
 The 4,096-token JSONL case alone reached 197.963 whole-response tokens/s. The greater than threefold contrast between structured and story means on the same hardware motivates separating the draft acceptance rate from the cost of one verification round. A 12-request aggregate with no reasoning cannot be compared directly to the advertised 75-request makespan.
+
+## N05 · 05:31:02–05:32:08 UTC · Corrected single-user sampling
+
+Use the N02 command with `sampled/target/release q4 df2 16384 1 --client "$b/03-run.py" saturation penalty`. The [release](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/04-release.txt) at `d439739` incorporates the single-slot verifier, presence, candidate selection and attention-boundary corrections in GB10-024–027. The server receives the pinned seed and non-streaming 150-token prompt, temperature 0.6, top-k 20, top-p 0.95, min-p 0, presence coefficient 1 and frequency coefficient 0. This run uses one warmed request followed by the full 8,192-token budget. [Trace](../scripts/08-release.txt) and `python3 07-reduce.py 08-release.txt` yield [the measurement](../scripts/08-summary.txt).
+
+| Measure | lunatic-local | Published ninfer C=1 |
+|---|---:|---:|
+| Decode tokens | 8,191 | 8,191 |
+| Wall time, seconds | 44.84640724 | 32.72 |
+| Decode tokens/s, entire wave | 182.645623 | 250.336186 |
+| Steady tokens/s over complete intervals | Unmeasured | 251.3 |
+
+The wall-time difference is 12.12640724 seconds. Tying the reported wave would require 37.06% higher throughput or 27.04% shorter elapsed time. The local answer contains 130 parseable objects out of 131 lines and zero emitted reasoning characters. It reaches the length cap. This is a timing workload. It does not establish that all 160 requested records were delivered. [The direct verification run](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/03-public.txt) matched all 8,192 IDs against the native ordinary sampler at the same settings. Its timer excludes server handling and its development executable differs.
+
+## N06 · 2026-12-14 15:26:09–15:29:29 UTC · Compare release builds in both orders
+
+Use [K05](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-029--parallelize-qwen4-dflash2-ring-attention-on-gb10/reference/02-experiment-log-and-numerical-results.md) and [the paired summary](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-029--parallelize-qwen4-dflash2-ring-attention-on-gb10/scripts/06-summary.txt). The repeated original N05 build's two observations were 196.793559 and 199.934851 under a lighter measured load. The first release with the parallel draft kernel returned 225.970426 and 226.328690. All four requests produced the N05 answer digest on a fresh service after a warm-up. The median improved 14.0072% and reached 90.3383% of the published whole-wave rate. Keep N05 as a timestamped observation. Use the interleaved pair to attribute improvements.
+
+## N07 · 15:35:39–15:35:52 UTC · Verify the corpus context and reasoning switches
+
+Use the N02 wrapper with `penalty/target/debug q4 df2 131072 1 --client "$b/03-run.py" smoke penalty`. The pre-predictor development server hash begins `01362ef3`. The native target uses the wrapper's native memory probe. GGUF-only `info` returns `No such device (os error 19)` for this directory. [Raw client and server log](../scripts/09-ctx.txt) and `python3 07-reduce.py 09-ctx.txt` give the [reduction](../scripts/09-ctx-summary.txt). The server advertised 131,072 tokens and processed the 150-token JSONL and 198-token AIME prompts with 128 outputs each, 0 and 276 reasoning characters, zero cached tokens, in 2.644809545 s after the warm-up. This is a request plumbing check. AIME expected 277 but there is no answer yet in this deliberately truncated run. The corpus uses the full per-request limits.
+
+The planned run is the N02 service wrapper with `stride30/target/release q4 df2 131072 1 --client "$b/03-run.py" corpus penalty`. Preserve the order in `inputs.json`. A new inspection of upstream `block_fixture_names` verified that speculative decoding puts the three long-decode fixtures before the twelve scenario fixtures before shuffling. The first three actual sends must be SQL, English mystery and CUDA code. The 75 jobs have 15 reasoning requests and 60 ordinary ones. Count all completion tokens except one per request. Use the single measured wall interval around the loop and keep the individual request intervals separately. Keep the other benchmark processes off this GPU during the trial.

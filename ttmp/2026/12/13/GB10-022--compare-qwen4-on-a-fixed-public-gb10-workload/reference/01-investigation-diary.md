@@ -109,3 +109,103 @@ From scripts, run 00-source.sh, 02-revision.sh and 01-inputs.py. Check the bundl
 ### Technical details
 
 Sources c64a4600f and dc60e8e94. Greedy release 184.935429 committed decode tokens/s on 8,192 JSONL completions. Combined 12-case rate 74.480629 tokens/s. Full HTTP makespan includes client overhead.
+
+## Step 2: Verify the sampled workload before the long run
+
+The initial greedy runs were diagnostic. The presence penalty, GPU candidate ranking and QSA handling now support a replay with the published positive-temperature settings. I used a short server check and a longer release pair as independent controls.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+
+**Assistant interpretation** — Compare single-request rates with the external benchmark at equivalent request parameters and time boundaries.
+
+**Inferred user intent** — Keep a numerical trail of the gap as each implementation changes and include the complete workload.
+
+### What I did
+
+I tested the `d439739` server, repeated it in both orders against `0caab80` and verified the 131,072-token server using short ordinary and thinking prompts. I checked the pinned job order against the upstream speculative runner.
+
+### Why
+
+The public steady rate and whole-wave rate are different. Warm-up, reasoning cap, prompt tokens and CPU load can change the comparison materially.
+
+### What worked
+
+The original sampled release matched the independent 8,192-token control. Four paired requests had identical prompt and answer digests. The larger context advertised the requested size. The AIME probe returned reasoning data while JSONL returned none.
+
+### What didn't work
+
+One initial server test measured just 182.646 tokens/s while the same build produced 198.364 in the interleaved control. The short AIME response is deliberately incomplete. A short probe cannot measure correctness of the final answer.
+
+### What I learned
+
+The public JSONL benchmark tests a response capped in the middle of a record. The first 130 lines are complete JSON objects. The timing claim and task-completion claim require distinct evidence.
+
+### What was tricky to build
+
+The published Git revision contains stale fixture metadata. The bundle hashes the actual files consumed by that revision. The API client enforces this digest and records both the fixture order and the shuffled send order.
+
+### What warrants a second pair of eyes
+
+Review the 15 long reasoning requests separately from the 60 shorter ones. Different reasoning and EOS lengths change the weights in a pooled throughput.
+
+### What should be done in the future
+
+Repeat the release comparison after GB10-030 and run the unmodified 75-job schedule with its per-request caps.
+
+### Code review instructions
+
+Use N05–07. Inspect `03-run.py`, run `python3 07-reduce.py 08-release.txt 09-ctx.txt`, then compare the detailed GB10-029 paired report.
+
+### Technical details
+
+Nonstreaming, one request at a time, C=1. JSONL cap 8,192 for the saturation test and 4,096 in the corpus. Positive temperature 0.6, top-k 20, top-p 0.95, minimum probability 0, presence 1.0 and frequency 0.
