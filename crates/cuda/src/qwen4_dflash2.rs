@@ -9,7 +9,7 @@ use crate::params::{
     Q4Df2SelectArgs,
 };
 use crate::qwen4_config::DFlash2Config;
-use crate::runtime::{Context, DeviceBuffer, Kernels, LaunchConfig, MemBuffer, Stream};
+use crate::runtime::{Context, DeviceBuffer, Kernels, LaunchConfig, MemBuffer, Sm, Stream};
 use crate::safetensors::{Dtype, Safetensors};
 use crate::weights::{upload_bytes, LinearWeight};
 use anyhow::{ensure, Result};
@@ -752,14 +752,19 @@ impl Qwen4DFlash2 {
             lcfg_ap.pdl = use_pdl;
             unsafe { kernels.launch("q4_df2_attn_prep", &lcfg_ap, &mut aa)? };
 
-            let gqa = self.cfg.num_attention_heads / self.cfg.num_key_value_heads;
+            let (name, blocks, threads) = if kernels.sm == Sm::Sm121a
+                && (aa.nh, aa.nkv, aa.hd, aa.win, aa.causal) == (16, 2, 128, 2048, 1)
+            {
+                // One CTA per pair of queries sharing a KV head.
+                ("q4_df2_attn_ring_g8", aa.nh / 2, 256)
+            } else {
+                ("q4_df2_attn_ring", aa.nkv, 32 * (aa.nh / aa.nkv))
+            };
             let mut lcfg_ar = LaunchConfig::new(
-                [self.cfg.num_key_value_heads as u32, bs as u32, batch_b as u32],
-                [32 * gqa as u32, 1, 1],
-                stream,
+                [blocks as u32, bs as u32, batch_b as u32], [threads as u32, 1, 1], stream,
             );
             lcfg_ar.pdl = use_pdl;
-            unsafe { kernels.launch("q4_df2_attn_ring", &lcfg_ar, &mut aa)? };
+            unsafe { kernels.launch(name, &lcfg_ar, &mut aa)? };
 
             // o_proj -> attention conv finish + residual add + fused post_attention_layernorm!
             lw.o_proj.as_ref().gemm_bf16_ex(kernels, stream, self.block_attn_out.ptr(), self.block_sub_out.ptr(), total_bs, h, q_dim, mxfp8_scratch)?;
