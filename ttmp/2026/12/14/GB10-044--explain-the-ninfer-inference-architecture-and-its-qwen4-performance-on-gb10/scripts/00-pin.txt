@@ -1,0 +1,37 @@
+c64a4600f9603ab41c2455845907d754b33c495b 2026-12-07T00:51:37+08:00 docs(qwen4): document single-Spark support and align example config
+4af6cc8c21b0fcb8cc9e5f82a5883c7d67853d3b
+60504eee6f9f7188e75695a7eeff23c0a6ce52b5
+809d38f6671a8c9f80abe4831a4fea5bce129e3f
+218171ca023945861d64f5e4373499ab6d96a06e 2026-12-07T17:46:35+08:00 docs(qwen4): publish single-Spark serving performance and charts
+4af6cc8c21b0fcb8cc9e5f82a5883c7d67853d3b
+60504eee6f9f7188e75695a7eeff23c0a6ce52b5
+35fbbc9a996998008fb82c914fdff2d4af589d33
+3e5c07360b52dc273bdc2dab51633c048d4bad3883168d648090e73b11a80a95  measurements.md
+a170783476320e0b93cefc971eb2ef29f8ee987c09eb9511b61ea607ac05402b  docs/maintainer/engine-architecture.md
+2f3d0a51fd77af8586c6967c342e15830517ee748ada1efa486a9e7dde3d2e83  docs/maintainer/qwen4_exp-model.md
+ea71e263123771e0020862c3ca86412794d45d59aac3caa8e06a2603d0d1d631  docs/maintainer/speculative-decoding.md
+9c4557a9 2026-12-06 feat(dflash2): support and optimize Qwen4 h=2048 draft operators on Spark
+14a12935 2026-12-06 feat(moe): support and optimize NVFP4 h2048_i512_e256_k8 and FP8 shared MoE on Spark
+cfd123cf 2026-12-06 feat(qwen4): support unified-memory PLE placement and w=128 Spark kernels
+2e805846 2026-12-05 perf(context,engine): refactor reclaim, recovery evaluation, and scheduling overlap
+edee5429 2026-12-05 feat(qwen4): support causal DFlash2 speculative decoding
+cb6b94f0 2026-12-05 feat(ops): add Qwen4-35B-A3B DFlash2 operators and RTX 5090 shapes
+cbe31803 2026-12-05 perf(context): eliminate quadratic reclaim, restore, and pause CPU stalls
+7525a87e 2026-12-05 fix(qwen4): restore global RMSNorm for MTP pre_fc_norm_hidden
+b6d18d47 2026-12-04 perf(qwen4): wire fused HC, GDN, PLE, and QSA ops into execution
+5e183802 2026-12-04 perf(qwen4): optimize PLE host/NEON pipeline and fuse resident graph decision/prefix
+896d268f 2026-12-04 fix(runtime): pack shared blocks in context capacity estimate and raise WSL2 default headroom
+f137bad8 2026-12-04 refactor(qwen4): decouple FFN, PLE driver, and MTP for Dense/MoE family
+ce8f9746 2026-12-04 chore(qwen4): wire default_sampling_defaults in startup and document GDN FP8 shape
+a9cebd3b 2026-12-04 feat(qwen4): generalize PLE width (128/160) and add Host RAM placement
+e66c49a1 2026-12-04 feat(qwen4): support FP8 HC mix, 1-parent QSA, and quantized embeddings
+2fa1f092 2026-12-04 refactor(qwen4): evolve qwen4_exp to qwen4 with legacy artifact compatibility
+afeab9fc 2026-11-29 refactor(sampling): unify vocabulary sampling ops and models::Vocabulary
+cc8e8153 2026-11-27 perf(inkling2): optimize markov_head, adaptive dspark graphs, and resident decision
+7d8d0fac 2026-11-26 feat(sampling): add RTX 5090 markov_head ops
+66b7fefc 2026-11-26 feat(sampling): generalize sparse draft speculative_accept for arbitrary token domains
+90bae8dd 2026-11-24 feat(ops): add probability confidence readouts for speculative control
+2492b0d2 2026-11-21 feat(ops,core): decouple proposal and verification widths across ops, records and graphs
+a107b983 2026-11-15 perf(moe): optimize Spark block-scaled execution
+54466d12 2026-11-14 feat(runtime): expand concurrent execution capacity
+8c713a83 2026-11-09 feat(ops): accept gathered vocabulary with sparse proposals

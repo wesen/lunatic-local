@@ -1,0 +1,247 @@
+{
+  "hardware": [
+    "cmake/NinferPlatform.cmake",
+    11,
+    28
+  ],
+  "serve": [
+    "src/serve/openai_chat_http.cpp",
+    25,
+    67
+  ],
+  "submit": [
+    "src/serve/generation_service.cpp",
+    378,
+    462
+  ],
+  "engine": [
+    "docs/maintainer/engine-architecture.md",
+    7,
+    40
+  ],
+  "schedule": [
+    "docs/maintainer/engine-architecture.md",
+    75,
+    115
+  ],
+  "context": [
+    "docs/maintainer/context-management.md",
+    1,
+    39
+  ],
+  "freeze": [
+    "src/runtime/engine/engine_execution.inl",
+    336,
+    361
+  ],
+  "session": [
+    "src/models/qwen4/session/execution.cpp",
+    178,
+    266
+  ],
+  "settle": [
+    "src/models/qwen4/session/commit.cpp",
+    186,
+    298
+  ],
+  "recipe": [
+    "docs/maintainer/qwen4_exp-model.md",
+    34,
+    50
+  ],
+  "weights": [
+    "src/models/qwen4/load.cpp",
+    72,
+    125
+  ],
+  "ple": [
+    "src/models/qwen4/program/ple_driver.cpp",
+    73,
+    145
+  ],
+  "qwen": [
+    "docs/maintainer/qwen4_exp-model.md",
+    9,
+    31
+  ],
+  "text": [
+    "src/models/qwen4/execution/text.cpp",
+    78,
+    216
+  ],
+  "gdn": [
+    "src/models/qwen4/execution/gdn.cpp",
+    57,
+    105
+  ],
+  "qsa": [
+    "src/models/qwen4/execution/qsa.cpp",
+    17,
+    140
+  ],
+  "readout": [
+    "src/models/qwen4/program/graphs.cpp",
+    21,
+    70
+  ],
+  "graph": [
+    "src/models/qwen4/program/graphs.cpp",
+    182,
+    255
+  ],
+  "patch": [
+    "src/models/common/graph/patch_site.cpp",
+    10,
+    74
+  ],
+  "prepare": [
+    "src/models/qwen4/program/graphs.cpp",
+    446,
+    500
+  ],
+  "df": [
+    "src/models/qwen4/execution/dflash.cpp",
+    115,
+    239
+  ],
+  "df2": [
+    "src/models/qwen4/program/dflash.cpp",
+    61,
+    148
+  ],
+  "ring": [
+    "src/ops/softmax_attention/sliding_window/plan.cpp",
+    67,
+    111
+  ],
+  "decision": [
+    "src/ops/sampling/decision.cu",
+    260,
+    350
+  ],
+  "path": [
+    "src/ops/sampling/candidate_path/launch.cu",
+    161,
+    230
+  ],
+  "top": [
+    "src/ops/linear/topk/dispatch.cpp",
+    10,
+    73
+  ],
+  "workspace": [
+    "src/ops/linear/topk/workspace.h",
+    13,
+    94
+  ],
+  "slice": [
+    "src/ops/linear/topk/q4/shapes/n248320_k2048/sliced.cu",
+    11,
+    34
+  ],
+  "grouped": [
+    "src/ops/linear/topk/q4/kernel/sliced.cuh",
+    55,
+    98
+  ],
+  "sort": [
+    "src/ops/linear/topk/q4/kernel/sliced.cuh",
+    228,
+    259
+  ],
+  "linear": [
+    "src/ops/linear/topk/linear_topk.cpp",
+    25,
+    55
+  ],
+  "commit": [
+    "src/models/qwen4/program/commit.cpp",
+    163,
+    214
+  ],
+  "controller": [
+    "src/models/common/speculative/controller.cpp",
+    55,
+    90
+  ],
+  "fit": [
+    "src/models/common/speculative/cost_model.cpp",
+    144,
+    200
+  ],
+  "expert": [
+    "src/models/common/speculative/cost_model.cpp",
+    13,
+    17
+  ],
+  "estimate": [
+    "src/models/common/speculative/cost_model.cpp",
+    80,
+    125
+  ],
+  "online": [
+    "src/models/common/speculative/cost_model.cpp",
+    216,
+    240
+  ],
+  "length": [
+    "src/models/common/speculative/controller.cpp",
+    290,
+    348
+  ],
+  "record": [
+    "src/models/common/speculative/controller.cpp",
+    468,
+    553
+  ],
+  "split": [
+    "docs/maintainer/speculative-decoding.md",
+    31,
+    58
+  ],
+  "width": [
+    "src/models/common/speculative/round_plan.cpp",
+    10,
+    42
+  ],
+  "moe": [
+    "src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.h",
+    12,
+    79
+  ],
+  "max": [
+    "src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.cu",
+    19,
+    37
+  ],
+  "load": [
+    "src/ops/moe/kernels/cuda/block_scaled/grouping.cuh",
+    107,
+    142
+  ],
+  "group": [
+    "src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.cu",
+    419,
+    499
+  ],
+  "dispatch": [
+    "src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.cu",
+    501,
+    548
+  ],
+  "stages": [
+    "src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.cu",
+    375,
+    418
+  ],
+  "spec": [
+    "docs/maintainer/speculative-decoding.md",
+    1,
+    29
+  ],
+  "protocol": [
+    "docs/performance/methodology.md",
+    1,
+    40
+  ]
+}
