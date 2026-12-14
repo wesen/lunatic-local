@@ -46,3 +46,31 @@ From the temporary Spark workspace run `bash repo/ttmp/2026/12/13/GB10-006--repl
 All 40 responses match, 7773 tokens in each arm. No cached prompt tokens and all finish reasons are stop. Pooled request medians are 47.45 and 90.25, which differ from the required category aggregate. TTFT medians in milliseconds are 150.9959525 and 153.1401615. DSpark logged 2543 rounds, 9983 checked guesses, 5323 accepted and 94582.4 ms in verification. Those counts include work in truncated final blocks. The directly measured visible progress after the first token is (7773 − 40) / 2543 = 3.0408965788438853.
 
 All local reasoning fields were empty. At effort 0 `crates/serve/src/lib.rs::render_chat_inkling_effort` inserts a fixed short thought and opens the answer. The public client's documentation describes reasoning output even at zero and some responses that reach the token limit. Median lengths here for prose and narrative were 175 and 261 tokens. A single matched public request body does not guarantee equality of input IDs. Comparing these numbers requires this caveat.
+
+## C03 · 02:03:33–02:05:21 UTC · Full DFlash2 release
+
+Use the same working directory and `bash repo/ttmp/2026/12/13/GB10-006--replaying-public-inkling-single-user-benchmarks-on-dgx-spark/scripts/02-types.sh df-final df2`. This is the 1d37473 native release with Inco weights, `--draft` and a complete draft head. [Raw rows](../scripts/02-df2.txt) include both warmups. From the ticket, `python3 scripts/03-summary.py 02-plain.txt 02-dspark.txt 02-df2.txt` reproduces [05-all.txt](../scripts/05-all.txt). The result compares all 40 requests to C02 by ordered prompt hash, response digest, finish and usage.
+
+| Tokens/s | Coding | Math | JSON | HTML | Prose | Narrative | Summary | Counting | Mean of medians |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DFlash2 | 140.6 | 121.7 | 127.3 | 113.2 | 61.5 | 57.6 | 63.5 | 163.3 | 106.0875 |
+
+No differences from plain. The pooled median across requests is 105.85 and the full range is 54.5 to 205.1. Median first event is 153.9329355 ms. All 40 ended with stop. There were 7,773 reported tokens, 7,813 generated including a termination token per request, zero cached prompt tokens and zero reasoning characters. The 1,969 rounds used 85,026.5 ms, 9,160 checked guesses and 5,876 accepted. Mean time is 43.18257998984256 ms per round. Reported progress after the first token is 7,733 / 1,969 = 3.9273743016759775.
+
+## C04 · Recover the second comparison and check the confound
+
+The [source manifest](../scripts/04-sources.txt) was queried with [04-sources.sh](../scripts/04-sources.sh). The second comparison uses the nine [sxuff requests](https://github.com/sxuff/inkling-2-mini-spark/tree/8a4ed98b6b6d8e493adb569640194b4a36c5c4a2). See GB10-005 for the four alternating native launches and GB10-009 for control results with the same target checkpoint. The 72.396 rounded native DFlash2 median and 83.34324471476256 published reference use low effort and first to last visible event. They do not estimate the quantity in C03.
+
+GB10-009 independently measured a vLLM DFlash2 arm on the 40 questions. The native renderer inserted eight additional input tokens on every question. vLLM counted 23,684 generated tokens and 63,095 reasoning characters. Eleven finished by length. The native renderer generated 7,773 and zero respectively, with no length finishes. The printed TensorFold reference exceeds our prose, narrative and summary medians. Neither 106.0875 vs 105.5375 nor 106.0875 vs the 84.425 local vLLM arm is a controlled comparison of compute speed. The valid improvement in C03 is within the native renderer, whose three arms returned identical output.
+
+## C05 · 02:27:51 UTC · Sensitivity to endpoint and aggregation
+
+Run `python3 scripts/06-clock.py` from the ticket. It uses exactly the same 120 captured responses as C02–03. [Outputs](../scripts/06-clock.txt) include raw values and category medians with the last nonempty delta as endpoint. The pooled ratio sums counts after each first event and divides by the sum of first-to-DONE times. The whole-request rate divides all 7,773 completion tokens by the sum of per-request send-to-DONE durations, excluding process launch, warmup and gaps between requests.
+
+| Native mode | Category DONE | Category last delta | Median over 40 | Pooled ratio | Request seconds | Whole-request tokens/s |
+|---|---:|---:|---:|---:|---:|---:|
+| Plain | 47.35 | 47.7625 | 47.45 | 47.460817 | 169.246378 | 45.927128 |
+| DSpark | 88.2625 | 88.2875 | 90.25 | 81.678191 | 101.023893 | 76.942195 |
+| DFlash2 | 106.0875 | 106.2125 | 105.85 | 90.726560 | 91.670158 | 84.793134 |
+
+The 0.125-token/s difference after changing only the DFlash2 timestamp rule is much smaller than the 15.36094 difference after changing only the aggregation. This checks the local collection only. The templates and lengths still need independent control across runtimes.

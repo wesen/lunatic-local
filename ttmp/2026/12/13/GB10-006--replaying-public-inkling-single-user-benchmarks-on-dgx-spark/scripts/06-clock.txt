@@ -1,0 +1,9 @@
+plain total_duration_s 169.246377761 total_visible_per_s 45.92712767523204 category_done 47.35 category_last 47.7625 pooled_done 47.45 tail_median_ms 20.8257465 tail_max_ms 23.1419
+last {'coding': 48.2, 'math': 47.8, 'json': 48.0, 'html': 47.5, 'prose': 47.9, 'narrative': 47.8, 'summary': 47.0, 'counting': 47.9}
+decode_ratio 47.460816795400575
+dspark total_duration_s 101.023892526 total_visible_per_s 76.942194619946 category_done 88.2625 category_last 88.2875 pooled_done 90.25 tail_median_ms 0.0856885 tail_max_ms 46.729779
+last {'coding': 127.3, 'math': 89.9, 'json': 104.3, 'html': 109.8, 'prose': 57.0, 'narrative': 53.0, 'summary': 66.7, 'counting': 98.3}
+decode_ratio 81.67819120684878
+df2 total_duration_s 91.670157674 total_visible_per_s 84.79313439868362 category_done 106.0875 category_last 106.2125 pooled_done 105.85 tail_median_ms 0.084544 tail_max_ms 50.323037
+last {'coding': 140.7, 'math': 121.7, 'json': 127.3, 'html': 113.2, 'prose': 61.5, 'narrative': 57.6, 'summary': 64.4, 'counting': 163.3}
+decode_ratio 90.72656039027402
