@@ -37,13 +37,14 @@ def read(tag,num,n,step):
     assert digests[name]==hashlib.sha256(b).hexdigest()
     return out,[b[130*count*i:130*count*(i+1)] for i in range(10)]
 assert len(rows)==24
-for n in sorted(lengths):
-    for post in ("","-post"):
-        baseline,data=read("pre",1,n,post)
-        for tag,num in (("pre",2),("post",1),("post",2)):
-            out,b=read(tag,num,n,post)
-            diffs=[sum(x!=y for x,y in zip(u,v)) for u,v in zip(data,b)]
-            same=baseline==out if post else baseline[0]==out[0]
-            print("COMPARE",n,post or "-pre",tag,num,"head_ids_equal",same,
-                  "bytes_per_layer",len(b[0]),"unequal",diffs)
-            if tag=="post":assert same and not any(diffs)
+if __name__=='__main__':
+    for n in sorted(lengths):
+        for post in ("","-post"):
+            baseline,data=read("pre",1,n,post)
+            for tag,num in (("pre",2),("post",1),("post",2)):
+                out,b=read(tag,num,n,post)
+                diffs=[sum(x!=y for x,y in zip(u,v)) for u,v in zip(data,b)]
+                same=baseline==out if post else baseline[0]==out[0]
+                print("COMPARE",n,post or "-pre",tag,num,"head_ids_equal",same,
+                      "bytes_per_layer",len(b[0]),"unequal",diffs)
+                if tag=="post":assert same and not any(diffs)

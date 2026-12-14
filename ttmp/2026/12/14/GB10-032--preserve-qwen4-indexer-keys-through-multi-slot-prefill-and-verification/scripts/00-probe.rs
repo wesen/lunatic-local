@@ -16,6 +16,17 @@
                 println!("INPUT {n} {ids:?}");
                 runner.reset()?;
                 for i in 0..slots {runner.reset_seq_slot(i)?;}
+                if has("--serial-reference") {
+                    assert_eq!(slots,1);
+                    let mut out = Vec::new();
+                    let result = runner.generate_stream(ids, iters+1, None, &mut |t| { out.push(t); true })?;
+                    assert_eq!(result.rounds, 0);
+                    assert_eq!(out.len(), iters+1);
+                    let end = runner.gb32_committed_pools(0)?;
+                    std::fs::write(format!("{output}-{n}-post.bin"), &end)?;
+                    println!("SERIAL {slots} {n} {} {:?}", end.len(), out);
+                    continue;
+                }
                 let reqs:Vec<_>=(0..slots).map(|i|(i,ids,None)).collect();
                 let start=std::time::Instant::now();
                 let toks=runner.prefill_ragged_slots(&reqs)?;

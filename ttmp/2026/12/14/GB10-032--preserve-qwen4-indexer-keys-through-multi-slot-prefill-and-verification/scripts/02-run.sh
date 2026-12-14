@@ -16,11 +16,17 @@ cp "$tree/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/sc
 bash "$here/00-build.sh" "$tree" "$label"
 out="$here/observed"
 mkdir -p "$out"
-for n in 1 2; do
+counts=(1 2)
+extra=()
+if [[ "$label" == serial ]]; then
+    counts=(1)
+    extra=(--serial-reference)
+fi
+for n in "${counts[@]}"; do
     echo "MODE $label-$n"
     base="$out/$label-$n"
     Q4_SSM_BF16=1 LUNATIC_SLOTS="$n" "$here/probe-$label" --model weights/q4 --no-draft \
-        --ctx 8192 --chunk 4096 --verify-parity --iters 16 --output "$base"
+        --ctx 8192 --chunk 4096 --verify-parity --iters 16 --output "$base" "${extra[@]}"
     for path in "$base"-*.bin; do
         sha256sum "$path"
         gzip -nc "$path" > "$path.gz"
