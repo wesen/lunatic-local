@@ -209,3 +209,103 @@ Use N05–07. Inspect `03-run.py`, run `python3 07-reduce.py 08-release.txt 09-c
 ### Technical details
 
 Nonstreaming, one request at a time, C=1. JSONL cap 8,192 for the saturation test and 4,096 in the corpus. Positive temperature 0.6, top-k 20, top-p 0.95, minimum probability 0, presence 1.0 and frequency 0.
+
+## Step 3: Keep the full service run independent of the repeated-record trial
+
+After the two short release comparisons finished I started a single 75-request run with the larger context. The service has the GPU to itself among these experiments. A separate reducer measures the contribution of request length to the result.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+
+**Assistant interpretation** — Measure the optimized build across the full fixed public workload.
+
+**Inferred user intent** — Make external comparisons useful for prioritizing further work across prompt types.
+
+### What I did
+
+I recorded N08 and launched N09, then audited the public phase table, its measurement definitions and its relation to the pinned workload. I added the group comparison to the established reducer.
+
+### Why
+
+The structured saturation test had very high agreement across releases but left open how well the approach works on a broad stochastic workload.
+
+### What worked
+
+Four structured answers had the same digest. The optimized build measured 323.903959 intervals/s in the median. N09 reached its first full-length math request, and all previous reducer outputs still match.
+
+### What didn't work
+
+Neither a short structured result nor the first subset of a shuffled sequence can stand in for the full-corpus clock.
+
+### What I learned
+
+At the point of observation a 65,536-token reasoning request accounted for more than half the elapsed time. Length composition therefore affects the reported overall speed appreciably.
+
+### What was tricky to build
+
+Separate wall times and engine decode times have different denominators. I preserved both names and used only the service elapsed time for the primary comparison.
+
+### What warrants a second pair of eyes
+
+Check the public table at `218171ca` against the workload at `c64a4600f`. Review the 15,715-token prompt total and the completion accounting before interpreting a ratio.
+
+### What should be done in the future
+
+Save the complete log and reduce all 75 requests only when the server has stopped. Compare stop reasons by category and verify the boxed math answers.
+
+### Code review instructions
+
+Review N08–N10, then `03-run.py` and `07-reduce.py`. Confirm the warm-up sits outside the clock and the shuffled requests execute sequentially.
+
+### Technical details
+
+The tmux session is `gb22-corpus`. The implementation and scripts use a single physical slot and 131,072 context positions.
