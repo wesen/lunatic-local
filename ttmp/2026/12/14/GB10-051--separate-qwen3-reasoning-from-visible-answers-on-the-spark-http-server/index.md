@@ -1,7 +1,7 @@
 ---
 Title: Separate Qwen3 reasoning from visible answers on the Spark HTTP server
 Ticket: GB10-051
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Track Qwen3.6's duplicate answer and closing marker through the model prompt, decoder and HTTP event handling."
-LastUpdated: 2026-12-14T16:12:07.890601549-05:00
+Summary: Track Qwen3.6's duplicate answer and closing marker through the model prompt, decoder and HTTP event handling.
+LastUpdated: 2026-12-14T16:59:07.836025524-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

@@ -1,0 +1,49 @@
+INPUT 02-trial.txt.gz ca1a4ca642769878c660c2286d2b505313f3543ee01fd9055548b92edeb0f862
+dense merge50 chat arithmetic stream False input 29 output 3 stop reason_chars 0 correct True marker False content '408'
+PARITY dense merge50 chat arithmetic True
+dense merge50 chat structured stream False input 40 output 25 stop reason_chars 0 correct False marker False content '```json\n{\n  "count": 37,\n  "zone": "eu"\n}\n```'
+PARITY dense merge50 chat structured True
+dense merge50 chat reasoning stream False input 26 output 64 length reason_chars 0 correct None marker True content '<think>\nThinking Process:\n\n1.  **Analyze the Request:** The user is asking for the product of 17 and 24. They explicitly requested "Return only the number."\n\n2.  **Calculate the Product:**\n    *   $17 \\times 24$\n   '
+PARITY dense merge50 chat reasoning True
+dense merge50 responses arithmetic stream False input 29 output 3 completed reason_chars 0 correct True marker False content '408'
+PARITY dense merge50 responses arithmetic True
+dense merge50 responses limit stream False input 35 output 1 incomplete reason_chars 0 correct None marker False content '```'
+PARITY dense merge50 responses limit True
+dense merge50 responses reasoning stream False input 26 output 64 incomplete reason_chars 0 correct None marker True content '<think>\nThinking Process:\n\n1.  **Analyze the Request:** The user is asking for the product of 17 and 24. They explicitly requested "Return only the number."\n\n2.  **Calculate the Product:**\n    *   $17 \\times 24$\n   '
+PARITY dense merge50 responses reasoning True
+dense chat51 chat arithmetic stream False input 29 output 3 stop reason_chars 0 correct True marker False content '408'
+PARITY dense chat51 chat arithmetic True
+dense chat51 chat structured stream False input 40 output 20 stop reason_chars 0 correct True marker False content '{\n  "count": 37,\n  "zone": "eu"\n}'
+PARITY dense chat51 chat structured True
+dense chat51 chat reasoning stream False input 26 output 64 length reason_chars 208 correct None marker False content ''
+PARITY dense chat51 chat reasoning True
+dense chat51 responses arithmetic stream False input 29 output 3 completed reason_chars 0 correct True marker False content '408'
+PARITY dense chat51 responses arithmetic True
+dense chat51 responses limit stream False input 35 output 1 incomplete reason_chars 0 correct None marker False content '```'
+PARITY dense chat51 responses limit True
+dense chat51 responses reasoning stream False input 26 output 64 incomplete reason_chars 208 correct None marker False content ''
+PARITY dense chat51 responses reasoning True
+moe merge50 chat arithmetic stream False input 29 output 9 stop reason_chars 0 correct False marker True content '408\n</think>\n\n408'
+PARITY moe merge50 chat arithmetic True
+moe merge50 chat structured stream False input 40 output 13 stop reason_chars 0 correct True marker False content '{"count": 37, "zone": "eu"}'
+PARITY moe merge50 chat structured True
+moe merge50 chat reasoning stream False input 26 output 7 stop reason_chars 0 correct None marker True content '<think>\n\n</think>\n\n408'
+PARITY moe merge50 chat reasoning True
+moe merge50 responses arithmetic stream False input 29 output 9 completed reason_chars 0 correct False marker True content '408\n</think>\n\n408'
+PARITY moe merge50 responses arithmetic True
+moe merge50 responses limit stream False input 35 output 1 incomplete reason_chars 0 correct None marker False content '```'
+PARITY moe merge50 responses limit True
+moe merge50 responses reasoning stream False input 26 output 7 completed reason_chars 0 correct None marker True content '<think>\n\n</think>\n\n408'
+PARITY moe merge50 responses reasoning True
+moe chat51 chat arithmetic stream False input 29 output 3 stop reason_chars 0 correct True marker False content '408'
+PARITY moe chat51 chat arithmetic True
+moe chat51 chat structured stream False input 40 output 13 stop reason_chars 0 correct True marker False content '{"count": 37, "zone": "eu"}'
+PARITY moe chat51 chat structured True
+moe chat51 chat reasoning stream False input 26 output 7 stop reason_chars 2 correct None marker False content '\n\n408'
+PARITY moe chat51 chat reasoning True
+moe chat51 responses arithmetic stream False input 29 output 3 completed reason_chars 0 correct True marker False content '408'
+PARITY moe chat51 responses arithmetic True
+moe chat51 responses limit stream False input 35 output 1 incomplete reason_chars 0 correct None marker False content '```'
+PARITY moe chat51 responses limit True
+moe chat51 responses reasoning stream False input 26 output 7 completed reason_chars 2 correct None marker False content '\n\n408'
+PARITY moe chat51 responses reasoning True

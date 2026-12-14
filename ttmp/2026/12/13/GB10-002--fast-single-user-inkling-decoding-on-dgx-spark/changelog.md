@@ -151,3 +151,7 @@ Completed GB10-049. All 768 histories in both vLLM workers and all native condit
 ## 2026-12-14
 
 Completed GB10-048. The scale-before-clip correction in 6771267 raised default agreement from 752 to 816 of 860 fixed histories. It changed one answer and gave 47.477466 vs 47.480300 steps/s in the matched release control. Vault report 86c7344a4.
+
+## 2026-12-14
+
+Completed GB10-051. At 82f1cf0 the duplicated arithmetic response fell from nine to three generated tokens. C03 covers both checkpoints, 48 requests and all 24 transport pairs. Vault report 451a25071.

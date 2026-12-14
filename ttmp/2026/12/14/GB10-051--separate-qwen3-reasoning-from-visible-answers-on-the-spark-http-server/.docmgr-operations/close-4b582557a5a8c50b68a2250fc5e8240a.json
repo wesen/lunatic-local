@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "3e29c0985c913ae2f71e214119c8acfe2f2ccf4f1cd3a858960e8213d7eaa496",
+  "request": {
+    "ticket": "GB10-051",
+    "status": "complete",
+    "intent": "",
+    "entry": "At 82f1cf0 the duplicated arithmetic response fell from nine to three generated tokens. C03 covers both checkpoints, 48 requests and all 24 transport pairs. Vault report 451a25071."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-4b582557a5a8c50b68a2250fc5e8240a",
+    "state": "committed",
+    "created_at": "2026-12-14T21:59:07.836076759Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "d365c63b8dafe48d66f0d68cd93ff8bb0ae5eacda10089de806fee8153343ba4",
+      "index.md": "4833751545625cec833bbb49cf316fc16c248b79525b68193c535bbb4e4f9fac"
+    },
+    "after": {
+      "changelog.md": "3fcf7666f3835b2a328ecc5fbe8746b0afd23f1403e8b00426993fac7fa3c2d5",
+      "index.md": "b7b8bcc31a7c42d68be5d66920d22af3df28d424672b3cb58dcc1180b163a134"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "d365c63b8dafe48d66f0d68cd93ff8bb0ae5eacda10089de806fee8153343ba4",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUmVjb3JkZWQgdGhlIHJlYWwgdGVtcGxhdGVzIGFuZCB0aGUgZmFpbGluZyBieXRlLWxldmVsIHRlc3QsIHRoZW4gcGFzc2VkIDIwIGhvc3QgdGVzdHMuIFF1ZXVlZCB0aGUgc2VwYXJhdGUgc3RyZWFtZWQgYW5kIGJ1ZmZlcmVkIGNoZWNrcy4KCiMjIDIwMjYtMTItMTQKClRoZSBsaXRlcmFsIG1hcmtlciBhbmQgZHVwbGljYXRlIGFuc3dlciBkaXNhcHBlYXJlZCBvbiB0aGUgcmVhbCBjaGVja3BvaW50cy4gVHdlbnR5IGhvc3QgdGVzdHMgcGFzc2VkIGFuZCBhbGwgMjQgc3RyZWFtIHBhaXJzIGFncmVlZC4KCiMjIDIwMjYtMTItMTQKCkF0IDgyZjFjZjAgdGhlIGR1cGxpY2F0ZWQgYXJpdGhtZXRpYyByZXNwb25zZSBmZWxsIGZyb20gbmluZSB0byB0aHJlZSBnZW5lcmF0ZWQgdG9rZW5zLiBDMDMgY292ZXJzIGJvdGggY2hlY2twb2ludHMsIDQ4IHJlcXVlc3RzIGFuZCBhbGwgMjQgdHJhbnNwb3J0IHBhaXJzLiBWYXVsdCByZXBvcnQgNDUxYTI1MDcxLgo="
+    },
+    {
+      "path": "index.md",
+      "before": "4833751545625cec833bbb49cf316fc16c248b79525b68193c535bbb4e4f9fac",
+      "after": "LS0tClRpdGxlOiBTZXBhcmF0ZSBRd2VuMyByZWFzb25pbmcgZnJvbSB2aXNpYmxlIGFuc3dlcnMgb24gdGhlIFNwYXJrIEhUVFAgc2VydmVyClRpY2tldDogR0IxMC0wNTEKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogVHJhY2sgUXdlbjMuNidzIGR1cGxpY2F0ZSBhbnN3ZXIgYW5kIGNsb3NpbmcgbWFya2VyIHRocm91Z2ggdGhlIG1vZGVsIHByb21wdCwgZGVjb2RlciBhbmQgSFRUUCBldmVudCBoYW5kbGluZy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTY6NTk6MDcuODM2MDI1NTI0LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFNlcGFyYXRlIFF3ZW4zIHJlYXNvbmluZyBmcm9tIHZpc2libGUgYW5zd2VycyBvbiB0aGUgU3BhcmsgSFRUUCBzZXJ2ZXIKClRoZSBHQjEwLTA1MCByZWJhc2UgY29tcGFyaXNvbiBjYXB0dXJlZCBhIHJlcGVhdGFibGUgZGlzcGxheSBkZWZlY3QuIFJlcGxheSB0aGUgZXhhY3Qgb3JpZ2luYWwgcmVxdWVzdHMgYmVmb3JlIGNoYW5naW5nIGFueSByZW5kZXJlciBvciBwYXJzZXIuIEtlZXAgZ2VuZXJhdGlvbiBiZWhhdmlvciBzZXBhcmF0ZSBmcm9tIHRleHQgcHJlc2VudGF0aW9uIGFuZCBtZWFzdXJlIGFueSBlZmZlY3Qgb24gdGhlIHRocm91Z2hwdXQgZGVmaW5pdGlvbi4K"
+    }
+  ]
+}
