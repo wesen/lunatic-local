@@ -1,9 +1,9 @@
-//! RTX 5090 (`sm_120a`) benchmark & bit-exact parity harness for Qwen4 (`Qwen4-35B-A3B`).
+//! CUDA benchmark & bit-exact parity harness for Qwen4 (`Qwen4-35B-A3B`).
 //!
 //! Usage:
-//!   ./target/release/perf_qwen4 --model /path/to/Qwen4-35B-A3B-NVFP4 [--draft /path/to/Qwen4-35B-A3B-Dflash2]
+//!   ./target/release/perf_qwen4_cuda --model /path/to/Qwen4-35B-A3B-NVFP4 [--draft /path/to/Qwen4-35B-A3B-Dflash2]
 //!       [--iters 128] [--ctx 32768] [--chunk 1024] [--no-draft] [--bf16] [--kv-bf16]
-//!       [--pp 4096] [--verify-parity] [--niah 65536]
+//!       [--pp 4096] [--verify-parity | --verify-sampled] [--niah 65536]
 
 use anyhow::Result;
 #[cfg(feature = "cuda")]
@@ -36,7 +36,8 @@ fn main() -> Result<()> {
         let no_draft = has("--no-draft");
         let bf16 = has("--bf16");
         let kv_bf16 = has("--kv-bf16");
-        let verify_parity = has("--verify-parity");
+        let verify_sampled = has("--verify-sampled");
+        let verify_parity = has("--verify-parity") || verify_sampled;
 
         let model_dir = Path::new(&model_str);
         let draft_path = draft_str.as_deref().map(Path::new);
@@ -77,6 +78,10 @@ fn main() -> Result<()> {
         };
 
         if verify_parity {
+            // Single-slot sampling profile from the GB10 structured-output benchmark.
+            let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0 };
+            let sample = verify_sampled.then_some((&cfg, 7632647173703958409u64));
+            let mut rounds = 0;
             let prompts = [
                 ("math", "What is 17 * 19? Reply with just the number.", "off"),
                 ("code", "Write a clean Python LRU cache class with get and put in O(1).", "off"),
@@ -87,13 +92,14 @@ fn main() -> Result<()> {
                 let ids = render(p, eff)?;
                 runner.reset()?;
                 let mut out = Vec::new();
-                let st = runner.generate_stream(&ids, 64, None, &mut |t| {
+                let st = runner.generate_stream(&ids, 64, sample, &mut |t| {
                     if t == tok.eos() || tok.extra_stops().contains(&t) {
                         return false;
                     }
                     out.push(t);
                     true
                 })?;
+                rounds += st.rounds;
                 println!(
                     "[spec]  {name:<6}: {} tok, {:.1} tok/s (acc={}/{}, {:.2} tok/rnd)",
                     out.len(),
@@ -114,7 +120,7 @@ fn main() -> Result<()> {
                 let ids = render(p, eff)?;
                 plain.reset()?;
                 let mut out = Vec::new();
-                let st = plain.generate_stream(&ids, 64, None, &mut |t| {
+                let st = plain.generate_stream(&ids, 64, sample, &mut |t| {
                     if t == tok.eos() || tok.extra_stops().contains(&t) {
                         return false;
                     }
@@ -137,7 +143,8 @@ fn main() -> Result<()> {
                 }
             }
             println!("Parity summary: {exact}/{} exact", prompts.len());
-            anyhow::ensure!(exact == prompts.len(), "DFlash2 greedy parity mismatch");
+            anyhow::ensure!(rounds > 0, "no DFlash2 rounds ran during verification");
+            anyhow::ensure!(exact == prompts.len(), "DFlash2 token parity mismatch");
             return Ok(());
         }
 
