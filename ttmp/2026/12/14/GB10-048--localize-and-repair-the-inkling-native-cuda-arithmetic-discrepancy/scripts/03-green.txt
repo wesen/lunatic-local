@@ -1,0 +1,139 @@
+Mon Dec 14 07:35:29 PM UTC 2026
+397a1d2d37fa769eee9dee1be7a9d9fb68a2f905071a46fe5a2f495eb4895e6b  crates/cuda/cu/inkling2_common.cuh
+5bdb87bbc817977b5c1cf53d26bb19c3d50198d10f43c119a3285b139c4c75dc  crates/cuda/cu/inkling2_norm_res.cu
+8ed278f32290d3a1e5e01ab8d3048334e1f8c2d854b95d253220d4f0ab6f1c10  crates/cuda/cu/inkling2_attn.cu
+333479e87affce2f42c77f6be237cf91046fa05fa02b975ba243021c78e00ffb  crates/cuda/tests/kernels_smoke.rs
+132b305f519ee36d87b4cfd987b4282a622291ceaba75c46c292d7b235bf89be  crates/cuda/tests/oracle.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 18.26s
+     Running tests/kernels_smoke.rs (target/debug/build/cuda/1092c9d1d5a11096/out/kernels_smoke-1092c9d1d5a11096)
+
+running 1 test
+test inkling_clips_scaled_queries_and_relative_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.34s
+
+6567bd0a6f939744056b6b26cc9fa1a2e0f96b6e7ad5c45736d9d9607b7e55d5  target/debug/build/cuda/1092c9d1d5a11096/out/kernels_smoke-1092c9d1d5a11096
+========= COMPUTE-SANITIZER
+
+running 1 test
+test inkling_clips_scaled_queries_and_relative_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.88s
+
+========= ERROR SUMMARY: 0 errors
+========= COMPUTE-SANITIZER
+
+running 1 test
+test inkling_clips_scaled_queries_and_relative_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 1.02s
+
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= COMPUTE-SANITIZER
+
+running 1 test
+test inkling_clips_scaled_queries_and_relative_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.77s
+
+========= ERROR SUMMARY: 0 errors
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.69s
+     Running tests/kernels_smoke.rs (target/debug/build/cuda/1092c9d1d5a11096/out/kernels_smoke-1092c9d1d5a11096)
+
+running 16 tests
+test bf16_small_m_gemv_and_gemm_m16_match_cpu_and_pass_racecheck ... ok
+test capability_matrix_matches_ampere_and_blackwell ... ok
+test cubins_load_all_ink2_kernels_on_device ... Testing on GPU "NVIDIA GB10" (Sm121a)
+ok
+test device_embed_policy_respects_vram_headroom_and_overrides ... ok
+test device_total_mem_queries_without_context_creation ... ok
+test embedded_cubins_expose_all_required_elf_entrypoints_without_gpu ... ok
+test embedded_cubins_match_the_build_targets ... ok
+test inkling_clips_scaled_queries_and_relative_vectors ... ok
+test moe_64tok_staged_prefill_matches_decode_path ... ok
+test moe_repacked_mma_layout_is_bit_exact_for_decode_and_prefill ... ok
+test prefill_split_k_uses_dynamic_sm_count ... ok
+test safetensors_rejects_truncated_and_oob_offsets ... ok
+test sm86_simd_e4m3x2_and_e2m1x4_bit_formulas_are_exhaustive_exact ... ok
+test toy_checkpoint_roundtrips_and_validates_shapes ... ok
+test vram_aware_prefill_chunk_and_prefix_slot_defaults ... ok
+test w8a16_gemv_m16_and_fp8_tc_128x128_match_cpu_reference ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+     Running tests/mtp_spec.rs (target/debug/build/cuda/f6f8b094e9f9bb50/out/mtp_spec-f6f8b094e9f9bb50)
+
+running 11 tests
+test adaptive_verify_widths_and_cs_pruned_mtp_are_bit_identical_to_fixed_bs8 ... ok
+test concurrent_runners_open_and_capture_graphs_safely ... ok
+test dspark_bs8_greedy_is_bit_identical_to_plain_m1 ... Live perturbed BF16 DSpark: rounds=36 drafted=252 accepted=8
+Live perturbed FP8 DSpark: rounds=36 drafted=252 accepted=8
+ok
+test dspark_clamps_cleanly_near_ctx_limit_and_sink_early_stop ... ok
+test fast_default_profile_speculative_bs8_is_bit_exact_with_plain_m1 ... ok
+test fp8_global_kv_dspark_bs8_rollback_is_bit_identical ... FP8-KV live perturbed MTP: rounds=33 accepted=10
+ok
+test graphed_spec_round_and_commit_survive_multi_turn_reset_and_partial_rollback ... ok
+test multi_slot_ragged_prefill_and_batched_decode_match_single_slot_oracle ... ok
+test prefix_cache_chunk_boundary_hit_is_bit_identical_to_cold_prefill ... ok
+test sampled_generate_stream_rejects_ctx_overflow_cleanly_and_skips_mtp_taps ... ok
+test scripted_bs8_rejects_runner_without_mtp_instead_of_panicking ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.44s
+
+     Running tests/qsc_parity.rs (target/debug/build/cuda/354b80251fff0121/out/qsc_parity-354b80251fff0121)
+
+running 11 tests
+test inkling2_config_parses_looped_gguf_and_dflash_dspark_metadata_cleanly ... ok
+test qsc_cuda_kernels_are_embedded_for_each_build_target ... ok
+test qsc_gpu_dp4a_and_imma_match_cpu_gemv_ref_across_all_canonical_families ... ok
+test qsc_m1_splitk_and_moe_imma32_bk128_parity ... ok
+test qsc_m1_splitk_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_all_23_formats_and_mixed_gate_up_parity ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_parity ... ok
+test qsc_splitk_deterministic_and_scratch_clamp ... ok
+test qsc_splitk_reduce_cubin_is_embedded_for_each_build_target ... ok
+test qsc_tp2_submatrix_slicer_handles_aligned_and_straddled_256_superblock_splits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+
+     Running tests/runner_parity.rs (target/debug/build/cuda/c6ef0ce841485f38/out/runner_parity-c6ef0ce841485f38)
+
+running 7 tests
+test ctx_overflow_returns_err_before_gpu_write ... ok
+test fast_default_profile_looped_swa_and_modulated_qpack_slices_match_oracle ... Fast-FP8 pos=69 cos=0.987910 max_diff=0.35096
+Fast-FP8 pos=70 cos=0.990563 max_diff=0.35049
+Fast-FP8 pos=71 cos=0.982243 max_diff=0.49058
+Fast-FP8 pos=72 cos=0.986028 max_diff=0.35355
+Fast-FP8 pos=73 cos=0.977422 max_diff=0.44099
+Fast-FP8 pos=74 cos=0.981043 max_diff=0.49872
+Fast-FP8 pos=75 cos=0.979676 max_diff=0.46089
+ok
+test fp8_global_kv_prefill_tc_and_splitk_decode_match_bf16_kv ... FP8-KV pos=86 cos=0.996995 max_diff=0.16172
+FP8-KV pos=87 cos=0.996151 max_diff=0.24340
+FP8-KV pos=88 cos=0.996573 max_diff=0.19302
+FP8-KV pos=89 cos=0.996244 max_diff=0.24576
+FP8-KV pos=90 cos=0.994171 max_diff=0.21527
+FP8-KV pos=91 cos=0.996085 max_diff=0.22051
+FP8-KV group=3 Split-KV (32 splits) cos=0.999690
+ok
+test gqa_g3_12warp_bf16_and_forced_fp8_fa2_match_cpu_oracle ... 12-warp GQA-3 BF16 FA2 cos=0.987730
+12-warp GQA-3 FP8 QMMA KT=64 FA2 cos=0.987996 (vs BF16 FA2=0.996935)
+ok
+test invalid_token_id_returns_err_without_poisoning_cuda_context ... ok
+test mxfp8_wo_in_kernel_splitk_and_aliased_scratch_match_oracle ... ok
+test toy_looped_prefill_decode_and_swa_wrap_match_cpu_oracle ... pos=69 step_logits cos=0.996345 max_diff=0.17904 tok=144
+pos=70 step_logits cos=0.997483 max_diff=0.15413 tok=186
+pos=71 step_logits cos=0.995384 max_diff=0.21200 tok=116
+pos=72 step_logits cos=0.996706 max_diff=0.18131 tok=47
+pos=73 step_logits cos=0.996672 max_diff=0.16559 tok=194
+pos=74 step_logits cos=0.997153 max_diff=0.16361 tok=51
+pos=75 step_logits cos=0.996315 max_diff=0.17031 tok=126
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.53s
+
+Mon Dec 14 07:36:16 PM UTC 2026

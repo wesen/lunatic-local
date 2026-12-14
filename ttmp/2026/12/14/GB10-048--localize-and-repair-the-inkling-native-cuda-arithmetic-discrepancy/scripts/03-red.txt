@@ -1,0 +1,43 @@
+Mon Dec 14 07:34:35 PM UTC 2026
+b2a06f2acd0d6c636733ab23cc1213aa1108b91869e41bfec3dd181633795a51  crates/cuda/cu/inkling2_common.cuh
+7ab13c71ba6c0bb2dd50f709a05d6ff7cdc3fd004a1caf254adffa5e9bc4635e  crates/cuda/cu/inkling2_norm_res.cu
+18c7f6166d64e13df074d3b39cf59ad5a6c57e53977615ec6cf5d1dbbbcdc720  crates/cuda/cu/inkling2_attn.cu
+333479e87affce2f42c77f6be237cf91046fa05fa02b975ba243021c78e00ffb  crates/cuda/tests/kernels_smoke.rs
+609061631faf325fd035b82bd61c79353343bc89613c5eea9849aeb22346173e  crates/cuda/tests/oracle.rs
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling syn v3.0.10
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/model)
+   Compiling serde v1.0.229
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 14.82s
+     Running tests/kernels_smoke.rs (target/debug/build/cuda/1092c9d1d5a11096/out/kernels_smoke-1092c9d1d5a11096)
+
+running 1 test
+test inkling_clips_scaled_queries_and_relative_vectors ...
+thread 'inkling_clips_scaled_queries_and_relative_vectors' (3213556) panicked at crates/cuda/tests/kernels_smoke.rs:571:29:
+assertion `left == right` failed: fused dim=128 t=0 head=0 j=0
+  left: -6.0
+ right: -3.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    inkling_clips_scaled_queries_and_relative_vectors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.34s
+
+error: test failed, to rerun pass `-p cuda --test kernels_smoke`
+assertion `left == right` failed: fused dim=128 t=0 head=0 j=0
+EXPECTED_FAIL
+Mon Dec 14 07:34:50 PM UTC 2026
