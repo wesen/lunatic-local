@@ -124,3 +124,71 @@ Inspect `git diff 98eb5b4 -- crates/cuda/cu/inkling2_attn.cu crates/cuda/src/run
 ### Technical details
 
 The complete experiment sequence is P04–P08 in reference/02. Shell script 12-rows expects a compiled source overlay named rows. The three base trees repo, probe and rows use the same upstream checkpoint. Test source digest 43c1f2cf0810ebfb33ca75bde8bf6defcbd29d5ba6f4fc928b411f99db238140.
+
+## Step 3: Measure both fixes and validate the driver calls
+
+Release 1017fb0 now passes the two different tests of the emitted prefix. I also verified every original plain one-row continuation before pooling rates. The server test has a much lower rate than the short binary-search fixture.
+
+A deliberate negative test revealed exactly where the toy window moves. While checking that test under the sanitizer I found a separate loader error. Resolving it required a small change to initialization.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Put the observed speed into context using comparable conditions and continue until the implementation has been tested against the public workloads.
+
+**Inferred user intent** — Produce a result that can stand up to review by the upstream kernel authors.
+
+### What I did
+
+- Rebuilt the two production versions with the release profile. Sequenced the CLI, HTTP and sanitizer runs in tmux. Re-read every timestamp with scripts/21-verify.py. Added P09 to P11.
+- Inspected the first memcheck failure with the function attributes and kernel declarations in hand. Removed a superfluous dynamic memory request in crates/cuda/src/runtime.rs and repeated the tests.
+- Read the two public protocols and opened GB10-006 to extend the comparison.
+
+### Why
+
+Every acceleration trial needs the original reference to survive. The four launches provide a cost control for the new draft engine. The branch-off fixture checks that the regression test can distinguish the two kernels.
+
+### What worked
+
+Target equality at all six original prefix lengths, 24 successful state cases, 5/5 short greedy tests, and 36/36 response digests. Median 48.27456 plain and 66.77963 DSpark tok/s. For the small fixture, the two sanitizer tools reported zero errors on the final loader.
+
+### What didn't work
+
+The first parser dropped the Rust test's first line. The one-line origin change back to the old layout failed on row 4. Compute Sanitizer stopped on cuFuncSetAttribute before it reached synccheck. All are preserved in P10 and P11.
+
+### What I learned
+
+A single-prompt 107.32 tok/s coexists with 66.78 on a mixed test. The second rate is close to 66.69 in the tuned vLLM DSpark report. The prompts, token budget and clock boundaries matter.
+
+### What was tricky to build
+
+Restricting sanitizer runs to the small fixture allows tight inspection of the exact local-window transition. The loader failed before the relevant kernels ran. An ignored error could have hidden another problem, so I left API error reporting enabled and reran both tools.
+
+### What warrants a second pair of eyes
+
+Check 23-rescan.txt against the new runtime hash. In particular confirm that the other dynamic allocations in weights.rs still opt in. Confirm that the CLI records 25 rounds and the HTTP client excludes warmup from both modes.
+
+### What should be done in the future
+
+Keep this release available to supply a plain reference for all draft and width experiments. GB10-005 owns proposal quality. GB10-006 owns external comparability.
+
+### Code review instructions
+
+Review 98eb5b4 and 1017fb0 in order. Inspect the small loader diff separately. Run python3 scripts/21-verify.py within the ticket. The stable test includes the deliberately failing 15/24 earlier state case.
+
+### Technical details
+
+Release perf_inkling SHA-256 15cf1fef1c0419144d415026133197499f497862d21dfefb813da31d1e91e225. Server 762b6dae40959ff8823766efadf50cf53822334a8f95a850cd690b685bd034c3. Local GB10 device, TP1, context 32768, streaming SSE, three prompt families × three repeats × four launches.

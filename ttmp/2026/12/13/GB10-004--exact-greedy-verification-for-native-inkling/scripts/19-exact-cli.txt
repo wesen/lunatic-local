@@ -1,0 +1,21 @@
+EVAL rows
+15cf1fef1c0419144d415026133197499f497862d21dfefb813da31d1e91e225  rows/target/release/perf_inkling
+Mon Dec 14 01:12:05 AM UTC 2026
+CudaEngine loaded in 12.41s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=97.34 GiB
+[spec] out=24 rounds=6 drafted=33 accepted=17 (3.83 tok/rnd) v_ms=272.0 w_hist=[0, 0, 0, 1, 1, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.734524, 27.900927, 30.787231, 33.698505, 35.917847, 37.790237, 38.653618, 39.50143, 41.14962, 42.797806, 43.78263, 44.767452, 45.684708, 46.60196, 47.519215, 48.43647]
+[spec] out=128 rounds=25 drafted=161 accepted=102 (5.08 tok/rnd) v_ms=1190.7 w_hist=[0, 1, 0, 1, 2, 1, 4, 15, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.734524, 27.900927, 30.787231, 33.698505, 35.917847, 37.790237, 38.653618, 39.50143, 41.14962, 42.797806, 43.78263, 44.767452, 45.684708, 46.60196, 47.519215, 48.43647]
+lunatic-local CUDA DSpark (bs=8, 128 tok, prompt=39 tok): decode = 107.32 tok/s (9.32 ms/tok) | total = 96.93 tok/s | VRAM = 97.47 GiB
+  accept = 102/161 (63.4%, mean 5.08 tok/round, 25 rounds) | verify=1190.7ms draft=1.8ms prefill=127.8ms
+CudaEngine loaded in 11.69s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=96.91 GiB
+[spec] out=34 rounds=10 drafted=58 accepted=26 (3.30 tok/rnd) v_ms=434.6 w_hist=[0, 0, 0, 1, 2, 1, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.5618, 27.389265, 30.748198, 33.769733, 35.832047, 37.518536, 38.77137, 39.526806, 40.82975, 42.132694, 43.330788, 44.528885, 45.47514, 46.421394, 47.367645, 48.3139]
+[spec] out=96 rounds=18 drafted=116 accepted=77 (5.28 tok/rnd) v_ms=858.2 w_hist=[0, 1, 0, 1, 1, 2, 1, 11, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.5618, 27.389265, 30.748198, 33.769733, 35.832047, 37.518536, 38.77137, 39.526806, 40.82975, 42.132694, 43.330788, 44.528885, 45.47514, 46.421394, 47.367645, 48.3139]
+[spec] out=77 rounds=44 drafted=91 accepted=32 (1.73 tok/rnd) v_ms=1402.3 w_hist=[2, 19, 14, 5, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0] costs=[22.5618, 27.389265, 30.748198, 33.769733, 35.832047, 37.518536, 38.77137, 39.526806, 40.82975, 42.132694, 43.330788, 44.528885, 45.47514, 46.421394, 47.367645, 48.3139]
+[spec] out=96 rounds=20 drafted=129 accepted=75 (4.75 tok/rnd) v_ms=912.9 w_hist=[0, 0, 1, 1, 2, 0, 1, 13, 1, 0, 0, 1, 0, 0, 0, 0] costs=[22.5618, 27.389265, 30.748198, 33.769733, 35.832047, 37.518536, 38.77137, 39.526806, 40.82975, 42.132694, 43.330788, 44.528885, 45.47514, 46.421394, 47.367645, 48.3139]
+[spec] out=96 rounds=51 drafted=108 accepted=43 (1.86 tok/rnd) v_ms=1642.5 w_hist=[3, 17, 16, 6, 6, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.5618, 27.389265, 30.748198, 33.769733, 35.832047, 37.518536, 38.77137, 39.526806, 40.82975, 42.132694, 43.330788, 44.528885, 45.47514, 46.421394, 47.367645, 48.3139]
+prompt #0: exact=true common=34/34 accept=26/58 (44.8%)
+prompt #1: exact=true common=96/96 accept=77/116 (66.4%)
+prompt #2: exact=true common=77/77 accept=32/91 (35.2%)
+prompt #3: exact=true common=96/96 accept=75/129 (58.1%)
+prompt #4: exact=true common=96/96 accept=43/108 (39.8%)
+5-prompt plain vs DSpark greedy summary: 5/5 exact
+Mon Dec 14 01:12:58 AM UTC 2026

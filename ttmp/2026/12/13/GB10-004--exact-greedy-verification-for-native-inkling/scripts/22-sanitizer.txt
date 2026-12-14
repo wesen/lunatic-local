@@ -1,0 +1,48 @@
+Mon Dec 14 01:15:48 AM UTC 2026
+NVIDIA (R) Compute Sanitizer
+Copyright (c) 2020-2025 NVIDIA Corporation
+Version 2025.3.1.0 (build 36400806) (public-release)
+c35ed8a5541c5affec791ae04d5bc54fa44ba37968d4919fb6d9e77a581137de  crates/cuda/src/runner.rs
+            let per_row = false && self.sm == Sm::Sm121a && is_local && save_verify_conv && n_rows > 1;
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.99s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... Error: GQA-3 mismatch at row 4 tap 0 column 0: 0.13476563 vs 0.13671875
+FAILED
+
+failures:
+
+failures:
+    runner::gb10_gqa3_verification_matches_single_step_taps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.52s
+
+error: test failed, to rerun pass `-p cuda --lib`
+shared origin failed the small fixture
+c35ed8a5541c5affec791ae04d5bc54fa44ba37968d4919fb6d9e77a581137de  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.93s
+abf8fd63358ca0692b197cb22fbf67b7834c77e9e9d7162a9dbfd03af64619af  /tmp/lunatic-gb10-dev.lxr1jNC4/rows/target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b
+========= COMPUTE-SANITIZER
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... ========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuFuncSetAttribute.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: _RNvMsp_NtCshG6dCd33gEq_4cuda7runtimeNtB5_8Function16set_max_dyn_smem [0x91833] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RNvMsv_NtCshG6dCd33gEq_4cuda7runtimeNtB5_7Kernels9load_auto [0x92b1b] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RNvYNCNvNtCshG6dCd33gEq_4cuda6runner47gb10_gqa3_verification_matches_single_step_taps0INtNtNtCscp9wYLKclqE_4core3ops8function6FnOnceuE9call_onceB8_.llvm.8785344138914828423 [0x3ba23] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RINvCsbyp4MeoIwuw_4test28___rust_begin_short_backtraceINtNtCscp9wYLKclqE_4core6result6ResultuNtNtCseXacos5ZgoL_5alloc6string6StringEFEBQ_EB2_ [0x9f8f7] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RNCNvCsbyp4MeoIwuw_4test8run_test0B3_ [0xaa41f] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RINvNtNtCs5zxP6yxRqCi_3std3sys9backtrace28___rust_begin_short_backtraceNCNvCsbyp4MeoIwuw_4test8run_tests_0uEB1b_ [0xa4dcb] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RNSNvYNCINvNtNtCs5zxP6yxRqCi_3std6thread9lifecycle15spawn_uncheckedNCNvCsbyp4MeoIwuw_4test8run_tests_0uEs_0INtNtNtCscp9wYLKclqE_4core3ops8function6FnOnceuE9call_once6vtableB17_ [0xac8e7] in cuda-7110c3d5afa4182b
+=========         Host Frame: _RNvNvMs0_NtNtNtCs5zxP6yxRqCi_3std3sys6thread4unixNtB7_6Thread3new12thread_start [0x11c127] in cuda-7110c3d5afa4182b
+=========         Host Frame: start_thread in pthread_create.c:447 [0x8582b] in libc.so.6
+=========         Host Frame: thread_start in clone3.S:76 [0xebb4b] in libc.so.6
+=========
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.54s
+
+========= ERROR SUMMARY: 1 error
