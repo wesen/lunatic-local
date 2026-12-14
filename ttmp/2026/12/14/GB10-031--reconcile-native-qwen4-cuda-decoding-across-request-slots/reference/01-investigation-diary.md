@@ -1,0 +1,117 @@
+---
+Title: Investigation diary
+Ticket: GB10-031
+Status: active
+Topics:
+    - architecture
+    - intern-guide
+DocType: reference
+Intent: long-term
+Owners: []
+RelatedFiles: []
+ExternalSources: []
+Summary: "Trace the first differing target state in the native Qwen4 CUDA service and validate concurrent requests."
+LastUpdated: 2026-12-14T10:47:18.458140835-05:00
+WhatFor: ""
+WhenToUse: ""
+---
+
+## Step 1: Remove scheduling ambiguity from the slot experiment
+
+I verified that earlier serial and simultaneous requests were byte-identical within each model. I set up a direct worker experiment to remove the timing of concurrent HTTP admissions from the comparison. The native release benchmark has priority on the GPU.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+
+**Assistant interpretation** — Determine how far current GB10 correctness extends into multi-request execution and what blocks a reviewable change.
+
+**Inferred user intent** — Keep exact, reproducible correctness evidence for broad model support.
+
+### What I did
+
+I rechecked request hashes and first differing characters. I traced the HTTP admission and native target calls and wrote a Rust probe that uses these worker APIs in a fixed sequence. I queued the experiment in tmux after the long release run.
+
+### Why
+
+HTTP overlap can start batch execution at a different token on every run. A direct call can fix the positions, input order, physical slots, use of prefix cloning and draft policy.
+
+### What worked
+
+The offline reducer reproduced both mismatches for both models. The Rust syntax probe, Python compilation and shell syntax checks passed. The named test session was staged independently of the active release service.
+
+### What didn't work
+
+Earlier trace data contains only text, so it cannot identify the first differing activation or even a precise token position. The release slot path has multiple independent changes in arithmetic.
+
+### What I learned
+
+The first differing output is not evidence of cache contamination on its own. Compare the same logical sequence at different physical slots before attributing the effect.
+
+### What was tricky to build
+
+State storage depends on allocated slots, hyper-connection dispatch depends on active rows, and a speculative call combines both dimensions. Each must be varied separately.
+
+### What warrants a second pair of eyes
+
+Check the empty-graph branch in `step_batched_slots`, the capacity of pooled-key staging, mixture of long and short histories, and whether advancing the seed depends on the physical slot in the HTTP layer.
+
+### What should be done in the future
+
+Run the queued matrix, examine first differing IDs and compare changes one at a time. Resolve any confirmed bug with a targeted regression test.
+
+### Code review instructions
+
+Start with M01 and M02 and inspect `crates/cuda/src/qwen4_runner.rs` and the CUDA scheduler in `crates/serve/src/lib.rs`. The `01-build.sh` transformations are diagnostic only.
+
+### Technical details
+
+Worker ingress uses the same two user messages as GB10-011. The Rust parser accepted the combined 2021 edition client. The capture distinguishes ordinary, forced eager, direct batch and speculative execution.

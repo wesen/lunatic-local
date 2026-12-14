@@ -1,0 +1,6 @@
+FILE 05-parallel.txt 7dd030bd58eea3e14bb985ca018e13e37e0dd9ce6d43f7945736e3610aaea6f8
+CASE q4 code request ed3b7d3e6fd33bd76e805a89ebd7d9219f90a290d3ed5b46fd104e6094065209 equal False common_chars 57 lengths 490 551 next 'typing import Optional\n\n\nclass Node:\n   ' 'collections import OrderedDict\nfrom typi'
+CASE q4 struct request d908566e3978d2d8373bce167b2e2fe19c8373556f43b80dee4ae4a933b5a7c2 equal False common_chars 137 lengths 295 295 next '.75\n  },\n  {\n    "id": 2,\n    "name": "B' '0.75\n  },\n  {\n    "id": 2,\n    "name": "'
+FILE 08-inkplain.txt 7a6dc224837afca6c2aeb9d948731ab9d435a219b6c249d1254e2f5a863f6d7f
+CASE Inkling-2-Mini code request 219c1118618fdf41326f95d695f80dcae7b8e9097c1db2e69727f3e84d15eb93 equal False common_chars 48 lengths 436 435 next '5 unit tests:\n\n```python\nfrom collection' 'unit tests:\n\n```python\nfrom collections '
+CASE Inkling-2-Mini struct request b6d8edc53bb36b2fbe4b7d15a9a68a043f930ca7699448846e2e9b112560b57b equal False common_chars 24 lengths 258 261 next 'va Martinez", "email": "ava.martinez@exa' 'lex Morgan", "email": "alex.morgan@examp'
