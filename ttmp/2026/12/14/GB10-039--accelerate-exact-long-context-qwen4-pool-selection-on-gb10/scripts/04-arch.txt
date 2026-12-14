@@ -1,0 +1,2 @@
+.target sm_121a
+	mov.b32 	%r1, 1210;

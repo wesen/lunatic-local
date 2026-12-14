@@ -2,6 +2,10 @@
 # Four fresh four-launch blocks. Balance order within each block and which kernel starts it.
 set -euo pipefail
 test "$(cat gb36-paired.rc)" = 0
+# Keep both the original and refreshed release measurements free from concurrent linking.
+for job in gb36-refresh gb49-reference gb49-native gb49-scores gb49-serve gb49-summary gb49-release;do
+    while tmux has-session -t "=$job" 2>/dev/null; do sleep 1;done
+done
 d=$(realpath "$(dirname "$0")")
 model=/home/manuel/data/inkling/models/Inkling-2-Mini
 sha256sum "$d"/{serial,pair}/perf_inkling "$model"/config.json df2/config.json
