@@ -1,0 +1,60 @@
+Mon Dec 14 23:20:20 UTC 2026
+195a95f0da5b0ff8ac9ef5efb60e7ab1c68bf00b
+4d4a2b30dd617359da84baf85248bede3da09a71d1522d367af2e4a39920104f  crates/kernels/tests/inkling_ops.rs
+d17d2ea9edf7290ab10a06ed7e70f185f0d3441bef152df2473127e9823d063b  crates/vk/src/pipe.rs
+c2e4501e4725dd1bdd034409258d7cccc7b108a0d884a0b152057a62c1dc1f82  crates/vk/shaders/gemv_q8.comp
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/vk)
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/kernels)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/model)
+warning: unused import: `dequant_row`
+ --> crates/kernels/tests/inkling_ops.rs:8:13
+  |
+8 | use quant::{dequant_row, quantize_acts, segments, Canonical, STREAM_CODES, STREAM_PARAMS};
+  |             ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: variable does not need to be mutable
+   --> crates/kernels/tests/inkling_ops.rs:333:13
+    |
+333 |         let mut state: Vec<f32> = (0..ch * 3).map(|i| ((i as f32) * 0.09).sin()).collect();
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: `kernels` (test "inkling_ops") generated 2 warnings (run `cargo fix --test "inkling_ops"` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.59s
+     Running tests/inkling_ops.rs (target/debug/deps/inkling_ops-0178629561edd328)
+
+running 1 test
+test batched_m4_kernels_and_moe_dedup_match_cpu_ref ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.29s
+
+Mon Dec 14 23:20:24 UTC 2026
+Mon Dec 14 23:20:24 UTC 2026
+195a95f0da5b0ff8ac9ef5efb60e7ab1c68bf00b
+62bb20b894f41b1cfea85f1fe5f0abfd89818d2497203078a0b796beb41454f7  crates/model/tests/all_models_23_quants.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+21cf3c0f5032b996667d1deaa934a36e5cc706718073849010a96fdf91a16108  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running tests/all_models_23_quants.rs (target/debug/deps/all_models_23_quants-6053eed022f75be4)
+
+running 4 tests
+test flint_all_23_quants_decode_and_prefill_parity ... Flint ALL-23 (decode vs prefill): arg_pf=94 arg_seq=94
+ok
+test inkling_all_23_quants_decode_batch_and_prefill_parity ... Inkling ALL-23: cos(eval,cpu)=0.993466 arg_cpu=38 arg_eval=38 arg_seq=38 arg_pf=Some(38) arg_batch=38
+ok
+test qwen35_dense_all_23_quants_decode_and_prefill_parity ... Qwen3.5 Dense ALL-23 (GpuDecode vs Qwen35Gpu): cos=0.999342 arg=(80,80)
+ok
+test qwen35_moe_all_23_quants_decode_and_prefill_parity ... Qwen3.5 MoE ALL-23 (decode vs prefill): cos=1.000000 arg=(51,51)
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.15s
+
+Mon Dec 14 23:21:43 UTC 2026

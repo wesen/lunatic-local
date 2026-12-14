@@ -1,0 +1,159 @@
+Mon Dec 14 23:25:30 UTC 2026
+d17d2ea9edf7290ab10a06ed7e70f185f0d3441bef152df2473127e9823d063b  crates/vk/src/pipe.rs
+66ab9caa5e9123d002ca06b791eb7df0be70be130cc049a04d0540290df4afc6  crates/model/tests/all_models_23_quants.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+42520bbf704e03ad8c14eb078a27e549cb0f61ccfb48b878ec2b9315a3ab96f3  crates/model/src/inkling_gpu.rs
+e22a0c8409c3b488eb7ce964a04def5dc029a5996c87f6f7275477e073e50ead  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/vk)
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/kernels)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.50s
+     Running tests/all_models_23_quants.rs (target/debug/deps/all_models_23_quants-6053eed022f75be4)
+
+running 1 test
+test inkling_all_23_quants_decode_batch_and_prefill_parity ... SAME 0/0/i_q8_0 576
+SAME 0/0/i_sa_0 72
+SAME 0/0/i_q 2048
+SAME 0/0/i_k_raw 256
+SAME 0/0/i_v_raw 256
+SAME 0/0/i_r 256
+SAME 0/0/i_sinks 16
+SAME 0/0/i_gate 2048
+SAME 0/0/i_q 2048
+SAME 0/0/i_r 256
+SAME 0/0/i_kc 128
+SAME 0/0/i_vc 128
+SAME 0/0/i_q8_attn 512
+SAME 0/0/i_sa_attn 64
+SAME 0/0/i_wo_out 2304
+SAME 0/0/i_ffn_inp 2304
+SAME 0/0/i_q8_0 576
+SAME 0/0/i_sa_0 72
+SAME 0/0/i_router 16
+SAME 0/0/i_exp_ids 8
+SAME 0/0/i_exp_w 8
+SAME 0/0/i_gu_out 8192
+SAME 0/0/i_q8_mid 1024
+SAME 0/0/i_dn_out 18432
+SAME 0/0/i_cur 2304
+SAME 1/1/i_q8_0 576
+SAME 1/1/i_sa_0 72
+SAME 1/1/i_q 2048
+SAME 1/1/i_k_raw 256
+SAME 1/1/i_v_raw 256
+SAME 1/1/i_r 256
+SAME 1/1/i_sinks 16
+SAME 1/1/i_gate 2048
+SAME 1/1/i_q 2048
+SAME 1/1/i_r 256
+SAME 1/1/i_q8_attn 512
+SAME 1/1/i_sa_attn 64
+SAME 1/1/i_wo_out 2304
+SAME 1/1/i_ffn_inp 2304
+SAME 1/1/i_q8_0 576
+SAME 1/1/i_sa_0 72
+SAME 1/1/i_router 16
+SAME 1/1/i_exp_ids 8
+SAME 1/1/i_exp_w 8
+SAME 1/1/i_gu_out 8192
+SAME 1/1/i_q8_mid 1024
+SAME 1/1/i_dn_out 18432
+SAME 1/1/i_cur 2304
+SAME 2/2/i_q8_0 576
+SAME 2/2/i_sa_0 72
+SAME 2/2/i_q 2048
+SAME 2/2/i_k_raw 256
+SAME 2/2/i_v_raw 256
+SAME 2/2/i_r 256
+SAME 2/2/i_sinks 16
+SAME 2/2/i_gate 2048
+SAME 2/2/i_q 2048
+SAME 2/2/i_r 256
+SAME 2/2/i_q8_attn 512
+SAME 2/2/i_sa_attn 64
+SAME 2/2/i_wo_out 2304
+SAME 2/2/i_ffn_inp 2304
+SAME 2/2/i_q8_0 576
+SAME 2/2/i_sa_0 72
+SAME 2/2/i_router 16
+SAME 2/2/i_exp_ids 8
+SAME 2/2/i_exp_w 8
+SAME 2/2/i_gu_out 8192
+SAME 2/2/i_q8_mid 1024
+SAME 2/2/i_dn_out 18432
+SAME 2/2/i_cur 2304
+SAME 3/1/i_q8_0 576
+SAME 3/1/i_sa_0 72
+SAME 3/1/i_q 2048
+SAME 3/1/i_k_raw 256
+SAME 3/1/i_v_raw 256
+SAME 3/1/i_r 256
+SAME 3/1/i_sinks 16
+SAME 3/1/i_gate 2048
+SAME 3/1/i_q 2048
+SAME 3/1/i_r 256
+SAME 3/1/i_q8_attn 512
+SAME 3/1/i_sa_attn 64
+SAME 3/1/i_wo_out 2304
+SAME 3/1/i_ffn_inp 2304
+SAME 3/1/i_q8_0 576
+SAME 3/1/i_sa_0 72
+SAME 3/1/i_router 16
+SAME 3/1/i_exp_ids 8
+SAME 3/1/i_exp_w 8
+SAME 3/1/i_gu_out 8192
+SAME 3/1/i_q8_mid 1024
+SAME 3/1/i_dn_out 18432
+SAME 3/1/i_cur 2304
+SAME 4/2/i_q8_0 576
+SAME 4/2/i_sa_0 72
+SAME 4/2/i_q 2048
+SAME 4/2/i_k_raw 256
+SAME 4/2/i_v_raw 256
+SAME 4/2/i_r 256
+SAME 4/2/i_sinks 16
+SAME 4/2/i_gate 2048
+SAME 4/2/i_q 2048
+SAME 4/2/i_r 256
+SAME 4/2/i_q8_attn 512
+SAME 4/2/i_sa_attn 64
+SAME 4/2/i_wo_out 2304
+SAME 4/2/i_ffn_inp 2304
+SAME 4/2/i_q8_0 576
+SAME 4/2/i_sa_0 72
+SAME 4/2/i_router 16
+SAME 4/2/i_exp_ids 8
+SAME 4/2/i_exp_w 8
+SAME 4/2/i_gu_out 8192
+SAME 4/2/i_q8_mid 1024
+SAME 4/2/i_dn_out 18432
+SAME 4/2/i_cur 2304
+SAME 5/3/i_q8_0 576
+SAME 5/3/i_sa_0 72
+SAME 5/3/i_q 2048
+SAME 5/3/i_k_raw 256
+SAME 5/3/i_v_raw 256
+SAME 5/3/i_r 256
+SAME 5/3/i_sinks 16
+SAME 5/3/i_gate 2048
+SAME 5/3/i_q 2048
+SAME 5/3/i_r 256
+SAME 5/3/i_q8_attn 512
+SAME 5/3/i_sa_attn 64
+SAME 5/3/i_wo_out 2304
+SAME 5/3/i_ffn_inp 2304
+SAME 5/3/i_q8_0 576
+SAME 5/3/i_sa_0 72
+SAME 5/3/i_router 16
+SAME 5/3/i_exp_ids 8
+SAME 5/3/i_exp_w 8
+SAME 5/3/i_gu_out 8192
+SAME 5/3/i_q8_mid 1024
+SAME 5/3/i_dn_out 18432
+SAME 5/3/i_cur 2304
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 8.52s
+
+Mon Dec 14 23:25:42 UTC 2026

@@ -1,0 +1,43 @@
+Mon Dec 14 23:19:56 UTC 2026
+195a95f0da5b0ff8ac9ef5efb60e7ab1c68bf00b
+a233371b627d45a72530748dfd283b49988b8bda57e9d991537d3699c72641ae  crates/kernels/tests/inkling_ops.rs
+6c1fc248a2570673630f030f64cb6afd4264bf39bcf7a33a13c97b71c24c4e8b  crates/vk/src/pipe.rs
+c2e4501e4725dd1bdd034409258d7cccc7b108a0d884a0b152057a62c1dc1f82  crates/vk/shaders/gemv_q8.comp
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/kernels)
+warning: unused import: `dequant_row`
+ --> crates/kernels/tests/inkling_ops.rs:8:13
+  |
+8 | use quant::{dequant_row, quantize_acts, segments, Canonical, STREAM_CODES, STREAM_PARAMS};
+  |             ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: variable does not need to be mutable
+   --> crates/kernels/tests/inkling_ops.rs:333:13
+    |
+333 |         let mut state: Vec<f32> = (0..ch * 3).map(|i| ((i as f32) * 0.09).sin()).collect();
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` on by default
+
+warning: `kernels` (test "inkling_ops") generated 2 warnings (run `cargo fix --test "inkling_ops"` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running tests/inkling_ops.rs (target/debug/deps/inkling_ops-0178629561edd328)
+
+running 1 test
+
+thread 'batched_m4_kernels_and_moe_dedup_match_cpu_ref' panicked at crates/kernels/tests/inkling_ops.rs:602:13:
+gemv_q8 M=2 two_rows=true missing row at Some(16)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test batched_m4_kernels_and_moe_dedup_match_cpu_ref ... FAILED
+
+failures:
+
+failures:
+    batched_m4_kernels_and_moe_dedup_match_cpu_ref
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p kernels --test inkling_ops`

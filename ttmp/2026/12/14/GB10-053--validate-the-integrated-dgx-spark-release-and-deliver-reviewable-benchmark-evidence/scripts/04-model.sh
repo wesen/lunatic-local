@@ -39,7 +39,7 @@ print("MATCH",n)
 ' "$dst"
         echo "SOURCE $origin"
         cd "$dst" ;;
-    trace|tracefixed|stages|stagesfixed)
+    trace|tracefixed|coarse|stages|stagesfixed)
         dst="$d/.external/trace"
         mkdir -p "$dst"
         git archive f208b4c7c213278c2b93d44ab7a14eed83ced3b0 Cargo.toml Cargo.lock README.md crates | tar -xf - -C "$dst"
@@ -51,7 +51,11 @@ print("MATCH",n)
         fi
         cd "$dst"
         sha256sum crates/vk/src/pipe.rs
-        if [[ $source == stages* ]];then python3 "$d/02-stage.py"; else python3 "$d/01-trace.py";fi ;;
+        case "$source" in
+            coarse) python3 "$d/02-stage.py" --coarse ;;
+            stages*) python3 "$d/02-stage.py" ;;
+            *) python3 "$d/01-trace.py" ;;
+        esac ;;
     fixed|suite)
         git rev-parse HEAD
         git diff --check -- crates/model ;;

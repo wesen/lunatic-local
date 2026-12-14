@@ -1,0 +1,29 @@
+Mon Dec 14 23:09:45 UTC 2026
+MATCH 292
+SOURCE 9ce565ee775e8e487afc2bd94ff631d555b9a2e9
+87ee1a43e4e054b8bf047713fa034da782f82b8e60edbd26dd6a308919eb4f0a  crates/model/tests/all_models_23_quants.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+e22a0c8409c3b488eb7ce964a04def5dc029a5996c87f6f7275477e073e50ead  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+    Blocking waiting for file lock on build directory
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.81s
+     Running tests/all_models_23_quants.rs (target/debug/deps/all_models_23_quants-6053eed022f75be4)
+
+running 1 test
+test inkling_all_23_quants_decode_batch_and_prefill_parity ... Inkling ALL-23: cos(eval,cpu)=0.516975 arg_cpu=38 arg_eval=99 arg_seq=38 arg_pf=Some(38) arg_batch=99
+
+thread 'inkling_all_23_quants_decode_batch_and_prefill_parity' panicked at crates/model/tests/all_models_23_quants.rs:749:5:
+Inkling ALL-23 cos_cpu=0.5169749652058645 too low
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    inkling_all_23_quants_decode_batch_and_prefill_parity
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 138.12s
+
+error: test failed, to rerun pass `-p model --test all_models_23_quants`

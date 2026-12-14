@@ -1,0 +1,14 @@
+LOG 01-trace 822e9cb448ce566399ab5c0ba051c94843a465c0379c6576b804dec9ec780d79
+PAIR 01-trace 10 equal_greedy 1 cosine_range 0.418731742 0.829250247
+LOG 03-rows d6f75bc871840e09eadab3aaf931a3d17a1c7972ba0cf697d3af201484bfdff3
+PAIR 03-rows 10 equal_greedy 10 cosine_range 1.0 1.0
+LOG 02-kv ea5e27fb68bdabcf57a4799a83680084018f6ef67cf9d4263a863dc988ad933b
+MARKS untouched 140 different 129 first ['0/0/i_gate']
+LOG 02-q8 f1fb0711e0d90c428d160d397cc48f4370d7aa35b66eabb23892277834c17eeb
+MARKS single-row 140 different 0 first []
+MARKS two-rows 140 different 129 first ['0/0/i_gate']
+LOG 03-fixed 2b29a2c674e4c308368514d1f5e892ea68a4fbe6a24abf56c75fd6e9b680e653
+MARKS packed 140 different 0 first []
+LOG 03-red 9e642b0e28c408fb98be24e50321109b2e549ada50e4f7e9d30b8b349cd8973c
+LOG 03-both 399c98b71e0aca2b749c03c3b79bbf639a6c3fed0103eeabf7ff2fc843f32750
+PASS

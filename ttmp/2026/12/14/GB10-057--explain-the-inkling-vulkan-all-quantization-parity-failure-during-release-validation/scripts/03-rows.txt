@@ -1,0 +1,42 @@
+Mon Dec 14 23:27:52 UTC 2026
+d17d2ea9edf7290ab10a06ed7e70f185f0d3441bef152df2473127e9823d063b  crates/vk/src/pipe.rs
+0d591c63be2feeb0f6d390df0964d723fe6837d6a9cefb55805a70da80bb081c  crates/model/tests/all_models_23_quants.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+21cf3c0f5032b996667d1deaa934a36e5cc706718073849010a96fdf91a16108  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/vk)
+   Compiling gguf v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/gguf)
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/kernels)
+   Compiling quant v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/quant)
+   Compiling sidecar v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/sidecar)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/scripts/.external/trace/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 54.10s
+     Running tests/all_models_23_quants.rs (target/debug/deps/all_models_23_quants-6053eed022f75be4)
+
+running 1 test
+test inkling_all_23_quants_decode_batch_and_prefill_parity ... device: Intel(R) Iris(R) Xe Graphics (TGL GT2)
+api: 1.4.318
+subgroup: size=32 min=8 max=32 required=Some(32) full=true coop_mat_f16=false coop_mat_i8_rdna3=false
+ROW 0 cpu=115 seq=71 seq_logits=71 cos=0.991040390
+ROW 1 cpu=38 seq=38 seq_logits=38 cos=0.997611405
+ROW 2 cpu=13 seq=13 seq_logits=13 cos=0.993512912
+ROW 3 cpu=18 seq=18 seq_logits=18 cos=0.992484516
+ROW 4 cpu=10 seq=27 seq_logits=27 cos=0.976302873
+ROW 5 cpu=38 seq=38 seq_logits=38 cos=0.993465715
+PAIR 0 slot=0 seq=71 pair=71 read=71 cos_seq=1.000000000 cos_first=1.000000000
+PAIR 0 slot=1 seq=38 pair=38 read=38 cos_seq=1.000000000 cos_first=0.264995964
+PAIR 1 slot=0 seq=38 pair=38 read=38 cos_seq=1.000000000 cos_first=1.000000000
+PAIR 1 slot=1 seq=13 pair=13 read=13 cos_seq=1.000000000 cos_first=0.090575576
+PAIR 2 slot=0 seq=13 pair=13 read=13 cos_seq=1.000000000 cos_first=1.000000000
+PAIR 2 slot=1 seq=18 pair=18 read=18 cos_seq=1.000000000 cos_first=0.103885713
+PAIR 3 slot=0 seq=18 pair=18 read=18 cos_seq=1.000000000 cos_first=1.000000000
+PAIR 3 slot=1 seq=27 pair=27 read=27 cos_seq=1.000000000 cos_first=0.257688013
+PAIR 4 slot=0 seq=27 pair=27 read=27 cos_seq=1.000000000 cos_first=1.000000000
+PAIR 4 slot=1 seq=38 pair=38 read=38 cos_seq=1.000000000 cos_first=0.178327765
+Inkling ALL-23: cos(eval,cpu)=0.993466 arg_cpu=38 arg_eval=38 arg_seq=38 arg_pf=Some(38) arg_batch=38
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 214.70s
+
+Mon Dec 14 23:32:21 UTC 2026
