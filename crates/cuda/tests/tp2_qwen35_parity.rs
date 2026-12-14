@@ -79,7 +79,7 @@ fn write_gguf(path: &Path, kvs: &[u8], n_kv: u64, tensors: &[TensorDef]) -> Resu
 
 /// 4-layer `qwen35` toy checkpoint (3 GDN + 1 Full-Attn + 1 `nextn` MTP = 5 blocks).
 /// Uses `n_group=2`, `dt_rank=6` (`3:1` V:K ratio matching real Qwen3.5-27B's `48:16`!), `d_state=128`, `hd=256`.
-fn build_toy_qwen35(path: &Path) -> Result<()> {
+fn build_toy_qwen35(path: &Path, tied: bool) -> Result<()> {
     let n_embd = 128usize;
     let n_ff = 256usize;
     let nh = 4usize;
@@ -133,9 +133,16 @@ fn build_toy_qwen35(path: &Path) -> Result<()> {
         ts.push(TensorDef { name, dims, ty: 8, bytes: pack_q8_0(&vals) });
     };
 
-    push_f32(&mut tensors, &mut seed, "token_embd.weight".into(), vec![n_embd as u64, vocab as u64], 0.35, 0.0);
+    let emb_dims = vec![n_embd as u64, vocab as u64];
+    if tied {
+        push_q8(&mut tensors, &mut seed, "token_embd.weight".into(), emb_dims.clone(), 0.35);
+    } else {
+        push_f32(&mut tensors, &mut seed, "token_embd.weight".into(), emb_dims.clone(), 0.35, 0.0);
+    }
     push_f32(&mut tensors, &mut seed, "output_norm.weight".into(), vec![n_embd as u64], 0.1, 1.0);
-    push_q8(&mut tensors, &mut seed, "output.weight".into(), vec![n_embd as u64, vocab as u64], 0.2);
+    if !tied {
+        push_q8(&mut tensors, &mut seed, "output.weight".into(), emb_dims, 0.2);
+    }
 
     for il in 0..n_trunk {
         let p = |s: &str| format!("blk.{il}.{s}");
@@ -190,7 +197,8 @@ fn cpu_oracle_logits(g: &gguf::Gguf, prompt: &[u32]) -> Result<Vec<f32>> {
     let cfg = model::Config::from_gguf(g)?;
     let emb = dequant_full(g, "token_embd.weight")?;
     let out_norm = dequant_full(g, "output_norm.weight")?;
-    let out_w = dequant_full(g, "output.weight")?;
+    let qwen = model::qwen35::Qwen35Config::from_gguf(g)?;
+    let out_w = dequant_full(g, qwen.output_weight_name())?;
     let e = cfg.n_embd as usize;
     let n_layer = cfg.n_layer();
 
@@ -242,6 +250,15 @@ fn cosine(a: &[f32], b: &[f32]) -> (f64, f32) {
 
 #[test]
 fn qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match() -> Result<()> {
+    check_qwen35(false)
+}
+
+#[test]
+fn qwen35_tied_embeddings_match_cpu_and_sharded_output() -> Result<()> {
+    check_qwen35(true)
+}
+
+fn check_qwen35(tied: bool) -> Result<()> {
     let req = std::env::var("LUNATIC_REQUIRE_GPU").ok().as_deref() == Some("1");
     if let Err(e) = init() {
         if req { panic!("CUDA required: {e}"); }
@@ -255,7 +272,7 @@ fn qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match() -> Result<(
 
     let tmp = tempfile::tempdir()?;
     let gg_path = tmp.path().join("toy-qwen35.gguf");
-    build_toy_qwen35(&gg_path)?;
+    build_toy_qwen35(&gg_path, tied)?;
     let g = gguf::Gguf::open(&gg_path)?;
     let sc_path = gg_path.with_extension("qsc");
     sidecar::build(&g, &sc_path, 4096)?;

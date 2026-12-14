@@ -1,0 +1,35 @@
+Mon Dec 14 03:05:50 AM UTC 2026
+cd3921bbb8743f7456c4d2fe86e7973fe8dc26005bae32a629e114b3aee57c55  crates/cuda/src/qwen35.rs
+eca3b109ee19fe7c95cdb7d6a0431cc5ee2e1f21af3f0ce711cbd8da82a9ead5  crates/cuda/tests/tp2_qwen35_parity.rs
+d700c7dd84c2aefed9d8f6abd744023ab0d19bfcfb7a14e57dffb43ff3275609  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-014--tied-qwen-output-projections-on-cuda/scripts/00-inspect.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 0.21s
+     Running tests/gb14_inspect.rs (target/debug/build/cuda/034acdcc5638dbc7/out/gb14_inspect-034acdcc5638dbc7)
+
+running 1 test
+cfg=Qwen35Config { arch: "qwen35", n_embd: 2560, block_count: 32, nextn_layers: 0, ffn: Dense { n_ff: 9216 }, head_count: 16, head_count_kv: 4, head_dim: 256, rms_eps: 1e-6, rope_dims: 64, rope_base: 10000000.0, rope_sections: [11, 11, 10, 0], d_inner: 4096, d_state: 128, conv_kernel: 4, n_group: 16, dt_rank: 32, is_recr: [true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false], vocab_size: 248320, ctx_len: 262144, tie_word_embeddings: true }
+head=token_embd.weight needs_rebuild=false
+token_embd.weight gguf=Some(([2560, 248320], 14, 521472000)) qsc=Some(([2560, 248320], Q6K))
+output.weight gguf=None qsc=None
+output_norm.weight gguf=Some(([2560], 0, 10240)) qsc=Some(([2560], F32))
+test inspect_dense ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 0.59s
+     Running tests/tp2_qwen35_parity.rs (target/debug/build/cuda/54c50d895a77afe3/out/tp2_qwen35_parity-54c50d895a77afe3)
+
+running 2 tests
+test qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match ... ok
+test qwen35_tied_embeddings_match_cpu_and_sharded_output ... Error: missing .qsc tensor output.weight
+FAILED
+
+failures:
+
+failures:
+    qwen35_tied_embeddings_match_cpu_and_sharded_output
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+error: test failed, to rerun pass `-p cuda --test tp2_qwen35_parity`
