@@ -177,3 +177,67 @@ Start with the test fixture `qwen4_indexer_decode_respects_rank_ties_and_partial
 ### Technical details
 
 GB10 48 SM, ceiling of six 256-thread blocks per SM across rows. One warp evaluates one pool per iteration, four heads × 128 coordinates. The 512 selected pools have four tokens each. The 2,052-entry output stride includes the tail.
+
+## Step 3: Measure indexer changes on exactly matched long outputs
+
+The first end-to-end comparison had a slow initial control. I retained that trial and registered a complementary launch order. The longer AIME comparison meanwhile produced a gain in both graph pairs with every token unchanged.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Require the faster score and selection kernels to improve complete requests while preserving the response.
+
+**Inferred user intent** — Provide an honest range for the gain and a test independent of the structured workload.
+
+### What I did
+
+I ran the four-way structured comparison and six long-input probes. I compared all prompt and output IDs, termination IDs, accepted and proposed counts, and recorded the exact durations in L06–L07.
+
+### Why
+
+Kernel speedup and model speedup differ because sparse indexing occupies only part of verification. A favorable arithmetic average can also be sensitive to a single slow process.
+
+### What worked
+
+Both graph pairs improved. The candidate delivered 111.946151 versus 101.606946 intervals/s at 16,384 generated tokens and 5,195 rounds.
+
+### What didn't work
+
+The first reduction required every warmup to fill its cap, although the recorded warmup generated two tokens and an explicit stop ID. I restored the stop-aware validation and kept the stricter length check on the measured requests.
+
+### What I learned
+
+The two structured pairs improved by 18.87% and 0.39%. That spread warranted another ordering. The eager 4,096 pair also showed an unusually slow first prefill.
+
+### What was tricky to build
+
+The two timing conventions differ by the initial generated token. I retained the original summary and used the interval-based rates consistently in the comparisons.
+
+### What warrants a second pair of eyes
+
+Review the `compare` call from GB10-033, the stop rule and the output hashes. Check the slow A1 against the fresh reverse order before using a headline rate.
+
+### What should be done in the future
+
+Finish the reverse series and compare the 65,536-token profile in GB10-042.
+
+### Code review instructions
+
+Run `06-compare.py` and the GB10-029 analyzer using the L06–L07 commands. A duplicate input to the new `08-pool.py` must fail its order check.
+
+### Technical details
+
+Active prompt length 305, context allocation 131,072 positions, seed 7968175640111700217, graph acceptance 11,189 of 30,788.

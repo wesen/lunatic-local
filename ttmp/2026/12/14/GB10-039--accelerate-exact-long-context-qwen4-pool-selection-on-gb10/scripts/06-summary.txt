@@ -1,0 +1,11 @@
+INPUT 6dafbd6a6e4f2c91d8f9deba4f56c543fc31bd8d3ce93a678a654e98361e41c7
+MEASURE eager a1 n 4096 wall_s 53.293448 wall_tps 76.8575 verify_s 52.215517 rounds 1344 accepted 2751 drafted 7579 round_ms 38.85083 produced_per_round 3.04688 accepted_pct 36.2977
+MEASURE eager b1 n 4096 wall_s 35.990077 wall_tps 113.8091 verify_s 35.836359 rounds 1344 accepted 2751 drafted 7579 round_ms 26.66396 produced_per_round 3.04688 accepted_pct 36.2977
+MEASURE graph a1 n 16384 wall_s 166.221409 wall_tps 98.5673 verify_s 166.066754 rounds 5195 accepted 11189 drafted 30788 round_ms 31.96665 produced_per_round 3.15380 accepted_pct 36.3421
+MEASURE graph b1 n 16384 wall_s 145.994282 wall_tps 112.2236 verify_s 145.815144 rounds 5195 accepted 11189 drafted 30788 round_ms 28.06836 produced_per_round 3.15380 accepted_pct 36.3421
+MEASURE graph b2 n 16384 wall_s 146.700016 wall_tps 111.6837 verify_s 146.504115 rounds 5195 accepted 11189 drafted 30788 round_ms 28.20098 produced_per_round 3.15380 accepted_pct 36.3421
+MEASURE graph a2 n 16384 wall_s 156.256545 wall_tps 104.8532 verify_s 156.093745 rounds 5195 accepted 11189 drafted 30788 round_ms 30.04692 produced_per_round 3.15380 accepted_pct 36.3421
+RATE eager before 76.83871422142649 after 113.78136131009163 improvement_pct 48.07816927051556 pairs 48.07816927051556
+RATE graph before 101.60694588106622 after 111.94615058834907 improvement_pct 10.1756869253655 pairs 13.854739028079898 6.514333746765755
+MATCHED_EAGER_PREFIX a1 4096 of 4096
+MATCHED_EAGER_PREFIX b1 4096 of 4096

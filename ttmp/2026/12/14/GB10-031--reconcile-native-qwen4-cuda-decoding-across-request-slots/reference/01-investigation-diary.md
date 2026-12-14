@@ -319,3 +319,67 @@ Inspect M05 in the experiment log, then compare the CASE and PERMUTE entries of 
 ### Technical details
 
 Raw trace SHA-256 begins 1ceb1206. All rates use committed decode intervals after prefill. The 520.26 intervals/s eight-slot diagnostic uses short repeated prompts.
+
+## Step 4: Measure the cost of extending rowwise verification to larger batches
+
+The first change that improved two-slot output agreement left open a natural question about wider verification. I compared two execution width policies on the same model and checked exact matches and throughput together.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Determine whether a narrow change can eliminate the discrepancy without replacing the fast path for everyone.
+
+**Inferred user intent** — Keep service throughput and document where the evidence supports exact parity.
+
+### What I did
+
+I ran `04-width.sh` in the pinned checkout, checked `04-summary.txt` against the retained compressed token arrays and added a fresh two-arm procedure for the integrated release.
+
+### Why
+
+A difference from ordinary decoding and an interference effect from a neighboring row can both change the observed output. Permutations and duplicate rows help distinguish them.
+
+### What worked
+
+All 18 permutation checks and 32 duplicate sets agreed. The wider precision change restored two additional matches in each of the twin and sweep groups.
+
+### What didn't work
+
+Neither variant restored the short code prompt paired with the 2,049-token context. The wide version dropped the single eight-slot speculative sample from 539.3354 to 201.2639 intervals/s.
+
+### What I learned
+
+The decision must include cost on the original workload. An arithmetic substitution that keeps the same model weights can affect the full decode path substantially.
+
+### What was tricky to build
+
+Token arrays from the shorter run cannot be used as references for longer runs. The original reducer loads the appropriate native control before each measurement.
+
+### What warrants a second pair of eyes
+
+Inspect the first different IDs at 31 and 56. Verify the lengths and row permutations in `00-probe.rs` and the scope of the scratch change in `01-build.sh`.
+
+### What should be done in the future
+
+Use `05-paired.sh` to compare the integrated default and combined policy and isolate the width, MoE and graph decisions.
+
+### Code review instructions
+
+Run both archival reductions as in M08. The new `--paired` branch must leave both originals unchanged.
+
+### Technical details
+
+Timing excludes prefill and counts only intervals after each first generated ID. The 64-row policy is an experiment and stays outside the runtime.

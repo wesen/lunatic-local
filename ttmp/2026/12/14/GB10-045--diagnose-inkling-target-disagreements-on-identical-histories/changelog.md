@@ -15,3 +15,7 @@ Reproduced all 480 archived vLLM tokens under speculation. Ordinary decoding div
 ## 2026-12-14
 
 Verified all 960 forced prompt and last-row choices plus speculative and ordinary generations. Linked the independent forward pass and scale correction.
+
+## 2026-12-14
+
+I06. Repeated both independent scoring modes. Only the raw stream hashes differed.

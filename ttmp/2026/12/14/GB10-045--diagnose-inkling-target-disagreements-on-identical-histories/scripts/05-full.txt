@@ -1,0 +1,24 @@
+UNCOMPRESSED b40999ec250521288aafbd511b3c5e37e108e131c76f9ab771505a0d058d103a
+RAW ordinary 005d761d0b3075298acd296a0bc2e86c0a5e5e3b7e8c8233b71485819d5a2fba
+ordinary temperature 0 logprobs did not change 480 free IDs
+ordinary PROBE 48 [171960] [{"171960":-0.6129522919654846,"159306":-0.7805033326148987}]
+ordinary PREFILL_PROBE 49 {"171960":{"logprob":-0.7598443031311035,"rank":2,"decoded_token":" asks"},"159306":{"logprob":-0.6309933662414551,"rank":1,"decoded_token":" wants"}}
+RAW spec b29351ba2c6e3d20bce142ded2e0297369834793219626c271d008066d79866a
+spec temperature 0 logprobs did not change 480 free IDs
+spec PROBE 48 [171960] [{"171960":-0.6129522919654846,"159306":-0.7805033326148987}]
+spec PREFILL_PROBE 49 {"171960":{"logprob":-0.7598443031311035,"rank":2,"decoded_token":" asks"},"159306":{"logprob":-0.6309933662414551,"rank":1,"decoded_token":" wants"}}
+name prefix(draft,archive) prefix(plain,draft) prefix(draft,local) prefix(plain,local)
+code 160 50 50 53
+SHARED code 50 native_forced 174520 native_gap_vs_draft 2.842962265 vLLM_spec [(170289, -0.9084017276763916), (174520, -1.1187117099761963)] vLLM_plain [(174520, -0.9642404317855835), (170289, -1.0081208944320679)] vLLM_prompt [(174520, -0.975967526435852), (170289, -1.113601803779602)] vLLM_last [(174520, -0.833217442035675), (170289, -1.2849996089935303)]
+math 160 29 4 4
+SHARED math 4 native_forced 159306 native_gap_vs_draft 0.12788009599999994 vLLM_spec [(171960, -0.4407123625278473), (159306, -1.0318435430526733)] vLLM_plain [(171960, -0.4510970115661621), (159306, -1.013535976409912)] vLLM_prompt [(171960, -0.5047377943992615), (159306, -0.9259776473045349)] vLLM_last [(171960, -0.6129522919654846), (159306, -0.7805033326148987)]
+SHARED math 29 native_forced 152651 native_gap_vs_draft 0.0 vLLM_spec [(152651, -1.2730433940887451), (150893, -1.2778823375701904)] vLLM_plain [(150893, -1.1428272724151611), (152651, -1.2634918689727783)] vLLM_prompt [(150893, -1.0634876489639282), (150684, -1.337140679359436)] vLLM_last [(150893, -1.1309478282928467), (150684, -1.254133939743042)]
+prose 160 43 43 44
+SHARED prose 43 native_forced 149904 native_gap_vs_draft 2.343967438 vLLM_spec [(170289, -1.323684573173523), (149904, -1.393741488456726)] vLLM_plain [(149904, -1.108778715133667), (170289, -1.342552900314331)] vLLM_prompt [(149904, -0.9782702922821045), (170289, -1.7327239513397217)] vLLM_last [(149904, -0.7657394409179688), (170289, -1.6812820434570312)]
+external PROMPT rows 480 label_match 458 native_match 432 prompt_match 480 tied 0 covered_nll 477 0.24157118492980367
+PROMPT where native != old spec 47 favors native 8 favors spec 34
+external LAST rows 480 label_match 457 native_match 431 prompt_match 472 tied 0 covered_nll 473 0.23074543657638436
+LAST where native != old spec 47 favors native 8 favors spec 34
+native PROMPT rows 480 label_match 424 native_match 424 prompt_match 480 tied 0 covered_nll 477 0.39091510899518084
+native LAST rows 480 label_match 424 native_match 424 prompt_match 467 tied 0 covered_nll 461 0.30589642022942204
+PASS comparisons restricted to the common autoregressive prefix or a forced row

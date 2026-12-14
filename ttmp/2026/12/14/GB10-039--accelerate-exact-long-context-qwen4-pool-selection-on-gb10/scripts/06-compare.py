@@ -29,7 +29,11 @@ def validate(index):
         for ref,row in zip(index[mode,"a1"],rows):
             i=api["compare"](ref,row)
             assert i==-1,(mode,arm,row["name"],i)
-            assert row["n"]==row["limit"]
+            if row["kind"]=="warmup":
+                # add_case checks the stop ID when output ends before the cap.
+                assert row["limit"]==8 and 0<row["n"]<=row["limit"]
+            else:
+                assert row["n"]==row["limit"]
             assert all(ref[k]==row[k] for k in ["rounds","draft","acc","stop"])
         print("MEASURE",mode,arm,api["summarize"](rows[1:]))
     for mode in ["eager","graph"]:

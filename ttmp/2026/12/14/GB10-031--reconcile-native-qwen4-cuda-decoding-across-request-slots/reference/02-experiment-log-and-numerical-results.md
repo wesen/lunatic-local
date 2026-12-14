@@ -89,3 +89,19 @@ The [eager check](../scripts/02-graph.sh) spanned 19:16:53–19:18:37 UTC on the
 ## M08 · 23:01 UTC · Reuse the stream comparator before opening the width result
 
 The original comparator expects nine sections in one exact order. The [new switch](../scripts/03-reduce.py) checks the six registered sections for the two variants in M06, then uses the original per-row and within-shape calculation. Run `python3 03-reduce.py 01-matrix.txt | cmp - 03-summary.txt` and `python3 03-probe.py | cmp - 03-probe.txt` from the scripts directory. Both comparisons returned zero, with identical bytes. For the new run, use `python3 03-reduce.py 04-width.txt.gz --width >04-summary.txt`. The names `both` and `wide` denote experiments. No production choice follows solely from the matrix.
+
+## M09 · 2026-12-14 23:05:35–23:10:33 UTC · Reject an indiscriminate extension to 64 rows
+
+Use the procedure in M06 and M08. [Recorded stream](../scripts/04-width.txt.gz) and [derived table](../scripts/04-summary.txt). For the 2,049-token partner, each variant preserved seven of eight single-stream comparisons. The short code row at index 31 produced 198 instead of 78994 under both variants only when paired with the long prompt. Comparing cross-width references and within-batch consistency led to different results.
+
+| Group | `both` exact streams | `wide` exact streams |
+|---|---:|---:|
+| Mixed short and 2,049-token input, through 64 outputs | 7/8 | 7/8 |
+| Two slots, paired, swapped, duplicated, with and without W16, through 128 | 32/34 | 34/34 |
+| Sweep, through 64 outputs | 38/48 | 40/48 |
+
+Under `both` only the two duplicated code rows in `verify specclone` differed in the twin series, at index 56. They agreed with one another. All 18 order checks and 32 duplicate sets across the full experiment were consistent within the same execution shape. Across shapes the wide intervention did not preserve the ordinary reference at batch sizes three, four or eight. At eight slots, 504 measured generation intervals took 0.934483 s under `both` versus 2.504175 s under `wide`, respectively 539.3354 and 201.2639 intervals/s. This is a single directional screen. The broader policy both failed the equality objective and imposed a substantial cost.
+
+## M10 · 23:25 UTC · Register controls against the integrated code
+
+The GB10-054 merge changed the runner. Use `bash precision31/$D/scripts/05-paired.sh precision31` on the isolated `f208b4c7c213278c2b93d44ab7a14eed83ced3b0` tree, with the ticket probe, the GB10-024 build script and GB10-022 inputs. [The controller](../scripts/05-paired.sh) compares the original and the narrow combined intervention on primary, sampled, long-partner and sweep inputs. The extra controls disable W16, the small MoE implementation or graphs individually on the same combined build. The expected section order is explicit in `03-reduce.py --paired`. Replaying both archival reductions with the extended script produced identical output. Do not infer a shipping policy before the paired checks.

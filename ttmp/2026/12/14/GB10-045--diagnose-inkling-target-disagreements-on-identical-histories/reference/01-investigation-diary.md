@@ -245,3 +245,67 @@ Run `04-contrast.py 02-pilot.txt 02-draft.txt` with Python in scripts. Compare e
 ### Technical details
 
 One selected image, one Spark, fresh separate containers. Reused the CPU-only GB10-036 link interval to run the two pilot arms, serially. Recorded output equivalence separately from performance.
+
+## Step 3: Repeat the live score comparison after the independent correction
+
+I reran the external server with ordinary generation and speculation in distinct processes. The second set of observations reproduced every line of the prior reduced comparison except the raw stream hashes.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Decide whether differing external and native predictions establish a native accuracy fault.
+
+**Inferred user intent** — Preserve both evidence of numerical defects and cases where the independent server itself changed the answer.
+
+### What I did
+
+Executed `02-serve.sh` twice, recorded exact prefixes and final-row choices, ran `04-contrast.py` and compared the output to the earlier full experiment.
+
+### Why
+
+A reproducible difference inside the reference is important when choosing which implementation to change. It also measures whether requesting scores changed free generation.
+
+### What worked
+
+Both modes reproduced all 480 of their own unscored choices after scores were requested. The summary again showed 457 of 480 external last-row matches to archived speculative choices.
+
+### What didn't work
+
+Prompt rows and separate final rows are not interchangeable. The archived speculative choices were not a reliable universal quality label. Limited returned ranks preclude a full NLL comparison.
+
+### What I learned
+
+The independent FP32 comparison and an isolated arithmetic intervention provided the evidence needed for the query correction. A higher match count to one server alone could select the wrong precision policy.
+
+### What was tricky to build
+
+An externally forced 480-row history and a native forced 480-row history share 100 exact prefixes. Deduplicate the two sets before counting distinct quality observations.
+
+### What warrants a second pair of eyes
+
+Check the math branch at index four and the code branch at 50. In one case the old native path was wrong relative to FP32. In the other the ordinary external path agreed with native.
+
+### What should be done in the future
+
+Publish the methodology with the results from the independent checkpoint and full-distribution studies.
+
+### Code review instructions
+
+Review the exact input digests in `00-fixture.py`, rerun the paired reductions, then inspect the differences in `04-full.txt` and `05-full.txt`.
+
+### Technical details
+
+The comparison uses 3 × 160 external decisions and 3 × 160 native histories. The repeated measurements improve confidence about repeatability without increasing the number of distinct prefixes.

@@ -15,3 +15,7 @@ M03 repaired the bucket selection that skipped eager forward work in 6e08dfd. Ad
 ## 2026-12-14
 
 Record 174 direct API rows, including stable fixed-shape permutations and effects of changing the HC reduction and recurrent precision.
+
+## 2026-12-14
+
+M09–M10. Recorded the 64-row precision cost and queued the integrated controls.

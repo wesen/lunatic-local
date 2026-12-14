@@ -70,3 +70,29 @@ At 21:48:57–21:49:07 UTC the [native tests](../scripts/05-test.txt.gz) complet
 | Ordered selection | 4, 8, 16 | 3.1127 | 2.6620 | 3.6380 |
 
 At M=8, L=8,192 the score changed from 83.9040 to 10.3552 µs and selection from 20.8000 to 6.2464 µs. At M=8, L=131,072, score changed from 178.2720 to 116.9376 µs and selection from 98.4128 to 36.9696 µs. The empty-block reduction contributes most at low live length relative to graph capacity. These are indexer timings alone. Verify their whole-model impact separately using `06-context.sh` and `07-wave.sh` before deciding to retain the change.
+
+## L06 · 2026-12-14 23:23:00–23:26:07 UTC · Compare the original structured request
+
+`bash repo/$D/scripts/07-wave.sh` ran the same release ABBA procedure as [the DFlash ring study](../../GB10-029--parallelize-qwen4-dflash2-ring-attention-on-gb10/reference/02-experiment-log-and-numerical-results.md), using `hc38` as control and `score39` as treatment. Run the GB10-029 `06-analyze.py` on the decompressed [07-wave.txt.gz](../scripts/07-wave.txt.gz) and write [07-summary.txt](../scripts/07-summary.txt). All four 150-input, 8,192-output requests and response hashes matched. Each had 130 complete objects. The rates include the duration of the HTTP request, using 8,191 generated intervals.
+
+| Order | Control | Indexer | Relative change |
+|---|---:|---:|---:|
+| A1 then B1 | 278.682586 | 331.274938 | +18.871775% |
+| B2 then A2 | 329.478810 | 330.763210 | +0.389828% |
+
+The average of the two rates per side gives 304.080698 versus 331.019074, +8.858956%. A1 took 81 s including startup and warmup compared with approximately 35 s on each other launch. Its measured request also took longer than A2 on the identical binary. Do not assign all the average difference to the kernel. Enqueued [08-reverse.sh](../scripts/08-reverse.sh) at 23:31 UTC with the order reversed. [08-pool.py](../scripts/08-pool.py) accepts two complete reductions, checks request and answer hashes, binary identities and order, then reports the harmonic mean for each build (equal token counts) and the median paired change. A negative probe giving it the initial report twice was rejected. No cold run is discarded.
+
+## L07 · 23:26:07–23:38:53 UTC · Verify AIME-15 with graph capture and a larger history
+
+Execute `bash repo/$D/scripts/06-context.sh` and then `python3 06-compare.py 06-context.txt.gz >06-summary.txt` in this ticket's scripts directory. [Raw token arrays and clock](../scripts/06-context.txt.gz), [checked summary](../scripts/06-summary.txt). Context allocation 131,072, chunk 4,096, seed 7968175640111700217, prompt 305 tokens. Eager used 4,096 generated tokens. The production graph series used 16,384. Controls and treatment had the same HC code. The measured rows filled the complete cap. The first reduction failed at line 32 because it applied that same requirement to an unmeasured eight-token warmup. Every warmup actually generated `[19,17]` then stopped at ID 248046. Applied the existing GB10-033 stop-aware validation to warmup, retaining the expected cap, positive output length, exact prompt, output IDs, stop ID and round counts. Measured rows still require every output position.
+
+| Trial | Elapsed seconds | Measured intervals | Verification rounds | Accepted / drafted |
+|---|---:|---:|---:|---:|
+| Eager A1 | 53.293447730 | 4,095 | 1,344 | 2,751 / 7,579 |
+| Eager B1 | 35.990077398 | 4,095 | 1,344 | 2,751 / 7,579 |
+| Graph A1 | 166.221408923 | 16,383 | 5,195 | 11,189 / 30,788 |
+| Graph B1 | 145.994282137 | 16,383 | 5,195 | 11,189 / 30,788 |
+| Graph B2 | 146.700016218 | 16,383 | 5,195 | 11,189 / 30,788 |
+| Graph A2 | 156.256544881 | 16,383 | 5,195 | 11,189 / 30,788 |
+
+The graph arms agree at every output ID. Both eager arms match the first 4,096 graph IDs. At identical speculative work the graph rate was 101.606946 versus 111.946151 intervals/s pooled, +10.175687%, with pairs +13.854739% and +6.514334%. Use `RATE` for these figures. The intermediate `MEASURE wall_tps` uses all outputs, including the first. The eager rate was 76.838714 versus 113.781361, +48.078169% in a single pair. In that pair the first prompt prefill alone took 1.075849 s versus 0.151646 s. The graph comparison is better replicated. [The long profile](../../GB10-042--profile-long-qwen4-reasoning-on-dgx-spark/reference/02-experiment-log-and-numerical-results.md) separately tests whether the result survives 65,536 generated tokens.
