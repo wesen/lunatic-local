@@ -76,6 +76,45 @@ fn qwen4_ops_cubin_is_embedded_for_each_build_target() -> Result<()> {
 }
 
 #[test]
+fn cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties() -> Result<()> {
+    use cuda::params::Ink2VocabRedArgs;
+    let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
+    // One full vector per thread. The last pair lies outside warp zero.
+    // SplitMix64(0) gives u=0.8833..., selecting the second of two equal
+    // scores and also the second score when the logit difference is one.
+    const V: usize = 4 * 256;
+    let mut rows = vec![vec![-100.0f32; V], vec![0.75; V], vec![0.0; V], vec![0.0; V]];
+    rows[0][V - 2] = 10.0;
+    rows[0][V - 1] = 9.0;
+    rows[1][0] = 1.0;
+    rows[1][V - 1] = 0.99;
+    rows[3][V - 1] = 1.0;
+    let inputs = rows.concat();
+    let mut params = vec![[1.0f32, 1.0, 0.0, 2.0]; rows.len()];
+    params[3][2] = 0.75; // min_p excludes the 0.0 logits since exp(-1) < 0.75.
+    let logits = DeviceBuffer::alloc(&ctx, inputs.len() * 4)?;
+    let settings = DeviceBuffer::alloc(&ctx, rows.len() * 16)?;
+    let seeds = DeviceBuffer::alloc(&ctx, rows.len() * 8)?;
+    let picks = DeviceBuffer::alloc(&ctx, rows.len() * 4)?;
+    logits.write(0, bytemuck::cast_slice(&inputs))?;
+    settings.write(0, bytemuck::cast_slice(&params))?;
+    seeds.zero_async(&stream)?;
+    let mut args = Ink2VocabRedArgs {
+        logits: logits.ptr(), out_tok: picks.ptr(), temp_ptr: settings.ptr(), rng_ptr: seeds.ptr(),
+        rows: rows.len() as i32, vocab_size: V as i32, unpadded_vocab: V as i32,
+        ..Default::default()
+    };
+    let config = LaunchConfig::new([rows.len() as u32, 1, 1], [256, 1, 1], &stream);
+    unsafe { kernels.launch("ink2_sample_rows_f32", &config, &mut args)?; }
+    stream.synchronize()?;
+    let mut got = vec![0u32; rows.len()];
+    picks.read(0, bytemuck::cast_slice_mut(&mut got))?;
+    let last = V as u32 - 1;
+    assert_eq!(got, [last, last, 1, last]);
+    Ok(())
+}
+
+#[test]
 fn qwen4_presence_is_causal_and_follows_slot_ids() -> Result<()> {
     let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
     // Token 0 is unseen. Tokens 1, 2 and 3 become visible in consecutive rows.
