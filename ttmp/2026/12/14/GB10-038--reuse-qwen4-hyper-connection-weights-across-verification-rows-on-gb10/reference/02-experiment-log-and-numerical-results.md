@@ -75,3 +75,7 @@ The original and new FMA loops now share the templated `q4_hc_down_rows<T,R>` bo
 | 16 | Repeated | 2135.392 | 1163.520 | 1.8353 |
 
 [Both order ratios](../scripts/03-summary.txt) agree on the sign for each comparison. The shared one-row loop fixed the stripe unroll factor to one. The old source let the compiler choose. Test all divisors of its eight stripes with [04-stripes.py](../scripts/04-stripes.py), using the same independent baseline at widths one and four. Run [04-trial.sh](../scripts/04-trial.sh) under `hc38`, repeating both orders in a second process to check for reversal. Neither width changes the 4×2 verification measurements.
+
+## W06. Test end-to-end structured generation
+
+On 2026-12-14 21:40:47–21:43:20 UTC run GB10-050 `07-wave.sh merge50 hc38` from the Spark parent, which calls the GB10-029 ABBA harness. On the uncompressed [transcript](../scripts/03-wave.txt.gz), GB10-029 `06-analyze.py` yields [the reduction](../scripts/03-wave-summary.txt). Both request and answer digests equal the old50 and merge50 digests from GB10-050 U10. The four 8,192-token completions on the 150-token input gave 306.129020, 313.441069, 313.669748 and 303.467726 steps per second. The control mean was 304.798373 and tiled mean 313.555408 (+2.873058%). Both orders improved (+2.388551% and +3.361814%). This is an HTTP result on one structured input. Only the tiled projection changes within this A/B pair. The isolated width-one regression still needs to be addressed.

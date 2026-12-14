@@ -104,3 +104,22 @@ For Flint the screen fixes `--chunk 2048`, `--ctx 8192` and one GPU. Each policy
 | Both force settings | 9/16 | 2649.9 | 4307.3 | 105.59 |
 
 These are one-pass observations on an unstable release. Neither agreement on one continuation nor one higher rate justifies changing arithmetic in the shipping path. A repeat with ordered dependencies is necessary. Compare GB10-017 for the earlier arithmetic tests.
+
+## U10. Check the public branches and repeat the long structured request
+
+The 21:31 UTC [code receipt](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/scripts/03-chat.txt) verifies 42 projected commits at `103fdcc003343a703c442afbc93267dd2b473ab4`. [The research receipt](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/scripts/04-repeats.txt) covers 159 commits at `0c43e1863d1916df536192bd76cd2ff9afa537ac`, 2,118 blobs, 72 compressed streams and 154,036,679 bytes examined. Both are later than the timed builds. For reproducibility keep the exact snapshots in U04 and U06.
+
+On 2026-12-14 at 21:37:18–21:40:46 UTC run `bash merge50/$D/scripts/07-wave.sh old50 merge50` from the Spark experiment parent. The wrapper invokes GB10-029 `06-abba.sh`. Pass the uncompressed [transcript](../scripts/07-wave.txt.gz) to GB10-029 `06-analyze.py`. The [result](../scripts/07-summary.txt) verifies identical request and response digests across four fresh servers. This unstreamed workload generates 8,192 tokens on 150 prompt tokens. The numerator uses 8,191 steps. The clock includes the whole timed request.
+
+| Trial | Source | Tokens/s |
+| --- | --- | ---: |
+| A1 | old50 | 262.143735 |
+| B1 | merge50 | 307.680409 |
+| B2 | merge50 | 306.462720 |
+| A2 | old50 | 311.344015 |
+
+Means 286.743875 and 307.071564 give +7.089145%. Within-order comparisons give +17.370880% and −1.567814%. These signs disagree. Do not label this a speedup from the rebase. The rebased mean is 22.6637% over the published 250.336 comparison for this one prompt. It is a different population from the mixed 75-request corpus. The four binary SHA-256 values in the transcript collapse to exactly two distinct values as expected.
+
+## U11. Prepare and debug the resident-table control
+
+At 21:43:21–21:43:52 UTC on 2026-12-14, the [first attempt](../scripts/08-failed.txt) used the [old command](../scripts/08-initial.sh) and [client](../scripts/08-initial.py) from `merge50`. The [header probe](../scripts/08-ranges.txt.gz) enumerated 128 E4M3 tensor ranges across the safetensors files. The first live `os.pread` loop covered 20,480,458,752 bytes in 19,362.792127 ms. Its own storage reads were 20,241,428,480 bytes. The client then tried to open `/proc/--with-server-pid/stat`. No inference timing came from this process. The helper on the shared tree used SHA-256 `720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31`. It predates the PID option introduced in `83371c5`. The host helper is `84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8`. Stage that helper and its sibling GB10-011 stream client inside `merge50` and point both the [wrapper](../scripts/08-warm.sh) and [measurement client](../scripts/08-warm.py) there. This leaves older trials and any other pending clients unchanged.

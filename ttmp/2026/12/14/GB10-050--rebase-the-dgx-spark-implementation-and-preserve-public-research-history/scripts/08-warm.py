@@ -38,7 +38,7 @@ def warm(load):
 warm(sys.argv[1]!="probe")
 if sys.argv[1]!="probe":
     port,pid=sys.argv[1:]
-    client="repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py"
+    client="merge50/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py"
     before=counters(pid)
     subprocess.run([sys.executable,"-u",client,port,"single"],check=True)
     print("COUNTERS minor major bytes",*delta(before,counters(pid)))

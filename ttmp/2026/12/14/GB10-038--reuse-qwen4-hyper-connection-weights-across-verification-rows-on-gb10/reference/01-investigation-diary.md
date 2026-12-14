@@ -117,3 +117,63 @@ Read [W01 and W02](02-experiment-log-and-numerical-results.md) before inspecting
 ### Technical details
 
 The controls are the 128-thread scalar kernel, 8192 columns, two 4096-column splits and exactly 40 registers per lane in the original graph. The reducer rejects duplicates, omitted widths and inconsistent resource records.
+
+## Step 2: Check the new projection in release inference and isolate the narrower regression
+
+The two verification widths improved on streaming data. Width one unexpectedly slowed down, so I separated the change in compiler unrolling from the change in data reuse.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+
+**Assistant interpretation** — Retest the candidate on the rebased source and quantify the impact at both levels.
+
+**Inferred user intent** — Preserve single-token accuracy and speed while improving long speculative responses.
+
+### What I did
+
+Integrated the shared CUDA routine in `0e1fd35`, compiled an independent baseline and tested its partial sums. Captured a fresh ABBA release run with GB10-050's helper. Added a screen of all divisors of the eight input stripes.
+
+### Why
+
+A fixed reduction tree keeps ordinary decode and parallel verification comparable. Reusing a single routine also changes the loop the compiler sees at width one.
+
+### What worked
+
+All 9,769,984 compared partials matched. All 15 Rust tests and the three sanitizer checks passed. Both HTTP pairs improved with the same full response. The release mean rose from 304.798373 to 313.555408 tokens/s.
+
+### What didn't work
+
+The width-one projection slowed from 1007.184 to 1051.296 µs on the streaming case. Separately, I initially pointed the HTTP reducer at the filename of the kernel summary. I moved its output to `03-wave-summary.txt` and regenerated `03-summary.txt` with the original reducer. The latter has an empty Git diff.
+
+### What I learned
+
+At width sixteen the kernel speed ratio was 1.8391, while the whole workload improved 2.873058%. Only part of the graph runs this projection.
+
+### What was tricky to build
+
+Historical `merge50` and `hc38` have distinct trees and the same timer. The repeated-weights result would have selected the wrong tile for width four.
+
+### What warrants a second pair of eyes
+
+Check each FP32 partial, the `m` guard, the compiler register counts and the matching HTTP hashes. The 4×2 implementation assumes even output width.
+
+### What should be done in the future
+
+Use `04-trial.sh` and `04-rank.py` to determine how the one-row loop should be unrolled before another release comparison.
+
+### Code review instructions
+
+Start at `q4_hc_down_rows` and `launch_hc_mix`. Then compare `03-native.py` against the source and the two summaries against the inputs.
+
+### Technical details
+
+Runs W04–W06. A 128-thread block comprises four warps. Each warp computes eight partials in the tiled path. The exact old50 and merge50 comparison for this workload appears in GB10-050 U10.

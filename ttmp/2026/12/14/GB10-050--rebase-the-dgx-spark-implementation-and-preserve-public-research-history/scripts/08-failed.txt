@@ -1,0 +1,173 @@
+Mon Dec 14 09:43:21 PM UTC 2026
+07ce74a96d5306b78edb9b9b7a289551a19b147b986b5cdd9df25bc1df1b57d4  merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/08-warm.sh
+79cd3cc63244fcdd7c932c908a0a3d7fb40ea9361072046c5ff0b36e93fd19e3  /tmp/lunatic-gb10-dev.lxr1jNC4/merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/08-warm.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+BENCH q4df 1 old50
+Mon Dec 14 09:43:21 PM UTC 2026
+RUN q4 df2 32768 1 --client /tmp/lunatic-gb10-dev.lxr1jNC4/merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/08-warm.py --with-server-pid
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 12.78 W
+4ad1bf807b07e1906ddd5e21a430550d638846c3a3c0a48d2f41ebe37f368afa  old50/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  weights/q4/config.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  weights/draft/config.json
+BOUND 2934075043496706
+COMMAND old50/target/release/lunatic-local serve weights/q4 --tp 1 --slots 1 --ctx 32768 --reasoning-effort none --draft weights/draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 32768, cuda qwen4-hf dflash2, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797284611,"id":"q4","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2934086140976385
+79cd3cc63244fcdd7c932c908a0a3d7fb40ea9361072046c5ff0b36e93fd19e3  /tmp/lunatic-gb10-dev.lxr1jNC4/merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/08-warm.py
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_0.weight F8_E4M3 [1250028, 128] 0 160003584
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_1.weight F8_E4M3 [1250028, 128] 160003584 320007168
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_10.weight F8_E4M3 [1250028, 128] 320007168 480010752
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_11.weight F8_E4M3 [1250028, 128] 480010752 640014336
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_12.weight F8_E4M3 [1250028, 128] 640014336 800017920
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_13.weight F8_E4M3 [1250028, 128] 800017920 960021504
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_14.weight F8_E4M3 [1250028, 128] 960021504 1120025088
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_15.weight F8_E4M3 [1250028, 128] 1120025088 1280028672
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_16.weight F8_E4M3 [1250028, 128] 1280028672 1440032256
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_17.weight F8_E4M3 [1250028, 128] 1440032256 1600035840
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_18.weight F8_E4M3 [1250028, 128] 1600035840 1760039424
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_19.weight F8_E4M3 [1250028, 128] 1760039424 1920043008
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_2.weight F8_E4M3 [1250028, 128] 1920043008 2080046592
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_20.weight F8_E4M3 [1250028, 128] 2080046592 2240050176
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_21.weight F8_E4M3 [1250028, 128] 2240050176 2400053760
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_22.weight F8_E4M3 [1250028, 128] 2400053760 2560057344
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_23.weight F8_E4M3 [1250028, 128] 2560057344 2720060928
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_24.weight F8_E4M3 [1250028, 128] 2720060928 2880064512
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_25.weight F8_E4M3 [1250028, 128] 2880064512 3040068096
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_26.weight F8_E4M3 [1250028, 128] 3040068096 3200071680
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_3.weight F8_E4M3 [1250028, 128] 3200071680 3360075264
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_4.weight F8_E4M3 [1250028, 128] 3360075264 3520078848
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_5.weight F8_E4M3 [1250028, 128] 3520078848 3680082432
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_6.weight F8_E4M3 [1250028, 128] 3680082432 3840086016
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_7.weight F8_E4M3 [1250028, 128] 3840086016 4000089600
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_8.weight F8_E4M3 [1250028, 128] 4000089600 4160093184
+SPAN weights/q4/model-00001-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_9.weight F8_E4M3 [1250028, 128] 4160093184 4320096768
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_27.weight F8_E4M3 [1250028, 128] 0 160003584
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_28.weight F8_E4M3 [1250028, 128] 160003584 320007168
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_29.weight F8_E4M3 [1250028, 128] 320007168 480010752
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_30.weight F8_E4M3 [1250028, 128] 480010752 640014336
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_31.weight F8_E4M3 [1250028, 128] 640014336 800017920
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_32.weight F8_E4M3 [1250028, 128] 800017920 960021504
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_33.weight F8_E4M3 [1250028, 128] 960021504 1120025088
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_34.weight F8_E4M3 [1250028, 128] 1120025088 1280028672
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_35.weight F8_E4M3 [1250028, 128] 1280028672 1440032256
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_36.weight F8_E4M3 [1250028, 128] 1440032256 1600035840
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_37.weight F8_E4M3 [1250028, 128] 1600035840 1760039424
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_38.weight F8_E4M3 [1250028, 128] 1760039424 1920043008
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_39.weight F8_E4M3 [1250028, 128] 1920043008 2080046592
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_40.weight F8_E4M3 [1250028, 128] 2080046592 2240050176
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_41.weight F8_E4M3 [1250028, 128] 2240050176 2400053760
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_42.weight F8_E4M3 [1250028, 128] 2400053760 2560057344
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_43.weight F8_E4M3 [1250028, 128] 2560057344 2720060928
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_44.weight F8_E4M3 [1250028, 128] 2720060928 2880064512
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_45.weight F8_E4M3 [1250028, 128] 2880064512 3040068096
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_46.weight F8_E4M3 [1250028, 128] 3040068096 3200071680
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_47.weight F8_E4M3 [1250028, 128] 3200071680 3360075264
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_48.weight F8_E4M3 [1250028, 128] 3360075264 3520078848
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_49.weight F8_E4M3 [1250028, 128] 3520078848 3680082432
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_50.weight F8_E4M3 [1250028, 128] 3680082432 3840086016
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_51.weight F8_E4M3 [1250028, 128] 3840086016 4000089600
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_52.weight F8_E4M3 [1250028, 128] 4000089600 4160093184
+SPAN weights/q4/model-00002-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_53.weight F8_E4M3 [1250028, 128] 4160093184 4320096768
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_54.weight F8_E4M3 [1250028, 128] 0 160003584
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_55.weight F8_E4M3 [1250028, 128] 160003584 320007168
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_56.weight F8_E4M3 [1250028, 128] 320007168 480010752
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_57.weight F8_E4M3 [1250028, 128] 480010752 640014336
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_58.weight F8_E4M3 [1250028, 128] 640014336 800017920
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_59.weight F8_E4M3 [1250028, 128] 800017920 960021504
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_60.weight F8_E4M3 [1250028, 128] 960021504 1120025088
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_61.weight F8_E4M3 [1250028, 128] 1120025088 1280028672
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_62.weight F8_E4M3 [1250028, 128] 1280028672 1440032256
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_63.weight F8_E4M3 [1250028, 128] 1440032256 1600035840
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_64.weight F8_E4M3 [1250028, 128] 1600035840 1760039424
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_65.weight F8_E4M3 [1250028, 128] 1760039424 1920043008
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_66.weight F8_E4M3 [1250028, 128] 1920043008 2080046592
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_67.weight F8_E4M3 [1250028, 128] 2080046592 2240050176
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_68.weight F8_E4M3 [1250028, 128] 2240050176 2400053760
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_69.weight F8_E4M3 [1250028, 128] 2400053760 2560057344
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_70.weight F8_E4M3 [1250028, 128] 2560057344 2720060928
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_71.weight F8_E4M3 [1250028, 128] 2720060928 2880064512
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_72.weight F8_E4M3 [1250028, 128] 2880064512 3040068096
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_73.weight F8_E4M3 [1250028, 128] 3040068096 3200071680
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_74.weight F8_E4M3 [1250028, 128] 3200071680 3360075264
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_75.weight F8_E4M3 [1250028, 128] 3360075264 3520078848
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_76.weight F8_E4M3 [1250028, 128] 3520078848 3680082432
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_77.weight F8_E4M3 [1250028, 128] 3680082432 3840086016
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_78.weight F8_E4M3 [1250028, 128] 3840086016 4000089600
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_79.weight F8_E4M3 [1250028, 128] 4000089600 4160093184
+SPAN weights/q4/model-00003-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_80.weight F8_E4M3 [1250028, 128] 4160093184 4320096768
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_100.weight F8_E4M3 [1250028, 128] 0 160003584
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_101.weight F8_E4M3 [1250028, 128] 160003584 320007168
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_102.weight F8_E4M3 [1250028, 128] 320007168 480010752
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_103.weight F8_E4M3 [1250028, 128] 480010752 640014336
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_104.weight F8_E4M3 [1250028, 128] 640014336 800017920
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_105.weight F8_E4M3 [1250028, 128] 800017920 960021504
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_106.weight F8_E4M3 [1250028, 128] 960021504 1120025088
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_107.weight F8_E4M3 [1250028, 128] 1120025088 1280028672
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_81.weight F8_E4M3 [1250028, 128] 1280028672 1440032256
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_82.weight F8_E4M3 [1250028, 128] 1440032256 1600035840
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_83.weight F8_E4M3 [1250028, 128] 1600035840 1760039424
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_84.weight F8_E4M3 [1250028, 128] 1760039424 1920043008
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_85.weight F8_E4M3 [1250028, 128] 1920043008 2080046592
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_86.weight F8_E4M3 [1250028, 128] 2080046592 2240050176
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_87.weight F8_E4M3 [1250028, 128] 2240050176 2400053760
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_88.weight F8_E4M3 [1250028, 128] 2400053760 2560057344
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_89.weight F8_E4M3 [1250028, 128] 2560057344 2720060928
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_90.weight F8_E4M3 [1250028, 128] 2720060928 2880064512
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_91.weight F8_E4M3 [1250028, 128] 2880064512 3040068096
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_92.weight F8_E4M3 [1250028, 128] 3040068096 3200071680
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_93.weight F8_E4M3 [1250028, 128] 3200071680 3360075264
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_94.weight F8_E4M3 [1250028, 128] 3360075264 3520078848
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_95.weight F8_E4M3 [1250028, 128] 3520078848 3680082432
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_96.weight F8_E4M3 [1250028, 128] 3680082432 3840086016
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_97.weight F8_E4M3 [1250028, 128] 3840086016 4000089600
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_98.weight F8_E4M3 [1250028, 128] 4000089600 4160093184
+SPAN weights/q4/model-00004-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_99.weight F8_E4M3 [1250028, 128] 4160093184 4320096768
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_108.weight F8_E4M3 [1250028, 128] 0 160003584
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_109.weight F8_E4M3 [1250028, 128] 160003584 320007168
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_110.weight F8_E4M3 [1250028, 128] 320007168 480010752
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_111.weight F8_E4M3 [1250028, 128] 480010752 640014336
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_112.weight F8_E4M3 [1250028, 128] 640014336 800017920
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_113.weight F8_E4M3 [1250028, 128] 800017920 960021504
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_114.weight F8_E4M3 [1250028, 128] 960021504 1120025088
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_115.weight F8_E4M3 [1250028, 128] 1120025088 1280028672
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_116.weight F8_E4M3 [1250028, 128] 1280028672 1440032256
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_117.weight F8_E4M3 [1250028, 128] 1440032256 1600035840
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_118.weight F8_E4M3 [1250028, 128] 1600035840 1760039424
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_119.weight F8_E4M3 [1250028, 128] 1760039424 1920043008
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_120.weight F8_E4M3 [1250028, 128] 1920043008 2080046592
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_121.weight F8_E4M3 [1250028, 128] 2080046592 2240050176
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_122.weight F8_E4M3 [1250028, 128] 2240050176 2400053760
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_123.weight F8_E4M3 [1250028, 128] 2400053760 2560057344
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_124.weight F8_E4M3 [1250028, 128] 2560057344 2720060928
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_125.weight F8_E4M3 [1250028, 128] 2720060928 2880064512
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_126.weight F8_E4M3 [1250028, 128] 2880064512 3040068096
+SPAN weights/q4/model-00005-of-00011.safetensors model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_127.weight F8_E4M3 [1250028, 128] 3040068096 3200071680
+PAGEIN True 20480458752 ms 19362.792127 minor major bytes 4225240 0 20241428480
+Traceback (most recent call last):
+  File "/tmp/lunatic-gb10-dev.lxr1jNC4/merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/08-warm.py", line 42, in <module>
+    before=counters(pid)
+           ^^^^^^^^^^^^^
+  File "/tmp/lunatic-gb10-dev.lxr1jNC4/merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/08-warm.py", line 7, in counters
+    stats=Path(f"/proc/{pid}/stat").read_text().rsplit(")",1)[1].split()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/--with-server-pid/stat'
+Mon Dec 14 09:43:52 PM UTC 2026

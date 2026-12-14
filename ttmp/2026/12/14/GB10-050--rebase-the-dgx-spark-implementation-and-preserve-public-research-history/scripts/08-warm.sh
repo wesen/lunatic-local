@@ -5,7 +5,7 @@ if test "$1" = probe;then
     python3 "$d/08-warm.py" probe
     exit
 fi
-wrap=repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+wrap=merge50/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
 date -u
 sha256sum "$0" "$d/08-warm.py" "$wrap"
 for r in 1 2 3 4;do
