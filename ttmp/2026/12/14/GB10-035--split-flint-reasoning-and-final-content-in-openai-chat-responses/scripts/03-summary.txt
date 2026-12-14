@@ -1,0 +1,8 @@
+SOURCE 02-live.txt 1f000ae5316639ae12f97b211253f3ed0896b883d42a75e449951c4099d70a4d
+PAIR arithmetic 17 20 57 "408" stop
+PAIR answer_stop 17 20 57 "" stop
+PAIR key 5962 44 161 "485217" stop
+PAIR reverse 5978 47 174 "712584" stop
+PAIR json 29 53 161 "{\"count\":37,\"zone\":\"eu\"}" stop
+PAIR long 5962 32 125 "" length
+PASS 12 distinct responses and 6 matched pairs
