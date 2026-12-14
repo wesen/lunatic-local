@@ -1,0 +1,57 @@
+FILE 04-local.txt 891d50fd3392aa4d407c8dd4b42cd9078ee63f6512bb3f0277a20f501a80366e
+RUN dense plain 8192 1 single features long
+CASE single canary 0 29 3 0 stop None 81.586 0 '408'
+CANARY True
+CASE single warmup 0 20 32 0 length 35.062 469.133 0 'The reason fresh snow appears white is due to the way its microscopic structure interacts with light'
+CASE features canary 0 29 3 0 stop None 79.752 0 '408'
+CANARY True
+CASE features json 0 40 25 0 stop 40.89 386.092 0 '```json\n{\n  "count": 37,\n  "zone": "eu"\n}\n```'
+JSON_MATCH False
+CASE features seed 0 22 64 0 length 47.508 1085.264 0 'ThreeThreeThreeThreeThreeBThreeThreeThreeThreeCommonThreeBThreeThreeThreeBCommonThreeThreeThreeThree'
+CASE features seed 1 22 64 0 length 39.075 1071.349 0 'ThreeThreeThreeThreeThreeBThreeThreeThreeThreeCommonThreeBThreeThreeThreeBCommonThreeThreeThreeThree'
+CASE features stop 0 28 13 0 stop 36.708 203.346 0 '1, 2, 3, 4, '
+CASE long canary 0 29 3 0 stop None 79.047 0 '408'
+CANARY True
+CASE long long 0 6805 6 0 stop 1520.255 1617.342 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6833 6 0 stop 1657.724 1749.429 0 '712584'
+REVERSE True
+RATES code 3 tps/whole/first_ms 72.109307 70.94505 39.391272 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 72.325598 71.295913 38.830343 prompt [25, 35] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 72.325598 71.438369 36.561984 prompt [25] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 72.507057 71.499238 39.120711 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+FILE 03-http.txt 0aa048d04aaccb047a73efa42a0b9a9a3dadbbe33a9df3236b27a435486471f7
+RUN dense plain 8192 1 single features long
+CASE single canary 0 29 3 0 stop None 83.949 0 '408'
+CANARY True
+CASE single warmup 0 20 32 0 length 36.918 470.018 0 'The reason fresh snow appears white is due to the way its microscopic structure interacts with light'
+CASE features canary 0 29 3 0 stop None 86.853 0 '408'
+CANARY True
+CASE features json 0 40 25 0 stop 39.785 393.852 0 '```json\n{\n  "count": 37,\n  "zone": "eu"\n}\n```'
+JSON_MATCH False
+CASE features seed 0 22 15 0 stop 48.124 303.642 0 'Three common database indexes are B-tree, hash, and full-text indexes.'
+CASE features seed 1 22 15 0 stop 39.342 291.635 0 'Three common database indexes are B-tree, hash, and full-text indexes.'
+CASE features stop 0 28 13 0 stop 36.154 205.88 0 '1, 2, 3, 4, '
+CASE long canary 0 29 3 0 stop None 80.138 0 '408'
+CANARY True
+CASE long long 0 6805 6 0 stop 1508.565 1602.125 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6833 6 0 stop 1510.32 1603.981 0 '712584'
+REVERSE True
+RATES code 3 tps/whole/first_ms 71.77056 70.744131 39.557886 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 71.523537 70.648402 39.156573 prompt [25, 35] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 71.51343 70.648402 36.738086 prompt [25] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 71.523537 70.524399 39.563438 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+COMPARE features common 5 history 5 prompt_lengths 5 digest 3 finish 3 completion_counts 3 different [('seed', 0), ('seed', 1)]
+COMPARE long common 3 history 3 prompt_lengths 3 digest 3 finish 3 completion_counts 3 different []
+COMPARE single common 11 history 11 prompt_lengths 11 digest 11 finish 11 completion_counts 11 different []

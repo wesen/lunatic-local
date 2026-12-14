@@ -1,0 +1,52 @@
+Mon Dec 14 03:41:44 AM UTC 2026
+e9627dd454274030a54e33f95307516f97045f9ed49641cebf37c5e82654c112  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-019--correct-cuda-sampling-and-prefix-reporting-for-qwen35/scripts/after/tp2_qwen35_parity
+MODE eager
+
+running 1 test
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.50s
+
+RESULT eager 0
+MODE screenoff
+
+running 1 test
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.49s
+
+RESULT screenoff 0
+MODE graph
+
+running 1 test
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.49s
+
+RESULT graph 0
+Mon Dec 14 03:41:45 AM UTC 2026
+
+running 3 tests
+test qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match ... ok
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+test qwen35_tied_embeddings_match_cpu_and_sharded_output ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+
+running 11 tests
+test inkling2_config_parses_looped_gguf_and_dflash_dspark_metadata_cleanly ... ok
+test qsc_cuda_kernels_are_embedded_for_each_build_target ... ok
+test qsc_gpu_dp4a_and_imma_match_cpu_gemv_ref_across_all_canonical_families ... ok
+test qsc_m1_splitk_and_moe_imma32_bk128_parity ... ok
+test qsc_m1_splitk_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_all_23_formats_and_mixed_gate_up_parity ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_parity ... ok
+test qsc_splitk_deterministic_and_scratch_clamp ... ok
+test qsc_splitk_reduce_cubin_is_embedded_for_each_build_target ... ok
+test qsc_tp2_submatrix_slicer_handles_aligned_and_straddled_256_superblock_splits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+
+Mon Dec 14 03:41:49 AM UTC 2026

@@ -1,0 +1,37 @@
+Mon Dec 14 03:38:07 AM UTC 2026
+918ec44ffbfe256fe63553db7072da5801ebbb96f6ae7b3d5d2a3a9921627c47  crates/cuda/src/engine.rs
+cad99454006b9315d138283065ec44448b87a51b00d33240b21572f41277acfa  crates/cuda/src/runner.rs
+2ee412243ac2abab8e2641ee74aa1b84d4bcd0895999824bf7d9dff6d0793452  crates/cuda/src/qwen35.rs
+d41c9172c3dbc9266f74f1711f82bc6c719df1e6a37dca93484db13ea41676c7  crates/cuda/tests/tp2_qwen35_parity.rs
+b02a30c55894676bab4f026f780a189353c2d423f3fca46ef09f146e8ba805d0  crates/cuda/tests/qsc_parity.rs
+a079b24c18a3b0dbfc4e0cbc5c8db968ab6a1a90e005f785ee6c5583e3541f92  crates/cuda/tests/common/mod.rs
+f8ed255f01b71d6f1d45fb4e3ec060338f0f3a2b216b16f203cf5a6a4c9e02cf  crates/serve/src/lib.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 7.78s
+a0aeaea1c96db97c94d3ee7c29ac6cbb72d68889daaa4379d456aa6ae2474bc8  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-019--correct-cuda-sampling-and-prefix-reporting-for-qwen35/scripts/after/qsc_parity
+e9627dd454274030a54e33f95307516f97045f9ed49641cebf37c5e82654c112  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-019--correct-cuda-sampling-and-prefix-reporting-for-qwen35/scripts/after/tp2_qwen35_parity
+qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match: test
+qwen35_screened_logits_follow_graph_replay_after_prefill: test
+qwen35_tied_embeddings_match_cpu_and_sharded_output: test
+
+3 tests, 0 benchmarks
+Mon Dec 14 03:38:15 AM UTC 2026
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/serve)
+warning: value assigned to `cached` is never read
+    --> crates/serve/src/lib.rs:1214:26
+     |
+1214 | ...ached = 0usize;
+     |            ^^^^^^ this value is reassigned later and never used
+...
+1340 | ...   cached = runner.chat_stream(ids, max_new, sc_ref, &mut s)?.cached_tokens;
+     |       ------------------------------------------------------------------------ `cached` is overwritten here before the previous value is read
+     |
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cli)
+warning: `serve` (lib) generated 1 warning
+    Finished `dev` profile [optimized] target(s) in 6.65s
+08447b50693e8c289f4f2ffa2b6c6d801261d286cf9a07013c4072a367db3bf6  target/debug/lunatic-local
+be8eff419bceead4c1711d591779ade67dbb8c6d009cb876dee094128d9043a7  target/debug/perf_qwen35
+Mon Dec 14 03:38:21 AM UTC 2026
