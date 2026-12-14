@@ -1,0 +1,18 @@
+FILE 06-final.txt
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3257.88 tok/s (2514.52 ms total)
+df2 31744 NIAH PASS=true | prefill 31744 tok in 10.40s (3052.8 tok/s) | decode = 23.26 tok/s (43.00 ms/tok, accept 2/8 = 25.0%)
+df2 31744 Long-ctx (31K) DFlash2 tg128: 90.33 tok/s (11.07 ms/tok, accept 109/136 = 80.1%)
+df2 31744 Long-ctx (31K) plain m=1 tg32: 41.15 tok/s (24.30 ms/tok)
+df2 8192 NIAH PASS=true | prefill 8192 tok in 2.58s (3180.4 tok/s) | decode = 26.09 tok/s (38.32 ms/tok, accept 2/8 = 25.0%)
+df2 8192 Long-ctx (8K) DFlash2 tg128: 106.48 tok/s (9.39 ms/tok, accept 107/121 = 88.4%)
+df2 8192 Long-ctx (8K) plain m=1 tg32: 44.86 tok/s (22.29 ms/tok)
+plain 31744 NIAH PASS=true | prefill 31744 tok in 10.30s (3081.5 tok/s) | decode = 60.91 tok/s (16.42 ms/tok, accept 0/0 = 0.0%)
+plain 31744 Long-ctx (31K) plain tg128: 41.92 tok/s (23.85 ms/tok, accept 0/0 = 0.0%)
+plain 31744 Long-ctx (31K) plain m=1 tg32: 41.45 tok/s (24.13 ms/tok)
+plain 8192 NIAH PASS=true | prefill 8192 tok in 2.55s (3215.0 tok/s) | decode = 64.87 tok/s (15.41 ms/tok, accept 0/0 = 0.0%)
+plain 8192 Long-ctx (8K) plain tg128: 45.45 tok/s (22.00 ms/tok, accept 0/0 = 0.0%)
+plain 8192 Long-ctx (8K) plain m=1 tg32: 44.85 tok/s (22.30 ms/tok)
+8192 ANSWER pos 8194 8196 tokens 3 3 equal True common_prefix 3 matches 3
+8192 FOLLOW pos 8342 8342 tokens 128 128 equal True common_prefix 128 matches 128
+31744 ANSWER pos 31746 31748 tokens 3 3 equal True common_prefix 3 matches 3
+31744 FOLLOW pos 31894 31894 tokens 128 128 equal True common_prefix 128 matches 128

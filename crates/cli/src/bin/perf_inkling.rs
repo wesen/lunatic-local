@@ -181,7 +181,8 @@ fn run_cuda(
 
         let t_gen = std::time::Instant::now();
         let eos = tok.eos();
-        let (ans_ids, stats) = runner.generate_stream(&full_ids[head_len..], 64, None, &mut |t| t != eos && t != 200_010)?;
+        let mut is_content = |t| t != eos && t != 200_010;
+        let (ans_ids, stats) = runner.generate_stream(&full_ids[head_len..], 64, None, &mut is_content)?;
         let gen_wall = t_gen.elapsed().as_secs_f64();
         let prefill_total = t_pre_all.elapsed().as_secs_f64() - (gen_wall - stats.prefill_secs);
         let dec_wall = (gen_wall - stats.prefill_secs).max(1e-6);
@@ -208,12 +209,13 @@ fn run_cuda(
 
         // The sink may stop in the middle of an already committed draft block.
         // Start a new turn from the visible transcript, as the HTTP server does.
-        full_ids.extend_from_slice(&ans_ids);
-        if ans_ids.last() == Some(&200_010) {
-            // render_chat_inkling terminates a completed assistant message with both markers.
-            full_ids.push(eos);
-        }
-        full_ids.extend(tok.encode("<|message_user|><|content_text|>Now write a concise Python binary search function and explain its complexity.<|end_message|><|message_model|><|content_text|>")?);
+        // End the assistant turn once, whether generation stopped on a delimiter or at its limit.
+        full_ids.extend(ans_ids.iter().copied().take_while(|&t| is_content(t)));
+        full_ids.extend(tok.encode(concat!(
+            "<|end_message|><|content_model_end_sampling|><|message_user|><|content_text|>",
+            "Now write a concise Python binary search function and explain its complexity.",
+            "<|end_message|><|message_model|><|content_text|>",
+        ))?);
         const FOLLOW: usize = 128;
         const PLAIN: usize = 32;
         // Prefill predicts the first token. Each remaining token consumes one position.

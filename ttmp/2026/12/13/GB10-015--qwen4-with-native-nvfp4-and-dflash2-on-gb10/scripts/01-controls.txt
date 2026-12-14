@@ -1,0 +1,54 @@
+6510d6905a8ddd72861f78183237cc2a12169d543b54f1d0e618027f89c8ea0e  slim/target/release/perf_qwen4_cuda
+Mon Dec 14 03:32:39 AM UTC 2026
+TEST --kv-bf16
+Qwen4Cuda loaded in 29.11s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=true kv_fp8=false | VRAM=117.37 GiB
+[spec]  math  : 3 tok, 56.1 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 63.4 tok/s (acc=44/97, 3.32 tok/rnd)
+[spec]  prose : 64 tok, 44.1 tok/s (acc=32/116, 2.00 tok/rnd)
+[plain] math  : 3 tok, 54.4 tok/s | parity=EXACT
+[plain] code  : 64 tok, 54.0 tok/s | parity=MISMATCH
+  spec : "```python\nclass LRUCache:\n    \"\"\"Least Recently Used (LRU) Cache with O(1) get and put operations.\"\"\"\n\n    def __init__(self, capacity: int):\n        \"\"\"Initialize the cache with a given capacity.\n\n        Args:\n            capacity: Maximum number of items"
+  plain: "```python\nclass LRUCache:\n    \"\"\"Least Recently Used (LRU) Cache with O(1) get and put operations.\"\"\"\n\n    def __init__(self, capacity: int):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be a positive integer\")\n        self"
+[plain] prose : 64 tok, 50.3 tok/s | parity=MISMATCH
+  spec : "The sky appears blue because of a phenomenon called Rayleigh scattering. As sunlight reaches Earth's atmosphere, it encounters molecules of nitrogen, oxygen, and other gases that are much smaller than the wavelength of visible light. Shorter wavelengths—particularly blue and violet—are scattered more efficiently by these tiny particles than longer wavelengths like red and"
+  plain: "The sky appears blue because of a phenomenon called Rayleigh scattering. As sunlight reaches Earth's atmosphere, it encounters gas molecules—mostly nitrogen and oxygen—that are smaller than the wavelength of visible light. Sunlight is actually a mixture of all colors, but shorter wavelengths (blue and violet) scatter much more efficiently off these tiny"
+Parity summary: 1/3 exact
+Error: DFlash2 greedy parity mismatch
+STATUS --kv-bf16 1
+Mon Dec 14 03:33:23 AM UTC 2026
+TEST --bf16
+Qwen4Cuda loaded in 8.58s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=false kv_fp8=true | VRAM=116.97 GiB
+[spec]  math  : 3 tok, 41.6 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 60.8 tok/s (acc=50/92, 4.12 tok/rnd)
+[spec]  prose : 64 tok, 37.9 tok/s (acc=37/100, 2.32 tok/rnd)
+[plain] math  : 3 tok, 28.7 tok/s | parity=EXACT
+[plain] code  : 64 tok, 29.8 tok/s | parity=EXACT
+[plain] prose : 64 tok, 30.2 tok/s | parity=EXACT
+Parity summary: 3/3 exact
+STATUS --bf16 0
+Mon Dec 14 03:33:47 AM UTC 2026
+TEST both
+Qwen4Cuda loaded in 8.32s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=false kv_fp8=false | VRAM=115.38 GiB
+[spec]  math  : 3 tok, 40.0 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 58.1 tok/s (acc=48/100, 4.00 tok/rnd)
+[spec]  prose : 64 tok, 44.7 tok/s (acc=38/98, 2.46 tok/rnd)
+[plain] math  : 3 tok, 28.1 tok/s | parity=EXACT
+[plain] code  : 64 tok, 30.0 tok/s | parity=EXACT
+[plain] prose : 64 tok, 30.0 tok/s | parity=EXACT
+Parity summary: 3/3 exact
+STATUS both 0
+Mon Dec 14 03:34:11 AM UTC 2026
+TEST default
+Qwen4Cuda loaded in 8.81s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=113.56 GiB
+[spec]  math  : 3 tok, 89.7 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 86.2 tok/s (acc=42/101, 2.83 tok/rnd)
+[spec]  prose : 64 tok, 64.9 tok/s (acc=32/119, 1.97 tok/rnd)
+[plain] math  : 3 tok, 54.2 tok/s | parity=EXACT
+[plain] code  : 64 tok, 59.9 tok/s | parity=EXACT
+[plain] prose : 64 tok, 59.0 tok/s | parity=MISMATCH
+  spec : "The sky appears blue because of a phenomenon called Rayleigh scattering. As sunlight reaches Earth's atmosphere, it encounters molecules of nitrogen, oxygen, and other gases that are smaller than the wavelength of visible light. Shorter wavelengths—particularly blue and violet—are scattered in all directions much more efficiently than longer wavelengths like red and yellow"
+  plain: "The sky appears blue because of a phenomenon called Rayleigh scattering. When sunlight reaches Earth's atmosphere, it encounters gas molecules—mostly nitrogen and oxygen—that are smaller than the wavelengths of visible light. Sunlight is actually a mixture of all colors, but shorter wavelengths (blue and violet) scatter much more efficiently off these tiny"
+Parity summary: 2/3 exact
+Error: DFlash2 greedy parity mismatch
+STATUS default 1
+Mon Dec 14 03:34:32 AM UTC 2026

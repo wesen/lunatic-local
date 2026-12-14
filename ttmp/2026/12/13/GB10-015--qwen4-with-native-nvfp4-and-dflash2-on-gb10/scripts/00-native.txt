@@ -1,0 +1,25 @@
+Mon Dec 14 03:18:51 AM UTC 2026
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  slim/target/release/lunatic-local
+6510d6905a8ddd72861f78183237cc2a12169d543b54f1d0e618027f89c8ea0e  slim/target/release/perf_qwen4_cuda
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  /tmp/lunatic-gb10-dev.lxr1jNC4/weights/q4/config.json
+d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c  /tmp/lunatic-gb10-dev.lxr1jNC4/weights/q4/model.safetensors.index.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  /tmp/lunatic-gb10-dev.lxr1jNC4/weights/draft/config.json
+46909818878	/tmp/lunatic-gb10-dev.lxr1jNC4/weights/q4
+790328424	/tmp/lunatic-gb10-dev.lxr1jNC4/weights/draft
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.85 W
+lunatic-local 0.4.5
+Error: No such device (os error 19)
+native info unavailable
+PARITY
+Qwen4Cuda loaded in 46.96s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=117.05 GiB
+[spec]  math  : 3 tok, 47.3 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 58.1 tok/s (acc=42/101, 2.83 tok/rnd)
+[spec]  prose : 64 tok, 40.4 tok/s (acc=32/119, 1.97 tok/rnd)
+[plain] math  : 3 tok, 52.8 tok/s | parity=EXACT
+[plain] code  : 64 tok, 57.5 tok/s | parity=EXACT
+[plain] prose : 64 tok, 49.6 tok/s | parity=MISMATCH
+  spec : "The sky appears blue because of a phenomenon called Rayleigh scattering. As sunlight reaches Earth's atmosphere, it encounters molecules of nitrogen, oxygen, and other gases that are smaller than the wavelength of visible light. Shorter wavelengths—particularly blue and violet—are scattered in all directions much more efficiently than longer wavelengths like red and yellow"
+  plain: "The sky appears blue because of a phenomenon called Rayleigh scattering. When sunlight reaches Earth's atmosphere, it encounters gas molecules—mostly nitrogen and oxygen—that are smaller than the wavelengths of visible light. Sunlight is actually a mixture of all colors, but shorter wavelengths (blue and violet) scatter much more efficiently off these tiny"
+Parity summary: 2/3 exact
+Error: DFlash2 greedy parity mismatch
