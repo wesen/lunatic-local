@@ -1,7 +1,7 @@
 ---
 Title: Reduce Qwen4 verification time on DGX Spark
 Ticket: GB10-028
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Find which operations dominate a verified native Qwen4 round before changing the kernel schedule."
-LastUpdated: 2026-12-14T00:17:10.98288243-05:00
+Summary: Find which operations dominate a verified native Qwen4 round before changing the kernel schedule.
+LastUpdated: 2026-12-14T10:40:29.052326326-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
