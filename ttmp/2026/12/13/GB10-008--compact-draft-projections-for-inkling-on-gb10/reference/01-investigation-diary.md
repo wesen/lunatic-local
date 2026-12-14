@@ -79,3 +79,85 @@ Read P01 through P03, then follow `df2_static_ids` in `crates/cuda/src/mtp.rs`, 
 ### Technical details
 
 Scripts `00-recall.py`, `02-build.sh` and `03-sweep.sh` are in this ticket. The compiled cap is 61,440 on SM 12.1. The existing `INK_FULL_MTP=1` switch keeps the full vocabulary and the target always scores all real tokens.
+
+## Step 2: Check the selected draft table against the complete release
+
+The compact head changed the guesses and preserved the measured greedy output. Independent builds and the change of timer from the harness to the server both reduced the apparent advantage of the development sweep. The measured saving persisted.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Verify that the optimization survives release and different requests before generalizing it.
+
+**Inferred user intent** — Carry the measurement method to the next family. Record both absolute cost and progress per round.
+
+### What I did
+
+- Rebuilt the CUDA release from the selected source in 08d119c and used the same executables for both settings.
+- Ran kernel, model, prefix and sanitizer tests. Repeated direct and short HTTP comparisons in reverse order and replayed all 40 category prompts.
+- Linked the exact commands, numerical tables and hashes in P04–P06.
+
+### Why
+
+One changed list can alter a normalized probability even if it retains the top choice. Offline retention measures do not establish end-to-end parity.
+
+### What worked
+
+51 tests, 24 continuation checks, four clean targeted sanitizer invocations and both five-case release suites passed. The short median improved from 72.47 to 74.99 tokens/s, the category mean from 105.54 to 108.60.
+
+### What didn't work
+
+Counting regressed slightly. The smaller projection also did not improve the median time to first content in the short benchmark. Neither warrants a general latency claim.
+
+### What I learned
+
+With 40 requests the compact head incurred 18 extra rounds while saving 3.2281 seconds of total verification time. Both dimensions matter to the decision.
+
+### What was tricky to build
+
+Direct decode, first-to-last stream timing and category medians have different denominators. I used the original clients and explicitly separated their results.
+
+### What warrants a second pair of eyes
+
+Inspect the opt-out and the matching predicate in the loader. Check that the selected table is only used for proposal projection. Review raw counters before pooling.
+
+### What should be done in the future
+
+Test long-context retention separately in GB10-012. If another model supplies a learned transition table, score it alongside a full-head control before choosing a cutoff.
+
+### Code review instructions
+
+Read P04–P06. Compare the two SHA-256 lines in 05-release.txt and 07-confirm.txt. Run the two reducers listed in P06 and check both sets of differing hashes.
+
+### Technical details
+
+GPU tests used one GB10 and TP1. The release had context 32,768, block size eight, one active request at a time and an FP8 proposal. No other architecture was timed.

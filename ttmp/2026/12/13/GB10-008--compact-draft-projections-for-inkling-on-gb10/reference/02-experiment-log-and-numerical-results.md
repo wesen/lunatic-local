@@ -53,3 +53,35 @@ Run `bash repo/ttmp/2026/12/13/GB10-008--compact-draft-projections-for-inkling-o
 | 61,440 | 77.608937 | 77.608937 | 73.891140 | 106.442356 | 858 | 3,591 | 2,004 | 34,105.9 | 39.750466 |
 
 All 72 response hashes match their plain controls. The 61,440 choice gained 5.81% on the pooled median despite nine extra rounds over 18 responses. The 28,672 choice used 66 ms less summed verification time across those 18 responses, with higher omissions. Choose 61,440 for coverage. The narrow range between compact configurations deserves less weight than coverage on the independent cases. Require separate release and safety measurements.
+
+## P04 · 02:27:55–02:31:54 · State, model parity and Compute Sanitizer
+
+Run `bash compact/ttmp/2026/12/13/GB10-008--compact-draft-projections-for-inkling-on-gb10/scripts/06-tests.sh compact` from the isolated parent. The [complete transcript](../scripts/06-tests.txt) includes the hashes from 08d119c and per-suite results. Required sibling fixtures are GB10-005 `scripts/{09-state,11-tests,12-safety}.sh` and GB10-004 `scripts/11-state.rs`, placed at the original paths relative to the tree. This mode sets `LUNATIC_REQUIRE_GPU=1` for the CUDA tests. Test counts are 4 library, 15 kernel smoke, 11 MTP, 9 Qwen4, 7 runner and 5 CLI, 51 total. The one compiler warning is the existing unused mutable binding in the CUDA-only server build.
+
+The additional generated CUDA state test passed all 24 continuations at six prefix lengths. For each prefix, the script compares the greedy tokens, position, draft length and continuation after the presented guess sequence. Compute Sanitizer ran memcheck and synccheck once each on names containing `df2` and once each on `mtp_shortlist_gather`. All four reported zero errors. This is targeted coverage of those launches, not a device-wide sanitizer result. Every compact run logged 61,440 rows.
+
+The explicit model comparison matched 34/34, 96/96, 77/77, 96/96 and 96/96 tokens. Acceptance counts were 27/41, 82/102, 41/101, 80/93 and 52/111. This is 399 output positions and five exact sequences. The long-running release compilation started at 02:22 UTC on a separate tree. No other GPU consumer from this investigation overlapped P04.
+
+## P05 · 02:22:50–02:38:54 UTC · Freeze the production build
+
+From the GB10-002 isolated workspace run `bash repo/ttmp/2026/12/13/GB10-008--compact-draft-projections-for-inkling-on-gb10/scripts/05-release.sh slim` after overlaying the production sources in 08d119c on the archive at 3b3fc97. [Complete log](../scripts/05-release.txt) records the ordered source digests, output digests and build time. All launches in P06 used this one pair of binaries. Setting `INK_FULL_MTP=1` selects the control at load time. The GB10-011 extension added other binaries only. Verify the two digests against the first lines of P06 before reusing incremental builds.
+
+## P06 · 02:42:26–02:50:32 UTC · Confirm under release settings
+
+Run `bash repo/ttmp/2026/12/13/GB10-008--compact-draft-projections-for-inkling-on-gb10/scripts/07-confirm.sh slim confirm8` once with an unused file prefix. Preserve `confirm8-*.txt` under the `07-` prefix in this ticket. See [complete direct output](../scripts/07-confirm.txt), [HTTP aggregates](../scripts/08-check.txt) and [category aggregates](../scripts/08-types.txt). From the repository root rerun the two reducers with absolute paths, setting `D=ttmp/2026/12/13/GB10-008--compact-draft-projections-for-inkling-on-gb10`.
+
+```bash
+python3 ttmp/2026/12/13/GB10-004--exact-greedy-verification-for-native-inkling/scripts/21-verify.py full="$PWD/$D/scripts/07-1-full.txt" compact="$PWD/$D/scripts/07-2-compact.txt" compact="$PWD/$D/scripts/07-3-compact.txt" full="$PWD/$D/scripts/07-4-full.txt"
+python3 ttmp/2026/12/13/GB10-006--replaying-public-inkling-single-user-benchmarks-on-dgx-spark/scripts/03-summary.py "$PWD/$D/scripts/07-types-full.txt" "$PWD/$D/scripts/07-types-compact.txt"
+```
+
+Both release parity suites scored 5/5. At 39 input and 128 generated tokens, direct full rates were 125.56 and 124.46 tokens/s (mean 125.01), compact 128.45 and 128.01 (128.23, +2.58%). See GB10-004 for the stream timer and GB10-006 for the eight-category estimator. All 36 measured short outputs matched the control. No measured prefix hit the cache.
+
+| Mode, 18 streams each | Pooled median | Code | Prose | Math | Median first ms | Rounds | Drafted | Accepted | Verify ms | ms per round |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Full | 72.470184 | 72.470184 | 69.859242 | 101.536969 | 139.579 | 855 | 3,645 | 2,007 | 36,142.9 | 42.2724 |
+| Compact | 74.988192 | 74.988192 | 71.158436 | 105.135578 | 141.821 | 855 | 3,669 | 2,007 | 35,146.1 | 41.1065 |
+
+The release short median gained 3.47%. First content arrived about 2.24 ms later at the median. On the native 40 prompts the mean of category medians increased from 105.5375 to 108.6000 (+2.90%). Full and compact each emitted 7,773 tokens with 40 natural stops and the same 40 response hashes as the GB10-006 plain control. Coding, math, JSON, HTML, prose, narrative, summary and counting medians were respectively 138.8/143.8, 120.1/125.2, 125.9/131.8, 112.3/116.6, 60.5/62.3, 57.3/59.9, 65.8/66.5 and 163.6/162.7 tokens/s. Counting declined slightly.
+
+The longer set needed 1,967 vs 1,985 rounds, with 9,219 vs 9,066 guesses and 5,877 vs 5,860 accepts. Total verification cost fell from 85,699.9 to 82,471.8 ms (43.569 to 41.548 ms per round). This saves 3,228.1 ms even after the additional 18 rounds. The long set ran once per configuration in full-first order. Use it as a check on the direction of the effect. Repetition over more independently drawn requests is needed for a precise estimate.
