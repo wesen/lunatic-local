@@ -39,3 +39,7 @@ Completed GB10-009. Matched all 3870 prompt IDs in forty questions. Local compac
 ## 2026-12-13
 
 Completed GB10-010. Warm controller time fell to 521.03 microseconds from 938.89, with 36/36 stream matches but no repeatable overall gain. Vault report 0726044de.
+
+## 2026-12-13
+
+Completed GB10-014. Selected the tied quantized vocabulary projection in a9b2bdd. Both layouts passed CPU and single-GPU TP2 simulation. The real GGUF passed prefix and retrieval tests. Vault report d52be78e0.

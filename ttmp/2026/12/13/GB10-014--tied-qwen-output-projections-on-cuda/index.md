@@ -1,7 +1,7 @@
 ---
 Title: Tied Qwen output projections on CUDA
 Ticket: GB10-014
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Fix the missing output tensor on dense Qwen checkpoints whose vocabulary projection uses the input table."
-LastUpdated: 2026-12-13T22:02:36.516419193-05:00
+Summary: Fix the missing output tensor on dense Qwen checkpoints whose vocabulary projection uses the input table.
+LastUpdated: 2026-12-13T22:37:30.297278774-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

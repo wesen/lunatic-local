@@ -1,0 +1,56 @@
+Mon Dec 14 03:29:47 AM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.00 W
+5cc6c90935869365b3d85abbfa492b1a5166e5ef7669dbbe731b0e5824b9b57d  multi/target/release/lunatic-local
+de0a96c044f7c52dd70b3dad9493618130b176a5c63ba4829a551580ead71af1  multi/target/release/perf_qwen35
+00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4  weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+CASE --iters 32
+Mon Dec 14 03:29:49 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=6.77 GiB in 6.22s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=19 tok -> pf=556.3 t/s (34.2 ms) | tg32=68.44 t/s (14.61 ms/tok) | VRAM=6.91 GiB
+out_ids (32): [760, 6511, 314, 9338, 369, 2972, 57590, 159034, 271, 46162, 303, 279, 9897, 81183, 919, 314, 279, 3046, 383, 279, 181474, 10629, 11, 11751, 369, 279, 6777, 579, 4788, 11, 6739, 11]
+text: "The capital of France is **Paris**.\n\nLocated in the north-central part of the country on the Seine River, Paris is the nation's political, economic,"
+OK --iters 32
+total 5343332
+-rw-rw-r-- 1 manuel manuel 2740937888 Dec 13 21:56 Qwen3.5-4B-Q4_K_M.gguf
+-rw-rw-r-- 1 manuel manuel 2730622976 Dec 13 22:00 Qwen3.5-4B-Q4_K_M.qsc
+CASE --prefix-test --prompt-len 1024
+Mon Dec 14 03:29:56 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=5.49 GiB in 4.08s
+prefix-cache test (len 1063 -> hit 1043 [98.1%]): cold pf 241.2 ms | cached pf 37.0 ms (6.5x faster TTFT) | turn1 pf 296.7 ms | parity 16/16
+OK --prefix-test --prompt-len 1024
+CASE --niah --prompt-len 4096
+Mon Dec 14 03:30:02 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=4.47 GiB in 4.08s
+NIAH CUDA (3961 toks, TP=1 (NVIDIA GB10)): pass=true | pf 0.83s (4796.9 tok/s) | dec 67.10 t/s | VRAM=4.15 GiB | ans="AMBER-QUARTZ-94812<|im_end|>"
+OK --niah --prompt-len 4096
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 03:30:08 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=6.19 GiB in 4.20s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=4938.5 t/s (103.7 ms) | tg128=72.42 t/s (13.81 ms/tok) | VRAM=6.69 GiB
+OK --prompt-len 512 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 03:30:14 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=5.41 GiB in 4.31s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=4096 tok -> pf=4870.0 t/s (841.1 ms) | tg128=68.80 t/s (14.54 ms/tok) | VRAM=5.59 GiB
+OK --prompt-len 4096 --iters 128
+CASE --prompt-len 4096 --iters 128
+Mon Dec 14 03:30:22 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=4.67 GiB in 4.04s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=4096 tok -> pf=4867.4 t/s (841.5 ms) | tg128=68.58 t/s (14.58 ms/tok) | VRAM=4.09 GiB
+OK --prompt-len 4096 --iters 128
+CASE --prompt-len 512 --iters 128
+Mon Dec 14 03:30:29 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=3.87 GiB in 4.32s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=5009.7 t/s (102.2 ms) | tg128=72.37 t/s (13.82 ms/tok) | VRAM=3.91 GiB
+OK --prompt-len 512 --iters 128
+Mon Dec 14 03:30:36 AM UTC 2026
