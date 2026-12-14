@@ -1,0 +1,95 @@
+Mon Dec 14 12:54:16 AM UTC 2026
+c35ed8a5541c5affec791ae04d5bc54fa44ba37968d4919fb6d9e77a581137de  crates/cuda/src/runner.rs
+18c7f6166d64e13df074d3b39cf59ad5a6c57e53977615ec6cf5d1dbbbcdc720  crates/cuda/cu/inkling2_attn.cu
+43c1f2cf0810ebfb33ca75bde8bf6defcbd29d5ba6f4fc928b411f99db238140  crates/cuda/tests/gb10_state.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling cudarc v0.19.10
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling libloading v0.9.1
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.19
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/cuda)
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/gguf)
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/model)
+    Finished `test` profile [optimized] target(s) in 18.44s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.03s
+
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/rows/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 8.09s
+     Running tests/gb10_state.rs (target/debug/build/cuda/16ca4eddfbd65b87/out/gb10_state-16ca4eddfbd65b87)
+
+running 1 test
+test verify_consumed_prefix_and_continue ... len=45 plain=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=45 corruption=Some(0) pass=true pos=69 rounds=3 accept=21/21 actual=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=45 corruption=Some(3) pass=true pos=69 rounds=8 accept=16/56 actual=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=45 corruption=Some(1) pass=true pos=69 rounds=23 accept=0/161 actual=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=45 corruption=None pass=true pos=69 rounds=14 accept=10/86 actual=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=248 plain=[419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443] continuation=[444, 445, 446, 447]
+len=248 corruption=Some(0) pass=true pos=272 rounds=3 accept=21/21 actual=[419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443] continuation=[444, 445, 446, 447]
+len=248 corruption=Some(3) pass=true pos=272 rounds=8 accept=16/56 actual=[419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443] continuation=[444, 445, 446, 447]
+len=248 corruption=Some(1) pass=true pos=272 rounds=23 accept=0/161 actual=[419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443] continuation=[444, 445, 446, 447]
+len=248 corruption=None pass=true pos=272 rounds=12 accept=12/83 actual=[419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443] continuation=[444, 445, 446, 447]
+len=1019 plain=[390, 391, 392, 393, 394, 395, 396, 397, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68251, 23275, 198, 149862, 150644, 220, 18033, 105108] continuation=[198, 149862, 150644, 220]
+len=1019 corruption=Some(0) pass=true pos=1043 rounds=3 accept=21/21 actual=[390, 391, 392, 393, 394, 395, 396, 397, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68251, 23275, 198, 149862, 150644, 220, 18033, 105108] continuation=[198, 149862, 150644, 220]
+len=1019 corruption=Some(3) pass=true pos=1043 rounds=8 accept=16/56 actual=[390, 391, 392, 393, 394, 395, 396, 397, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68251, 23275, 198, 149862, 150644, 220, 18033, 105108] continuation=[198, 149862, 150644, 220]
+len=1019 corruption=Some(1) pass=true pos=1043 rounds=23 accept=0/161 actual=[390, 391, 392, 393, 394, 395, 396, 397, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68251, 23275, 198, 149862, 150644, 220, 18033, 105108] continuation=[198, 149862, 150644, 220]
+len=1019 corruption=None pass=true pos=1043 rounds=16 accept=7/90 actual=[390, 391, 392, 393, 394, 395, 396, 397, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68251, 23275, 198, 149862, 150644, 220, 18033, 105108] continuation=[198, 149862, 150644, 220]
+len=2041 plain=[412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436] continuation=[437, 438, 439, 440]
+len=2041 corruption=Some(0) pass=true pos=2065 rounds=3 accept=21/21 actual=[412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436] continuation=[437, 438, 439, 440]
+len=2041 corruption=Some(3) pass=true pos=2065 rounds=8 accept=16/56 actual=[412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436] continuation=[437, 438, 439, 440]
+len=2041 corruption=Some(1) pass=true pos=2065 rounds=23 accept=0/161 actual=[412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436] continuation=[437, 438, 439, 440]
+len=2041 corruption=None pass=true pos=2065 rounds=9 accept=15/55 actual=[412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436] continuation=[437, 438, 439, 440]
+len=4093 plain=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 12, 68620, 12] continuation=[68340, 220, 68084, 25]
+len=4093 corruption=Some(0) pass=true pos=4117 rounds=3 accept=21/21 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 12, 68620, 12] continuation=[68340, 220, 68084, 25]
+len=4093 corruption=Some(3) pass=true pos=4117 rounds=8 accept=16/56 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 12, 68620, 12] continuation=[68340, 220, 68084, 25]
+len=4093 corruption=Some(1) pass=true pos=4117 rounds=23 accept=0/161 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 12, 68620, 12] continuation=[68340, 220, 68084, 25]
+len=4093 corruption=None pass=true pos=4117 rounds=13 accept=10/57 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 12, 68620, 12] continuation=[68340, 220, 68084, 25]
+len=8193 plain=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057] continuation=[68063, 23275, 198, 149862]
+len=8193 corruption=Some(0) pass=true pos=8217 rounds=3 accept=21/21 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057] continuation=[68063, 23275, 198, 149862]
+len=8193 corruption=Some(3) pass=true pos=8217 rounds=8 accept=16/56 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057] continuation=[68063, 23275, 198, 149862]
+len=8193 corruption=Some(1) pass=true pos=8217 rounds=23 accept=0/161 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057] continuation=[68063, 23275, 198, 149862]
+len=8193 corruption=None pass=true pos=8217 rounds=13 accept=10/53 actual=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057] continuation=[68063, 23275, 198, 149862]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.58s
+
+Mon Dec 14 12:55:46 AM UTC 2026

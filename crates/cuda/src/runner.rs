@@ -4517,8 +4517,11 @@ impl InklingCuda {
             } else {
                 16
             };
-            let inline_gqa = n_rows <= 8 && env_flag("INK_INLINE_GQA");
-            let gqa_blk: u32 = if n_rows * group <= 32 {
+            // Preserve M=1 tile boundaries as the local window advances. One z slice
+            // per query uses a shared KV base and the position of that particular row.
+            let per_row = self.sm == Sm::Sm121a && is_local && save_verify_conv && n_rows > 1;
+            let inline_gqa = !per_row && n_rows <= 8 && env_flag("INK_INLINE_GQA");
+            let gqa_blk: u32 = if per_row || n_rows * group <= 32 {
                 64
             } else if n_rows * group <= 64 {
                 128
@@ -4531,8 +4534,9 @@ impl InklingCuda {
             } else {
                 0
             };
-            gqa._pad = num_splits as i32;
-            self.launch_pdl("ink2_gqa_verify_tc_splitk", [t_cfg.num_key_value_heads as u32, num_splits, 1], [gqa_blk, 1, 1], &mut gqa)?;
+            gqa._pad = num_splits as i32 | if per_row { 0x40000 } else { 0 };
+            let slices = if per_row { n_rows as u32 } else { 1 };
+            self.launch_pdl("ink2_gqa_verify_tc_splitk", [t_cfg.num_key_value_heads as u32, num_splits, slices], [gqa_blk, 1, 1], &mut gqa)?;
             if !inline_gqa {
                 self.launch_pdl("ink2_gqa_splitk_reduce", [n_rows as u32, t_cfg.num_attention_heads as u32, 1], [128, 1, 1], &mut gqa)?;
             }
@@ -5879,9 +5883,9 @@ fn gb10_gqa3_verification_matches_single_step_taps() -> Result<()> {
     crate::toy_ckpt::write_toy_checkpoint_with_cfg(dir.path(), &cfg)?;
     let mut runner = InklingCuda::open(dir.path(), 256, 64, true)?;
 
-    // Start at the first observed divergence. Verify a full block of consecutive inputs,
+    // Cross the window after one short-convolution history. Verify consecutive inputs,
     // then replay exactly those inputs one by one, independent of their predicted IDs.
-    let prompt: Vec<u32> = (0..45).collect();
+    let prompt: Vec<u32> = (0..(cfg.text.sliding_window_size - cfg.text.sconv_kernel_size) as u32).collect();
     let inputs: Vec<u32> = (0..MAX_SPEC_WIDTH as u32).collect();
     runner.prefill(&prompt, true)?;
     let mut io = vec![runner.slot.pos as u32, runner.slot.mtp_len as u32];
