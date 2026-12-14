@@ -535,7 +535,7 @@ impl StopMatcher {
     }
 }
 
-enum Qwen4Action {
+enum ChatAction {
     Skip,
     EndThinking,
     Reasoning,
@@ -546,7 +546,7 @@ enum Qwen4Action {
     PostToolCallGap,
 }
 
-struct Qwen4Phase {
+struct ChatPhase {
     id_think_o: Option<u32>,
     id_think_c: Option<u32>,
     id_tc_o: Option<u32>,
@@ -557,13 +557,19 @@ struct Qwen4Phase {
     first_token: bool,
 }
 
-impl Qwen4Phase {
+impl ChatPhase {
     fn new(tok: &tokenizer::Tokenizer, thinking_open: bool) -> Self {
+        // Flint shares the think delimiters but has a different tool grammar.
+        let (id_tc_o, id_tc_c) = if tok.is_qwen4() {
+            (tok.special_id(crate::qwen4_chat::TOOL_CALL_O), tok.special_id(crate::qwen4_chat::TOOL_CALL_C))
+        } else {
+            (None, None)
+        };
         Self {
             id_think_o: tok.special_id(crate::qwen4_chat::THINK_O),
             id_think_c: tok.special_id(crate::qwen4_chat::THINK_C),
-            id_tc_o: tok.special_id(crate::qwen4_chat::TOOL_CALL_O),
-            id_tc_c: tok.special_id(crate::qwen4_chat::TOOL_CALL_C),
+            id_tc_o,
+            id_tc_c,
             in_thinking: thinking_open,
             in_tool_call: false,
             saw_tool_call: false,
@@ -571,36 +577,36 @@ impl Qwen4Phase {
         }
     }
 
-    fn step(&mut self, t: u32) -> Qwen4Action {
+    fn step(&mut self, t: u32) -> ChatAction {
         let first = self.first_token;
         self.first_token = false;
         if first && !self.in_thinking && Some(t) == self.id_think_o {
             self.in_thinking = true;
-            return Qwen4Action::Skip;
+            return ChatAction::Skip;
         }
         if self.in_thinking {
             if Some(t) == self.id_think_c {
                 self.in_thinking = false;
-                return Qwen4Action::EndThinking;
+                return ChatAction::EndThinking;
             }
-            return Qwen4Action::Reasoning;
+            return ChatAction::Reasoning;
         }
         if self.in_tool_call {
             if Some(t) == self.id_tc_c {
                 self.in_tool_call = false;
-                return Qwen4Action::EndToolCall;
+                return ChatAction::EndToolCall;
             }
-            return Qwen4Action::ToolCallBody;
+            return ChatAction::ToolCallBody;
         }
         if Some(t) == self.id_tc_o {
             self.in_tool_call = true;
             self.saw_tool_call = true;
-            return Qwen4Action::StartToolCall;
+            return ChatAction::StartToolCall;
         }
         if self.saw_tool_call {
-            Qwen4Action::PostToolCallGap
+            ChatAction::PostToolCallGap
         } else {
-            Qwen4Action::Content
+            ChatAction::Content
         }
     }
 }
@@ -797,7 +803,7 @@ struct Job {
     cached_tokens: Arc<AtomicUsize>,
     tok: Arc<tokenizer::Tokenizer>,
     model: String,
-    is_qwen4: bool,
+    split_reasoning: bool,
     qwen4_thinking_open: bool,
 }
 
@@ -816,7 +822,7 @@ fn enqueue_prepared(
         cached_tokens: cached_tokens.clone(),
         tok: ctx.tok.clone(),
         model: ctx.model_name.clone(),
-        is_qwen4: ctx.is_qwen4,
+        split_reasoning: ctx.is_qwen4 || ctx.dialect == ModelDialect::Flint,
         qwen4_thinking_open: prepared.qwen4_thinking_open,
     });
     if max_new == 0 {
@@ -944,17 +950,18 @@ pub enum OpenAiDelta {
     },
 }
 
-/// OpenAI chat SSE token driver separating Qwen4 `reasoning_content`, `content`, and structured `tool_calls` with stop matching.
+/// Decode OpenAI chat deltas with content-only stops. Qwen4 and Flint can
+/// start with a reasoning span. Only Qwen4 recognizes structured tool calls.
 pub async fn drive_openai_chat_stream(
     tok: &tokenizer::Tokenizer,
-    is_qwen4: bool,
+    split_reasoning: bool,
     qwen4_thinking_open: bool,
     max_new: usize,
     stop_seqs: Vec<String>,
     mut rx: mpsc::UnboundedReceiver<u32>,
     emit: &mut (dyn FnMut(OpenAiDelta) -> bool + Send),
 ) -> (usize, &'static str) {
-    let mut phase = is_qwen4.then(|| Qwen4Phase::new(tok, qwen4_thinking_open));
+    let mut phase = split_reasoning.then(|| ChatPhase::new(tok, qwen4_thinking_open));
     let mut r_dec = Utf8Decoder::new();
     let mut c_dec = Utf8Decoder::new();
     let mut tc_dec = Utf8Decoder::new();
@@ -969,8 +976,8 @@ pub async fn drive_openai_chat_stream(
         count += 1;
         if let Some(p) = phase.as_mut() {
             match p.step(t) {
-                Qwen4Action::Skip | Qwen4Action::PostToolCallGap => continue,
-                Qwen4Action::EndThinking => {
+                ChatAction::Skip | ChatAction::PostToolCallGap => continue,
+                ChatAction::EndThinking => {
                     if let Some(rem) = r_dec.flush() {
                         if !emit(OpenAiDelta::Reasoning(rem)) {
                             closed = true;
@@ -979,7 +986,7 @@ pub async fn drive_openai_chat_stream(
                     }
                     continue;
                 }
-                Qwen4Action::Reasoning => {
+                ChatAction::Reasoning => {
                     if let Some(d) = r_dec.push_token(tok, t) {
                         if !emit(OpenAiDelta::Reasoning(d)) {
                             closed = true;
@@ -988,7 +995,7 @@ pub async fn drive_openai_chat_stream(
                     }
                     continue;
                 }
-                Qwen4Action::StartToolCall => {
+                ChatAction::StartToolCall => {
                     // Flush any buffered pre-tool content before entering tool-call capture.
                     if let Some(rem) = c_dec.flush() {
                         let (keep_going, hit) = apply_stop_step(&mut matcher, &rem, &mut |s| {
@@ -1012,13 +1019,13 @@ pub async fn drive_openai_chat_stream(
                     tc_dec = Utf8Decoder::new();
                     continue;
                 }
-                Qwen4Action::ToolCallBody => {
+                ChatAction::ToolCallBody => {
                     if let Some(d) = tc_dec.push_token(tok, t) {
                         tc_buf.push_str(&d);
                     }
                     continue;
                 }
-                Qwen4Action::EndToolCall => {
+                ChatAction::EndToolCall => {
                     if let Some(rem) = tc_dec.flush() {
                         tc_buf.push_str(&rem);
                     }
@@ -1049,7 +1056,7 @@ pub async fn drive_openai_chat_stream(
                     }
                     continue;
                 }
-                Qwen4Action::Content => {}
+                ChatAction::Content => {}
             }
         }
         if let Some(delta) = c_dec.push_token(tok, t) {
@@ -1256,6 +1263,7 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
+    let is_qwen4 = ctx.is_qwen4;
     let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample);
     let id = format!("chatcmpl-{}", rand_id());
     let model = job.model.clone();
@@ -1268,15 +1276,15 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
             sse_openai(j, rx, stop_seqs, &sx, &id2, &model2, include_usage).await;
         });
         Ok(sse_resp(event_rx))
-    } else if job.is_qwen4 {
-        let mut phase = Qwen4Phase::new(&job.tok, job.qwen4_thinking_open);
+    } else if is_qwen4 {
+        let mut phase = ChatPhase::new(&job.tok, job.qwen4_thinking_open);
         let mut c_dec = Utf8Decoder::new();
         let mut matcher = StopMatcher::new(stop_seqs.clone());
         let mut ids: Vec<u32> = Vec::new();
         let mut matched_stop = false;
         while let Some(t) = rx.recv().await {
             ids.push(t);
-            if matches!(phase.step(t), Qwen4Action::Content) && !matcher.is_empty() {
+            if matches!(phase.step(t), ChatAction::Content) && !matcher.is_empty() {
                 if let Some(d) = c_dec.push_token(&job.tok, t) {
                     if matches!(matcher.push(&d), StopStep::Matched { .. }) {
                         matched_stop = true;
@@ -1338,19 +1346,35 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         })))
     } else {
         let mut text = String::new();
-        let (n, matched) = drive_text_stream(&job.tok, stop_seqs, rx, &mut |d| {
-            text.push_str(&d);
-            true
-        })
+        let mut reasoning = String::new();
+        let (n, finish) = drive_openai_chat_stream(
+            &job.tok,
+            job.split_reasoning,
+            false,
+            job.max_new,
+            stop_seqs,
+            rx,
+            &mut |delta| {
+                match delta {
+                    OpenAiDelta::Content(s) => text.push_str(&s),
+                    OpenAiDelta::Reasoning(s) => reasoning.push_str(&s),
+                    OpenAiDelta::ToolCall { .. } => unreachable!("Qwen4 tools handled above"),
+                }
+                true
+            },
+        )
         .await;
-        let finish = if matched.is_some() { "stop" } else if n >= job.max_new { "length" } else { "stop" };
+        let mut msg = json!({"role": "assistant", "content": text});
+        if !reasoning.is_empty() {
+            msg["reasoning_content"] = Value::String(reasoning);
+        }
         let cached = job.cached_tokens.load(Ordering::Acquire);
         Ok(full_json(json!({
             "id": id,
             "object": "chat.completion",
             "created": unix_now(),
             "model": model,
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
+            "choices": [{"index": 0, "message": msg,
                          "finish_reason": finish}],
             "usage": {"prompt_tokens": job.prompt_tokens, "completion_tokens": n,
                       "total_tokens": job.prompt_tokens + n,
@@ -1377,7 +1401,7 @@ async fn sse_openai(
     let _ = sx.send(format!("data: {}\n\n", chunk(json!({"role": "assistant"}), None)));
     let (n, finish) = drive_openai_chat_stream(
         &job.tok,
-        job.is_qwen4,
+        job.split_reasoning,
         job.qwen4_thinking_open,
         job.max_new,
         stop_seqs,

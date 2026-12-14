@@ -692,3 +692,55 @@ fn prepare_prompt_matches_system_block_array_token_count() {
     assert_eq!(p_arr.ids, p_str.ids);
     assert!(!p_arr.ids.is_empty());
 }
+
+#[test]
+fn flint_chat_routes_only_a_leading_reasoning_span() {
+    use serve::http::{drive_openai_chat_stream, OpenAiDelta};
+
+    // The fixture has distinct control IDs for both think markers and both tool markers.
+    let tok = make_test_tokenizer(false);
+    assert!(!tok.is_qwen4());
+    let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+    rt.block_on(async {
+        for (source, reason, answer, finish) in [
+            ("<think>未完…", "未完…", "", "length"),
+            ("<think>STOP before</think>408STOP", "STOP before", "408", "stop"),
+            ("<think></think>answer", "", "answer", "stop"),
+            ("plain", "", "plain", "stop"),
+            ("say <think>x</think>", "", "say <think>x</think>", "stop"),
+            ("<think>a</think><think>b</think>", "a", "<think>b</think>", "stop"),
+            ("<think>a</think><tool_call>x</tool_call>!", "a", "<tool_call>x</tool_call>!", "stop"),
+        ] {
+            let ids = tok.encode(source).unwrap();
+            let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+            for &t in &ids {
+                tx.send(t).unwrap();
+            }
+            drop(tx);
+            let mut reasoning = String::new();
+            let mut content = String::new();
+            // A matching stop takes precedence even on the last allowed token.
+            let cap = ids.len() + usize::from(finish != "length" && !source.ends_with("STOP"));
+            let (n, why) = drive_openai_chat_stream(
+                &tok,
+                true,
+                false,
+                cap,
+                vec!["STOP".into()],
+                rx,
+                &mut |delta| {
+                    match delta {
+                        OpenAiDelta::Reasoning(s) => reasoning.push_str(&s),
+                        OpenAiDelta::Content(s) => content.push_str(&s),
+                        OpenAiDelta::ToolCall { .. } => panic!("unexpected Flint tool call"),
+                    }
+                    true
+                },
+            )
+            .await;
+            assert_eq!((n, why), (ids.len(), finish), "{source}");
+            assert_eq!(reasoning, reason, "{source}");
+            assert_eq!(content, answer, "{source}");
+        }
+    });
+}
