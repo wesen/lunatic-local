@@ -1,0 +1,113 @@
+Mon Dec 14 02:55:35 AM UTC 2026
+34d7b9bdaac401154213191db29a27d5f14887a284e558d973d7fd2d868032ba  crates/cuda/tests/qsc_parity.rs
+2be6a1dd213b606b6f31504b6c53a82fa907b466ad63e6063820f677fba78390  crates/cuda/tests/flint_kernels.rs
+da2ea0db2eeb579e06403f0dbd86af7b4ad75058f877e5f6a0a8612b26a85f2f  crates/cuda/tests/tp_comm.rs
+efcfbe8c042cf07e5f3d894f468f6a788166fd8ff6ff062b2ea5f45285644b4c  crates/cuda/tests/kernels_smoke.rs
+f55e414705bb7a30d7043c35e9acc2c9aeb2f92e1e749eb8316bcff119e27301  crates/cuda/tests/qwen4_kernels.rs
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+CUDA_ARCHS=sm_120a,sm_86
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling getrandom v0.4.3
+   Compiling serde v1.0.229
+   Compiling rustix v1.1.6
+   Compiling serde_json v1.0.154
+   Compiling cudarc v0.19.10
+   Compiling bitflags v2.13.2
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/target-fast/crates/cuda)
+   Compiling memchr v2.8.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling libloading v0.9.1
+   Compiling itoa v1.0.19
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling generic-array v0.14.7
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/target-fast/crates/gguf)
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling zerocopy-derive v0.8.63
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/target-fast/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/target-fast/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/target-fast/crates/model)
+    Finished `test` profile [optimized] target(s) in 32.83s
+  Executable unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+  Executable tests/all_models_23_quants.rs (target/debug/build/cuda/2c264158ddd7e661/out/all_models_23_quants-2c264158ddd7e661)
+  Executable tests/flint_kernels.rs (target/debug/build/cuda/280dfb5125cd8ec3/out/flint_kernels-280dfb5125cd8ec3)
+  Executable tests/kernels_smoke.rs (target/debug/build/cuda/d9346041edfd8b2a/out/kernels_smoke-d9346041edfd8b2a)
+  Executable tests/mtp_spec.rs (target/debug/build/cuda/3a8f626a3b2cfe6d/out/mtp_spec-3a8f626a3b2cfe6d)
+  Executable tests/oracle.rs (target/debug/build/cuda/7426f36265853227/out/oracle-7426f36265853227)
+  Executable tests/qsc_parity.rs (target/debug/build/cuda/bdb982ff082d76b9/out/qsc_parity-bdb982ff082d76b9)
+  Executable tests/qwen4_hf_fused3d.rs (target/debug/build/cuda/78fd6c148402d6f5/out/qwen4_hf_fused3d-78fd6c148402d6f5)
+  Executable tests/qwen4_kernels.rs (target/debug/build/cuda/d0ef0f0442354f68/out/qwen4_kernels-d0ef0f0442354f68)
+  Executable tests/runner_parity.rs (target/debug/build/cuda/a09b82eb4c0f60f6/out/runner_parity-a09b82eb4c0f60f6)
+  Executable tests/tp2_flint_parity.rs (target/debug/build/cuda/eff3612eae862984/out/tp2_flint_parity-eff3612eae862984)
+  Executable tests/tp2_inkling_parity.rs (target/debug/build/cuda/7e4ea8708f95f8b5/out/tp2_inkling_parity-7e4ea8708f95f8b5)
+  Executable tests/tp2_qwen35_parity.rs (target/debug/build/cuda/54c50d895a77afe3/out/tp2_qwen35_parity-54c50d895a77afe3)
+  Executable tests/tp2_qwen4_parity.rs (target/debug/build/cuda/e5549b69df68ae78/out/tp2_qwen4_parity-e5549b69df68ae78)
+  Executable tests/tp_comm.rs (target/debug/build/cuda/d656d2548a7af818/out/tp_comm-d656d2548a7af818)
+    Finished `test` profile [optimized] target(s) in 0.03s
+     Running tests/flint_kernels.rs (target/debug/build/cuda/280dfb5125cd8ec3/out/flint_kernels-280dfb5125cd8ec3)
+
+running 1 test
+test flint_ops_cubin_is_embedded_for_both_sm86_and_sm120a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/kernels_smoke.rs (target/debug/build/cuda/d9346041edfd8b2a/out/kernels_smoke-d9346041edfd8b2a)
+
+running 2 tests
+test embedded_sm120a_cubins_expose_all_required_elf_entrypoints_without_gpu ... ok
+test embedded_sm86_cubins_compile_by_default_and_match_capability_matrix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/qsc_parity.rs (target/debug/build/cuda/bdb982ff082d76b9/out/qsc_parity-bdb982ff082d76b9)
+
+running 4 tests
+test qsc_cuda_kernels_are_embedded_for_both_sm86_and_sm120a ... ok
+test qsc_m1_splitk_cubins_are_embedded_for_both_sm86_and_sm120a ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_both_sm86_and_sm120a ... ok
+test qsc_splitk_reduce_cubin_is_embedded_for_both_sm86_and_sm120a ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/d0ef0f0442354f68/out/qwen4_kernels-d0ef0f0442354f68)
+
+running 1 test
+test qwen4_ops_cubin_is_embedded_for_both_sm86_and_sm120a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/tp_comm.rs (target/debug/build/cuda/d656d2548a7af818/out/tp_comm-d656d2548a7af818)
+
+running 1 test
+test tp2_comm_kernels_are_embedded_for_both_sm86_and_sm120a ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+Mon Dec 14 02:56:08 AM UTC 2026

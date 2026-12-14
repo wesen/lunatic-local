@@ -1,0 +1,33 @@
+Mon Dec 14 02:50:32 AM UTC 2026
+b35672b082c35b33d2ae31688e3e4a3a33b5d8f681e5d5d9b5bf142d1c9843d3  crates/cli/src/bin/perf_qwen4.rs
+184e890645e2b92503a902f387ae96ecab5fffdb8f17f33aa420dbbd9ae19bec  crates/cli/src/bin/perf_qwen4_cuda.rs
+cc71b7cff4f8e1b353961dd4a48ca4bea9975f668ccadceefe96d8cf9e122166  crates/cli/src/bin/perf_flint.rs
+cf5ef6da23427d1bad4d0a2168c617127760471df5a1cbd4ce2b2bfde80a47ea  crates/cli/src/bin/perf_qwen35.rs
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  target/release/lunatic-local
+1d43b3e26fdf02fb249615095a6083da5c5b056a15ea545f7b6a511e4d707df6  target/release/perf_inkling
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+['perf_flint', 'perf_graph', 'perf_inkling', 'perf_mtp', 'perf_qwen35', 'perf_qwen4', 'perf_qwen4_cuda', 'perf_verify']
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slim/crates/cli)
+    Finished `release` profile [optimized] target(s) in 0.98s
+
+real	0m0.997s
+user	0m4.271s
+sys	0m0.611s
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  target/release/lunatic-local
+1d43b3e26fdf02fb249615095a6083da5c5b056a15ea545f7b6a511e4d707df6  target/release/perf_inkling
+6510d6905a8ddd72861f78183237cc2a12169d543b54f1d0e618027f89c8ea0e  target/release/perf_qwen4_cuda
+c567567a55ce44058521629068cebc13e3f86cf899c2d89cc733117562e063ce  target/release/perf_qwen35
+6fd26fa2e85d7a2901ca3dac004ddca892f8e105db8f6420cc0d3edeb40002d6  target/release/perf_flint
+e8a014c49b4328db529545eea008d02f134cb223e7aaab9b6449932322669931  target/release/perf_qwen4
+Mon Dec 14 02:50:33 AM UTC 2026
