@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "da6ffd957235118b4ff27c78aae8a5c05ac61b8435f4e632b629f5090627d98a",
+  "request": {
+    "ticket": "GB10-050",
+    "status": "complete",
+    "intent": "",
+    "entry": "Replayed 148 commits onto 2f366c8, verified the fork archives and published the review and complete histories. Measured 154.49 vs 152.90 tok/s after controlled Qwen4 read-ahead. The CUDA waits restored all 88 comparisons with serialized inference. Vault report 8f5334fdd."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-268d453f58c0c3d013fb0d159c38c9aa",
+    "state": "committed",
+    "created_at": "2026-12-14T22:05:43.386244491Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "f00ba9437f536f5f56d40b229e1e357b18d620b256896003dad444eead801429",
+      "index.md": "832d8eb09e4136d542515a7196d292e3aac3aace1cda2c005393a881287a79a0"
+    },
+    "after": {
+      "changelog.md": "2725e9e1086ddf8eea7b6c62ab16eb10f64661a23bd05e15ae8fb005a1eae84d",
+      "index.md": "3c903cd45b5cedd07ee5ed0ab1144ef7f1edb747ea7e29bc97ab98bba0ec2ada"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "f00ba9437f536f5f56d40b229e1e357b18d620b256896003dad444eead801429",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUHVibGlzaGVkIGFuZCB2ZXJpZmllZCBib3RoIG9yaWdpbmFsLWhpc3RvcnkgYXJjaGl2ZXMuIEZldGNoZWQgdXBzdHJlYW0gMmYzNjZjOCB3aXRoIDExIG5ldyBjb21taXRzIGFuZCBtZWFzdXJlZCAyMyBvdmVybGFwcGluZyBmaWxlcy4KCiMjIDIwMjYtMTItMTQKClJlcGxheWVkIGFsbCAxNDggY29tbWl0cy4gVmVyaWZpZWQgYm90aCBhcmNoaXZlIGJyYW5jaGVzLCByZWJhc2VkIFNwYXJrIGFuZCByZXNlYXJjaCBicmFuY2hlcywgaG9zdCB0ZXN0cyBhbmQgbmF0aXZlIHRlc3QgYnVpbGRzLgoKIyMgMjAyNi0xMi0xNAoKUmVjb3JkZWQgMTM3IG5hdGl2ZSBwYXNzZXMgYW5kIHRoZSBzZXZlbi1tb2RlIFUwNuKAk1UwOCBjb21wYXJpc29uLiBPcGVuZWQgR0IxMC0wNTEgYW5kIEdCMTAtMDUyIGZvciB0aGUgdHdvIGRpc3RpbmN0IGNvcnJlY3RuZXNzIHF1ZXN0aW9ucy4KCiMjIDIwMjYtMTItMTQKCk1lYXN1cmVkIHJlbGVhc2UgYW5kIGNvbnRyb2xsZWQgcmVhZC1haGVhZCB0cmlhbHMsIHZlcmlmaWVkIG5pbmUgUmVzcG9uc2VzIHBhaXJzIGFuZCBsaW5rZWQgdGhlIHR3byBjb3JyZWN0ZWQgcmVncmVzc2lvbnMuCgojIyAyMDI2LTEyLTE0CgpSZXBsYXllZCAxNDggY29tbWl0cyBvbnRvIDJmMzY2YzgsIHZlcmlmaWVkIHRoZSBmb3JrIGFyY2hpdmVzIGFuZCBwdWJsaXNoZWQgdGhlIHJldmlldyBhbmQgY29tcGxldGUgaGlzdG9yaWVzLiBNZWFzdXJlZCAxNTQuNDkgdnMgMTUyLjkwIHRvay9zIGFmdGVyIGNvbnRyb2xsZWQgUXdlbjQgcmVhZC1haGVhZC4gVGhlIENVREEgd2FpdHMgcmVzdG9yZWQgYWxsIDg4IGNvbXBhcmlzb25zIHdpdGggc2VyaWFsaXplZCBpbmZlcmVuY2UuIFZhdWx0IHJlcG9ydCA4ZjUzMzRmZGQuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "832d8eb09e4136d542515a7196d292e3aac3aace1cda2c005393a881287a79a0",
+      "after": "LS0tClRpdGxlOiBSZWJhc2UgdGhlIERHWCBTcGFyayBpbXBsZW1lbnRhdGlvbiBhbmQgcHJlc2VydmUgcHVibGljIHJlc2VhcmNoIGhpc3RvcnkKVGlja2V0OiBHQjEwLTA1MApTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBLZWVwIHJlcGxheWFibGUgcHVibGljIGhpc3RvcnkgZm9yIHRoZSBTcGFyayB3b3JrIHdoaWxlIGludGVncmF0aW5nIHRoZSBjaGFuZ2VzIGluIHVwc3RyZWFtIG1haW4uCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTE0VDE3OjA1OjQzLjM4NjE3MDM3MS0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBSZWJhc2UgdGhlIERHWCBTcGFyayBpbXBsZW1lbnRhdGlvbiBhbmQgcHJlc2VydmUgcHVibGljIHJlc2VhcmNoIGhpc3RvcnkKClRoZSByZXZpZXcgYnJhbmNoIGNvbnRhaW5zIGNvZGUsIGJ1aWxkIGluc3RydWN0aW9ucyBhbmQgdGVzdHMuIFRoZSBmdWxsIHJlc2VhcmNoIGJyYW5jaCBhZGRzIHRoZSB0aWNrZXQgY2hyb25vbG9neSBhbmQgbWVhc3VyZW1lbnRzLiBQcmVzZXJ2ZSBpbW11dGFibGUgY2hlY2twb2ludHMgZnJvbSBiZWZvcmUgdGhlIHJlYmFzZSBzbyB0aGUgY29tbWl0IHJlZmVyZW5jZXMgaW4gZWFybGllciBsYWIgcmVjb3JkcyBrZWVwIHJlc29sdmluZy4gVGVzdCBzaGFyZWQgQ1VEQSBhbmQgSFRUUCBjaGFuZ2VzIGluY2x1ZGluZyBoYXJkd2FyZS1zcGVjaWZpYyBkaXNwYXRjaCBhbmQgcmV0YWluIHNlcGFyYXRlIGJhc2VsaW5lcyBmb3IgbWVhc3VyZW1lbnRzIG9uIGVhcmxpZXIgc291cmNlIHJldmlzaW9ucy4K"
+    }
+  ]
+}

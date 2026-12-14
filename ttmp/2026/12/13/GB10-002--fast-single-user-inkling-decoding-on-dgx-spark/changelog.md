@@ -155,3 +155,7 @@ Completed GB10-048. The scale-before-clip correction in 6771267 raised default a
 ## 2026-12-14
 
 Completed GB10-051. At 82f1cf0 the duplicated arithmetic response fell from nine to three generated tokens. C03 covers both checkpoints, 48 requests and all 24 transport pairs. Vault report 451a25071.
+
+## 2026-12-14
+
+Completed GB10-050. Replayed 148 commits onto 2f366c8, verified the fork archives and published the review and complete histories. Measured 154.49 vs 152.90 tok/s after controlled Qwen4 read-ahead. The CUDA waits restored all 88 comparisons with serialized inference. Vault report 8f5334fdd.

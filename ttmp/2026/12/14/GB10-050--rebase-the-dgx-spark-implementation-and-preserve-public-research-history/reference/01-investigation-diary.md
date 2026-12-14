@@ -321,3 +321,122 @@ Start at U06–U08. Check `05-compare.sh`, the GB10-011 client and `05-reduce.py
 ### Technical details
 
 The local host suite used Rust 1.90.0 and the Spark used Cargo 1.100 with CUDA 13.0. Seven modes × four server starts × eleven requests produced 308 records. Each launch contributed nine timed streams of 128 tokens.
+
+## Step 4: Repeat the benchmarks with controlled table reads and inspect the regressions
+
+I separated the effects of repeated loading, HTTP presentation and kernel ordering. A first-process outlier inflated the apparent Qwen4 speed gain, while the mixture-of-experts inconsistency pointed to a defect in the CUDA consumers.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Identify upstream changes that affect correctness and avoid accepting a speed comparison with uncontrolled file access.
+
+**Inferred user intent** — Understand what the new version taught us, which local changes remain justified and where further work is needed.
+
+### What I did
+
+I ran the old and rebased Qwen4 builds in balanced order on the long public JSONL input. Read all 128 n-gram ranges and counted major faults, minor faults and storage reads while repeating the short panel. Replayed nine buffered/streamed Responses pairs. Followed GB10-051 and GB10-052 through the verified fixes.
+
+### Why
+
+Upstream's RTX results described a large effect of storage residency. The Spark's actual table representation differs. A direct test on its own mapped weights was needed.
+
+### What worked
+
+The release means for short Qwen4 DFlash 2 were 154.49 versus 152.90 after the controlled read. Pooled rates differed by under 0.4%. All four processes produced matching responses. The overlapping CUDA fix matched all 88 responses from the serialized control. The new prompt produced one 408.
+
+### What didn't work
+
+The first read-ahead experiment used a stale GB10-011 script in the old Spark tree and interpreted a switch as a PID. I captured the error, staged the known PID-aware revision separately and reran. Even then, read-ahead did not eliminate all subsequent server faults.
+
+### What I learned
+
+The variable affecting first access is the host file mapping. CUDA L2 prefetch is a distinct mechanism. Enabling the latter on the smaller cache did not improve both Inkling modes.
+
+### What was tricky to build
+
+The reader's own 20.48 GB logical input is separate from storage charged to the server. I retained both processes' counters and the exact trial order.
+
+### What warrants a second pair of eyes
+
+Verify that the 307.07 result uses only one repetitive prompt. The 109.54 result used 75 requests. Inspect repeated keys and stop counts before treating any throughput pair as equivalent work.
+
+### What should be done in the future
+
+Repeat the mixed input schedule on the clean candidate and the local NInfer server. The release checklist and remaining publication receipts are in GB10-053.
+
+### Code review instructions
+
+Read U01–U14, compare the two archive snapshots and the commit map, and inspect both original and corrected trials. The references in the chapter link to the detailed companion investigations.
+
+### Technical details
+
+Builds old50 at `b154a01` and merge50 with the `25b4d54` integration and `a0dbbdd` target tests. Later public code `2c4b7b6` includes the subsequent corrections. First-event times averaged 62.56 vs 62.53 ms after read-ahead.
+
+## Step 5: Publish the upstream integration and release comparison study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the upstream integration and release comparison investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+Published the replay history, dispatcher and numerical decisions, cache measurements and corrective test results in the vault. Verified that both code and research histories are retrievable.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-050 - What changes when the DGX Spark CUDA port moves to lunatic-local 0.4.7.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `8f5334fdd884a43ff276c1bde507c03c7596196c` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+A single Spark validates its own CUDA path. It cannot establish dual-card speed. No upstream PR has been opened.
+
+### What I learned
+
+Read the actual dispatch conditions on the local device and check identity before summarizing rate changes.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the original and integrated tree hashes separately from release behavior. Code and research commits have distinct IDs.
+
+### What should be done in the future
+
+Qualify the integrated branch through GB10-053, using GB10-040 for the paired runtime.
+
+### Code review instructions
+
+Start with `analysis/01-integrating-the-gb10-cuda-path-with-lunatic-local-v0-4-7.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 8f5334fdd`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

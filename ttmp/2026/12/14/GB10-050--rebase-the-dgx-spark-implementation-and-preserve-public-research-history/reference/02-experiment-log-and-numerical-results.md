@@ -127,3 +127,20 @@ At 21:43:21–21:43:52 UTC on 2026-12-14, the [first attempt](../scripts/08-fail
 ## U12. Recheck Responses transport behavior
 
 2026-12-14 21:53:13–21:54:26 UTC, `bash merge50/$D/scripts/05-compare.sh responses`. The [second trace](../scripts/05-responses.txt) uses `05-client.py`. Run `python3 05-reduce.py 05-compare.txt.gz 05-prefetch.txt 05-responses.txt >05-summary.txt` in the ticket scripts directory. [All nine pairs](../scripts/05-summary.txt) agreed on items, status and usage. With the 64-token arithmetic budget and effort none the Qwen3.5, Flint and Qwen4 pairs used 3, 20 and 3 output tokens. With one token all were incomplete. With low effort and 64 tokens the same families used 64, 22 and 15, respectively. Only the first low-effort pair hit its budget. Identical wire results can share a presentation error. GB10-051 checks actual channel contents.
+
+## U13. Recheck Qwen4 after reading the actual embedding ranges
+
+Run `bash merge50/$D/scripts/08-warm.sh warm` with both GB10-011 helper files from `83371c5` or the checked versions in U11. On 2026-12-14 at 22:00:07–22:03:07 UTC all four servers completed. In the ticket scripts directory run `python3 05-reduce.py 08-warm.txt.gz --partial >08-summary.txt`. The flag accepts a one-model subset. [Each complete pair](../scripts/08-summary.txt) has identical keys on all eleven responses and zero cached prompt tokens on the 1,152 measured output tokens per process. The [trace](../scripts/08-warm.txt.gz) records the counters for the server PID across the eleven requests separately from the reading process. Every pass read exactly 20,480,458,752 logical bytes.
+
+| Build | Reader ms | Reader storage bytes | Server minor | Server major | Server storage bytes | Median tok/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| old50 A1 | 19514.406792 | 20434571264 | 17032 | 333 | 40349696 | 154.196160 |
+| merge50 B1 | 6122.474183 | 580886528 | 16775 | 255 | 32043008 | 149.896779 |
+| merge50 B2 | 5456.326665 | 451461120 | 17018 | 0 | 0 | 155.908198 |
+| old50 A2 | 5211.096944 | 0 | 17025 | 0 | 0 | 154.785146 |
+
+Across the four processes, mean medians 154.490653 → 152.902488 (−1.028000%, pairs −2.788254%, +0.725555%). Pooled stream 117.313058 → 116.867984 (−0.379390%). Wall 111.744161 → 111.412653 (−0.296668%). First event 62.562590 → 62.532471 ms. In the last two processes where the server registered zero major faults and zero storage reads the median contrast is +0.725555%. Pre-reading in another process cannot guarantee zero faults. Neither the earlier +12.9% apparent change nor a meaningful loss is supported by this control.
+
+## U14. Tie the regression to the observed dependency
+
+[The ordering experiment](../../GB10-052--recover-repeatable-greedy-decode-on-the-rebased-gb10-cuda-moe-paths/reference/02-experiment-log-and-numerical-results.md) reached 88/88 agreement with the original serial control using only four added waits, with PDL still enabled in half the processes. [The presentation experiment](../../GB10-051--separate-qwen3-reasoning-from-visible-answers-on-the-spark-http-server/reference/02-experiment-log-and-numerical-results.md) matched 24/24 transport pairs and repaired the MoE arithmetic case. At 22:02 UTC the [review receipt](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/scripts/03-ordered.txt) verified 45 code patches through `2c4b7b6cf90eda04540b6b8c34a2fbb591322d43` and the [research receipt](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/scripts/04-ordered.txt) verified `57f1566c7f26bc3baf07757f4a4551f9f6e04316` (169 commits, 2,228 blobs, 85 compressed payloads, no pattern hits). Those tips include the later `c5279e1` restoration of the original single-token projection. The integrated branch is newer than either measured binary in U13. GB10-053 owns its qualification.
