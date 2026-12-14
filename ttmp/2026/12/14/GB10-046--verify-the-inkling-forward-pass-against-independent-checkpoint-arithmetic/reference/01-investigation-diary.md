@@ -245,3 +245,60 @@ Inspect `scripts/03-reduce.py`, re-run it from the scripts directory and compare
 ### Technical details
 
 **Input** — six histories with 960 positions per mode. **Control** — all 100 duplicates exact in each condition. **Evidence** — `02-all.txt.gz` and `03-summary.txt`.
+
+## Step 3: Publish the independent Inkling checkpoint study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the independent Inkling checkpoint investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I evaluated ordinary vLLM on all 960 forced prefixes and joined the live rows to the four independent references. I verified 100 duplicate histories per setting, included the before and after scores and published the schedule and representation details.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-046 - Evaluating Inkling directly from its quantized checkpoint on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `3be36138de05804d97d226d0e6ddfdf7423da491` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The standard Transformers loader in the pinned image did not implement the fixed loop. The separate eager calculation covers the short-input domain and the original serialized experts.
+
+### What I learned
+
+Quantized checkpoint expansion, choice of rounding policy and choice of conditioning input all matter. Two of the first three local disagreements favored the implementation with the larger total error.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Verify indexing at the first differing decision and whether a candidate ID could be absent from a top-two report. Check that the activation switch leaves weight decoding unchanged.
+
+### What should be done in the future
+
+Use the separate GB10-049 samples to measure full-distribution errors and timing.
+
+### Code review instructions
+
+Start with `analysis/01-tracing-inkling-from-native-checkpoint-values-to-token-probabilities.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 3be36138d`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

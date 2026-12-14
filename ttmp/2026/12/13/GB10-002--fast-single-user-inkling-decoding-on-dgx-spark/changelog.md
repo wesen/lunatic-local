@@ -135,3 +135,7 @@ Completed GB10-037. GB10-037 fixed CUDA seed conversion in 62c176a. The two engi
 ## 2026-12-14
 
 Completed GB10-047. GB10-047 verified 240 answers. Both vLLM modes passed all forty with seven full ID matches. Native corrected direct and draft agreed on forty lists and missed the same interval sum. Data in 1f2783d. Vault report 7990e645e.
+
+## 2026-12-14
+
+Completed GB10-046. Measured 752 to 816 corrected FP32 top choices out of 860. Last-row vLLM scored 823 and optional conversions disabled scored 828. Vault report 3be36138d.

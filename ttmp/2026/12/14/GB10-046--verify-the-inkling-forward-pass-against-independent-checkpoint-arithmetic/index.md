@@ -1,7 +1,7 @@
 ---
 Title: Verify the Inkling forward pass against independent checkpoint arithmetic
 Ticket: GB10-046
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Use the published checkpoint and explicit numerical operations to evaluate disagreements independently of either fast decoder."
-LastUpdated: 2026-12-14T13:39:53.941966961-05:00
+Summary: Use the published checkpoint and explicit numerical operations to evaluate disagreements independently of either fast decoder.
+LastUpdated: 2026-12-14T15:55:16.272417338-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
