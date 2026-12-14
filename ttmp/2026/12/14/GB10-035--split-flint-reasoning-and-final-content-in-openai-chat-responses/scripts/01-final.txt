@@ -1,0 +1,41 @@
+Mon Dec 14 16:54:19 UTC 2026
+cargo 1.90.0 (840b83a10 2025-07-30)
+91024b1de9264f4f4da38f036ca8ebb64afbc7eb282b0842df3ba3aa34b3dc3d  crates/serve/src/http.rs
+9808486e2beee7b83e9ab180c450d9d8bba4a0c0abc37f466fce4cc584e6b3ea  crates/serve/tests/pure.rs
+   Compiling serve v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/serve)
+warning: unused variable: `cached`
+    --> crates/serve/src/lib.rs:1221:17
+     |
+1221 |             let cached = match &mut self.backend {
+     |                 ^^^^^^ help: if this is intentional, prefix it with an underscore: `_cached`
+     |
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: `serve` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running tests/pure.rs (target/debug/deps/pure-727387cbf5c1fb62)
+
+running 19 tests
+test boundary_empty_and_ascii ... ok
+test chat_render_shape ... ok
+test decision_math_and_confidence ... ok
+test dir_model_without_cuda_feature_gives_clear_error ... ok
+test drive_text_stream_returns_matched_stop_sequence ... ok
+test flint_chat_routes_only_a_leading_reasoning_span ... ok
+test inkling_chat_render_shape ... ok
+test models_list_includes_standard_fields_and_preserves_existing ... ok
+test openai_decisions_parse_validate_and_format ... ok
+test parse_anthropic_system_handles_string_and_block_array ... ok
+test parse_completion_prompt_validates_supported_shapes ... ok
+test prepare_prompt_matches_system_block_array_token_count ... ok
+test qwen4_sse_stream_parses_single_and_parallel_tool_calls ... ok
+test qwen4_sse_stream_separates_reasoning_content_and_applies_stops ... ok
+test resolve_model_name_falls_back_on_generic_model_or_missing ... ok
+test sample_of_honors_seed_min_p_and_presence_penalty ... ok
+test stop_matcher_handles_multi_token_and_utf8_boundaries ... ok
+test systemone_json_multipart_and_image_validation ... ok
+test utf8_boundary_holds_partial_tails ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+Mon Dec 14 16:54:20 UTC 2026

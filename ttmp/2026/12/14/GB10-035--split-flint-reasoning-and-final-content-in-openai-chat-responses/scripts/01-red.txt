@@ -1,0 +1,8 @@
+Mon Dec 14 16:52:18 UTC 2026
+cargo 1.90.0 (840b83a10 2025-07-30)
+2944603b0d3a121649fa9547543ac80d1367f97b378a732aeb5446f594d7f5a3  crates/serve/src/http.rs
+9808486e2beee7b83e9ab180c450d9d8bba4a0c0abc37f466fce4cc584e6b3ea  crates/serve/tests/pure.rs
+error: failed to download `atomic-waker v1.1.2`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified

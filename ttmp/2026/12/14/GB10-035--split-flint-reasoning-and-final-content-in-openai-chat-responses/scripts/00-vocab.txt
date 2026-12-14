@@ -1,0 +1,13 @@
+SOURCE afe77e18fadc2e673c6a6299495a443e17378ce4
+general.architecture flint
+tokenizer.ggml.pre flint
+TOKENS 150144
+TOKEN <think> 150006 4
+TOKEN </think> 150007 4
+TOKEN <|user|> 150003 3
+TOKEN <|assistant|> 150004 3
+TOKEN <tool_call> 150010 4
+TOKEN </tool_call> 150011 4
+TEMPLATE 7940f4ffa3275c36caa4a582f845aaad79da11018b3961e8fbcad6ae29733466 2328
+THINK {{- t | replace("\x00", "") | replace("<think>", "") | replace("</think>", "") | replace("<|begin_of_text|>", "&lt;|begin_of_text|&gt;") | replace("<|end_of_text|>", "&lt;|end_of_text|&gt;") | replace("<|system|>", "&lt;|system|&gt;") | replace("<|developer|>", "&lt;|developer|&gt;") | replace("<|user|>", "&lt;|user|&gt;") | replace("<|assistant|>", "&lt;|assistant|&gt;") | replace("<|observation|>", "&lt;|observation|&gt;") -}}
+THINK {%- if m.reasoning_content %}<think>{{ m.reasoning_content }}</think>{% endif -%}
