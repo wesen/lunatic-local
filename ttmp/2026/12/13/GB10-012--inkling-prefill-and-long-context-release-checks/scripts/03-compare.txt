@@ -1,0 +1,48 @@
+FILE 01-long.txt
+lunatic-local CUDA prefill (pp512, chunk=4096): 2415.85 tok/s (211.93 ms total)
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3362.09 tok/s (1218.29 ms total)
+lunatic-local CUDA prefill (pp8192, chunk=4096): 6488.90 tok/s (1262.46 ms total)
+lunatic-local CUDA prefill (pp8192, chunk=4096): 6430.67 tok/s (1273.90 ms total)
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3341.99 tok/s (1225.62 ms total)
+lunatic-local CUDA prefill (pp512, chunk=4096): 2434.10 tok/s (210.35 ms total)
+plain 8192 NIAH PASS=true | prefill 8192 tok in 2.57s (3188.4 tok/s) | decode = 63.21 tok/s (15.82 ms/tok, accept 0/0 = 0.0%)
+plain 8192 Long-ctx (8K) DSpark tg128: 43.84 tok/s (22.81 ms/tok, accept 0/0 = 0.0%)
+plain 8192 Long-ctx (8K) plain m=1 tg32: 40.93 tok/s (24.43 ms/tok)
+plain 31744 NIAH PASS=true | prefill 31744 tok in 10.24s (3100.0 tok/s) | decode = 59.66 tok/s (16.76 ms/tok, accept 0/0 = 0.0%)
+plain 31744 Long-ctx (31K) DSpark tg128: 41.59 tok/s (24.05 ms/tok, accept 0/0 = 0.0%)
+plain 31744 Long-ctx (31K) plain m=1 tg32: 41.29 tok/s (24.22 ms/tok)
+df2 8192 NIAH PASS=true | prefill 8192 tok in 2.53s (3232.5 tok/s) | decode = 26.21 tok/s (38.16 ms/tok, accept 2/8 = 25.0%)
+df2 8192 Long-ctx (8K) DFlash2 tg128: 100.95 tok/s (9.91 ms/tok, accept 105/120 = 87.5%)
+df2 8192 Long-ctx (8K) plain m=1 tg32: 44.91 tok/s (22.26 ms/tok)
+df2 31744 NIAH PASS=true | prefill 31744 tok in 10.27s (3090.8 tok/s) | decode = 22.93 tok/s (43.61 ms/tok, accept 2/8 = 25.0%)
+df2 31744 Long-ctx (31K) DFlash2 tg128: 83.65 tok/s (11.96 ms/tok, accept 105/127 = 82.7%)
+df2 31744 Long-ctx (31K) plain m=1 tg32: 40.64 tok/s (24.61 ms/tok)
+8192 ANSWER pos 8194 8196 tokens 3 3 equal True common_prefix 3 matches 3
+8192 FOLLOW pos 8339 8341 tokens 128 128 equal False common_prefix 13 matches 13
+31744 ANSWER pos 31746 31748 tokens 3 3 equal True common_prefix 3 matches 3
+31744 FOLLOW pos 31891 31893 tokens 128 128 equal False common_prefix 15 matches 21
+FILE 02-check.txt
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3284.08 tok/s (2494.46 ms total)
+lunatic-local CUDA prefill (pp512, chunk=4096): 2501.17 tok/s (204.70 ms total)
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3319.72 tok/s (1233.84 ms total)
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3268.56 tok/s (2506.30 ms total)
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3245.29 tok/s (2524.27 ms total)
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3320.59 tok/s (1233.52 ms total)
+lunatic-local CUDA prefill (pp512, chunk=4096): 2428.14 tok/s (210.86 ms total)
+plain 8192 NIAH PASS=true | prefill 8192 tok in 2.56s (3205.4 tok/s) | decode = 62.91 tok/s (15.90 ms/tok, accept 0/0 = 0.0%)
+plain 8192 Long-ctx (8K) plain tg128: 44.66 tok/s (22.39 ms/tok, accept 0/0 = 0.0%)
+plain 8192 Long-ctx (8K) plain m=1 tg32: 44.37 tok/s (22.54 ms/tok)
+plain 31744 NIAH PASS=true | prefill 31744 tok in 10.20s (3112.7 tok/s) | decode = 60.51 tok/s (16.53 ms/tok, accept 0/0 = 0.0%)
+plain 31744 Long-ctx (31K) plain tg128: 41.52 tok/s (24.08 ms/tok, accept 0/0 = 0.0%)
+plain 31744 Long-ctx (31K) plain m=1 tg32: 40.89 tok/s (24.46 ms/tok)
+df2 8192 NIAH PASS=true | prefill 8192 tok in 2.67s (3073.3 tok/s) | decode = 24.90 tok/s (40.16 ms/tok, accept 2/8 = 25.0%)
+df2 8192 Long-ctx (8K) DFlash2 tg128: 100.28 tok/s (9.97 ms/tok, accept 108/135 = 80.0%)
+df2 8192 Long-ctx (8K) plain m=1 tg32: 42.03 tok/s (23.79 ms/tok)
+df2 31744 NIAH PASS=true | prefill 31744 tok in 10.31s (3079.0 tok/s) | decode = 23.65 tok/s (42.28 ms/tok, accept 2/8 = 25.0%)
+df2 31744 Long-ctx (31K) DFlash2 tg128: 92.65 tok/s (10.79 ms/tok, accept 110/139 = 79.1%)
+df2 31744 Long-ctx (31K) plain m=1 tg32: 41.39 tok/s (24.16 ms/tok)
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3239.17 tok/s (2529.04 ms total)
+8192 ANSWER pos 8194 8196 tokens 3 3 equal True common_prefix 3 matches 3
+8192 FOLLOW pos 8341 8341 tokens 128 128 equal True common_prefix 128 matches 128
+31744 ANSWER pos 31746 31748 tokens 3 3 equal True common_prefix 3 matches 3
+31744 FOLLOW pos 31893 31893 tokens 128 128 equal True common_prefix 128 matches 128

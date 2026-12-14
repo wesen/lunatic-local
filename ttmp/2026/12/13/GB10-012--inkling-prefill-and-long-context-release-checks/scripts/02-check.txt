@@ -1,0 +1,127 @@
+Mon Dec 14 03:01:52 AM UTC 2026
+1d43b3e26fdf02fb249615095a6083da5c5b056a15ea545f7b6a511e4d707df6  slim/target/release/perf_inkling
+5201fbcd893d76a3efd49b9ce2f7af2d8b492480acf0838f553cfb9652b54c29  slim/crates/cli/src/bin/perf_inkling.rs
+CONTROL
+CudaEngine loaded in 8.65s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=93.40 GiB
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3284.08 tok/s (2494.46 ms total, VRAM=93.94 GiB)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slim/crates/cli)
+    Finished `release` profile [optimized] target(s) in 1.27s
+Mon Dec 14 03:02:13 AM UTC 2026
+5201fbcd893d76a3efd49b9ce2f7af2d8b492480acf0838f553cfb9652b54c29  crates/cli/src/bin/perf_inkling.rs
+9b568825e0379b415c4903374210dfede7a1c42f49f8a145c89162d262755297  target/release/perf_inkling
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slim/crates/cli)
+    Finished `release` profile [optimized] target(s) in 0.87s
+5d6068b2c19c55e2e34a32f2236378ac2632b995149f19f4f2398b0a05167404  crates/cli/src/bin/perf_inkling.rs
+76797b973ef706b48a46ffaea446b61070a6fdd810bb5047d5671478ea53d716  /tmp/lunatic-gb10-dev.lxr1jNC4/slim/ttmp/2026/12/13/GB10-012--inkling-prefill-and-long-context-release-checks/scripts/trace
+Mon Dec 14 03:02:14 AM UTC 2026
+NEW
+Mon Dec 14 03:02:14 AM UTC 2026
+9b568825e0379b415c4903374210dfede7a1c42f49f8a145c89162d262755297  slim/target/release/perf_inkling
+76797b973ef706b48a46ffaea446b61070a6fdd810bb5047d5671478ea53d716  /tmp/lunatic-gb10-dev.lxr1jNC4/slim/ttmp/2026/12/13/GB10-012--inkling-prefill-and-long-context-release-checks/scripts/trace
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+name, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 0 %, 2405 MHz, 10.54 W
+PP 512
+CudaEngine loaded in 9.33s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=95.51 GiB
+lunatic-local CUDA prefill (pp512, chunk=4096): 2501.17 tok/s (204.70 ms total, VRAM=95.74 GiB)
+PP 4096
+CudaEngine loaded in 8.23s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=98.97 GiB
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3319.72 tok/s (1233.84 ms total, VRAM=97.69 GiB)
+PP 8192
+CudaEngine loaded in 8.28s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=98.21 GiB
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3268.56 tok/s (2506.30 ms total, VRAM=98.58 GiB)
+PP 8192
+CudaEngine loaded in 8.53s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=99.61 GiB
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3245.29 tok/s (2524.27 ms total, VRAM=99.10 GiB)
+PP 4096
+CudaEngine loaded in 9.45s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=94.33 GiB
+lunatic-local CUDA prefill (pp4096, chunk=4096): 3320.59 tok/s (1233.52 ms total, VRAM=95.79 GiB)
+PP 512
+CudaEngine loaded in 8.35s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=98.28 GiB
+lunatic-local CUDA prefill (pp512, chunk=4096): 2428.14 tok/s (210.86 ms total, VRAM=98.48 GiB)
+CASE plain 8192
+Mon Dec 14 03:03:45 AM UTC 2026
+CudaEngine loaded in 8.32s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=99.12 GiB
+NIAH long-context eval: prompt=8192 tokens (needle '739184' at pos=2055, 25.1% depth), ctx=32768, kv_fp8=true
+  prefill      0..  4096:  3221.0 tok/s (1.27s, cum 1.3s, VRAM 99.44 GiB)
+ANSWER pos=8194 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 8192 tok in 2.56s (3205.4 tok/s) | decode = 62.91 tok/s (15.90 ms/tok, accept 0/0 = 0.0%) | VRAM = 99.61 GiB
+Long-ctx (8K) plain tg128: 44.66 tok/s (22.39 ms/tok, accept 0/0 = 0.0%)
+FOLLOW pos=8341 ids=[3828, 23064, 82, 149878, 149911, 4123, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 198, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 198, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 198, 149862, 150583, 196973, 16, 198, 68790, 68014, 41404, 809, 25, 198, 12, 152367, 25, 149979, 7]
+Long-ctx (8K) plain m=1 tg32: 44.37 tok/s (22.54 ms/tok)
+STATUS plain 8192 ok
+CASE plain 31744
+Mon Dec 14 03:04:04 AM UTC 2026
+CudaEngine loaded in 8.67s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=91.67 GiB
+NIAH long-context eval: prompt=31744 tokens (needle '739184' at pos=7943, 25.0% depth), ctx=32768, kv_fp8=true
+  prefill      0.. 27648:  3140.3 tok/s (8.80s, cum 8.8s, VRAM 92.71 GiB)
+ANSWER pos=31746 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 31744 tok in 10.20s (3112.7 tok/s) | decode = 60.51 tok/s (16.53 ms/tok, accept 0/0 = 0.0%) | VRAM = 92.93 GiB
+Long-ctx (31K) plain tg128: 41.52 tok/s (24.08 ms/tok, accept 0/0 = 0.0%)
+FOLLOW pos=31893 ids=[3828, 23064, 82, 149878, 149911, 4123, 152743, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 198, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 198, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 198, 149862, 150583, 196973, 16, 198, 68790, 68014, 41404, 809, 25, 198, 12, 152367, 25, 149979]
+Long-ctx (31K) plain m=1 tg32: 40.89 tok/s (24.46 ms/tok)
+STATUS plain 31744 ok
+CASE df2 8192
+Mon Dec 14 03:04:31 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.59s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=95.50 GiB
+NIAH long-context eval: prompt=8192 tokens (needle '739184' at pos=2055, 25.1% depth), ctx=32768, kv_fp8=true
+[spec] out=24 rounds=3 drafted=20 accepted=20 (7.67 tok/rnd) v_ms=135.1 w_hist=[0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.825882, 28.566294, 32.96682, 38.155296, 39.767677, 44.920338, 48.705257, 51.806095, 54.04351, 56.280922, 57.735855, 59.190792, 60.64407, 62.09735, 63.55063, 65.00391]
+  prefill      0..  4096:  3112.6 tok/s (1.32s, cum 1.3s, VRAM 96.17 GiB)
+[spec] out=3 rounds=2 drafted=8 accepted=2 (1.00 tok/rnd) v_ms=111.1 w_hist=[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.825882, 28.566294, 32.96682, 38.155296, 39.767677, 44.920338, 48.705257, 51.806095, 54.04351, 56.280922, 57.735855, 59.190792, 60.64407, 62.09735, 63.55063, 65.00391]
+ANSWER pos=8196 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 8192 tok in 2.67s (3073.3 tok/s) | decode = 24.90 tok/s (40.16 ms/tok, accept 2/8 = 25.0%) | VRAM = 96.45 GiB
+[spec] out=128 rounds=18 drafted=135 accepted=108 (7.06 tok/rnd) v_ms=1266.4 w_hist=[0, 0, 0, 0, 3, 1, 0, 11, 0, 0, 0, 1, 0, 0, 0, 2] costs=[23.825882, 28.566294, 32.96682, 38.155296, 39.767677, 44.920338, 48.705257, 51.806095, 54.04351, 56.280922, 57.735855, 59.190792, 60.64407, 62.09735, 63.55063, 65.00391]
+Long-ctx (8K) DFlash2 tg128: 100.28 tok/s (9.97 ms/tok, accept 108/135 = 80.0%)
+FOLLOW pos=8341 ids=[3828, 23064, 82, 149878, 149911, 4123, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 198, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 198, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 198, 149862, 150583, 196973, 16, 198, 68790, 68014, 41404, 809, 25, 198, 12, 152367, 25, 149979, 7]
+Long-ctx (8K) plain m=1 tg32: 42.03 tok/s (23.79 ms/tok)
+STATUS df2 8192 ok
+CASE df2 31744
+Mon Dec 14 03:04:53 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.51s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=98.48 GiB
+NIAH long-context eval: prompt=31744 tokens (needle '739184' at pos=7943, 25.0% depth), ctx=32768, kv_fp8=true
+[spec] out=24 rounds=3 drafted=20 accepted=20 (7.67 tok/rnd) v_ms=127.7 w_hist=[0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.200373, 28.957767, 32.98627, 35.96145, 38.05842, 42.505848, 46.391563, 49.960915, 53.265408, 56.5699, 57.28122, 57.992542, 59.284035, 60.57553, 61.867027, 63.15852]
+  prefill      0.. 27648:  3107.9 tok/s (8.90s, cum 8.9s, VRAM 97.49 GiB)
+[spec] out=3 rounds=2 drafted=8 accepted=2 (1.00 tok/rnd) v_ms=117.7 w_hist=[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.200373, 28.957767, 32.98627, 35.96145, 38.05842, 42.505848, 46.391563, 49.960915, 53.265408, 56.5699, 57.28122, 57.992542, 59.284035, 60.57553, 61.867027, 63.15852]
+ANSWER pos=31748 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 31744 tok in 10.31s (3079.0 tok/s) | decode = 23.65 tok/s (42.28 ms/tok, accept 2/8 = 25.0%) | VRAM = 97.80 GiB
+[spec] out=128 rounds=17 drafted=139 accepted=110 (7.47 tok/rnd) v_ms=1372.3 w_hist=[0, 0, 0, 0, 0, 1, 1, 12, 0, 0, 0, 0, 0, 0, 1, 2] costs=[24.200373, 28.957767, 32.98627, 35.96145, 38.05842, 42.505848, 46.391563, 49.960915, 53.265408, 56.5699, 57.28122, 57.992542, 59.284035, 60.57553, 61.867027, 63.15852]
+Long-ctx (31K) DFlash2 tg128: 92.65 tok/s (10.79 ms/tok, accept 110/139 = 79.1%)
+FOLLOW pos=31893 ids=[3828, 23064, 82, 149878, 149911, 4123, 152743, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 198, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 198, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 198, 149862, 150583, 196973, 16, 198, 68790, 68014, 41404, 809, 25, 198, 12, 152367, 25, 149979]
+Long-ctx (31K) plain m=1 tg32: 41.39 tok/s (24.16 ms/tok)
+STATUS df2 31744 ok
+Mon Dec 14 03:05:31 AM UTC 2026
+NEW-NOCACHE
+CudaEngine loaded in 8.25s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=99.32 GiB
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3239.17 tok/s (2529.04 ms total, VRAM=102.22 GiB)
+Mon Dec 14 03:05:50 AM UTC 2026

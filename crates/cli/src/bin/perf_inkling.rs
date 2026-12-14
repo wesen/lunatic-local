@@ -74,7 +74,6 @@ fn run_cuda(
     };
     let t0 = std::time::Instant::now();
     let want_mtp = !no_draft && (model_path.is_dir() || draft_path.is_some());
-    let draft_name = if want_mtp && model_path.is_dir() && draft_path.is_some() { "DFlash2" } else { "DSpark" };
     let mut opts = cuda::CudaOpts::fast(want_mtp);
     if bf16 {
         opts.disable_fp8_weights();
@@ -93,6 +92,13 @@ fn run_cuda(
         tp_size,
         devices_spec,
     )?;
+    let draft_name = if !runner.has_mtp() {
+        "plain"
+    } else if model_path.is_dir() && draft_path.is_some() {
+        "DFlash2"
+    } else {
+        "DSpark"
+    };
     let load_s = t0.elapsed().as_secs_f64();
     let vram_gib = runner.vram_used_bytes() as f64 / (1u64 << 30) as f64;
     println!(
@@ -200,15 +206,25 @@ fn run_cuda(
             bail!("NIAH failed: expected '739184' in {:?}", ans_txt);
         }
 
-        // Also measure steady-state 128-token DSpark & 32-token plain m=1 decode right at pos ~ total_prompt!
-        let cont_prompt = tok.encode("\nNow write a concise Python binary search function and explain its complexity.<|end_message|><|message_model|><|content_text|>")?;
-        if runner.pos() + cont_prompt.len() + 140 <= ctx {
+        // The sink may stop in the middle of an already committed draft block.
+        // Start a new turn from the visible transcript, as the HTTP server does.
+        full_ids.extend_from_slice(&ans_ids);
+        if ans_ids.last() == Some(&200_010) {
+            // render_chat_inkling terminates a completed assistant message with both markers.
+            full_ids.push(eos);
+        }
+        full_ids.extend(tok.encode("<|message_user|><|content_text|>Now write a concise Python binary search function and explain its complexity.<|end_message|><|message_model|><|content_text|>")?);
+        const FOLLOW: usize = 128;
+        const PLAIN: usize = 32;
+        // Prefill predicts the first token. Each remaining token consumes one position.
+        if full_ids.len() + (FOLLOW - 1) + PLAIN <= ctx {
+            runner.reset()?;
             let t_ds = std::time::Instant::now();
-            let (ds_out, ds_stats) = runner.generate_stream(&cont_prompt, 128, None, &mut |_| true)?;
+            let (ds_out, ds_stats) = runner.generate_stream(&full_ids, FOLLOW, None, &mut |_| true)?;
             let ds_dec = (t_ds.elapsed().as_secs_f64() - ds_stats.prefill_secs).max(1e-6);
             let ds_acc = if ds_stats.drafted > 0 { 100.0 * ds_stats.accepted as f64 / ds_stats.drafted as f64 } else { 0.0 };
             println!(
-                "Long-ctx ({}K) {draft_name} tg128: {:.2} tok/s ({:.2} ms/tok, accept {}/{} = {:.1}%)",
+                "Long-ctx ({}K) {draft_name} tg{FOLLOW}: {:.2} tok/s ({:.2} ms/tok, accept {}/{} = {:.1}%)",
                 total_prompt / 1024,
                 ds_out.len() as f64 / ds_dec,
                 1000.0 * ds_dec / ds_out.len() as f64,
@@ -218,17 +234,16 @@ fn run_cuda(
             );
             let mut m1_tok = *ds_out.last().unwrap_or(&371);
             let t_m1 = std::time::Instant::now();
-            for _ in 0..32usize {
+            for _ in 0..PLAIN {
                 let p = runner.pos();
-                if p + 1 > ctx { break; }
                 m1_tok = runner.step_m1(m1_tok, p)?;
             }
             let m1_s = t_m1.elapsed().as_secs_f64();
             println!(
-                "Long-ctx ({}K) plain m=1 tg32: {:.2} tok/s ({:.2} ms/tok)",
+                "Long-ctx ({}K) plain m=1 tg{PLAIN}: {:.2} tok/s ({:.2} ms/tok)",
                 total_prompt / 1024,
-                32.0 / m1_s,
-                1000.0 * m1_s / 32.0
+                PLAIN as f64 / m1_s,
+                1000.0 * m1_s / PLAIN as f64
             );
         }
         return Ok(());
@@ -371,13 +386,15 @@ fn run_cuda(
     }
 
     if pp_len > 0 {
-        let prompt: Vec<u32> = (0..pp_len).map(|i| 371 + (i as u32 % 100)).collect();
+        let mut prompt: Vec<u32> = (0..pp_len).map(|i| 371 + (i as u32 % 100)).collect();
         runner.reset()?;
         let _ = runner.prefill(&prompt, false)?;
         runner.reset()?;
         let n_reps = 3usize;
         let t_pp = std::time::Instant::now();
         for _ in 0..n_reps {
+            // reset() retains the prefix snapshot. Force every timed pass to process all rows.
+            prompt[0] += 1;
             runner.reset()?;
             let _ = runner.prefill(&prompt, false)?;
         }
@@ -530,7 +547,7 @@ OPTIONS:
     if model.is_dir() || use_cuda_for_model {
         #[cfg(feature = "cuda")]
         {
-            let default_ctx = if niah_len > 32_768 { niah_len + 4096 } else { 32_768 };
+            let default_ctx = (niah_len + 4096).max(32_768);
             let ctx = flag_u32("--ctx", default_ctx as u32) as usize;
             let default_chunk = if tp_size <= 1 && ctx > cuda::runner::AUTO_FP8_KV_CTX_THRESHOLD { 1024 } else { 4096 };
             let chunk = flag_u32("--chunk", default_chunk as u32) as usize;
