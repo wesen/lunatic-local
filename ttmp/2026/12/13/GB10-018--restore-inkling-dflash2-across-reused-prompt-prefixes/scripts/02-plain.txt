@@ -1,0 +1,32 @@
+Mon Dec 14 03:50:18 AM UTC 2026
+RUN ink plain 32768 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.62 W
+496577358403779309f5b83bd011f88016be94486dde57870d835665b2d10741  compact/target/debug/lunatic-local
+e6cbe251cf0dd4be494f02d26f519c271ae80a44ea0b4ec9fef8037ad65ff391  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+21b7d4a00418e685d8c7fcb91211bb7cf9c0ef42c5bc4fd9c6982601eb1cfe36  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+BOUND 2869692529568308
+COMMAND compact/target/debug/lunatic-local serve /home/manuel/data/inkling/models/Inkling-2-Mini --tp 1 --slots 1 --ctx 32768 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 32768, cuda TP=1 (NVIDIA GB10), plain m=1, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797220228,"id":"Inkling-2-Mini","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2869702630491854
+SUITE Inkling-2-Mini long
+REPLY {"name":"canary","rep":0,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"0fd9c8abf4a743aaf0aa976a7836055d12abb1e5ed5c791baa9a8634f12d1cb2","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":1,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":146.90093,"tps":null,"wall_tps":6.807308844130531,"timings":null}
+CANARY True
+REPLY {"name":"long","rep":0,"model":"Inkling-2-Mini","stream":true,"limit":32,"request_sha256":"bdd279e9d089076ae7d593bfa1400d1179269e6858e50d7e4c6f80c7863583d2","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":2,"prompt_tokens":6935,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6937},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[2229879194,2252240821],"first_ms":2229.879194,"wall_ms":2275.018497,"tps":44.71946518023935,"wall_tps":0.8791137314432129,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Inkling-2-Mini","stream":true,"limit":32,"request_sha256":"c06e498135b344a53a52608d6df909ac62caff3ab3cb85c0038cf245028302ca","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":2,"prompt_tokens":6956,"prompt_tokens_details":{"cached_tokens":6144},"total_tokens":6958},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[383241744,406458797],"first_ms":383.241744,"wall_ms":429.445481,"tps":43.07178865465828,"wall_tps":4.65716857782001,"timings":null}
+REVERSE True
+Mon Dec 14 03:50:31 AM UTC 2026
+Mon Dec 14 03:50:32 AM UTC 2026

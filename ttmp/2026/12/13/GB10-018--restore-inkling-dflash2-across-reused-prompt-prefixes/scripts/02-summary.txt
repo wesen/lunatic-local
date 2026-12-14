@@ -1,0 +1,19 @@
+FILE 02-plain.txt b734fc8d2e4d8c439e337c466cbf6f2af68080b861d85313f1aba9d93ed0c188
+RUN ink plain 32768 1 long
+CASE long canary 0 36 1 0 stop None 146.901 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2229.879 2275.018 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 6144 stop 383.242 429.445 0 '712584'
+REVERSE True
+COUNT long 3 / 3
+FILE 02-df2.txt c39e6bb40fa99f7d7fb97db603a99a37279043668bcd83e60fa622ff1e61463d
+RUN ink df2 32768 1 long
+CASE long canary 0 36 1 0 stop None 165.26 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2291.065 2409.757 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 6144 stop 393.187 506.182 0 '712584'
+REVERSE True
+COUNT long 3 / 3
+COMPARE long common 3 history 3 prompt_lengths 3 digest 3 finish 3 completion_counts 3 different []

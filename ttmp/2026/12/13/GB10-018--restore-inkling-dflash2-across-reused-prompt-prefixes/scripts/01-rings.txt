@@ -1,0 +1,48 @@
+Mon Dec 14 03:49:18 AM UTC 2026
+e745a76ee7a820817376a8fed3297a5bb01eb917c4795124142bd16ab503b9f4  crates/cuda/src/runner.rs
+1cecc008a6253d27650d75ee0d968c46a8c53af26317c2c95d96c6a0b1bb5759  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-018--restore-inkling-dflash2-across-reused-prompt-prefixes/scripts/01-ring.rs
+    Finished `test` profile [optimized] target(s) in 0.02s
+     Running tests/mtp_spec.rs (target/debug/build/cuda/3a8f626a3b2cfe6d/out/mtp_spec-3a8f626a3b2cfe6d)
+
+running 11 tests
+test adaptive_verify_widths_and_cs_pruned_mtp_are_bit_identical_to_fixed_bs8 ... ok
+test concurrent_runners_open_and_capture_graphs_safely ... ok
+test dspark_bs8_greedy_is_bit_identical_to_plain_m1 ... ok
+test dspark_clamps_cleanly_near_ctx_limit_and_sink_early_stop ... ok
+test fast_default_profile_speculative_bs8_is_bit_exact_with_plain_m1 ... ok
+test fp8_global_kv_dspark_bs8_rollback_is_bit_identical ... ok
+test graphed_spec_round_and_commit_survive_multi_turn_reset_and_partial_rollback ... ok
+test multi_slot_ragged_prefill_and_batched_decode_match_single_slot_oracle ... ok
+test prefix_cache_chunk_boundary_hit_is_bit_identical_to_cold_prefill ... ok
+test sampled_generate_stream_rejects_ctx_overflow_cleanly_and_skips_mtp_taps ... ok
+test scripted_bs8_rejects_runner_without_mtp_instead_of_panicking ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.43s
+
+9e66a17f4473dce080b28da2510289c244b581621cbb1fbeaa9c04f404d6a24e  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 2.17s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb18_ring_replay ... Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+SIZES target=843399168 snapshot_before=None regions=[843399168, 4194304, 4194304, 4194304, 4194304, 4194304, 4194304, 4194304, 4194304, 4194304, 4194304]
+CASE cold prompt=4097 cache=0 prefill=1.286323 total=2.360590 rounds=18 drafted=126 accepted=14 pos=4128 mtp=4128 ids=[468, 469, 470, 68014, 371, 220, 42980, 155634, 149882, 220, 47962, 279, 149878, 220, 42746, 68014, 47962, 279, 149878, 167627, 149884, 149916, 182667, 149880, 159008, 279, 151106, 13, 172602, 149941, 23064, 261]
+SNAPSHOT 885342208
+CASE different-tail-stop prompt=4097 cache=4096 prefill=0.038940 total=0.153375 rounds=2 drafted=14 accepted=0 pos=4099 mtp=4099 ids=[469, 470, 371]
+CASE after-stop prompt=4097 cache=4096 prefill=0.038868 total=1.100079 rounds=18 drafted=126 accepted=14 pos=4128 mtp=4128 ids=[468, 469, 470, 68014, 371, 220, 42980, 155634, 149882, 220, 47962, 279, 149878, 220, 42746, 68014, 47962, 279, 149878, 167627, 149884, 149916, 182667, 149880, 159008, 279, 151106, 13, 172602, 149941, 23064, 261]
+RINGS after-stop 41943040 bytes 0 different
+CASE extend prompt=8193 cache=4096 prefill=1.320171 total=2.486005 rounds=20 drafted=140 accepted=11 pos=8224 mtp=8224 ids=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68063, 23275, 198, 149862, 150644, 220, 18033]
+CASE new-boundary prompt=8193 cache=8192 prefill=0.038381 total=1.213916 rounds=20 drafted=140 accepted=11 pos=8224 mtp=8224 ids=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68063, 23275, 198, 149862, 150644, 220, 18033]
+RINGS extend 41943040 bytes 0 different
+CASE different-prefix prompt=8193 cache=0 prefill=2.539419 total=3.730256 rounds=20 drafted=140 accepted=13 pos=8224 mtp=8224 ids=[464, 465, 466, 467, 468, 469, 470, 68014, 371, 220, 42980, 155634, 149882, 220, 47962, 279, 220, 51998, 183334, 220, 64638, 68014, 64638, 11, 150056, 151304, 149891, 149943, 60937, 59832, 11, 149884]
+CASE rebuild prompt=8193 cache=0 prefill=2.557323 total=3.727618 rounds=20 drafted=140 accepted=11 pos=8224 mtp=8224 ids=[464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68063, 23275, 198, 149862, 150644, 220, 18033]
+RINGS rebuild 41943040 bytes 0 different
+CASE strict-prefix prompt=8192 cache=0 prefill=2.518805 total=3.710380 rounds=20 drafted=140 accepted=10 pos=8223 mtp=8223 ids=[463, 464, 465, 466, 467, 468, 469, 470, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68014, 149862, 150644, 220, 68111, 20, 15034, 68026, 18057, 68063, 23275, 198, 149862, 150644, 220]
+EVAL 200058 4096
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 33.44s
+
+Mon Dec 14 03:49:59 AM UTC 2026
