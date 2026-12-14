@@ -511,14 +511,21 @@ impl Qwen35Weights {
 
         let out_norm = upload_f32s(ctx, &gguf_f32(g, "output_norm.weight")?)?;
         let vocab = full_cfg.vocab_size as usize;
+        // Match Qwen35Config::output_weight_name. A tied head uses the quantized
+        // embedding rows. Check the source GGUF so a missing sidecar entry still fails.
+        let head = if g.tensors.iter().any(|t| t.name == "output.weight") {
+            "output.weight"
+        } else {
+            "token_embd.weight"
+        };
         let (vocab_offset, local_vocab, w_output) = if tp_size == 2 && vocab >= 32 {
             let half_v = (vocab / 2) & !15;
             let v_off = if tp_rank == 0 { 0 } else { half_v };
             let v_len = if tp_rank == 0 { half_v } else { vocab - half_v };
-            let wo = QscLinear::upload_submatrix(ctx, sc, "output.weight", v_off, v_len, 0, h, None, dontneed)?;
+            let wo = QscLinear::upload_submatrix(ctx, sc, head, v_off, v_len, 0, h, None, dontneed)?;
             (v_off, v_len, wo)
         } else {
-            let wo = QscLinear::upload_full(ctx, sc, "output.weight", None, dontneed)?;
+            let wo = QscLinear::upload_full(ctx, sc, head, None, dontneed)?;
             (0, vocab, wo)
         };
 
