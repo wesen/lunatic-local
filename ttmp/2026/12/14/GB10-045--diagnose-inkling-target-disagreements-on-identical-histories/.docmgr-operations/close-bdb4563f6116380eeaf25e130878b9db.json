@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "1faf246a5059003d4d4feb6c14b1aab9f1f6878f82ed49b7d98225474e60dacf",
+  "request": {
+    "ticket": "GB10-045",
+    "status": "complete",
+    "intent": "",
+    "entry": "Both external controls reproduced the scoring results. The reference changed its own answers, and the independent correction raised native FP32 top-choice agreement from 752 to 816 of 860 histories. Vault report 864430471."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-bdb4563f6116380eeaf25e130878b9db",
+    "state": "committed",
+    "created_at": "2026-12-14T23:50:19.296852112Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "02a19760ea0a2d351528ba4dec2d95f092c75443ebdf1bd72dca44106b45e97c",
+      "index.md": "58ac8a8e6d3466c1972c14637b64aa072e3da4dd034f48379943d7e2020483b0"
+    },
+    "after": {
+      "changelog.md": "efd198cccabec7605e9375c73950c137e4abac1c721f3b07eb960fb25e24e63f",
+      "index.md": "bbfc544d1324cf2caa474b4466e0ab59144b1c25a0085c4830cbaa388ba15db6"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "02a19760ea0a2d351528ba4dec2d95f092c75443ebdf1bd72dca44106b45e97c",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUmVjb25zdHJ1Y3RlZCBhbGwgYXJjaGl2ZWQgZm9yY2VkIHByZWRpY3Rpb25zIGFuZCBtZWFzdXJlZCBhbGwgc2l4dGVlbiBuYXRpdmUgcHJlY2lzaW9uIGNvbWJpbmF0aW9ucy4gT3JkaW5hcnkgYW5kIGRyYWZ0IHRhcCBjb250cm9scyBhZ3JlZSBvbiBib3RoIDQ4MC10b2tlbiBoaXN0b3JpZXMuCgojIyAyMDI2LTEyLTE0CgpSZXByb2R1Y2VkIGFsbCA0ODAgYXJjaGl2ZWQgdkxMTSB0b2tlbnMgdW5kZXIgc3BlY3VsYXRpb24uIE9yZGluYXJ5IGRlY29kaW5nIGRpdmVyZ2VkIG9uIGV2ZXJ5IHByb21wdCBhbmQgYWdyZWVkIHdpdGggb3VyIGZpcnN0IGRpc3B1dGVkIGNob2ljZSBvbiB0d28gb2YgdGhyZWUgaW5wdXRzLgoKIyMgMjAyNi0xMi0xNAoKVmVyaWZpZWQgYWxsIDk2MCBmb3JjZWQgcHJvbXB0IGFuZCBsYXN0LXJvdyBjaG9pY2VzIHBsdXMgc3BlY3VsYXRpdmUgYW5kIG9yZGluYXJ5IGdlbmVyYXRpb25zLiBMaW5rZWQgdGhlIGluZGVwZW5kZW50IGZvcndhcmQgcGFzcyBhbmQgc2NhbGUgY29ycmVjdGlvbi4KCiMjIDIwMjYtMTItMTQKCkkwNi4gUmVwZWF0ZWQgYm90aCBpbmRlcGVuZGVudCBzY29yaW5nIG1vZGVzLiBPbmx5IHRoZSByYXcgc3RyZWFtIGhhc2hlcyBkaWZmZXJlZC4KCiMjIDIwMjYtMTItMTQKCkJvdGggZXh0ZXJuYWwgY29udHJvbHMgcmVwcm9kdWNlZCB0aGUgc2NvcmluZyByZXN1bHRzLiBUaGUgcmVmZXJlbmNlIGNoYW5nZWQgaXRzIG93biBhbnN3ZXJzLCBhbmQgdGhlIGluZGVwZW5kZW50IGNvcnJlY3Rpb24gcmFpc2VkIG5hdGl2ZSBGUDMyIHRvcC1jaG9pY2UgYWdyZWVtZW50IGZyb20gNzUyIHRvIDgxNiBvZiA4NjAgaGlzdG9yaWVzLiBWYXVsdCByZXBvcnQgODY0NDMwNDcxLgo="
+    },
+    {
+      "path": "index.md",
+      "before": "58ac8a8e6d3466c1972c14637b64aa072e3da4dd034f48379943d7e2020483b0",
+      "after": "LS0tClRpdGxlOiBEaWFnbm9zZSBJbmtsaW5nIHRhcmdldCBkaXNhZ3JlZW1lbnRzIG9uIGlkZW50aWNhbCBoaXN0b3JpZXMKVGlja2V0OiBHQjEwLTA0NQpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBDaGVjayBob3cgb2Z0ZW4gYW5kIHdoeSBJbmtsaW5nIHRhcmdldHMgZGlmZmVyIHdoZW4gYm90aCBlbmdpbmVzIGNvbnN1bWUgcHJlY2lzZWx5IHRoZSBzYW1lIHRva2Vucy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTg6NTA6MTkuMjk2NzQwMzgtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgRGlhZ25vc2UgSW5rbGluZyB0YXJnZXQgZGlzYWdyZWVtZW50cyBvbiBpZGVudGljYWwgaGlzdG9yaWVzCgojIyBRdWVzdGlvbgoKR0IxMC0wMDkgbWF0Y2hlZCBhbGwgMyw4NzAgcHJvbXB0IHRva2VucyBhbmQgZm91bmQgb25lIG1hdGNoaW5nIGRpZ2VzdCBhbW9uZyBmb3J0eSBsb25nZXIgY29tcGxldGlvbnMuIEFuIGVxdWFsaXR5IGNoZWNrIGJldHdlZW4gb3VyIHR3byBkZWNvZGUgcGF0aHMgaXMgbm90IGFuIGluZGVwZW5kZW50IHRhcmdldCBjaGVjay4gVXNlIGNvbnRyb2xsZWQsIGZpeGVkIGhpc3Rvcmllcywgd2VpZ2h0IGFuZCB0b2tlbml6ZXIgZmluZ2VycHJpbnRzLCBsb2dpdCByYW5rcyBhbmQgbWFyZ2luIG1lYXN1cmVtZW50cyB0byBkZWNpZGUgd2hldGhlciBhbiBlbmdpbmUgZXJyb3IgaXMgcGxhdXNpYmxlLiBSZXRhaW4gZXhhY3QgY29tbWFuZHMsIHJhdyBldmlkZW5jZSBhbmQgaW5kaXZpZHVhbCBhZHZlcnNlIGNhc2VzLgo="
+    }
+  ]
+}

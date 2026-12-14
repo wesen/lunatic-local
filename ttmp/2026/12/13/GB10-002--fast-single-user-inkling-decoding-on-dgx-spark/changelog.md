@@ -183,3 +183,7 @@ Completed GB10-057. The packed-offset repair ce1b6c3 restored all 140 intermedia
 ## 2026-12-14
 
 Completed GB10-038. Retained the SM121a 4×2 verification projection at eight and sixteen rows with 9769984 exact partial checks. Both full-service pairs improved. Vault report 8ca301144.
+
+## 2026-12-14
+
+Completed GB10-045. Both external controls reproduced the scoring results. The reference changed its own answers, and the independent correction raised native FP32 top-choice agreement from 752 to 816 of 860 histories. Vault report 864430471.

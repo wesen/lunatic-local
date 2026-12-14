@@ -1,7 +1,7 @@
 ---
 Title: Diagnose Inkling target disagreements on identical histories
 Ticket: GB10-045
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Check how often and why Inkling targets differ when both engines consume precisely the same tokens."
-LastUpdated: 2026-12-14T13:32:36.525828401-05:00
+Summary: Check how often and why Inkling targets differ when both engines consume precisely the same tokens.
+LastUpdated: 2026-12-14T18:50:19.29674038-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

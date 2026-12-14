@@ -309,3 +309,60 @@ Review the exact input digests in `00-fixture.py`, rerun the paired reductions, 
 ### Technical details
 
 The comparison uses 3 × 160 external decisions and 3 × 160 native histories. The repeated measurements improve confidence about repeatability without increasing the number of distinct prefixes.
+
+## Step 4: Publish the Inkling fixed-history comparison study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Inkling fixed-history comparison investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I derived the 860 distinct histories, documented how the two scoring methods differ and connected the disagreement evidence to the independent checkpoint calculation and paired timing results.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-045 - How to compare Inkling decoders when the reference also changes its answer.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `864430471fa276796260c260a3e83e874a92b2a2` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+Free generation, numerical fidelity and task correctness answer different questions.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the zero-based math row, prompt offsets and the count of 100 shared prefixes. Keep the 768 additional distributional comparisons separate.
+
+### What should be done in the future
+
+Use task scoring for future claims about answer quality. Include last-row and prompt scoring when questioning a reference implementation.
+
+### Code review instructions
+
+Start with `analysis/01-locating-the-first-divergent-inkling-token-across-cuda-implementations.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 864430471`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

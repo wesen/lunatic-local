@@ -19,3 +19,7 @@ Verified all 960 forced prompt and last-row choices plus speculative and ordinar
 ## 2026-12-14
 
 I06. Repeated both independent scoring modes. Only the raw stream hashes differed.
+
+## 2026-12-14
+
+Both external controls reproduced the scoring results. The reference changed its own answers, and the independent correction raised native FP32 top-choice agreement from 752 to 816 of 860 histories. Vault report 864430471.
