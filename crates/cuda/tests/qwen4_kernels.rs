@@ -79,11 +79,14 @@ fn qwen4_ops_cubin_is_embedded_for_each_build_target() -> Result<()> {
 fn cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties() -> Result<()> {
     use cuda::params::Ink2VocabRedArgs;
     let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
-    // One full vector per thread. The last pair lies outside warp zero.
+    // Two vectors per thread put the last pair outside warp zero. The
+    // equal-score rows exercise both compact and full-vocabulary passes.
     // SplitMix64(0) gives u=0.8833..., selecting the second of two equal
     // scores and also the second score when the logit difference is one.
-    const V: usize = 4 * 256;
-    let mut rows = vec![vec![-100.0f32; V], vec![0.75; V], vec![0.0; V], vec![0.0; V]];
+    const V: usize = 2 * 4 * 256;
+    let mut rows = vec![vec![-100.0f32; V], vec![0.75; V], vec![0.0; V], vec![0.0; V], vec![-1.0; V]];
+    rows[4][V / 2..].fill(0.0);
+    rows[4][V / 2 + 1] = -0.0;
     rows[0][V - 2] = 10.0;
     rows[0][V - 1] = 9.0;
     rows[1][0] = 1.0;
@@ -110,7 +113,7 @@ fn cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties() -> Resul
     let mut got = vec![0u32; rows.len()];
     picks.read(0, bytemuck::cast_slice_mut(&mut got))?;
     let last = V as u32 - 1;
-    assert_eq!(got, [last, last, 1, last]);
+    assert_eq!(got, [last, last, 1, last, (V / 2 + 1) as u32]);
     Ok(())
 }
 
