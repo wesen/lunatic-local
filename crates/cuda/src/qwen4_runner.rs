@@ -1862,11 +1862,23 @@ impl Qwen4Cuda {
         if already {
             return Ok(());
         }
-        let w = SPEC_WIDTHS[w_idx];
+        let cap = Graph::begin_capture_relaxed(&self.stream)?;
+        self.launch_df2_round(SPEC_WIDTHS[w_idx], short_ctx)?;
+        let g = cap.end()?;
+        let exec = g.instantiate(0)?;
+        exec.upload(&self.stream)?;
+        self.stream.synchronize()?;
+        if short_ctx {
+            self.graph_df2_short[w_idx] = Some(exec);
+        } else {
+            self.graph_df2_long[w_idx] = Some(exec);
+        }
+        Ok(())
+    }
+
+    fn launch_df2_round(&self, w: usize, short_ctx: bool) -> Result<()> {
         let use_pdl = !env_flag("INK_NO_PDL");
         let n_gdn = self.cfg.num_gdn_layers();
-        let cap = Graph::begin_capture_relaxed(&self.stream)?;
-
         // 1. Target verify(w) without mutating GDN/PLE state, recording GDN & DFlash2 taps!
         self.forward_body(0, self.scratch.verify_toks_host.ptr(), w, 0, self.scratch.d_pos.ptr(), true, false, true, short_ctx)?;
         self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), w, self.scratch.out_toks.ptr())?;
@@ -1948,16 +1960,6 @@ impl Qwen4Cuda {
                 self.scratch.d_anchor.ptr(),
                 self.scratch.verify_toks_host.ptr(),
             )?;
-        }
-
-        let g = cap.end()?;
-        let exec = g.instantiate(0)?;
-        exec.upload(&self.stream)?;
-        self.stream.synchronize()?;
-        if short_ctx {
-            self.graph_df2_short[w_idx] = Some(exec);
-        } else {
-            self.graph_df2_long[w_idx] = Some(exec);
         }
         Ok(())
     }
@@ -2057,6 +2059,8 @@ impl Qwen4Cuda {
                 };
                 if let Some(g) = g_opt {
                     g.launch(&self.stream)?;
+                } else {
+                    self.launch_df2_round(w, short_ctx)?;
                 }
                 self.stream.synchronize()?;
 
