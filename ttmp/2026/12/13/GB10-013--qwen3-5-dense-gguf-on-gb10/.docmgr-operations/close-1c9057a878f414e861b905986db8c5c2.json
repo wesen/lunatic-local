@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "39c89beea312e9f98451ecf2db64521743a7498410ecbe644d244fe05e7ba806",
+  "request": {
+    "ticket": "GB10-013",
+    "status": "complete",
+    "intent": "",
+    "entry": "Same-file dense HTTP 72.326 versus 62.306 tokens per second. Prompt medians favor llama.cpp. Existing Q6KP improved generation 4.632 percent in a separate toggle. Vault report 99abd417f."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-1c9057a878f414e861b905986db8c5c2",
+    "state": "committed",
+    "created_at": "2026-12-14T16:26:14.60594542Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "21be38db8323423687b42fce157a863c040eabc797575b42926f1feb1f6efdcc",
+      "index.md": "017eebcb6f85f8f011151cf3a6651c843793069bf70af919436d2e0af76c8555"
+    },
+    "after": {
+      "changelog.md": "2545375c89e9da483a71e6f6b01aed9dcf05aeceb2db308127be347fa6132876",
+      "index.md": "a3b66d347b37d40dbe6c5d6e3abecfce7c9685a245f58b991ef138ba257a6ef6"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "21be38db8323423687b42fce157a863c040eabc797575b42926f1feb1f6efdcc",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKRGVuc2UgR0dVRiBsb2FkZWQgYWZ0ZXIgR0IxMC0wMTQsIGRpcmVjdCBhbmQgc3RyZWFtaW5nIHRlc3RzIGNvbXBsZXRlZC4gT3BlbmVkIEdCMTAtMDE5IGZvciBhIHNlZWRlZCBzYW1wbGluZyBkZWZlY3QuCgojIyAyMDI2LTEyLTE0CgpSZWNvcmRlZCB0aGUgZGVmYXVsdCBRNktQIHRvZ2dsZSwgNC42MzIgcGVyY2VudCBnZW5lcmF0aW9uIGdhaW4sIGluZGVwZW5kZW50IGhlYWQgdHJhZmZpYyBlc3RpbWF0ZSBhbmQgcHJlY2lzaW9uLXF1YWxpZmllZCBwdWJsaWMgbWVhc3VyZW1lbnRzLgoKIyMgMjAyNi0xMi0xNAoKU2FtZS1maWxlIGRlbnNlIEhUVFAgNzIuMzI2IHZlcnN1cyA2Mi4zMDYgdG9rZW5zIHBlciBzZWNvbmQuIFByb21wdCBtZWRpYW5zIGZhdm9yIGxsYW1hLmNwcC4gRXhpc3RpbmcgUTZLUCBpbXByb3ZlZCBnZW5lcmF0aW9uIDQuNjMyIHBlcmNlbnQgaW4gYSBzZXBhcmF0ZSB0b2dnbGUuIFZhdWx0IHJlcG9ydCA5OWFiZDQxN2YuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "017eebcb6f85f8f011151cf3a6651c843793069bf70af919436d2e0af76c8555",
+      "after": "LS0tClRpdGxlOiBRd2VuMy41IGRlbnNlIEdHVUYgb24gR0IxMApUaWNrZXQ6IEdCMTAtMDEzClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFZhbGlkYXRlIHRoZSA0QiBkZW5zZSBoeWJyaWQgb24gdGhlIHNhbWUgU3BhcmssIHF1YW50aWZ5IHJlcHJlc2VudGF0aXZlIG9wZXJhdGlvbnMgYW5kIGRpc3Rpbmd1aXNoIHNoYXJlZCBDVURBIGJlaGF2aW9yIGZyb20gbW9kZWwtc3BlY2lmaWMgd29yay4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTE6MjY6MTQuNjA1ODgyODA5LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFF3ZW4zLjUgZGVuc2UgR0dVRiBvbiBHQjEwCgpVc2UgdGhlIHBpbm5lZCBRNF9LX00gZmlsZSBpbiBHQjEwLTAxMSBhbmQgdGhlIGV4aXN0aW5nIENVREEgY29tbWFuZCBsaW5lIGNsaWVudHMuIFRoaXMgdGlja2V0IGNvdmVycyBvbmUgR1BVLCBhIHNpbmdsZSB1c2VyLCBncmVlZHkgZ2VuZXJhdGlvbiBhbmQgdGhlIGh5YnJpZCBhdHRlbnRpb24gYW5kIHJlY3VycmVudCBwcmVmaXggcGF0aHMuIFJlY29yZCBleGFjdCBpbnB1dCwgY2FjaGUgc3RhdHVzLCBvdXRwdXRzIGFuZCB0aW1pbmdzIHNlcGFyYXRlbHkgZm9yIGVhY2ggdGVzdC4gUmVvcGVuIHRoZSByZWxldmFudCB3b3JrIGlmIGEgc2hhcmVkIG9wdGltaXphdGlvbiBjYW4gYmUgbWVhc3VyZWQgb24gYSBzZWNvbmQgZmFtaWx5Lgo="
+    }
+  ]
+}

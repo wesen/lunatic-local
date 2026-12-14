@@ -99,3 +99,7 @@ Completed GB10-021. Stable prefill checkpoints in b44b49f recovered 6144 cached 
 ## 2026-12-14
 
 Completed GB10-023. Separate Spark memory_for_slots reader in db46631. Confirmed 2048, 32768, 2048 controlled admissions and four successful service launches. Vault report fa4842a6b.
+
+## 2026-12-14
+
+Completed GB10-013. Same-file dense HTTP 72.326 versus 62.306 tokens per second. Prompt medians favor llama.cpp. Existing Q6KP improved generation 4.632 percent in a separate toggle. Vault report 99abd417f.
