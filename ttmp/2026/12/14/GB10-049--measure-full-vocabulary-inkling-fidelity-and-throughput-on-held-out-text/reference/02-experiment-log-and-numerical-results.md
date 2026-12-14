@@ -103,3 +103,34 @@ Full KL fell by 82.5% after the repair with mask 15. Single omissions from mask 
 The P01 measurement leaves unknown mass outside the API response. To remove that limitation I added a follow-up observation. A CPU [package probe](../scripts/06-locate.txt) located the exact vLLM workers in the pinned container. `bash repo/$D/scripts/06-capture.sh gb49-probe check` ran at 20:09:12 and [verified](../scripts/06-probe.txt) both source digests, Python compilation and the derived shell launcher. A two-value NumPy save/load with pickle disabled returned the exact array. The [observation script](../scripts/06-instrument.py) appends helpers to transient copies of the two already installed files. The new mounts are read-only. The first observation is immediately after `logits_fn` in the prompt scorer. The second is before sampling for a request for one generated token. The [client](../scripts/06-client.py) enables one capture at a time on just the three fixtures. Both observations synchronize the worker. Discard their times.
 
 Run `bash repo/$D/scripts/06-capture.sh gb49-capture >gb49-capture.log 2>&1` after GB10-045's early repeats. Preserve the original grouped results, check new prompt scores against the uninstrumented HTTP log, and verify positions, labels and last-row top choices before comparing distributions. The external one-token calls use growing prompts and may reuse prefix blocks. They do not have identical scheduling to a native one-row decode.
+
+## P07. Measure the cost of each precision choice
+
+Session `gb49-speed`, 20:29:30–20:38:52 UTC on 2026-12-14. Ran `bash prob49/$D/scripts/05-speed.sh 14` from the Spark parent and reduced [the transcript](../scripts/05-speed.txt.gz) with `python3 05-reduce.py >05-summary.txt`. The [reducer](../scripts/05-reduce.py) checks each of six possible process orders exactly once, the four flags per process, three source names per order and 256 warmed graph predictions per source. [All 13,824 IDs](../scripts/05-summary.txt) matched eager export. Average the rates by total tokens divided by total time and separately compute the mean and sample standard deviation of paired relative changes over the six orders. Each prefill consumes 255 IDs, each step loop consumes 256 IDs. The wait for each next token is timed, along with the host loop. There is no draft.
+
+| Mask | Pooled prefill tok/s | Pooled steps/s | Mean paired step change | SD in points |
+|---|---:|---:|---:|---:|
+| 15 | 1315.786242 | 46.771783 | reference | 0 |
+| 14 | 1154.618836 | 36.743161 | −21.440067% | 0.445271 |
+| 0 | 1126.033379 | 31.340464 | −32.990695% | 0.320651 |
+
+The smallest measured cost for removing dense-input conversion was 20.789296% over a block. A modest distribution improvement on this panel does not justify silently changing the production default. The next experiment obtains full logits on identical histories using two worker locations. The local reduction probe `python3 07-score.py` passed the explicit four-event KL, identity, mass rounding, grouping and buffer checks.
+
+## P08. Observe both vLLM worker paths and repeat the full-support comparison
+
+At 20:47:04–20:51:19 UTC on 2026-12-14, `bash repo/$D/scripts/06-capture.sh gb49-capture` used the same image and model as P05. [The transcript](../scripts/06-capture.txt.gz) has the script hashes, all returned top scores, and the SHA-256 of both arrays. The [observer](../scripts/06-instrument.py) installs a read-only file in place of each of two hash-checked Python modules within this one container, recording only the marked intervals. The three prompt tensors were 512 × 200,058, and 768 last rows were 1 × 200,058. The raw NumPy streams are 1,229,169,840 and 614,882,304 bytes, retained on the Spark in `repo/$D/scripts/.external/gb49-capture/{prefill,last}.bin`. The model and multi-gigabyte scratch matrices stay outside Git. The scripts, immutable image ID, array hashes, frozen IDs, predicted IDs, per-token scores and full reductions are in Git.
+
+At 20:51:19–20:51:26, `bash repo/$D/scripts/07-score.sh` verified every token offset, position, vocabulary size and returned winner using [07-score.py](../scripts/07-score.py). The [score trace](../scripts/07-score.txt.gz) records all 3,072 rows. All 768 prompt dictionaries exactly matched the unmodified server run, and both call sites reproduced all API top choices from their respective full logits. Maximum absolute errors of the FP64 log-softmax against the returned log probabilities were 0.000003128734 and 0.000002507355. No arbitrary cutoff was applied.
+
+From `scripts` run `python3 07-reduce.py >07-summary.txt` to [join the two experiments](../scripts/07-summary.txt). For every common history and reference the join verifies the reference winner and label loss agree exactly. Worker prompt scoring and final-row scoring agreed on 757 of 768 winners. Full-vocabulary results follow.
+
+| Arm | Top-1 vs BF | Mean KL vs BF | Top-1 vs FP32 | Mean KL vs FP32 | Teacher NLL |
+|---|---:|---:|---:|---:|---:|
+| vLLM prompt | 754 | 0.009819299 | 754 | 0.010907104 | 0.297957122 |
+| vLLM last row | 759 | 0.011356935 | 757 | 0.011957902 | 0.294298998 |
+| Native default | 753 | 0.015029588 | 755 | 0.015236437 | 0.301503261 |
+| Native 14 | 754 | 0.012058837 | 758 | 0.012231311 | 0.291858675 |
+| Native 12 | 756 | 0.011576101 | 756 | 0.011679637 | 0.291906443 |
+| Native 0 | 756 | 0.012763034 | 752 | 0.014246671 | 0.291709423 |
+
+By the primary metric the external worker won overall. The native default led on code at 0.005890653 versus 0.008946649 for the last row, lost on prose at 0.031643658 versus 0.021108883 and lost on tool JSONL at 0.007554452 versus 0.004015274. The best pooled native condition, 12, differed from the last row by +1.93% under BF and −2.33% under FP32. This is an exploratory selection on three texts. It cannot decide overall answer quality. To quantify the cost of this exploratory point, allowed 12 as an extra input to the P07 scripts and reproduced `05-summary.txt` byte-for-byte with the original arm before scheduling the extra timing.

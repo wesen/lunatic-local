@@ -6,7 +6,9 @@ clock=$here/.external/clock/perf_inkling
 model=/home/manuel/data/inkling/models/Inkling-2-Mini
 for tag in gb49-release gb49-summary;do test "$(cat "$tag.rc")" = 0;done
 best=$1
-case "$best" in 14|13|11|7) ;; *) echo "Expected single conversion removed";exit 1;;esac
+# The preregistered comparison removes a single conversion (14).
+# Mask 12 is a separate exploratory run after observing all full scores.
+case "$best" in 14|13|11|7|12) ;; *) echo "Unexpected mask";exit 1;;esac
 date -u
 sha256sum "$0" "$here/00-ids.json" "$clock" "$model/config.json"
 export INK_NO_PREFIX_CACHE=1

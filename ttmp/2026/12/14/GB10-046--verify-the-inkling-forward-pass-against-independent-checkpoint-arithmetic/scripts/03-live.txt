@@ -1,0 +1,92 @@
+UNCOMPRESSED b40999ec250521288aafbd511b3c5e37e108e131c76f9ab771505a0d058d103a
+SOURCE 02-all.txt.gz 34968f5361f66f01f056b01894971ad1d06e1be070f2165ffb1c32011020af00
+SOURCE 02-ordinary.txt.gz c664b567a78a805b387c31868a28fe9fcca8b427ec90cb0247dc985252225ca2
+AGREE fp32 external 480 ours=431 ours_bf=435 spec=462 PF=466 LIVE=463 aq=466 bf=474 both=459
+DISPUTED fp32 all 47 spec 37 ours 6 other 4 avg_regret_spec 0.07286221930321227 avg_regret_ours 0.7580026381827415
+DISPUTED fp32 code 8 spec 7 ours 1 other 0 avg_regret_spec 0.01744341105222702 avg_regret_ours 0.571238761767745
+DISPUTED fp32 math 11 spec 10 ours 1 other 0 avg_regret_spec 0.021654996004971592 avg_regret_ours 0.687207658182491
+DISPUTED fp32 prose 28 spec 20 ours 4 other 4 avg_regret_spec 0.10881328795637403 avg_regret_ours 0.8391760593014104
+FIRST fp32 code 174520 170289 174520 0.13954728841781616 0.0 0.13954728841781616
+FIRST fp32 math 171960 171960 159306 0.0 0.3227367401123047 0.3227367401123047
+FIRST fp32 prose 149904 170289 149904 1.1812915205955505 0.0 1.1293906569480896
+AGREE fp32 native 480 ours=419 ours_bf=416 PF=461 LIVE=460 aq=461 bf=473 both=462
+AGREE fp32 unique 860 ours=752 ours_bf=753 PF=827 LIVE=823 aq=828 bf=847 both=823
+SPLIT fp32 PF disputed 102 ours 9 vllm 84 other 9
+SPLIT fp32 LIVE disputed 103 ours 12 vllm 83 other 8
+DUPLICATE fp32 100 argmax_changed 0 max_gap_change 0.0
+AGREE aq external 480 ours=433 ours_bf=439 spec=456 PF=461 LIVE=458 aq=480 bf=468 both=459
+DISPUTED aq all 47 spec 32 ours 9 other 6 avg_regret_spec 0.1243985320659394 avg_regret_ours 0.748609406199861
+DISPUTED aq code 8 spec 6 ours 2 other 0 avg_regret_spec 0.05890154838562012 avg_regret_ours 0.5699877552688122
+DISPUTED aq math 11 spec 8 ours 2 other 1 avg_regret_spec 0.0759719501842152 avg_regret_ours 0.8369846289808099
+DISPUTED aq prose 28 spec 18 ours 5 other 5 avg_regret_spec 0.1621366845709937 avg_regret_ours 0.7649253260876451
+FIRST aq code 174520 170289 174520 0.3258514404296875 0.0 0.3258514404296875
+FIRST aq math 159306 171960 159306 0.025091171264648438 0.0 0.025091171264648438
+FIRST aq prose 149904 170289 149904 1.5090006589889526 0.0 0.9406948089599609
+AGREE aq native 480 ours=422 ours_bf=420 PF=458 LIVE=458 aq=480 bf=464 both=458
+AGREE aq unique 860 ours=756 ours_bf=760 PF=820 LIVE=817 aq=860 bf=833 both=820
+SPLIT aq PF disputed 102 ours 12 vllm 76 other 14
+SPLIT aq LIVE disputed 103 ours 15 vllm 76 other 12
+DUPLICATE aq 100 argmax_changed 0 max_gap_change 0.0
+AGREE bf external 480 ours=431 ours_bf=436 spec=460 PF=469 LIVE=466 aq=468 bf=480 both=461
+DISPUTED bf all 47 spec 37 ours 8 other 2 avg_regret_spec 0.058103636224219136 avg_regret_ours 0.6864802634462397
+DISPUTED bf code 8 spec 5 ours 3 other 0 avg_regret_spec 0.042115211486816406 avg_regret_ours 0.5026309508830309
+DISPUTED bf math 11 spec 10 ours 1 other 0 avg_regret_spec 0.022300546819513493 avg_regret_ours 0.7137522263960405
+DISPUTED bf prose 28 spec 22 ours 4 other 2 avg_regret_spec 0.07673725698675428 avg_regret_ours 0.7282946530197348
+FIRST bf code 174520 170289 174520 0.1709156036376953 0.0 0.1709156036376953
+FIRST bf math 171960 171960 159306 0.0 0.3152904510498047 0.3152904510498047
+FIRST bf prose 149904 170289 149904 1.2065295577049255 0.0 1.034263551235199
+AGREE bf native 480 ours=421 ours_bf=417 PF=462 LIVE=463 aq=464 bf=480 both=462
+AGREE bf unique 860 ours=754 ours_bf=755 PF=831 LIVE=829 aq=833 bf=860 both=825
+SPLIT bf PF disputed 102 ours 9 vllm 86 other 7
+SPLIT bf LIVE disputed 103 ours 11 vllm 86 other 6
+DUPLICATE bf 100 argmax_changed 0 max_gap_change 0.0
+AGREE both external 480 ours=435 ours_bf=433 spec=465 PF=459 LIVE=459 aq=459 bf=461 both=480
+DISPUTED both all 47 spec 37 ours 7 other 3 avg_regret_spec 0.10410121780760745 avg_regret_ours 0.7679172223235698
+DISPUTED both code 8 spec 5 ours 3 other 0 avg_regret_spec 0.2020428106188774 avg_regret_ours 0.4887065915390849
+DISPUTED both math 11 spec 10 ours 0 other 1 avg_regret_spec 0.018750104037198154 avg_regret_ours 0.6835620159452612
+DISPUTED both prose 28 spec 22 ours 4 other 2 avg_regret_spec 0.10964870027133397 avg_regret_ours 0.8808312336249011
+FIRST both code 170289 170289 174520 0.0 0.24681663513183594 0.24681663513183594
+FIRST both math 171960 171960 159306 0.0 0.6387462615966797 0.6387462615966797
+FIRST both prose 149904 170289 149904 0.8334655165672302 0.0 0.8334655165672302
+AGREE both native 480 ours=420 ours_bf=416 PF=461 LIVE=457 aq=458 bf=462 both=480
+AGREE both unique 860 ours=757 ours_bf=751 PF=822 LIVE=818 aq=820 bf=825 both=860
+SPLIT both PF disputed 102 ours 15 vllm 80 other 7
+SPLIT both LIVE disputed 103 ours 18 vllm 79 other 6
+DUPLICATE both 100 argmax_changed 0 max_gap_change 0.0
+MARGIN all ours 108 of 860 mean 0.6614812570106652 max 3.4957790412008762
+MARGIN all ours_bf 107 of 860 mean 0.6879290988860286 max 3.4957790412008762
+MARGIN all PF 33 of 860 mean 0.1926652156945431 max 0.6240272521972656
+MARGIN all LIVE 37 of 860 mean 0.21347958654970736 max 0.5529480576515198
+MARGIN all aq 32 of 860 mean 0.15918642468750477 max 0.5599708557128906
+MARGIN all bf 13 of 860 mean 0.11194581251878005 max 0.4220104217529297
+MARGIN all both 37 of 860 mean 0.23860715047733203 max 1.322883665561676
+MARGIN code ours 32 of 269 mean 0.6837049704045057 max 2.3994636237621307
+MARGIN code ours_bf 34 of 269 mean 0.6980770857018583 max 2.3994636237621307
+MARGIN code PF 11 of 269 mean 0.20936619151722302 max 0.4220104217529297
+MARGIN code LIVE 13 of 269 mean 0.2308175013615535 max 0.5023307800292969
+MARGIN code aq 10 of 269 mean 0.147225958108902 max 0.5599708557128906
+MARGIN code bf 4 of 269 mean 0.13241863250732422 max 0.4220104217529297
+MARGIN code both 12 of 269 mean 0.1900364557902018 max 0.4220104217529297
+MARGIN math ours 24 of 315 mean 0.6607923496825 max 3.4957790412008762
+MARGIN math ours_bf 23 of 315 mean 0.6831939520071382 max 3.4957790412008762
+MARGIN math PF 7 of 315 mean 0.15644890921456472 max 0.3805046081542969
+MARGIN math LIVE 7 of 315 mean 0.17758233206612722 max 0.4695701599121094
+MARGIN math aq 5 of 315 mean 0.22617721557617188 max 0.5278415679931641
+MARGIN math bf 2 of 315 mean 0.07116317749023438 max 0.121002197265625
+MARGIN math both 8 of 315 mean 0.23797964304685593 max 0.5205802321434021
+MARGIN prose ours 52 of 276 mean 0.6481230829197627 max 2.7534445971250534
+MARGIN prose ours_bf 50 of 276 mean 0.683206635415554 max 2.7534445971250534
+MARGIN prose PF 15 of 276 mean 0.1973187764485677 max 0.6240272521972656
+MARGIN prose LIVE 17 of 276 mean 0.2150024035397698 max 0.5529480576515198
+MARGIN prose aq 17 of 276 mean 0.14651881947236903 max 0.36041259765625
+MARGIN prose bf 7 of 276 mean 0.11189923967633929 max 0.29358863830566406
+MARGIN prose both 17 of 276 mean 0.27318764434141274 max 1.322883665561676
+ROUTES bf code visits_changed 7 first 10 assignments_common 377 of 384
+ROUTES bf math visits_changed 2 first 18 assignments_common 382 of 384
+ROUTES bf prose visits_changed 8 first 8 assignments_common 376 of 384
+ROUTES aq code visits_changed 11 first 12 assignments_common 373 of 384
+ROUTES aq math visits_changed 22 first 10 assignments_common 358 of 384
+ROUTES aq prose visits_changed 14 first 1 assignments_common 369 of 384
+ROUTES both code visits_changed 10 first 15 assignments_common 372 of 384
+ROUTES both math visits_changed 19 first 2 assignments_common 363 of 384
+ROUTES both prose visits_changed 14 first 1 assignments_common 368 of 384
