@@ -1,0 +1,19 @@
+frozen d57cf0b pool 4
+working_capacity 67 cases 96 byte_per_slot_10_layers_128_float 343040
+working_capacity 2051 cases 96 byte_per_slot_10_layers_128_float 10501120
+working_capacity 4099 cases 96 byte_per_slot_10_layers_128_float 20986880
+position 0 width 1 old_live 0 writes_reused 0 overwritten_prior 0 needed 1
+position 0 width 4 old_live 0 writes_reused 0 overwritten_prior 0 needed 4
+position 3 width 4 old_live 3 writes_reused 0 overwritten_prior 3 needed 7
+position 0 width 8 old_live 0 writes_reused 4 overwritten_prior 0 needed 8
+position 3 width 16 old_live 3 writes_reused 12 overwritten_prior 3 needed 19
+position 0 width 46 old_live 0 writes_reused 42 overwritten_prior 0 needed 46
+position 0 width 2048 old_live 0 writes_reused 2044 overwritten_prior 0 needed 2048
+position 0 width 4096 old_live 0 writes_reused 4092 overwritten_prior 0 needed 4096
+position 4095 width 4096 old_live 3 writes_reused 4092 overwritten_prior 3 needed 4099
+one_less_capacity_4098 aliases 4092 8190
+slots 1 chunk 4096 old_MiB 40.0 proposed_MiB 20.0146484375 delta_MiB -19.9853515625
+slots 2 chunk 4096 old_MiB 0.0390625 proposed_MiB 40.029296875 delta_MiB 39.990234375
+slots 16 chunk 4096 old_MiB 0.3125 proposed_MiB 320.234375 delta_MiB 319.921875
+slots 17 chunk 2048 old_MiB 0.33203125 proposed_MiB 170.2490234375 delta_MiB 169.9169921875
+slots 64 chunk 2048 old_MiB 1.25 proposed_MiB 640.9375 delta_MiB 639.6875
