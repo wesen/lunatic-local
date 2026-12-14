@@ -1,0 +1,75 @@
+Mon Dec 14 16:52:30 UTC 2026
+cargo 1.90.0 (840b83a10 2025-07-30)
+2944603b0d3a121649fa9547543ac80d1367f97b378a732aeb5446f594d7f5a3  crates/serve/src/http.rs
+9808486e2beee7b83e9ab180c450d9d8bba4a0c0abc37f466fce4cc584e6b3ea  crates/serve/tests/pure.rs
+ Downloading crates ...
+  Downloaded atomic-waker v1.1.2
+  Downloaded http-body v1.1.0
+  Downloaded http-body-util v0.1.5
+  Downloaded httparse v1.10.1
+  Downloaded httpdate v1.0.3
+  Downloaded tokio-macros v2.7.2
+  Downloaded smallvec v1.16.6
+  Downloaded pin-project-lite v0.2.18
+  Downloaded socket2 v0.6.5
+  Downloaded hyper-util v0.1.21
+  Downloaded bytes v1.12.2
+  Downloaded mio v1.2.5
+  Downloaded http v1.5.0
+  Downloaded hyper v1.13.0
+  Downloaded tokio v1.54.1
+   Compiling bytes v1.12.2
+   Compiling httparse v1.10.1
+   Compiling syn v3.0.10
+   Compiling serde_core v1.0.229
+   Compiling pin-project-lite v0.2.18
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling futures-core v0.3.34
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/model)
+   Compiling http v1.5.0
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling serde_json v1.0.154
+   Compiling tokenizer v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/tokenizer)
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.54.1
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling serve v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/serve)
+warning: unused variable: `cached`
+    --> crates/serve/src/lib.rs:1221:17
+     |
+1221 |             let cached = match &mut self.backend {
+     |                 ^^^^^^ help: if this is intentional, prefix it with an underscore: `_cached`
+     |
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: `serve` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.97s
+     Running tests/pure.rs (target/debug/deps/pure-727387cbf5c1fb62)
+
+running 1 test
+test flint_chat_routes_only_a_leading_reasoning_span ... FAILED
+
+failures:
+
+---- flint_chat_routes_only_a_leading_reasoning_span stdout ----
+
+thread 'flint_chat_routes_only_a_leading_reasoning_span' panicked at crates/serve/tests/pure.rs:743:13:
+assertion `left == right` failed: <think>a</think><tool_call>x</tool_call>!
+  left: "<tool_call>x</tool_call>"
+ right: "<tool_call>x</tool_call>!"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    flint_chat_routes_only_a_leading_reasoning_span
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p serve --test pure`
