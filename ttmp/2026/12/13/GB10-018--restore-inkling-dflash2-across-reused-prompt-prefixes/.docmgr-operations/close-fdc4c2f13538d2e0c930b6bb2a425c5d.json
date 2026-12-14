@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "3f68ed604925ca3cd56785e00e436fcd7d5d33df11f935d0e20cc1d15f7de047",
+  "request": {
+    "ticket": "GB10-018",
+    "status": "complete",
+    "intent": "",
+    "entry": "9243e64 restored single-slot Inkling DFlash2. Paired follow-up latency fell from 2414.166 to 528.174 ms. All 14 responses matched across four runs. Vault report e1abbda73."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-fdc4c2f13538d2e0c930b6bb2a425c5d",
+    "state": "committed",
+    "created_at": "2026-12-14T04:20:15.73251982Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "375f7763d5ca37de287300bc4ebb8c8733a89649c5ce63648ac0219c32db0243",
+      "index.md": "315ac7879f1ec3d01c55b3dd251c55a033bb4e30dd72e70dbb41f63cbf0d7559"
+    },
+    "after": {
+      "changelog.md": "d63044e6b84482a0a646d22798f528884e2f8eebea18681f44813d4b1d4be456",
+      "index.md": "17ca29f903014b29e04fbc2305038ea9e00a16c8f154af3aaec950ebd22cdc6e"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "375f7763d5ca37de287300bc4ebb8c8733a89649c5ce63648ac0219c32db0243",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKUHJlc2VydmUgYWxsIHRlbiBERmxhc2gyIHJpbmdzIGFuZCBleHBvc2UgdGhlIGFjdHVhbCBwcmVmaXggY291bnQuIEJvdGggZGV2ZWxvcG1lbnQgY2hlY2tzIHBhc3MgMTEgaW50ZWdyYXRpb24gdGVzdHMgYW5kIHRoZSBmdWxsLW1vZGVsIHN0YXRlIGNvbXBhcmlzb24uCgojIyAyMDI2LTEyLTEzCgo5MjQzZTY0IHJlc3RvcmVkIHNpbmdsZS1zbG90IElua2xpbmcgREZsYXNoMi4gUGFpcmVkIGZvbGxvdy11cCBsYXRlbmN5IGZlbGwgZnJvbSAyNDE0LjE2NiB0byA1MjguMTc0IG1zLiBBbGwgMTQgcmVzcG9uc2VzIG1hdGNoZWQgYWNyb3NzIGZvdXIgcnVucy4gVmF1bHQgcmVwb3J0IGUxYWJiZGE3My4K"
+    },
+    {
+      "path": "index.md",
+      "before": "315ac7879f1ec3d01c55b3dd251c55a033bb4e30dd72e70dbb41f63cbf0d7559",
+      "after": "LS0tClRpdGxlOiBSZXN0b3JlIElua2xpbmcgREZsYXNoMiBhY3Jvc3MgcmV1c2VkIHByb21wdCBwcmVmaXhlcwpUaWNrZXQ6IEdCMTAtMDE4ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFJlZHVjZSByZXBlYXRlZCBsb25nLXByb21wdCBjb3N0IHdpdGhvdXQgY2hhbmdpbmcgdGhlIG5hdGl2ZSBkcmFmdCBvciBhY2NlcHRlZCB0b2tlbnMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTEzVDIzOjIwOjE1LjczMjM2MjA5Ni0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBSZXN0b3JlIElua2xpbmcgREZsYXNoMiBhY3Jvc3MgcmV1c2VkIHByb21wdCBwcmVmaXhlcwoKR0IxMC0wMTIgZm91bmQgYSBjb3JyZWN0IGFuc3dlciB3aXRoIHR3byBzZWNvbmRzIG9mIGF2b2lkYWJsZSBwcmVmaWxsIG9uIGEgNiw5NTYtdG9rZW4gZm9sbG93LXVwLiBUaGUgREZsYXNoMiBLViByaW5ncyBsaXZlIG91dHNpZGUgdGhlIHRhcmdldCBzbG90LiBNZWFzdXJlIHRoZSBkYXRhIG5lZWRlZCB0byByZXVzZSBib3RoIG1vZGVscyBzYWZlbHkgb24gYSBzaW5nbGUgR0IxMC4gVHJhY2UgYW5kIHRlc3QgdGhlIHJlcG9ydGVkIGNhY2hlIHVzYWdlIGFnYWluc3QgdGhlIHByZWZpeCBhY3R1YWxseSByZXN0b3JlZC4K"
+    }
+  ]
+}

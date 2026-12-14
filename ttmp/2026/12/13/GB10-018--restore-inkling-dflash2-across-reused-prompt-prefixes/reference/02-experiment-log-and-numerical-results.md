@@ -53,3 +53,18 @@ Deduplicate the last-row operation in sampling and `eval_logits`. Re-run `01-rin
 | 8,192 exact saved length | 0 | 2.534101 | 20 / 140 / 10 | 8,223 |
 
 The snapshot was absent before the first long prompt. Afterward its 885,342,208 bytes comprised 843,399,168 bytes of target state and ten times 4,194,304 bytes of draft state. Each comparison after a stopped branch, extension or rebuild found zero differing bytes of 41,943,040 across the draft K/V rings. All three pairs matched every output ID and all three counters. The target and draft positions agreed on each return. A final logits call returned 200,058 elements and reused 4,096 IDs. The toy test additionally proves that a longer target-only snapshot cannot be used for a later speculative request. These observations establish restoration for the tested inputs. Arbitrary rolling continuations outside the reset-and-replay API were excluded.
+
+## I04 · 04:10:27–04:12:53 · Compare identical release binaries in both orders
+
+Use the independent six-binary build in GB10-020 `04-release.sh inknext`. Its [manifest](../../GB10-020--exact-greedy-qwen4-dflash2-verification-on-gb10/scripts/04-release.txt) identifies the final `9243e64` runner, the GB10-019 service and unrelated Qwen4 candidate. The CLI SHA-256 is `916fc251ababc84eca1a98fa5def6f4fc7630a1e9c856d1e28c5d684f421b8f7`. Use `bash repo/ttmp/2026/12/13/GB10-018--restore-inkling-dflash2-across-reused-prompt-prefixes/scripts/03-latency.sh inknext gb18-latency` from the parent with GB10-011 scripts 07 and 08 (hashes in each log). The [driver](../scripts/03-latency.sh) starts four fresh servers and sets `INK_NO_PREFIX_CACHE=1` on the outside pair. The [launch log](../scripts/03-latency.txt) gives the original names and checksums. Rename each `gb18-latency-<arm>.log` to `03-<arm>.txt`.
+
+Run GB10-011 `09-reduce.py 03-off1.txt 03-on1.txt 03-on2.txt 03-off2.txt` in the local scripts directory for [the common report](../scripts/03-summary.txt). The focused [04-compare.py](../scripts/04-compare.py) checks full text equality to each expected digit string, the hidden channel length, terminal reason, every reused-token count and the complete history and completion digest sequence. Run `python3 04-compare.py` for [unrounded data and arithmetic](../scripts/04-compare.txt).
+
+| Arm | First total ms | Follow first ms | Follow total ms | Both total ms | Short median tokens/s |
+|---|---:|---:|---:|---:|---:|
+| [off1](../scripts/03-off1.txt) | 2,470.616 | 2,325.343 | 2,442.335 | 4,912.950 | 106.077 |
+| [on1](../scripts/03-on1.txt) | 2,484.532 | 397.265 | 512.948 | 2,997.480 | 106.116 |
+| [on2](../scripts/03-on2.txt) | 2,475.616 | 427.772 | 543.399 | 3,019.015 | 107.466 |
+| [off2](../scripts/03-off2.txt) | 2,357.917 | 2,273.535 | 2,385.999 | 4,743.916 | 107.346 |
+
+All fourteen records in each of the four arms agreed on the checked fields apart from the intended cache-length difference on the follow-up. The extra first request cost averaged 65.807755 ms, below the 112.698163 ms spread between the two uncached observations. The follow-up fell from 2,414.166685 to 528.173540 ms, a factor of 4.570783 and a reduction of 78.1219%. The sum of both requests fell by 37.6972%. First-event latency on the follow-up fell by 82.0600%. The nine short requests per arm never hit the cache. Their median rates averaged 106.711104 and 106.791188. These rates use the GB10-011 prompts with reasoning off and a 128-token cap, distinct from the external 160-token low-effort and forty-request tests. Two pairs support the large repeated-request effect. They do not isolate a marginal short-request throughput change.

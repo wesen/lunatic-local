@@ -1,0 +1,74 @@
+FILE 03-off1.txt e7544a3677dd8fdee64c262cc532cd3ace430e6d223566d5a28624826c1af717
+RUN ink df2 32768 1 long single
+CASE long canary 0 36 1 0 stop None 172.418 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2349.077 2470.616 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 0 stop 2325.343 2442.335 0 '712584'
+REVERSE True
+CASE single canary 0 36 1 0 stop None 169.397 0 '408'
+CANARY True
+CASE single warmup 0 28 32 0 length 116.892 621.964 0 'Fresh snow looks white because it is made up of many tiny ice crystals that scatter light in all dir'
+RATES code 3 tps/whole/first_ms 134.931979 118.044453 138.068634 prompt [44] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 106.076598 96.019252 134.578923 prompt [35, 43, 44] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 58.277294 55.626223 121.817523 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 106.076598 96.019252 134.578923 prompt [43] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT long 3 / 3
+FILE 03-on1.txt e32cfda1e81a944dc427cf56f2119aeb67de6fc52189905f6940fc7ffbbfd1dd
+RUN ink df2 32768 1 long single
+CASE long canary 0 36 1 0 stop None 170.802 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2364.086 2484.532 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 6144 stop 397.265 512.948 0 '712584'
+REVERSE True
+CASE single canary 0 36 1 0 stop None 167.215 0 '408'
+CANARY True
+CASE single warmup 0 28 32 0 length 116.036 605.016 0 'Fresh snow looks white because it is made up of many tiny ice crystals that scatter light in all dir'
+RATES code 3 tps/whole/first_ms 132.223246 116.556927 137.14951 prompt [44] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 106.116372 96.187338 134.485221 prompt [35, 43, 44] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 58.392584 55.724633 122.462718 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 106.116372 96.187338 134.485221 prompt [43] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT long 3 / 3
+COMPARE long common 3 history 3 prompt_lengths 3 digest 3 finish 3 completion_counts 3 different []
+COMPARE single common 11 history 11 prompt_lengths 11 digest 11 finish 11 completion_counts 11 different []
+FILE 03-on2.txt 38691a1e75d3226772837d0c54b74d94f6358879834826f3a907067018a15802
+RUN ink df2 32768 1 long single
+CASE long canary 0 36 1 0 stop None 176.808 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2355.581 2475.616 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 6144 stop 427.772 543.399 0 '712584'
+REVERSE True
+CASE single canary 0 36 1 0 stop None 168.193 0 '408'
+CANARY True
+CASE single warmup 0 28 32 0 length 115.211 610.89 0 'Fresh snow looks white because it is made up of many tiny ice crystals that scatter light in all dir'
+RATES code 3 tps/whole/first_ms 134.299811 118.428626 135.316843 prompt [44] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 107.466004 97.350722 133.042846 prompt [35, 43, 44] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 59.505427 56.78545 119.821094 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 107.466004 97.350722 133.042846 prompt [43] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT long 3 / 3
+COMPARE long common 3 history 3 prompt_lengths 3 digest 3 finish 3 completion_counts 3 different []
+COMPARE single common 11 history 11 prompt_lengths 11 digest 11 finish 11 completion_counts 11 different []
+FILE 03-off2.txt ce6ff800738584b00363b4823cb6ada0c4c031e081ebcc833d0dda388676a9d6
+RUN ink df2 32768 1 long single
+CASE long canary 0 36 1 0 stop None 163.152 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2240.576 2357.917 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 0 stop 2273.535 2385.999 0 '712584'
+REVERSE True
+CASE single canary 0 36 1 0 stop None 162.39 0 '408'
+CANARY True
+CASE single warmup 0 28 32 0 length 112.729 598.56 0 'Fresh snow looks white because it is made up of many tiny ice crystals that scatter light in all dir'
+RATES code 3 tps/whole/first_ms 137.013298 120.516935 135.157176 prompt [44] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 107.345611 97.293294 131.833399 prompt [35, 43, 44] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 59.34497 56.631977 120.159535 prompt [35] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 107.345611 97.293294 132.674036 prompt [43] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT long 3 / 3
+COMPARE long common 3 history 3 prompt_lengths 3 digest 3 finish 3 completion_counts 3 different []
+COMPARE single common 11 history 11 prompt_lengths 11 digest 11 finish 11 completion_counts 11 different []
