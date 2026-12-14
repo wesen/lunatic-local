@@ -1,7 +1,7 @@
 ---
 Title: Qwen3.5 dense GGUF on GB10
 Ticket: GB10-013
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Validate the 4B dense hybrid on the same Spark, quantify representative operations and distinguish shared CUDA behavior from model-specific work."
-LastUpdated: 2026-12-13T21:58:20.826193406-05:00
+Summary: Validate the 4B dense hybrid on the same Spark, quantify representative operations and distinguish shared CUDA behavior from model-specific work.
+LastUpdated: 2026-12-14T11:26:14.605882809-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

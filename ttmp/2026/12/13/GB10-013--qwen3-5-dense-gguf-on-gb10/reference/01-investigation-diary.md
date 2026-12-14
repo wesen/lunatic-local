@@ -195,3 +195,60 @@ Run `06-head-cost.py` and read `qsc_q6kp_screen_m1`, `qsc_q6kp_seed` and `qsc_q6
 ### Technical details
 
 The compared rates were 68.54 and 71.715 tokens/s over the 128-token timed generations. The 20.17 FP16 value is context only.
+
+## Step 3: Publish the dense Qwen3.5 study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the dense Qwen3.5 investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I documented the tied projection, an arithmetic explanation of screening, fixed-length and streaming comparisons, and the two corrections that followed the first measurements.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-013 - Where the time goes in Qwen3.5-4B decoding on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `99abd417f3eee6016452d3f7ba793df59134599c` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The greedy CLI screen toggle did not record full output IDs. Integration and service tests remain independent checks. Direct JSON still has a fence.
+
+### What I learned
+
+The tied head is large enough to measure a six-tenths millisecond change in total token latency by omitting its two lowest code planes initially.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the distinction between the file's Q4_K_M label and the embedding's Q6_K storage. Review measured rates and the approximate omitted-byte calculation separately.
+
+### What should be done in the future
+
+Profile direct prefill before selecting another dense kernel. Keep the same-file control available.
+
+### Code review instructions
+
+Start with `analysis/01-validating-hybrid-dense-qwen-inference-from-gguf-to-streaming.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 99abd417f`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
