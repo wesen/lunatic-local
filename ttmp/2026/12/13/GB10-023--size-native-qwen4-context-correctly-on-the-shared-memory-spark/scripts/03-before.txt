@@ -1,0 +1,44 @@
+Mon Dec 14 04:38:13 AM UTC 2026
+MemFree:        26899816 kB
+MemAvailable:   87856136 kB
+Cached:         62136948 kB
+17730509792 weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+
+real	0m2.710s
+user	0m0.015s
+sys	0m1.331s
+MemFree:        25109888 kB
+MemAvailable:   87291752 kB
+Cached:         63362484 kB
+Mon Dec 14 04:38:16 AM UTC 2026
+ab20da4fb5d1443a5afb9284e643f437ac2c2aa184fc112af9e7a7e0f7693db4  /tmp/lunatic-gb10-dev.lxr1jNC4/qnative/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/perf-before
+MODE df2
+MEM initial integrated=1 free_gpu=25084649472 total_gpu=130660978688 free_os=25084649472 avail_os=88781197312 cached=64949735424
+MEM weights integrated=1 free_gpu=6480146432 total_gpu=130660978688 free_os=6480146432 avail_os=66132770816 cached=61944406016
+ADMIT cap=32768 requested=32768 fit=461056 slots=1 fixed=64700416 kv=10660 reserve=1500000000 available=4980146432
+MEM scratch integrated=1 free_gpu=7219232768 total_gpu=130660978688 free_os=7219691520 avail_os=63159521280 cached=58888110080
+Qwen4Cuda loaded in 22.83s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=114.96 GiB
+pp512: 0.36s -> 1414.0 tok/s
+Mon Dec 14 04:38:40 AM UTC 2026
+MemFree:        31825444 kB
+MemAvailable:   86903028 kB
+Cached:         56250576 kB
+22624090944 weights/flint/Flint-v1.1-NVFP4.gguf
+
+real	0m10.343s
+user	0m0.022s
+sys	0m2.841s
+MemFree:        16571292 kB
+MemAvailable:   84021212 kB
+Cached:         68634512 kB
+Mon Dec 14 04:38:51 AM UTC 2026
+ab20da4fb5d1443a5afb9284e643f437ac2c2aa184fc112af9e7a7e0f7693db4  /tmp/lunatic-gb10-dev.lxr1jNC4/qnative/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/perf-before
+MODE df2
+MEM initial integrated=1 free_gpu=16524120064 total_gpu=130660978688 free_os=16524120064 avail_os=85140918272 cached=69873790976
+MEM weights integrated=1 free_gpu=5386735616 total_gpu=130660978688 free_os=5386735616 avail_os=57345835008 cached=54242455552
+ADMIT cap=32768 requested=32768 fit=358528 slots=1 fixed=64700416 kv=10660 reserve=1500000000 available=3886735616
+MEM scratch integrated=1 free_gpu=5387669504 total_gpu=130660978688 free_os=5387669504 avail_os=55046660096 cached=51961278464
+Qwen4Cuda loaded in 14.26s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=116.67 GiB
+pp512: 0.19s -> 2655.5 tok/s
+Mon Dec 14 04:39:06 AM UTC 2026
+Mon Dec 14 04:39:06 AM UTC 2026

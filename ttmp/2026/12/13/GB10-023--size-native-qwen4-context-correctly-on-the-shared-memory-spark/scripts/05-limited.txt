@@ -1,0 +1,28 @@
+Mon Dec 14 04:40:55 AM UTC 2026
+1abb9795c043f9bf0ba4c00dea420ea9e1c7e534c4e058fcb54c4863b812fa8a  crates/cuda/src/runtime.rs
+efa5d5f677c55a881ee53abb6380c8a707c466fb43b6580a3cfe54f68cf851f0  crates/cuda/src/qwen4_runner.rs
+MODE old
+a96ffa9ab36f2c16401e6ebaffa118f0755bc21fb050f94bb8771fa7e8167143  crates/cuda/src/runtime.rs
+afec9c70d4514b80449959eeb7fde02532a43a529409ca5f50f7181b548ae219  crates/cuda/src/qwen4_runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 4.75s
+57fd2ed258d21ae23a4e17169931addbfd4f4eee1058f36f440f8ac5e71633b4  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/limit-old
+MODE current
+a96ffa9ab36f2c16401e6ebaffa118f0755bc21fb050f94bb8771fa7e8167143  crates/cuda/src/runtime.rs
+3789d587302b279d1d9d3d2fe11240c59746f05ca4ba78ad94565ed07130df4b  crates/cuda/src/qwen4_runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 2.74s
+1898bf87d4b479b0612e529f5414a2ed838ac80440134c45e5b9dfaa450149a7  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/limit-current
+MODE bounded
+7fff167303c4eb69edc6026b7f8b3613da702daf6a99dc98decacd78eb7f5105  crates/cuda/src/runtime.rs
+3789d587302b279d1d9d3d2fe11240c59746f05ca4ba78ad94565ed07130df4b  crates/cuda/src/qwen4_runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 3.17s
+dff9e1832fb3fe3dafed04e1de846c2922c3c2f1d72848be6c4c25655ff6e38f  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/limit-bounded
+Mon Dec 14 04:41:06 AM UTC 2026
