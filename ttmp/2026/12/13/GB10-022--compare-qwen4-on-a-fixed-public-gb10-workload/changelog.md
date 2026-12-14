@@ -11,3 +11,7 @@ N01–N04 pinned the published Spark workload and measured the existing greedy r
 ## 2026-12-14
 
 Pinned the calibrated service settings, measured the parallel attention release and verified the full context before running 75 requests.
+
+## 2026-12-14
+
+Recorded the paired structured result and launched the 75-request corpus. Added grouped wall rates and a token mix estimate with regression checks.

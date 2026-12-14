@@ -13,6 +13,61 @@ fx=dataset["fixtures"]
 def sha(a):
     return hashlib.sha256(a.encode()).hexdigest()
 
+# Published single-Spark phase data in 218171ca, lines 223-229.
+# Each row holds sample count, mean completion tokens, phase intervals/s and stops.
+# The original 75-send workload is weighted by generated tokens, not by fixture.
+reference = {
+    "aime01": (5,985,238.0,5),
+    "aime15": (5,65536,139.7,0),
+    "aime30": (5,39223.6,163.8,5),
+    "code": (15,4042.1,177.0,1),
+    "story": (15,3897.7,82.0,5),
+    "translation": (15,981.1,152.2,15),
+    "structured": (15,4096,205.0,0),
+}
+
+def detail(rows,full):
+    from statistics import mean, stdev
+    groups=defaultdict(list)
+    for row in rows:
+        name=row["name"]
+        group=fx[name]["category"]
+        key="aime"+name[-2:] if group=="aime" else group
+        if full and not fx[name]["thinking"]:
+            assert row["reasoning_chars"]==0
+        groups[key].append(row)
+    if full:
+        assert set(groups)==set(reference)
+    t=sum(r["wall_ms"] for r in rows)/1000
+    seconds=0
+    print("PHASE group n stops mean_completion sd_completion mean_client_rate sd_client_rate pooled_client_rate seconds wall_share_pct ref_stops ref_mean_completion ref_mean_engine_rate")
+    for key,(expected,ref_n,phase,ref_stops) in reference.items():
+        if key not in groups:continue
+        members=groups[key]
+        n=len(members)
+        if full:assert n==expected
+        outputs=[r["usage"]["completion_tokens"] for r in members]
+        rates=[(m-1)*1000/r["wall_ms"] for r,m in zip(members,outputs)]
+        wall=sum(r["wall_ms"] for r in members)/1000
+        pooled=(sum(outputs)-n)/wall
+        stops=sum(r["finish"]=="stop" for r in members)
+        print("PHASE",key,n,stops,*[round(x,5) for x in (mean(outputs),stdev(outputs) if n>1 else math.nan,
+              mean(rates),stdev(rates) if n>1 else math.nan,pooled,wall,100*wall/t)],ref_stops,ref_n,phase)
+        if full:
+            seconds+=expected*(ref_n-1)/pooled
+    # Change only relative group weights. Group speeds still use the client clock.
+    if full:
+        approximate=sum(n*(m-1) for n,m,_,_ in reference.values())
+        print("PUBLIC_TOKEN_MIX_ESTIMATE",approximate,"seconds",seconds,"client_rate",approximate/seconds)
+        print("PUBLIC_CORPUS",723902,5046.15,723902/5046.15)
+        print("STOPS",sum(r["finish"]=="stop" for r in rows),"public",31)
+    for key in sorted({r["name"] for r in rows}):
+        subset=[r for r in rows if r["name"]==key]
+        ns=[r["usage"]["completion_tokens"] for r in subset]
+        wall=sum(r["wall_ms"] for r in subset)/1000
+        print("FIXTURE",key,len(subset),sum(ns)-len(ns),round(wall,5),round((sum(ns)-len(ns))/wall,5),
+              "completion_lengths",ns,"unique_hashes",len({r["digest"] for r in subset}))
+
 def analyze(p):
     raw=p.read_text()
     lines=raw.splitlines()
@@ -83,6 +138,7 @@ def analyze(p):
             assert math.isclose(decode/float(x[3]),float(x[4]))
             if suite=="corpus":print("DELTA_PROMPT_VS_NINFER",prompt-15715)
     print(summary)
+    if suite=="corpus":detail(rows[1:],True)
 
 for name in sys.argv[1:]:
     analyze(Path(name))
