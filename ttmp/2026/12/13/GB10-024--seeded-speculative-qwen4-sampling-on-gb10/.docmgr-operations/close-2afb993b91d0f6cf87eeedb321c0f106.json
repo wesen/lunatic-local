@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "983a319a963e7fb4cc79c51e9f08bfcc61aa4fd0fd0972991e5da23e2fb2a828",
+  "request": {
+    "ticket": "GB10-024",
+    "status": "complete",
+    "intent": "",
+    "entry": "Enabled seeded target-draw verification in e2c5832 and ordinary context tails in 71ef538. Both long controls match with b575051. Vault report d0f3b6c83."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-2afb993b91d0f6cf87eeedb321c0f106",
+    "state": "committed",
+    "created_at": "2026-12-14T16:13:46.227296587Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "812f284b4a56df4ca470ea06bf09193788e8448a092ca5d941b46da7bf47839f",
+      "index.md": "5f92943ad332eac536853235ed5d8b15552397f8d870d99328808d208a1d5007"
+    },
+    "after": {
+      "changelog.md": "523b7b188c14488502fce24adf7677e5e41553e211ab38d176f397b73b0f9a4f",
+      "index.md": "600b823fba2ac507be5fe4e8667a3aa00c89db6d1385dada61c5017f69bd770e"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "812f284b4a56df4ca470ea06bf09193788e8448a092ca5d941b46da7bf47839f",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUzAxIHRvIFMwNSBtZWFzdXJlZCBvcmRpbmFyeSBhbmQgc2FtcGxlZCB0YXJnZXQgdmVyaWZpY2F0aW9uLiBTaG9ydCBzdWl0ZSBhbmQgdGFpbCBwYXNzLiBHQjEwLTAyNiB0cmFja3Mgb2Zmc2V0IDU2ODMuCgojIyAyMDI2LTEyLTE0CgpSZWNvbmNpbGVkIFMwMyB3aXRoIEdCMTAtMDI2IGFuZCBHQjEwLTAyNy4gQm90aCBsb25nIGNvbnRyb2xzIHByZXNlcnZlIDgxOTIgSURzLiBSZWNvcmRlZCBhY2NlcHRhbmNlIGFuZCBjbG9jayBkZWZpbml0aW9ucy4KCiMjIDIwMjYtMTItMTQKCkVuYWJsZWQgc2VlZGVkIHRhcmdldC1kcmF3IHZlcmlmaWNhdGlvbiBpbiBlMmM1ODMyIGFuZCBvcmRpbmFyeSBjb250ZXh0IHRhaWxzIGluIDcxZWY1MzguIEJvdGggbG9uZyBjb250cm9scyBtYXRjaCB3aXRoIGI1NzUwNTEuIFZhdWx0IHJlcG9ydCBkMGYzYjZjODMuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "5f92943ad332eac536853235ed5d8b15552397f8d870d99328808d208a1d5007",
+      "after": "LS0tClRpdGxlOiBTZWVkZWQgc3BlY3VsYXRpdmUgUXdlbjQgc2FtcGxpbmcgb24gR0IxMApUaWNrZXQ6IEdCMTAtMDI0ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IEtlZXAgb25lIHJhbmRvbSBkcmF3IHBlciBvdXRwdXQgcG9zaXRpb24gd2hpbGUgYWxsb3dpbmcgdGhlIG5hdGl2ZSBRd2VuNCBkcmFmdGVyIHRvIHN1Z2dlc3QgdXNlZnVsIGNvbnRpbnVhdGlvbnMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTE0VDExOjEzOjQ2LjIyNzI0ODAzLTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFNlZWRlZCBzcGVjdWxhdGl2ZSBRd2VuNCBzYW1wbGluZyBvbiBHQjEwCgpTaW5nbGUtc2xvdCBuYXRpdmUgUXdlbjQgd2l0aCB0aGUgcGlubmVkIFJhZGl4QXJrIHRhcmdldCBhbmQgREZsYXNoMiBkcmFmdCBvbiBhIEdCMTAuIE1hdGNoIHBsYWluIHNhbXBsaW5nIGJ5IHRha2luZyB0aGUgdGFyZ2V0IGRyYXcgYXQgZWFjaCBhYnNvbHV0ZSBvdXRwdXQgb2Zmc2V0IGFuZCBhY2NlcHRpbmcgYSBkZXRlcm1pbmlzdGljIHN1Z2dlc3Rpb24gb25seSB3aGVyZSBpdCBlcXVhbHMgdGhlIGRyYXcuIFNhbXBsaW5nIGZpbHRlcnMgYW5kIHByb2JhYmlsaXR5IGNhbGN1bGF0aW9ucyByZW1haW4gaW4gdGhlIGN1cnJlbnQgR1BVIHNhbXBsZXIuIFRoZSBmaXhlZCBwdWJsaWMgY29ycHVzIGFsc28gdXNlcyBwcmVzZW5jZSBhZGp1c3RtZW50LCB0cmFja2VkIGFzIGEgc2VwYXJhdGUgdGFzay4K"
+    }
+  ]
+}
