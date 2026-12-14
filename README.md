@@ -110,8 +110,12 @@ CARGO_PROFILE_RELEASE_LTO=thin cargo build --release --bin perf_graph
 ./target/release/perf_graph --model models/Qwen3.5-4B-IQ4_XS.gguf --pp 512
 ./target/release/perf_graph --model models/Qwen3.5-4B-IQ4_XS.gguf --dflash models/qwen35-4b-dflash-Q4_K_M.gguf --n-gen 256
 
-# Native NVIDIA Blackwell + Ampere dual-arch CUDA build (embeds both sm_120a & sm_86 cubins, zero cuBLAS/NCCL, no glslc/Vulkan required)
+# CUDA build for x86_64 (sm_120a and sm_86) or Linux AArch64 (DGX Spark, sm_121a).
+# CUDA_ARCHS overrides the embedded list, for example CUDA_ARCHS=sm_120a,sm_86,sm_121a.
 cargo build --release --no-default-features --features cuda --bins
+
+# DGX Spark with CUDA 13 (nvcc must support sm_121a)
+cargo build --locked --release --no-default-features --features cuda --bin perf_inkling --bin lunatic-local
 ```
 
 ### Serve a model

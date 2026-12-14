@@ -52,6 +52,7 @@ pub enum Sm {
     Sm100a,
     Sm103a,
     Sm120a,
+    Sm121a,
     Other(u32),
 }
 
@@ -64,6 +65,7 @@ impl Sm {
             (10, 0) => Self::Sm100a,
             (10, 3) => Self::Sm103a,
             (12, 0) => Self::Sm120a,
+            (12, 1) => Self::Sm121a,
             (a, b) => Self::Other((a.max(0) * 10 + b.max(0)) as u32),
         }
     }
@@ -76,6 +78,7 @@ impl Sm {
             Self::Sm100a => 100,
             Self::Sm103a => 103,
             Self::Sm120a => 120,
+            Self::Sm121a => 121,
             Self::Other(n) => *n,
         }
     }
@@ -88,6 +91,7 @@ impl Sm {
             Self::Sm100a => "sm_100a".into(),
             Self::Sm103a => "sm_103a".into(),
             Self::Sm120a => "sm_120a".into(),
+            Self::Sm121a => "sm_121a".into(),
             Self::Other(n) => format!("sm_{n}"),
         }
     }
@@ -1112,7 +1116,7 @@ pub fn cubins_for_arch(arch: &str) -> Option<(&'static str, &'static [(&'static 
 }
 
 impl Kernels {
-    /// Automatically selects the matching embedded ELF `.cubin` table from `CUBIN_TABLES` (e.g. `sm_86` or `sm_120a`).
+    /// Automatically selects the matching embedded ELF `.cubin` table from `CUBIN_TABLES`.
     pub fn load_auto(ctx: &Context, sm: Sm) -> Result<Self> {
         let arch = sm.arch_name();
         let Some((_matched_arch, table)) = cubins_for_arch(&arch) else {
