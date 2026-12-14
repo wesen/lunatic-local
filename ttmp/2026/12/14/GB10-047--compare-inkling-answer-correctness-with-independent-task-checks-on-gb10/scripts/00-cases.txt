@@ -1,0 +1,3 @@
+LOCK 00-cases.json bf092592e63e9cea3d6a577775744c1ae0c04d768b7c295426c63e13dcfa5a69
+LOCK 00-input.json 7b8deca0bd7bed89ae8f1624b77063c19747fd788594d1bb472f8ff6e3995133
+PASS 40 prompts 40960 maximum output tokens per arm

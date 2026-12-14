@@ -1,0 +1,7 @@
+TOKENIZER 7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6
+CONTROL <|message_model|> 200001
+CONTROL <|content_thinking|> 200008
+CONTROL <|content_text|> 200004
+CONTROL <|end_message|> 200010
+CONTROL <|content_model_end_sampling|> 200006
+PASS channel extraction [200001, 200008, 12, 200010, 200001, 200004, 98001, 200010, 200006]

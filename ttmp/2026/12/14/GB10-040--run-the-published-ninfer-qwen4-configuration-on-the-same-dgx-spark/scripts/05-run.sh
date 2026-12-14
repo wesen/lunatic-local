@@ -2,8 +2,10 @@
 # Reuse GB10-022's client. Bound NInfer's resident pool on a shared-memory Spark.
 set -euo pipefail
 test -f slim/.probe-root
-# GB10-046 uses the GPU only for checkpoint arithmetic during the CPU build and download.
-while tmux has-session -t =gb46-math 2>/dev/null; do sleep 1; done
+# Independent arithmetic and answer checks run before the local NInfer server.
+for name in gb46-math gb47-direct gb47-draft gb47-ordinary gb47-spec;do
+    while tmux has-session -t "=$name" 2>/dev/null;do sleep 1;done
+done
 d=$(realpath "$(dirname "$0")")
 client=repo/ttmp/2026/12/13/GB10-022--compare-qwen4-on-a-fixed-public-gb10-workload/scripts/03-run.py
 shared=repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
