@@ -25,6 +25,13 @@ case "$1" in
         Q4_NO_W16=1 run verify 2 128 --short --no-single ;;
     graph) Q4_NO_GRAPH=1 run eager 2 16 --no-draft --short ;;
     mixed) run mixed 2 64 --no-draft --long --short ;;
+    reference)
+        run ordinary 1 64 --no-draft --long
+        run mixed 2 64 --no-draft --long --short ;;
+    twin)
+        run ordinary 1 128 --no-draft
+        Q4_NO_W16=1 run narrow 2 128
+        run verify 2 128 ;;
     sample)
         run sample1 1 128 --no-draft --verify-sampled
         run sample2 2 128 --no-draft --verify-sampled ;;

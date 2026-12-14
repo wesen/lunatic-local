@@ -33,3 +33,15 @@ Every record is a little-endian vector of 256 four-byte words. Words 0–5 store
 The `fit` group uses each public task at the first seed, `test` at the second. The 1,024-token cap matches the short GB10-030 structured controls. `beyond` uses the third seed, all three AIME problems and one public prompt each from code, story and structured output. Its 4,096 cap is the original scenario length and permits verification on both sides of the boundary. The measured translation answers fit inside the shorter window. A translated answer is already included for each seed in the first two groups.
 
 `bash "$D/scripts/00-local.sh"` succeeded with two Rust parses and NumPy 1.26.4 reading a little-endian word as 1, see `00-local.txt`. `python3 "$D/scripts/01-choices.py"` passed reference high bits, wrapping, an intentional gap in round IDs, tie selection and a CDF boundary. See `01-probe.txt`. These checks precede hardware observation.
+
+## P03. Reconstruct 18,143 rounds and select before inspecting the held-out seeds
+
+At 18:16:45–18:27:34 UTC the Spark capture finished with status zero. The [log](../scripts/00-record.txt) was copied with SHA-256 `405941dbf871feedf056b4ae399a83ac5b8f49ba5eacbbafe99a628878fc128f` before stripping a trailing space on each of the first two GROUP lines. Keep [fit](../scripts/fit.bin.gz), [test](../scripts/test.bin.gz) and [beyond](../scripts/beyond.bin.gz) beside it. The analyzer checks every uncompressed SHA against the acquisition log and reconstructs every target prefix from the block records. Run `python3 01-choices.py 00-record.txt >01-results.txt`. Before the full reduction I ran it on the prefix through ENDGROUP fit and then compared that prefix to the corresponding raw bytes with `cmp`. The unchanged rule won. See [all scores](../scripts/01-results.txt).
+
+| Partition | Rounds | Comparable draft positions | Top 1 correct | Target in 16 | Target missing | Extra matches, lower estimate at penalty 1 and temperature 0.6 |
+|---|---:|---:|---:|---:|---:|---:|
+| fit | 5,309 | 14,626 | 9,926 | 11,587 | 3,039 | −527 |
+| test | 5,231 | 14,355 | 9,697 | 11,386 | 2,969 | −503 |
+| beyond | 7,603 | 20,741 | 13,855 | 16,666 | 4,075 | −1,067 |
+
+These positions include matches up to the first rejection and that rejection, when one exists. Later positions with a different prefix are incomparable. The resulting 66.8–67.9% hit fraction must not be compared to all attempted rows in a service acceptance counter. Warmup rows were checked and then excluded. At penalty 1 and temperature 0.6, changing 1,726 test blocks broke 358 previously successful prefixes, lost 728 matching tokens and repaired 225 rejections. Subsequent gains are unknown. The half penalty alone scored −30, −63 and −59. None of the eight variants dominated on this conservative measure. The unchanged option scored zero throughout. A direct test of the full coupling policy can still identify any improvement hidden by the bound. GB10-041 reuses the scores for deciding how many positions to verify without altering proposals.

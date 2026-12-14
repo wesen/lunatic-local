@@ -29,3 +29,15 @@ From the checkout run `python3 ttmp/2026/12/14/GB10-041--use-current-draft-confi
 The native runner already accumulates `CudaSpecStats`. The existing diagnostic `INK_LOG_SPEC` is used by Inkling. The new single-slot Qwen4 exit reports each width count, total rounds, drafted positions, raw accepted proposals, output delivered to the sink including the anchor, prefill milliseconds and verification milliseconds. Stop and cap now exit through the same accounting. Ordinary decoding after a near-capacity speculative prefix stays separate. Timing begins after the initial proposal and ends before printing. GPU proposal counts can exceed visible output at a truncated last round.
 
 The [device probe](../scripts/01-probe.sh) stages the GB10-033 fixed request driver and GB10-024 build injection in a dedicated `observe41` tree. Run `bash observe41/ttmp/2026/12/14/GB10-041--use-current-draft-confidence-to-select-qwen4-verification-width-on-gb10/scripts/01-probe.sh observe41` from the Spark parent. Compare ordinary, logging disabled and logging enabled on the same four classes (AIME, code, prose, structured) at the existing 128-token smoke length plus warmup. [01-check.py](../scripts/01-check.py) reconciles counters against each direct result and compares all IDs. `rustfmt +1.90.0 --edition 2021 --emit stdout` parsed the launcher, `bash -n` passed and the [parser check](../scripts/01-host.txt) counted a truncated block while rejecting an inconsistent histogram.
+
+## D03. Hold out two partitions for confidence prediction
+
+At 18:29 UTC run from the project root `python3 "$D/scripts/00-model.py" ttmp/2026/12/14/GB10-034--couple-qwen4-draft-proposals-to-the-target-sampler-on-gb10/scripts/00-record.txt >"$D/scripts/00-results.txt"`. The [full results](../scripts/00-results.txt) use measured paired costs from GB10-028 (24.6492 ms for four rows and 29.72104 for eight). The estimator chose 1.6287028789520264 for the sum of the survival probabilities at proposal positions 4 through 7. The fit threshold for reaching the fourth alone was 0.5082926750183105. The historical-progress baseline uses the existing 2.15. A refit of that baseline yielded 1.832656584701585. Omit one last block per request and 13 transition blocks from beyond. These rates assume fixed starting positions and costs.
+
+| Partition | Eligible | All 4 | All 8 | Historical | Fitted history | Reach fourth | Extra progress | Perfect foresight |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fit | 5,294 | 90.442 | 96.388 | 102.966 | 103.500 | 107.400 | 107.531 | 111.269 |
+| test | 5,216 | 90.721 | 95.914 | 103.093 | 103.151 | 107.053 | 107.112 | 110.890 |
+| beyond | 7,584 | 90.874 | 94.994 | 100.755 | 101.081 | 104.923 | 104.714 | 109.772 |
+
+Use the extra-progress decision selected on fit. The two holdouts project +3.90% and +3.93% over the deployed history estimate. The model has no cost for collecting confidence. It also retains the boundaries of a width-eight run and cannot claim a speedup. A release trial must include the cost of the confidence output, graph replay, revised starting points and any changes to 16-row extensions.
