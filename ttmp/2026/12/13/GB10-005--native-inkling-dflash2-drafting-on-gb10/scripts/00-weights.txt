@@ -1,0 +1,150 @@
+Mon Dec 14 12:55:29 AM UTC 2026
+https://huggingface.co/incoai/Inkling-2-Mini-DFlash2 4f9088ea66c21f2b99ed657d1941c306b03e84d2
+model.download: OK
+model.safetensors: OK
+     1311 config.json
+989975616 model.safetensors
+989976927 total
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  config.json
+217980ab00d116693fa5946df7bbfd967caf5fac1f529afd541fbd470ddb54ee  model.safetensors
+{
+  "architectures": [
+    "DFlash2DraftModel"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "dflash_config": {
+    "block_size": 8,
+    "conv_group_size": 16,
+    "conv_kernel_size": 2,
+    "final_logit_softcapping": 30.0,
+    "mask_token_id": 200056,
+    "selector_rank": 256,
+    "selector_softcap_mode": "after_correction",
+    "selector_top_k": 16,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ]
+  },
+  "dtype": "bfloat16",
+  "eos_token_id": null,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2304,
+  "initializer_range": 0.02,
+  "intermediate_size": 6912,
+  "is_causal": false,
+  "layer_types": [
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention"
+  ],
+  "max_position_embeddings": 1048576,
+  "max_window_layers": 5,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 5,
+  "num_key_value_heads": 8,
+  "num_target_layers": 48,
+  "pad_token_id": null,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 10000.0,
+    "rope_type": "default"
+  },
+  "sliding_window": 2048,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.12.1",
+  "use_cache": false,
+  "use_sliding_window": true,
+  "vocab_size": 201024
+}
+header_length 8760
+candidate_selector.hidden_projection.weight {'dtype': 'BF16', 'shape': [256, 2304], 'data_offsets': [0, 1179648]}
+candidate_selector.predecessor_codebook {'dtype': 'BF16', 'shape': [201024, 256], 'data_offsets': [1179648, 104103936]}
+candidate_selector.successor_codebook {'dtype': 'BF16', 'shape': [201024, 256], 'data_offsets': [104103936, 207028224]}
+fc.weight {'dtype': 'BF16', 'shape': [2304, 9216], 'data_offsets': [207028224, 249495552]}
+hidden_norm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [249495552, 249500160]}
+layers.0.attention_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [249500160, 249518592]}
+layers.0.attention_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [249518592, 252172800]}
+layers.0.input_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [252172800, 252177408]}
+layers.0.mlp.down_proj.weight {'dtype': 'BF16', 'shape': [2304, 6912], 'data_offsets': [252177408, 284027904]}
+layers.0.mlp.gate_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [284027904, 315878400]}
+layers.0.mlp.up_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [315878400, 347728896]}
+layers.0.mlp_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [347728896, 347747328]}
+layers.0.mlp_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [347747328, 350401536]}
+layers.0.post_attention_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [350401536, 350406144]}
+layers.0.self_attn.k_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [350406144, 350406400]}
+layers.0.self_attn.k_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [350406400, 355124992]}
+layers.0.self_attn.o_proj.weight {'dtype': 'BF16', 'shape': [2304, 4096], 'data_offsets': [355124992, 373999360]}
+layers.0.self_attn.q_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [373999360, 373999616]}
+layers.0.self_attn.q_proj.weight {'dtype': 'BF16', 'shape': [4096, 2304], 'data_offsets': [373999616, 392873984]}
+layers.0.self_attn.v_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [392873984, 397592576]}
+layers.1.attention_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [397592576, 397611008]}
+layers.1.attention_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [397611008, 400265216]}
+layers.1.input_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [400265216, 400269824]}
+layers.1.mlp.down_proj.weight {'dtype': 'BF16', 'shape': [2304, 6912], 'data_offsets': [400269824, 432120320]}
+layers.1.mlp.gate_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [432120320, 463970816]}
+layers.1.mlp.up_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [463970816, 495821312]}
+layers.1.mlp_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [495821312, 495839744]}
+layers.1.mlp_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [495839744, 498493952]}
+layers.1.post_attention_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [498493952, 498498560]}
+layers.1.self_attn.k_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [498498560, 498498816]}
+layers.1.self_attn.k_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [498498816, 503217408]}
+layers.1.self_attn.o_proj.weight {'dtype': 'BF16', 'shape': [2304, 4096], 'data_offsets': [503217408, 522091776]}
+layers.1.self_attn.q_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [522091776, 522092032]}
+layers.1.self_attn.q_proj.weight {'dtype': 'BF16', 'shape': [4096, 2304], 'data_offsets': [522092032, 540966400]}
+layers.1.self_attn.v_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [540966400, 545684992]}
+layers.2.attention_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [545684992, 545703424]}
+layers.2.attention_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [545703424, 548357632]}
+layers.2.input_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [548357632, 548362240]}
+layers.2.mlp.down_proj.weight {'dtype': 'BF16', 'shape': [2304, 6912], 'data_offsets': [548362240, 580212736]}
+layers.2.mlp.gate_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [580212736, 612063232]}
+layers.2.mlp.up_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [612063232, 643913728]}
+layers.2.mlp_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [643913728, 643932160]}
+layers.2.mlp_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [643932160, 646586368]}
+layers.2.post_attention_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [646586368, 646590976]}
+layers.2.self_attn.k_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [646590976, 646591232]}
+layers.2.self_attn.k_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [646591232, 651309824]}
+layers.2.self_attn.o_proj.weight {'dtype': 'BF16', 'shape': [2304, 4096], 'data_offsets': [651309824, 670184192]}
+layers.2.self_attn.q_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [670184192, 670184448]}
+layers.2.self_attn.q_proj.weight {'dtype': 'BF16', 'shape': [4096, 2304], 'data_offsets': [670184448, 689058816]}
+layers.2.self_attn.v_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [689058816, 693777408]}
+layers.3.attention_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [693777408, 693795840]}
+layers.3.attention_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [693795840, 696450048]}
+layers.3.input_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [696450048, 696454656]}
+layers.3.mlp.down_proj.weight {'dtype': 'BF16', 'shape': [2304, 6912], 'data_offsets': [696454656, 728305152]}
+layers.3.mlp.gate_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [728305152, 760155648]}
+layers.3.mlp.up_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [760155648, 792006144]}
+layers.3.mlp_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [792006144, 792024576]}
+layers.3.mlp_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [792024576, 794678784]}
+layers.3.post_attention_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [794678784, 794683392]}
+layers.3.self_attn.k_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [794683392, 794683648]}
+layers.3.self_attn.k_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [794683648, 799402240]}
+layers.3.self_attn.o_proj.weight {'dtype': 'BF16', 'shape': [2304, 4096], 'data_offsets': [799402240, 818276608]}
+layers.3.self_attn.q_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [818276608, 818276864]}
+layers.3.self_attn.q_proj.weight {'dtype': 'BF16', 'shape': [4096, 2304], 'data_offsets': [818276864, 837151232]}
+layers.3.self_attn.v_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [837151232, 841869824]}
+layers.4.attention_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [841869824, 841888256]}
+layers.4.attention_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [841888256, 844542464]}
+layers.4.input_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [844542464, 844547072]}
+layers.4.mlp.down_proj.weight {'dtype': 'BF16', 'shape': [2304, 6912], 'data_offsets': [844547072, 876397568]}
+layers.4.mlp.gate_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [876397568, 908248064]}
+layers.4.mlp.up_proj.weight {'dtype': 'BF16', 'shape': [6912, 2304], 'data_offsets': [908248064, 940098560]}
+layers.4.mlp_conv.base_kernel {'dtype': 'BF16', 'shape': [2, 2, 2304], 'data_offsets': [940098560, 940116992]}
+layers.4.mlp_conv.kernel_projection.weight {'dtype': 'BF16', 'shape': [576, 2304], 'data_offsets': [940116992, 942771200]}
+layers.4.post_attention_layernorm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [942771200, 942775808]}
+layers.4.self_attn.k_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [942775808, 942776064]}
+layers.4.self_attn.k_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [942776064, 947494656]}
+layers.4.self_attn.o_proj.weight {'dtype': 'BF16', 'shape': [2304, 4096], 'data_offsets': [947494656, 966369024]}
+layers.4.self_attn.q_norm.weight {'dtype': 'BF16', 'shape': [128], 'data_offsets': [966369024, 966369280]}
+layers.4.self_attn.q_proj.weight {'dtype': 'BF16', 'shape': [4096, 2304], 'data_offsets': [966369280, 985243648]}
+layers.4.self_attn.v_proj.weight {'dtype': 'BF16', 'shape': [1024, 2304], 'data_offsets': [985243648, 989962240]}
+norm.weight {'dtype': 'BF16', 'shape': [2304], 'data_offsets': [989962240, 989966848]}
+Mon Dec 14 12:55:46 AM UTC 2026
