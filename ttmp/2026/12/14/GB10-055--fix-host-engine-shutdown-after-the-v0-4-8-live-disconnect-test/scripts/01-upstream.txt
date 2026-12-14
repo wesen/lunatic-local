@@ -1,0 +1,100 @@
+Mon Dec 14 22:46:28 UTC 2026
+SOURCE 9ce565ee775e8e487afc2bd94ff631d555b9a2e9
+3fa44edf8a73ac4a822c5fd24674a88476453c71b7918418dca105c40defee9a  crates/serve/tests/pure.rs
+494d6826ec78cd736ba7654334465cb340feb98dc101c11882c4d93e36e36517  crates/serve/src/lib.rs
+6b04a5bfbc264c90078f5236a566273f2345fcb6dbc09e4847d35d171ce4e398  crates/serve/src/http.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling anyhow v1.0.104
+   Compiling simd-adler32 v0.3.10
+   Compiling zerocopy v0.8.63
+   Compiling cpufeatures v0.2.17
+   Compiling itoa v1.0.19
+   Compiling autocfg v1.5.1
+   Compiling adler2 v2.0.1
+   Compiling crc32fast v1.5.6
+   Compiling bitflags v2.13.2
+   Compiling memchr v2.8.3
+   Compiling ash v0.38.0+1.3.281
+   Compiling bytes v1.12.2
+   Compiling miniz_oxide v0.9.1
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling http v1.5.0
+   Compiling libloading v0.8.9
+   Compiling sha2 v0.10.9
+   Compiling num-traits v0.2.19
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/vk)
+   Compiling zmij v1.0.23
+   Compiling pin-project-lite v0.2.18
+   Compiling memmap2 v0.9.12
+   Compiling serde_core v1.0.229
+   Compiling gguf v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/gguf)
+   Compiling httparse v1.10.1
+   Compiling http-body v1.1.0
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling flate2 v1.1.11
+   Compiling aho-corasick v1.1.5
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling zune-core v0.5.4
+   Compiling quick-error v2.0.1
+   Compiling futures-core v0.3.34
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/kernels)
+   Compiling byteorder-lite v0.1.0
+   Compiling serde_json v1.0.154
+   Compiling bit-vec v0.8.0
+   Compiling regex-syntax v0.8.12
+   Compiling pxfm v0.1.30
+   Compiling regex-automata v0.4.19
+   Compiling moxcms v0.8.1
+   Compiling bit-set v0.8.0
+   Compiling image-webp v0.2.5
+   Compiling zune-jpeg v0.5.15
+   Compiling png v0.18.1
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling getrandom v0.4.3
+   Compiling smallvec v1.16.6
+   Compiling rustix v1.1.6
+   Compiling fancy-regex v0.14.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling http-body-util v0.1.5
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling tokenizer v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/tokenizer)
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling image v0.25.10
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/quant)
+   Compiling sidecar v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/sidecar)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/model)
+   Compiling serve v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/serve)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.85s
+     Running tests/pure.rs (target/debug/deps/pure-4cb2833cd8386cad)
+
+running 1 test
+test issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation ... lunatic-local serve: http://127.0.0.1:32799 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+Issue #27 follow-up after mid-SSE TCP disconnect completed in 90.48 ms
+error: test failed, to rerun pass `-p serve --test pure`
+
+Caused by:
+  process didn't exit successfully: `/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/target/debug/deps/pure-4cb2833cd8386cad issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation --exact --test-threads=1 --nocapture` (signal: 11, SIGSEGV: invalid memory reference)

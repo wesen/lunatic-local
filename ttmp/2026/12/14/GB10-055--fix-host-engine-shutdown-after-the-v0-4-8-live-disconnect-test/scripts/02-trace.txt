@@ -1,0 +1,83 @@
+CASE upstream
+Mon Dec 14 22:47:52 UTC 2026
+932bd91f4de9a9503d19465b1db8df5cfa695958083fe6eeedc81640a55f393e  target/debug/deps/pure-4cb2833cd8386cad
+494d6826ec78cd736ba7654334465cb340feb98dc101c11882c4d93e36e36517  crates/serve/src/lib.rs
+6c1fc248a2570673630f030f64cb6afd4264bf39bcf7a33a13c97b71c24c4e8b  crates/vk/src/pipe.rs
+cc5019e3e8d6b3df6d91411ba337db746a75a4abaf8e38d497c445ea4e6e1d68  crates/vk/src/device.rs
+Breakpoint 1 at 0x12f8949: file crates/vk/src/pipe.rs, line 28.
+Breakpoint 2 at 0x12f8644: file crates/vk/src/device.rs, line 425.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+running 1 test
+test issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation ... warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_lvp.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libtinfo.so.6
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel_hasvk.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_virtio.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_asahi.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_nouveau.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_gfxstream.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_radeon.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libVkLayer_MESA_device_select.so
+[Switching to Thread 0x7ffff7bff6c0 (LWP 3807965)]
+DROP_DEVICE records=0
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel_hasvk.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_virtio.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_asahi.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_nouveau.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_radeon.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libVkLayer_MESA_device_select.so
+lunatic-local serve: http://127.0.0.1:37367 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+Issue #27 follow-up after mid-SSE TCP disconnect completed in 72.44 ms
+[Switching to Thread 0x7fffe2fff6c0 (LWP 3807970)]
+DROP_DEVICE records=0
+FREE_RECORD count=1
+
+Thread 7 "tokio-rt-worker" received signal SIGSEGV, Segmentation fault.
+0x00007fffe45a26e0 in ?? ()
+Mon Dec 14 22:47:54 UTC 2026
+CASE fixed
+Mon Dec 14 22:47:54 UTC 2026
+d571e26cfc5ba64a046e6f205efe6cdb9823f0911b96228dd04a4545f5790ea9  target/debug/deps/pure-4cb2833cd8386cad
+b44ea757ded19d60a4a726e865f96f7ed4e0dddcb018a9deb37b524811fcf986  crates/serve/src/lib.rs
+6c1fc248a2570673630f030f64cb6afd4264bf39bcf7a33a13c97b71c24c4e8b  crates/vk/src/pipe.rs
+cc5019e3e8d6b3df6d91411ba337db746a75a4abaf8e38d497c445ea4e6e1d68  crates/vk/src/device.rs
+Breakpoint 1 at 0x13035c9: file crates/vk/src/pipe.rs, line 28.
+Breakpoint 2 at 0x13032c4: file crates/vk/src/device.rs, line 425.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+running 1 test
+test issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation ... warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_lvp.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libtinfo.so.6
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel_hasvk.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_virtio.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_asahi.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_nouveau.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_gfxstream.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_radeon.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libVkLayer_MESA_device_select.so
+[Switching to Thread 0x7ffff7bff6c0 (LWP 3808189)]
+DROP_DEVICE records=0
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_intel_hasvk.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_virtio.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_asahi.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_nouveau.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libvulkan_radeon.so
+warning: could not find '.gnu_debugaltlink' file for /lib/x86_64-linux-gnu/libVkLayer_MESA_device_select.so
+lunatic-local serve: http://127.0.0.1:40409 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+Issue #27 follow-up after mid-SSE TCP disconnect completed in 88.11 ms
+[Switching to Thread 0x7fffe2fff6c0 (LWP 3808195)]
+FREE_RECORD count=1
+FREE_RECORD count=2
+DROP_DEVICE records=2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 1.08s
+
+[Inferior 1 (process 3807992) exited normally]
+Mon Dec 14 22:47:56 UTC 2026

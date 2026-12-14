@@ -1,0 +1,18 @@
+Mon Dec 14 22:46:39 UTC 2026
+a8ee69c7896d40f5333484072a9df2167599a160
+cc22be610ce14f9b7a2bedbe1c0fb915b5398fcfb5c9b420b19cc3a90be28f4f  crates/serve/tests/pure.rs
+b44ea757ded19d60a4a726e865f96f7ed4e0dddcb018a9deb37b524811fcf986  crates/serve/src/lib.rs
+e5505b242014d006d1fc6fdf53072dcc8b9029e4a88d6e50b7ca2efecbb13589  crates/serve/src/http.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling serve v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/serve)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.18s
+     Running tests/pure.rs (target/debug/deps/pure-4cb2833cd8386cad)
+
+running 1 test
+test issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation ... lunatic-local serve: http://127.0.0.1:43515 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+Issue #27 follow-up after mid-SSE TCP disconnect completed in 156.25 ms
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 1.30s
+
+Mon Dec 14 22:46:48 UTC 2026
