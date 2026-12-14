@@ -1,0 +1,50 @@
+Mon Dec 14 01:34:06 AM UTC 2026
+2524b108d90023b8f231b7427529717d5ff141f9cd3dd10df08ce898540123ed  crates/cuda/src/runner.rs
+b6b36e2d116a3b0b982a36b27a4e06053458ff517ef7db6fb308c4f8c03c47b1  crates/cuda/src/engine.rs
+d21a06a1e23620174824d8f3a517a709f080cfde7ace9ae6ad104fd620c04a28  crates/cuda/src/runtime.rs
+7f95a5dd033f075d2a3d3c37866080df3ba04c2fc4b009025b521b24172ecc4e  crates/cuda/src/qwen4_config.rs
+03d6a5a68938249933611d61eb4f74833a166b1a06b2dbb444881590f1502127  crates/cuda/src/qwen4_dflash2.rs
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+50386250ba5cc816a2ecf67396d9b766729a74361248284c2b0d2d86685264f0  crates/cli/src/bin/perf_inkling.rs
+5f0629c623b166af65dd1156f44d521421c034228fb6f6baa4936f4753bc0bf9  crates/serve/src/lib.rs
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  /tmp/lunatic-gb10-dev.lxr1jNC4/df2/config.json
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/df/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/df/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/df/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 13.54s
+280221daad961058c1b205c43d6317dccd54657beec0d610c8417575cced5710  target/debug/perf_inkling
+007a3ff566005b9ca72fa9660a1c100781e0f3c9a301483ae6c77e31efea11fb  target/debug/lunatic-local
+Mon Dec 14 01:34:20 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 12.72s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=105.90 GiB
+[spec] out=24 rounds=4 drafted=33 accepted=19 (5.75 tok/rnd) v_ms=231.7 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1] costs=[27.07024, 32.617737, 36.421993, 39.461533, 41.860912, 46.89616, 50.25193, 54.2703, 56.386322, 58.502342, 61.411907, 64.32147, 65.232666, 66.14386, 67.05506, 67.966255]
+[spec] out=128 rounds=19 drafted=139 accepted=108 (6.68 tok/rnd) v_ms=1078.7 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[27.07024, 32.617737, 36.421993, 39.461533, 41.860912, 46.89616, 50.25193, 54.2703, 56.386322, 58.502342, 61.411907, 64.32147, 65.232666, 66.14386, 67.05506, 67.966255]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 118.12 tok/s (8.47 ms/tok) | total = 104.88 tok/s | VRAM = 104.34 GiB
+  accept = 108/139 (77.7%, mean 6.68 tok/round, 19 rounds) | verify=1078.7ms draft=4.8ms prefill=136.8ms
+Mon Dec 14 01:34:35 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 13.61s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=101.42 GiB
+[spec] out=34 rounds=8 drafted=43 accepted=27 (4.12 tok/rnd) v_ms=381.5 w_hist=[0, 0, 1, 0, 1, 1, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[26.782064, 31.744354, 36.3036, 40.931217, 43.63442, 46.70116, 49.892166, 53.75923, 56.067932, 58.376633, 60.229996, 62.08336, 63.589897, 65.096436, 66.60297, 68.109505]
+[spec] out=96 rounds=13 drafted=99 accepted=82 (7.31 tok/rnd) v_ms=741.4 w_hist=[0, 0, 0, 0, 0, 2, 0, 9, 0, 0, 0, 1, 0, 0, 0, 1] costs=[26.782064, 31.744354, 36.3036, 40.931217, 43.63442, 46.70116, 49.892166, 53.75923, 56.067932, 58.376633, 60.229996, 62.08336, 63.589897, 65.096436, 66.60297, 68.109505]
+[spec] out=77 rounds=36 drafted=98 accepted=40 (2.11 tok/rnd) v_ms=1428.9 w_hist=[0, 10, 9, 4, 8, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[26.782064, 31.744354, 36.3036, 40.931217, 43.63442, 46.70116, 49.892166, 53.75923, 56.067932, 58.376633, 60.229996, 62.08336, 63.589897, 65.096436, 66.60297, 68.109505]
+[spec] out=96 rounds=15 drafted=95 accepted=80 (6.33 tok/rnd) v_ms=790.9 w_hist=[0, 0, 1, 0, 1, 0, 2, 11, 0, 0, 0, 0, 0, 0, 0, 0] costs=[26.782064, 31.744354, 36.3036, 40.931217, 43.63442, 46.70116, 49.892166, 53.75923, 56.067932, 58.376633, 60.229996, 62.08336, 63.589897, 65.096436, 66.60297, 68.109505]
+[spec] out=96 rounds=42 drafted=111 accepted=52 (2.26 tok/rnd) v_ms=1656.1 w_hist=[0, 11, 17, 2, 4, 5, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[26.782064, 31.744354, 36.3036, 40.931217, 43.63442, 46.70116, 49.892166, 53.75923, 56.067932, 58.376633, 60.229996, 62.08336, 63.589897, 65.096436, 66.60297, 68.109505]
+prompt #0: exact=true common=34/34 accept=27/43 (62.8%)
+prompt #1: exact=true common=96/96 accept=82/99 (82.8%)
+prompt #2: exact=true common=77/77 accept=40/98 (40.8%)
+prompt #3: exact=true common=96/96 accept=80/95 (84.2%)
+prompt #4: exact=true common=96/96 accept=52/111 (46.8%)
+5-prompt plain vs DFlash2 greedy summary: 5/5 exact
+Mon Dec 14 01:35:14 AM UTC 2026

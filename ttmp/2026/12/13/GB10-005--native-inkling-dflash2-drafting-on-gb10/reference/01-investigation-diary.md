@@ -127,3 +127,59 @@ Review qwen4_config.rs, qwen4_dflash2.rs, cu/qwen4_dflash2.cu, then the smaller 
 ### Technical details
 
 Test start and end, exact hashes and the one existing warning are saved in scripts/03-shared.txt. This is an intermediate, compiling change. The target does not select it until the following integration.
+
+## Step 3: Connect the native target and diagnose a low-acceptance draft
+
+An exact verifier can conceal an ineffective draft. I saved the first failing implementation and corrected the learned embedding input. I then checked the correctness of the context committed after the last ordinary step.
+
+**Earlier commit** — 8648477 provided the shared model geometry.
+
+### Prompt Context
+
+**User prompt (verbatim)** — See GB10-002, Step 1, including both follow-up instructions.
+
+**Assistant interpretation** — Build and verify explicit native DFlash2 inference and keep the failure evidence.
+
+**Inferred user intent** — Advance useful end-to-end generation with independently checkable exactness.
+
+### What I did
+
+- Connected one Inkling target to either the built-in DSpark or the explicit Inco path. Both use the existing target verification and graph machinery.
+- Recorded a 45-token probe before and after applying the learned embedding norm. Replayed the selection with NumPy and retained candidate arrays.
+- Repeated the state boundary matrix and corrected the last-step tap commit. Tested both entry points, negative controls and two sanitizer tools.
+
+### Why
+
+The new model has its own KV rings. A target-only state snapshot cannot restore them. The single-slot implementation disables snapshot reuse while DFlash2 is selected.
+
+### What worked
+
+108/139 coding proposals were accepted after fixing the input, versus 0/51 before. Both variants matched all 399 target IDs. All 24 state checks, 50 selected tests and the filtered memory and synchronization checks passed after the correction.
+
+### What didn't work
+
+The generic embedding lookup alone gave 35.18 tokens/s. The first state test stopped at draft position 68 with the target at 69. A command pointed at the wrong scratch tree once. The raw error, initial patch and pre-tail patch are retained.
+
+### What I learned
+
+The anchor and every mask row need the target's learned embedding norm. First-candidate correctness alone was misleading. Even the healthy draft missed the first guess on this TLS input.
+
+### What was tricky to build
+
+The target advances its position before committing the accepted rows in a pipelined graph. The update must derive the start from that end and the emitted count. An ordinary prefill chunk has a known start. A fixed-count commit uses its saved device start.
+
+### What warrants a second pair of eyes
+
+Check the four-slice offsets, end-versus-start handling, draft context validity on reset and the deliberately disabled prefix snapshots. Review callers of the changed open_on_device_with_slots signature and the optional embedding norm on both model families.
+
+### What should be done in the future
+
+Compare release HTTP launches and tg128. Use node timings to price the extra work of a proposal and determine whether longer speculative blocks actually improve visible throughput.
+
+### Code review instructions
+
+Read runner.rs from InklingDraft through commit_df2_taps, propose_only_device_body and the two final-token paths. Compare the shared qwen4_dflash2.rs calls. Use scripts/09-state.sh, 11-tests.sh and 12-safety.sh in order.
+
+### Technical details
+
+D03–D08 retain the derivation, SHA-256 digests and raw logs. A pre-tail release compilation started at 01:36 UTC. The final source in df-final was compiled separately from 01:42 UTC. Only the second tree includes the tail fix.

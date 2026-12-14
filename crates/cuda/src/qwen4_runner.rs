@@ -2565,6 +2565,7 @@ impl Qwen4Cuda {
                 self.scratch.b_slot_ids.ptr(),
                 self.scratch.verify_toks_host.ptr(),
                 0,
+                None,
                 df_mxfp8_sc,
             )?;
         }
@@ -2630,6 +2631,7 @@ impl Qwen4Cuda {
                 self.scratch.b_slot_ids.ptr(),
                 self.scratch.verify_toks_host.ptr(),
                 0,
+                None,
                 df_mxfp8_sc,
             )?;
         }

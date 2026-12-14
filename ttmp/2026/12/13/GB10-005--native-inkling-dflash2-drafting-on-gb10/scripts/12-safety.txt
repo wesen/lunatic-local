@@ -1,0 +1,24 @@
+Mon Dec 14 01:44:55 AM UTC 2026
+NVIDIA (R) Compute Sanitizer
+Copyright (c) 2020-2025 NVIDIA Corporation
+Version 2025.3.1.0 (build 36400806) (public-release)
+5a1b86b9a7f93c1a529c97158b0f101a0e57a5bc388a06e3e81e00a78188a685  df/target/debug/perf_inkling
+tool=memcheck substring=df2
+========= COMPUTE-SANITIZER
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 16.67s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=99.50 GiB
+[spec] out=24 rounds=4 drafted=29 accepted=19 (5.75 tok/rnd) v_ms=3791.4 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0] costs=[2.85, 3.55, 4.15, 4.65, 5.1, 5.55, 5.95, 6.35, 6.8, 7.15, 7.5, 7.85, 8.2, 8.55, 8.9, 9.25]
+[spec] out=16 rounds=2 drafted=18 accepted=12 (7.50 tok/rnd) v_ms=2399.1 w_hist=[0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0] costs=[2.85, 3.55, 4.15, 4.65, 5.1, 5.55, 5.95, 6.35, 6.8, 7.15, 7.5, 7.85, 8.2, 8.55, 8.9, 9.25]
+lunatic-local CUDA DFlash2 (bs=8, 16 tok, prompt=39 tok): decode = 6.42 tok/s (155.79 ms/tok) | total = 2.52 tok/s | VRAM = 97.87 GiB
+  accept = 12/18 (66.7%, mean 7.00 tok/round, 2 rounds) | verify=2399.1ms draft=93.3ms prefill=3855.2ms
+========= ERROR SUMMARY: 0 errors
+tool=synccheck substring=df2
+========= COMPUTE-SANITIZER
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 12.48s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=100.01 GiB
+[spec] out=24 rounds=4 drafted=29 accepted=19 (5.75 tok/rnd) v_ms=1435.9 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0] costs=[2.85, 3.55, 4.15, 4.65, 5.1, 5.55, 5.95, 6.35, 6.8, 7.15, 7.5, 7.85, 8.2, 8.55, 8.9, 9.25]
+[spec] out=16 rounds=2 drafted=18 accepted=12 (7.50 tok/rnd) v_ms=917.4 w_hist=[0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0] costs=[2.85, 3.55, 4.15, 4.65, 5.1, 5.55, 5.95, 6.35, 6.8, 7.15, 7.5, 7.85, 8.2, 8.55, 8.9, 9.25]
+lunatic-local CUDA DFlash2 (bs=8, 16 tok, prompt=39 tok): decode = 17.16 tok/s (58.26 ms/tok) | total = 8.83 tok/s | VRAM = 100.40 GiB
+  accept = 12/18 (66.7%, mean 7.00 tok/round, 2 rounds) | verify=917.4ms draft=14.5ms prefill=879.5ms
+========= ERROR SUMMARY: 0 errors
+Mon Dec 14 01:45:45 AM UTC 2026
