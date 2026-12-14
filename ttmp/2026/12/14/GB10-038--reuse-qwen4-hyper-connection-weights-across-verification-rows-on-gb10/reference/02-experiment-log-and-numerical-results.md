@@ -58,3 +58,20 @@ The baseline is `a0dbbdd6f0061c045f9555ecb294914c672c7e68`. Extract `git archive
 The original and new FMA loops now share the templated `q4_hc_down_rows<T,R>` body. The measured tile has `T=4` and `R=2`. The original path is `T=1,R=1`. Both retain two FP32 partial planes and the same per-lane sequence of 16 adjacent components per stripe. Rust selects the tile only on SM 12.1a for row-wise M in {8,16}, N in {256,260} and K=8192 with the FP8 fast path enabled. A four-row batch measured slower with streaming weights and remains on the one-row mapping. A sentinel fill in the parity test prevents old partials from making a missing write appear correct.
 
 `bash hc38/$D/scripts/03-build.sh hc38`, 20:48:50–20:49:49 UTC. [Compilation and hashes](../scripts/03-compile.txt.gz). The kernel test built in 25.43 s and the release server and runner built in 28.53 s. Submit `bash hc38/$D/scripts/03-test.sh hc38 gb38-compile` serially after the GB10-050 timing runs. Compare ordinary, paired and direct device results before interpreting `bash merge50/$T50/scripts/07-wave.sh merge50 hc38` on a warmed release service. The first remote request to queue the latter job timed out during review. After checking that no session existed, I retried the same experiment using the wrapper already on the Spark. No additional build was necessary.
+
+## W05. Compare all integrated partials to a separate pre-change CUDA symbol
+
+`bash hc38/$D/scripts/03-test.sh hc38 gb38-compile` at 21:27:25–21:27:34 UTC. The [device transcript](../scripts/03-test.txt) passed 15 Rust cases, followed by the targeted verification test under memcheck, racecheck and synccheck with zero errors or warnings. Run `python3 03-summary.py >03-summary.txt` in the ticket scripts directory. [The reducer](../scripts/03-summary.py) uses W03's median-of-nine then mean-of-two-orders estimator. It checked 9,769,984 partial values over the two orders, two input schedules and paired implementations, including the control arm. All matched. The random sign, scale and input generator uses seed 20260811. The 4×2 path used 52 registers, the shared 1×1 version used 27, and the previous path used 40. Local bytes per thread were zero.
+
+| M | Input schedule | Old µs | New µs | Speed ratio |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Streaming | 1007.184 | 1051.296 | 0.9580 |
+| 4 | Streaming | 1106.672 | 1069.904 | 1.0344 |
+| 8 | Streaming | 1499.344 | 1191.840 | 1.2580 |
+| 16 | Streaming | 2383.088 | 1295.792 | 1.8391 |
+| 1 | Repeated | 484.848 | 488.848 | 0.9918 |
+| 4 | Repeated | 825.952 | 818.608 | 1.0090 |
+| 8 | Repeated | 1163.552 | 800.704 | 1.4532 |
+| 16 | Repeated | 2135.392 | 1163.520 | 1.8353 |
+
+[Both order ratios](../scripts/03-summary.txt) agree on the sign for each comparison. The shared one-row loop fixed the stripe unroll factor to one. The old source let the compiler choose. Test all divisors of its eight stripes with [04-stripes.py](../scripts/04-stripes.py), using the same independent baseline at widths one and four. Run [04-trial.sh](../scripts/04-trial.sh) under `hc38`, repeating both orders in a second process to check for reversal. Neither width changes the 4×2 verification measurements.

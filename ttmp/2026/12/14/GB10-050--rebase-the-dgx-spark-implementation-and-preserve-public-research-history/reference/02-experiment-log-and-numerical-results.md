@@ -79,3 +79,28 @@ The earliest old Qwen4 DFlash 2 trial reached 121.313. The next three reached 15
 Run `bash merge50/$D/scripts/05-compare.sh prefetch` after U07. The [direct measurements](../scripts/05-prefetch.txt) keep the same 39-token input, 128 generated tokens, context 32768 and two opposite pairs of run orders per route. Set `INK_L2_PREFETCH` to each bit of `01101001` and `INK_NO_L2_PREFETCH` to its complement before starting each process. Mean plain decode was 46.670 off vs 47.290 on (+1.328%). The first off run at 42.95 dominates that difference. The other three pairs favored off. DFlash 2 with Inco gave 140.950 off vs 138.115 on (−2.011%). No positive effect replicated across the two routes. Retain the existing GB10 default.
 
 At 21:17:39 UTC the [initial API transcript](../scripts/05-responses-initial.txt) records a harness failure. The [first client](../scripts/05-client-initial.py) required every response to have visible text or reasoning. Flint can emit just a delimiter under a one-token cap. [The corrected checker](../scripts/05-client.py) permits an empty output only for that exhausted one-token request with status `incomplete`. It still verifies token accounting, event sequence, concatenated delta content and terminal items. The dense low-effort unpatched response already showed a generated opening tag in the message. Quantify this separately in GB10-051.
+
+## U09. Prompt throughput and forced arithmetic choices
+
+2026-12-14 21:17:39–21:27:25 UTC, Spark parent. Run `bash merge50/$D/scripts/06-prompt.sh dense moe flint q4 precision`. Save the [capture](../scripts/06-prompt.txt.gz) and reduce it with `python3 06-reduce.py 06-prompt.txt.gz >06-summary.txt`. The [result](../scripts/06-summary.txt) checks that each length has both AB and BA trials. Rates below are the average of the two rates per build in tokens per second. PP measures the command's own prompt processing clock. TG follows the specified prompt with 128 ordinary decode steps. Qwen4's `--pp` mode measures prompt only. All data below come from the same GB10. The precision runs overlap the final part of the NInfer model transfer until 21:24:56.
+
+| Family | pp512 before → after | pp4096 before → after | tg128 after pp512 | tg128 after pp4096 |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3.5 4B | 4989.70 → 5007.85 | 4887.30 → 4943.75 | 72.135 → 71.945 | 68.695 → 68.925 |
+| Qwen3.6 MoE | 3373.25 → 3353.10 | 4166.65 → 4193.90 | 72.010 → 73.495 | 70.480 → 71.095 |
+| Flint | 2783.80 → 2654.75 | 4814.45 → 4577.80 | 107.810 → 111.325 | 101.305 → 102.625 |
+| Qwen4 35B | 1962.55 → 2749.25 | 3581.00 → 3499.00 | n/a | n/a |
+
+Qwen4 pp512 began at 1215.4, then measured 2725.6, 2772.9 and 2709.7. Report the first measurement without attributing the apparent 40.09% increase to code. At pp4096 both pairs slowed (−1.83%, −2.75% approximately). Flint pp512 and pp4096 fell 4.64% and 4.92% on average. Both signs persisted in both orders at each length. The two MoE decode series need the independent repeatability checks in GB10-052.
+
+For Flint the screen fixes `--chunk 2048`, `--ctx 8192` and one GPU. Each policy gets one `--prefill-parity --prompt-len 512` and a different launch with `--prompt-len 4096 --iters 128`. `--prefill-parity` compares generated tokens after the two prefill computations. An exit-zero check is insufficient to establish exact equality.
+
+| Precision override | Matched positions | pp512 | pp4096 | tg128 |
+| --- | ---: | ---: | ---: | ---: |
+| Defaults | 9/16 | 2624.5 | 4610.6 | 90.63 |
+| `LUNATIC_NO_SM120_NVFP4=1` | 9/16 | 2689.5 | 4263.4 | 104.05 |
+| `LUNATIC_NVFP4_DENSE_W4A4=1` | 16/16 | 2689.0 | 4563.4 | 104.74 |
+| `LUNATIC_FORCE_SM120_NVFP4_MOE=1` | 16/16 | 2714.1 | 4013.7 | 102.94 |
+| Both force settings | 9/16 | 2649.9 | 4307.3 | 105.59 |
+
+These are one-pass observations on an unstable release. Neither agreement on one continuation nor one higher rate justifies changing arithmetic in the shipping path. A repeat with ordered dependencies is necessary. Compare GB10-017 for the earlier arithmetic tests.
