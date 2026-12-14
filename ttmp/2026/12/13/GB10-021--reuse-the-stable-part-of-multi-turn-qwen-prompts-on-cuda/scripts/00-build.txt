@@ -1,0 +1,11 @@
+Mon Dec 14 04:12:20 AM UTC 2026
+PROBE 16820 35e921bfe8cc05985eb39de0ceb6f86c66869f4873a4d3b133ab259683c7fb81
+c2aed92bea26c591740357017057cc7beeac64af822a426d8ba8c21355a0b992  crates/cli/src/bin/perf_qwen35.rs
+a13533d0f9545c61f506110bf8b890d3ca16372512ed11d06f53322d2cbb8e06  crates/cuda/src/qwen35.rs
+8d21137072ea758bdcfa19dd04dbf607879047df04669eb5adba0a3d898bb2a5  crates/cuda/src/engine.rs
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 0.59s
+110a319dbaa5b78fda33e3e7e2be1bb78cee27565985be86ea2d36af51776b6f  crates/cli/src/bin/perf_qwen35.rs
+0876b3074ce38bdd870161db47f41ab36a2f13d38540fb8a098ae13c430ea0d4  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/probe-before
+35e921bfe8cc05985eb39de0ceb6f86c66869f4873a4d3b133ab259683c7fb81  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/passage.txt
+Mon Dec 14 04:12:21 AM UTC 2026

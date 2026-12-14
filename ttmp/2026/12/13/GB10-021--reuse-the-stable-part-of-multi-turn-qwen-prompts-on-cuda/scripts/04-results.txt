@@ -1,0 +1,84 @@
+Mon Dec 14 04:34:24 AM UTC 2026
+796f57f68743d7c8f001a39ba2e8960c41a2bb61d9c57eaffadf3d23c8fa49bb  crates/cuda/tests/tp2_qwen35_parity.rs
+50528a845050b7cd08846c1abe5b7d065d26c8e78f59117acc5bbc927fa5b92b  crates/cuda/src/qwen35.rs
+7ba7c94741676ca611ae56d2c82c565fffba39592ac83a8ce63f66370ef802ec  crates/model/src/qwen35.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.97s
+     Running tests/tp2_qwen35_parity.rs (target/debug/build/cuda/f9bec2b83ade2951/out/tp2_qwen35_parity-f9bec2b83ade2951)
+
+running 4 tests
+test qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match ... CPU vs TP1 cosine=0.99987423 max=0.052510, TP1 vs TP2 cosine=0.99987185 max=0.054164
+ok
+test qwen35_routed_experts_match_cpu_and_sharded_output ... CPU vs TP1 cosine=0.99991608 max=0.039885, TP1 vs TP2 cosine=0.99990321 max=0.054696
+CPU vs TP1 cosine=0.99991608 max=0.039885, TP1 vs TP2 cosine=0.99990321 max=0.054696
+ok
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+test qwen35_tied_embeddings_match_cpu_and_sharded_output ... CPU vs TP1 cosine=0.99994685 max=0.070503, TP1 vs TP2 cosine=0.99992899 max=0.072693
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+
+Mon Dec 14 04:34:29 AM UTC 2026
+Mon Dec 14 04:34:29 AM UTC 2026
+d49f10d87c255b5119f2330e8edb2e7ddd0ad82cac0d265d87e78f46b2a8c11c  Cargo.lock
+fa237564594df641a792f97a5877c3cd80ce191ff0cab547c56c920101b11c0e  crates/cuda/Cargo.toml
+7ba7c94741676ca611ae56d2c82c565fffba39592ac83a8ce63f66370ef802ec  crates/model/src/qwen35.rs
+50528a845050b7cd08846c1abe5b7d065d26c8e78f59117acc5bbc927fa5b92b  crates/cuda/src/qwen35.rs
+d66909198b337fda49759eefa22763f95967b9187faa3bffa1538da95cedbdec  crates/cuda/src/engine.rs
+2abb3eff88c568ac390933aebbad9c31263df14479d7b7de891c575130e65c06  crates/cuda/src/qsc_cuda.rs
+e86ec5a135913077ed7d2098bc4c3d8cb9dec4444f86d64cb565ff783d7a26ce  crates/cuda/src/flint.rs
+e553f5155f768e6758bf0395b560e9fb100d791185972d6f6d859cbe0d4620d6  crates/cuda/src/params.rs
+70bc0d2ed4356c8803da184aa397b5e7e61e97e95a72b69dd6cb641623735677  crates/cuda/cu/flint_ops.cu
+7b5d0434126d8d65807861b20ff51bee5139667f6733747d4c434ed7b24a829b  crates/serve/src/lib.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 2.17s
+bb51683a9862956f2e21b64c9d147ffcbe766c5a5060cc2623ce6763866b5c07  target/debug/perf_qwen35
+f260553f7f853dd142e8d231037d14381361d607961f107926322280df1cab58  target/debug/lunatic-local
+04e264cd50346d03c020e628d02e2a793bed5ca9a4830a4648807794086ec37e  target/debug/perf_flint
+Mon Dec 14 04:34:31 AM UTC 2026
+Mon Dec 14 04:34:31 AM UTC 2026
+PROBE 16820 35e921bfe8cc05985eb39de0ceb6f86c66869f4873a4d3b133ab259683c7fb81
+c2aed92bea26c591740357017057cc7beeac64af822a426d8ba8c21355a0b992  crates/cli/src/bin/perf_qwen35.rs
+50528a845050b7cd08846c1abe5b7d065d26c8e78f59117acc5bbc927fa5b92b  crates/cuda/src/qwen35.rs
+d66909198b337fda49759eefa22763f95967b9187faa3bffa1538da95cedbdec  crates/cuda/src/engine.rs
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 0.59s
+1c5beeb43ebf9b8e2d205d299f06eb45658f8ecccf0ce24c742752fac43f5aba  crates/cli/src/bin/perf_qwen35.rs
+be9afd97af61593e792447a649b014fb65e639d138157bf5c71d2a9ea6b2a223  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/probe-verify
+35e921bfe8cc05985eb39de0ceb6f86c66869f4873a4d3b133ab259683c7fb81  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/passage.txt
+Mon Dec 14 04:34:32 AM UTC 2026
+Mon Dec 14 04:34:32 AM UTC 2026
+be9afd97af61593e792447a649b014fb65e639d138157bf5c71d2a9ea6b2a223  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/probe-verify
+35e921bfe8cc05985eb39de0ceb6f86c66869f4873a4d3b133ab259683c7fb81  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/passage.txt
+INPUT weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=7.13 GiB in 6.07s
+PROMPTS first=6805 second=6833 common=6801 chunk=1024 tail1=[248068, 198, 248069, 271] tail2=[19, 23, 20, 17, 16, 22, 248046, 198, 248045, 846, 198, 37436, 421, 1970, 303, 9637, 1906, 13, 20052, 1132, 279, 17955, 13, 248046, 198, 248045, 74455, 198, 248068, 198, 248069, 271]
+FIRST hits=0 pf=1.507061378 ids=[19, 23, 20, 17, 16, 22, 248046] text="485217<|im_end|>"
+FOLLOW hits=6144 pf=0.186436743 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+FRESH pf=1.497940706 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+EDITED hits=0 pf=1.499698487
+SAMPLE n=6828 hit=6144 pf=0.196163454 ids=[27775, 383, 279, 2313, 8129, 3766, 11, 1532, 369, 264, 11346, 3874, 314, 279, 10597, 3870]
+CONTROL pf=1.50950746 ids=[27775, 383, 279, 2313, 8129, 3766, 11, 1532, 369, 264, 11346, 3874, 314, 279, 10597, 3870]
+OUTPUT cached=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13] cold=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+SPLIT n=1043 tail=20 pf=0.037274978 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+SPLIT n=1043 tail=20 pf=0.038218227 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+SPLIT n=1024 tail=39 pf=0.041080324 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+prefix-cache test (len 1063 -> hit 1043 [98.1%]): cold pf 242.7 ms | cached pf 36.6 ms (6.6x faster TTFT) | turn1 pf 239.6 ms | parity 16/16
+Mon Dec 14 04:34:50 AM UTC 2026
+INPUT weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=23.26 GiB in 14.47s
+PROMPTS first=6805 second=6833 common=6801 chunk=1024 tail1=[248068, 198, 248069, 271] tail2=[19, 23, 20, 17, 16, 22, 248046, 198, 248045, 846, 198, 37436, 421, 1970, 303, 9637, 1906, 13, 20052, 1132, 279, 17955, 13, 248046, 198, 248045, 74455, 198, 248068, 198, 248069, 271]
+FIRST hits=0 pf=2.007716579 ids=[19, 23, 20, 17, 16, 22, 248046] text="485217<|im_end|>"
+FOLLOW hits=6144 pf=0.261412246 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+FRESH pf=2.01195542 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+EDITED hits=0 pf=2.026582475
+SAMPLE n=6828 hit=6144 pf=0.265223099 ids=[27775, 383, 279, 2313, 8129, 364, 2972, 75, 354, 749, 38729, 93868, 1532, 369, 264, 11346]
+CONTROL pf=2.053127032 ids=[27775, 383, 279, 2313, 8129, 364, 2972, 75, 354, 749, 38729, 93868, 1532, 369, 264, 11346]
+OUTPUT cached=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 4274, 411, 10597, 3870, 15060, 13] cold=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 4274, 411, 10597, 3870, 15060, 13]
+SPLIT n=1024 tail=39 pf=0.074784375 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 4274, 411, 10597, 3870, 15060, 13]
+SPLIT n=1043 tail=20 pf=0.063215794 cached_equal=false fresh_equal=false ids=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 248046, 198, 248045, 74455, 248068, 271]
+SPLIT n=1024 tail=39 pf=0.07476964 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 4274, 411, 10597, 3870, 15060, 13]
+prefix-cache test (len 1063 -> hit 1024 [96.3%]): cold pf 332.2 ms | cached pf 74.5 ms (4.5x faster TTFT) | turn1 pf 322.7 ms | parity 16/16
+Mon Dec 14 04:35:19 AM UTC 2026

@@ -1,0 +1,29 @@
+Mon Dec 14 04:15:57 AM UTC 2026
+0876b3074ce38bdd870161db47f41ab36a2f13d38540fb8a098ae13c430ea0d4  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/probe-before
+35e921bfe8cc05985eb39de0ceb6f86c66869f4873a4d3b133ab259683c7fb81  /tmp/lunatic-gb10-dev.lxr1jNC4/moe/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/passage.txt
+INPUT weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=5.17 GiB in 6.73s
+PROMPTS first=6805 second=6833 common=6801 chunk=1024 tail1=[248068, 198, 248069, 271] tail2=[19, 23, 20, 17, 16, 22, 248046, 198, 248045, 846, 198, 37436, 421, 1970, 303, 9637, 1906, 13, 20052, 1132, 279, 17955, 13, 248046, 198, 248045, 74455, 198, 248068, 198, 248069, 271]
+FIRST hits=0 pf=1.5915987010000001 ids=[19, 23, 20, 17, 16, 22, 248046] text="485217<|im_end|>"
+FOLLOW hits=0 pf=1.5057454620000001 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+FRESH pf=1.5035322469999999 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+EDITED hits=0 pf=1.492741793
+OUTPUT cached=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13] cold=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+SPLIT n=1043 tail=20 pf=0.037087745 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+SPLIT n=1043 tail=20 pf=0.037781297 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+SPLIT n=1024 tail=39 pf=0.040810404 cached_equal=true fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 846, 198, 6820, 12771, 279, 3074, 1379, 2894, 4496, 13]
+prefix-cache test (len 1063 -> hit 1043 [98.1%]): cold pf 245.6 ms | cached pf 36.6 ms (6.7x faster TTFT) | turn1 pf 234.6 ms | parity 16/16
+Mon Dec 14 04:16:13 AM UTC 2026
+INPUT weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+loaded qwen35moe CUDA (cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=17.19 GiB in 11.33s
+PROMPTS first=6805 second=6833 common=6801 chunk=1024 tail1=[248068, 198, 248069, 271] tail2=[19, 23, 20, 17, 16, 22, 248046, 198, 248045, 846, 198, 37436, 421, 1970, 303, 9637, 1906, 13, 20052, 1132, 279, 17955, 13, 248046, 198, 248045, 74455, 198, 248068, 198, 248069, 271]
+FIRST hits=0 pf=1.967800126 ids=[19, 23, 20, 17, 16, 22, 248046] text="485217<|im_end|>"
+FOLLOW hits=0 pf=1.876043696 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+FRESH pf=1.880131674 ids=[22, 16, 17, 20, 23, 19, 248046] text="712584<|im_end|>"
+EDITED hits=0 pf=1.893725931
+OUTPUT cached=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 248046, 198, 248045, 74455, 248068, 271] cold=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 4274, 411, 10597, 3870, 15060, 13]
+SPLIT n=1043 tail=20 pf=0.062637881 cached_equal=true fresh_equal=false ids=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 248046, 198, 248045, 74455, 248068, 271]
+SPLIT n=1043 tail=20 pf=0.061122872 cached_equal=true fresh_equal=false ids=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 248046, 198, 248045, 74455, 248068, 271]
+SPLIT n=1024 tail=39 pf=0.073137795 cached_equal=false fresh_equal=true ids=[66, 11490, 248046, 198, 248044, 248045, 248045, 248045, 846, 198, 4274, 411, 10597, 3870, 15060, 13]
+prefix-cache test (len 1063 -> hit 1043 [98.1%]): cold pf 311.3 ms | cached pf 61.3 ms (5.1x faster TTFT) | turn1 pf 301.9 ms | parity 10/16
+Mon Dec 14 04:16:36 AM UTC 2026

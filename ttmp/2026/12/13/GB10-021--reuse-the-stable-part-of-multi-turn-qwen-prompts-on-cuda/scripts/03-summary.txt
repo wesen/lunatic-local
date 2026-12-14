@@ -1,0 +1,19 @@
+FILE 03-dense.txt e4b30990ef9062ba612ac893b270867e4459244598cac17eb10fc4bb93c1a4a5
+RUN dense plain 8192 1 long
+CASE long canary 0 29 3 0 stop None 82.927 0 '408'
+CANARY True
+CASE long long 0 6805 6 0 stop 1509.785 1602.057 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6833 6 6144 stop 374.391 491.404 0 '712584'
+REVERSE True
+COUNT long 3 / 3
+FILE 03-moe.txt 766015547b834a55ed1f8fe8552ba77bb776fc3173755214689e89431d7dcd1f
+RUN moe plain 8192 1 long
+CASE long canary 0 29 9 0 stop None 222.008 0 '408\n</think>\n\n408'
+CANARY False
+CASE long long 0 6805 6 0 stop 4450.285 4545.402 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6833 6 6144 stop 271.967 361.372 0 '712584'
+REVERSE True
+COUNT long 3 / 3
+COMPARE long common 3 history 3 prompt_lengths 3 digest 2 finish 3 completion_counts 2 different [('canary', 0)]
