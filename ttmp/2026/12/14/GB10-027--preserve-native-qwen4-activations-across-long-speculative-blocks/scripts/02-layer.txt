@@ -1,0 +1,173 @@
+Mon Dec 14 05:15:21 AM UTC 2026
+125127a6c32955ac9513c1bac3f4e07e20590846597f964d96e309fad692f4c8  crates/cuda/src/qwen4_runner.rs
+2e1ffd4cd64c2e091f9cf66e9eb0de665e3195eb4c1b2bdeb6f727019910c56c  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/02-layer.rs
+f5da0d47fe5a9dab7ccb40c41b2b7ed5004c4d024f5b6cf3d4eef51f0436bf0f  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/02-ids.txt
+   Compiling syn v3.0.10
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/model)
+   Compiling serde v1.0.229
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 8.07s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test qwen4_runner::gb27_layer ... CASE 0 m=1 dense=true four=false
+CASE 1 m=16 dense=false four=false
+DIFF 3 attention 49 (339, 47997, 47996)
+DIFF 3 mlp_in 171 (12, 15345, 15346)
+DIFF 4 mixer_in 1808 (0, 15369, 15365)
+DIFF 4 mlp_in 1752 (0, 15916, 15917)
+DIFF 5 mixer_in 1843 (0, 15835, 15847)
+DIFF 5 mlp_in 1797 (0, 15939, 15941)
+DIFF 6 mixer_in 1927 (0, 15704, 15702)
+DIFF 6 mlp_in 1895 (0, 15541, 15529)
+DIFF 7 mixer_in 1854 (0, 48200, 48261)
+DIFF 7 query 3605 (0, 16111, 16099)
+DIFF 7 attention 3205 (0, 15506, 15508)
+DIFF 7 mlp_in 1896 (0, 15413, 15159)
+DIFF 8 mixer_in 1919 (0, 48698, 48720)
+DIFF 8 mlp_in 1917 (0, 48602, 48636)
+DIFF 9 mixer_in 1939 (0, 15843, 15824)
+DIFF 9 mlp_in 1930 (0, 48302, 48379)
+DIFF 10 mixer_in 1998 (0, 48434, 48262)
+DIFF 10 mlp_in 1999 (0, 48288, 48230)
+DIFF 11 mixer_in 2002 (0, 15868, 15875)
+DIFF 11 query 3979 (0, 16001, 15989)
+DIFF 11 attention 3808 (0, 15976, 15980)
+DIFF 11 mlp_in 1999 (0, 15686, 15706)
+DIFF 12 mixer_in 2000 (0, 16130, 16135)
+DIFF 12 mlp_in 1993 (0, 16072, 16076)
+DIFF 13 mixer_in 2009 (0, 16141, 16146)
+DIFF 13 mlp_in 1996 (0, 16104, 16109)
+DIFF 14 mixer_in 2016 (0, 16164, 16176)
+DIFF 14 mlp_in 1973 (0, 16030, 16034)
+DIFF 15 mixer_in 2005 (0, 16128, 16132)
+DIFF 15 query 3966 (0, 16189, 16195)
+DIFF 15 attention 3869 (0, 15851, 15859)
+DIFF 15 mlp_in 2013 (0, 16104, 16113)
+DIFF 16 mixer_in 2032 (0, 16166, 16170)
+DIFF 16 mlp_in 2016 (0, 15916, 15927)
+DIFF 17 mixer_in 2026 (0, 16098, 16112)
+DIFF 17 mlp_in 2016 (0, 15740, 15793)
+DIFF 18 mixer_in 2029 (0, 48777, 48829)
+DIFF 18 mlp_in 2022 (0, 16068, 16057)
+DIFF 19 mixer_in 2022 (0, 15921, 15899)
+DIFF 19 query 4038 (0, 16227, 16230)
+DIFF 19 attention 3948 (0, 15749, 15756)
+DIFF 19 mlp_in 2021 (0, 15570, 48149)
+DIFF 20 mixer_in 2023 (0, 16111, 16141)
+DIFF 20 mlp_in 2032 (0, 16094, 16137)
+DIFF 21 mixer_in 2040 (0, 16147, 16141)
+DIFF 21 mlp_in 2040 (0, 16235, 16239)
+DIFF 22 mixer_in 2036 (0, 16233, 16198)
+DIFF 22 mlp_in 2025 (0, 16293, 16271)
+DIFF 23 mixer_in 2034 (0, 16170, 16177)
+DIFF 23 query 4067 (0, 49051, 49027)
+DIFF 23 attention 4032 (0, 15923, 15898)
+DIFF 23 mlp_in 2037 (0, 16219, 16227)
+DIFF 24 mixer_in 2038 (0, 16156, 16136)
+DIFF 24 mlp_in 2032 (0, 16082, 16072)
+DIFF 25 mixer_in 2036 (0, 16052, 16037)
+DIFF 25 mlp_in 2037 (0, 48538, 48711)
+DIFF 26 mixer_in 2031 (0, 16149, 16164)
+DIFF 26 mlp_in 2029 (0, 15945, 16004)
+DIFF 27 mixer_in 2028 (0, 15904, 16045)
+DIFF 27 query 4064 (0, 15760, 15830)
+DIFF 27 attention 4053 (0, 15417, 15511)
+DIFF 27 mlp_in 2040 (0, 48893, 48866)
+DIFF 28 mixer_in 2042 (0, 48880, 48799)
+DIFF 28 mlp_in 2041 (0, 49031, 49008)
+DIFF 29 mixer_in 2039 (0, 48607, 47877)
+DIFF 29 mlp_in 2045 (0, 48991, 49007)
+DIFF 30 mixer_in 2032 (0, 15768, 15890)
+DIFF 30 mlp_in 2044 (0, 48896, 48899)
+DIFF 31 mixer_in 2033 (0, 15764, 15928)
+DIFF 31 query 4069 (0, 49025, 49030)
+DIFF 31 attention 4070 (0, 15592, 15503)
+DIFF 31 mlp_in 2039 (0, 48951, 48949)
+DIFF 32 mixer_in 2035 (0, 48919, 48772)
+DIFF 32 mlp_in 2042 (0, 49017, 48906)
+DIFF 33 mixer_in 2030 (0, 16146, 16158)
+DIFF 33 mlp_in 2045 (0, 49033, 48975)
+DIFF 34 mixer_in 2044 (0, 48897, 48783)
+DIFF 34 mlp_in 2036 (0, 49057, 49019)
+DIFF 35 mixer_in 2035 (0, 48611, 48507)
+DIFF 35 query 4052 (0, 15690, 15710)
+DIFF 35 attention 4067 (0, 48175, 48172)
+DIFF 35 mlp_in 2036 (0, 48979, 48895)
+DIFF 36 mixer_in 2040 (0, 48847, 48726)
+DIFF 36 mlp_in 2036 (0, 48934, 48812)
+DIFF 37 mixer_in 2037 (0, 48881, 48531)
+DIFF 37 mlp_in 2028 (0, 48833, 15837)
+DIFF 38 mixer_in 2034 (0, 48667, 48149)
+DIFF 38 mlp_in 2020 (0, 48966, 48897)
+DIFF 39 mixer_in 2022 (0, 48812, 48759)
+DIFF 39 query 4043 (0, 48484, 48652)
+DIFF 39 attention 4014 (0, 15714, 15695)
+DIFF 39 mlp_in 2022 (0, 49006, 48945)
+DIFF 40 final 2032 (0, 48820, 15571)
+CASE 2 m=16 dense=false four=true
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 3 m=16 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 4 m=1 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 5 m=2 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 6 m=3 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 7 m=4 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 8 m=5 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 9 m=6 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 10 m=7 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 11 m=8 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 12 m=9 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 13 m=10 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 14 m=11 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 15 m=12 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 16 m=13 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 17 m=14 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+CASE 18 m=15 dense=true four=false
+EQUAL 3 attention 4096
+EQUAL 40 final 2048
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 21.01s
+
+Mon Dec 14 05:15:50 AM UTC 2026

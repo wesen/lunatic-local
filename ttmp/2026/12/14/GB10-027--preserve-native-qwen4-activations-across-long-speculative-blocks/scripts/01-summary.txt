@@ -1,0 +1,6 @@
+N 8191 all equal 8191
+start (150, 1, 0, 8, 0) last (8340, 8183, 8, 16, 0)
+(width,equal) [((8, True), 503), ((13, True), 13), ((16, True), 7675)]
+first []
+runs
+boundary 1 150 1 0 8 0

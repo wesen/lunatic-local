@@ -1,0 +1,30 @@
+Mon Dec 14 05:16:04 AM UTC 2026
+39170edc9d7551bbf339d0e4a79e9e9473a6e0d4adbb03841b6389674c63e1e7  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/00-probe.rs
+adf0268e505fe2108e38997bcbdbefd0d8fbfcbbe82e976b262ea907112598b5  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/00-build.sh
+2cb126b0f086a65ed481663105401aa9dead22d6f66f3872aca6fdfdbb56ff0b  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/00-probe.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.72s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test qwen4_runner::verification_never_crosses_the_dense_attention_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+Mon Dec 14 05:16:06 AM UTC 2026
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+736f19f824ec9923183800a11dcd915d69973b2a1a806c0fe687c7654b54f187  crates/cuda/src/qwen4_runner.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+b3cdda1c0d232fc8007191e2a408bda8cb281f2637a4e4b5a528944ed1f6249c  crates/cuda/src/params.rs
+ab0ded897a1667202d09bf8632f4eb80ac872a76c614ee5d29929d93c23927d2  crates/cuda/cu/inkling2_mtp.cu
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+f61b75068c229884bd43411cd0d2c9b2e6ff5c225d87b5231122079e9d353543  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/request.txt
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 3.74s
+59eea35c83cc8de5b27303bb7d2e053ca90464cdf499cceee5a7915290c06f7a  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/probe-post
+d2b0abc7685739ad63ea0b51d62ae05bef3518822bce3abb4cb73d25ce51bbb4  target/debug/lunatic-local
+Mon Dec 14 05:16:10 AM UTC 2026
+Mon Dec 14 05:16:10 AM UTC 2026
