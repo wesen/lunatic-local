@@ -1,7 +1,7 @@
 #![cfg(feature = "cuda")]
 
 use anyhow::Result;
-use cuda::params::{Q4ArgmaxArgs, Q4GdnArgs, Q4HcArgs, Q4MoeArgs, Q4QsaArgs, Q4QscPleArgs};
+use cuda::params::{Q4ArgmaxArgs, Q4GdnArgs, Q4HcArgs, Q4HcMixArgs, Q4MoeArgs, Q4QsaArgs, Q4QscPleArgs};
 use cuda::runtime::{init, kernel_names_from_elf, Context, Device, DeviceBuffer, Kernels, LaunchConfig, Sm, Stream};
 use half::bf16;
 
@@ -69,6 +69,55 @@ fn qwen4_ops_cubin_is_embedded_for_each_build_target() -> Result<()> {
         let syms = kernel_names_from_elf(elf)?;
         for &k in &expected {
             assert!(syms.iter().any(|s| s == k), "{arch} qwen4_ops missing symbol {k}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn qwen4_hc_verification_preserves_each_decode_partial() -> Result<()> {
+    let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
+    // The native checkpoint concatenates four 2048-wide residual streams.
+    // The 256 bottleneck rows optionally include four residual injection values.
+    const K: usize = 8192;
+    const MAX_M: usize = 32;
+    const N: usize = 260;
+    let x: Vec<u16> = (0..MAX_M * K)
+        .map(|i| bf16::from_f32((i as f32 * 0.017).sin()).to_bits()).collect();
+    let codes: Vec<u8> = (0..N * K).map(|i| ((i * 37 + i / K) % 0x7f) as u8).collect();
+    let scales: Vec<f32> = (0..N).map(|i| 1.0 / (1 + i) as f32).collect();
+    let dx = DeviceBuffer::alloc(&ctx, x.len() * 2)?;
+    let dw = DeviceBuffer::alloc(&ctx, codes.len())?;
+    let ds = DeviceBuffer::alloc(&ctx, N * 4)?;
+    let dy = DeviceBuffer::alloc(&ctx, 2 * MAX_M * N * 4)?;
+    dx.write(0, bytemuck::cast_slice(&x))?;
+    dw.write(0, &codes)?;
+    ds.write(0, bytemuck::cast_slice(&scales))?;
+    for n in [256usize, N] {
+        let run = |first: usize, m: usize| -> Result<Vec<u32>> {
+            let mut args = Q4HcMixArgs {
+                xn_bf16: dx.ptr() + (first * K * 2) as u64,
+                w_down_codes: dw.ptr(), w_down_scales: ds.ptr(), part_buf: dy.ptr(),
+                m: m as i32, hidden: 2048, hc: 4, lr: 256, has_inject: i32::from(n == N),
+                ..Default::default()
+            };
+            let cfg = LaunchConfig::new([(n as u32).div_ceil(4), 2, m as u32], [128, 1, 1], &stream);
+            unsafe { kernels.launch("q4_hc_down_m1_fp8", &cfg, &mut args)?; }
+            stream.synchronize()?;
+            let mut bits = vec![0u32; 2 * m * n];
+            dy.read(0, bytemuck::cast_slice_mut(&mut bits))?;
+            Ok(bits)
+        };
+        let plain = (0..MAX_M).map(|i| run(i, 1)).collect::<Result<Vec<_>>>()?;
+        assert_ne!(plain[0], plain[1]);
+        for m in [4, 8, 12, 16, MAX_M] {
+            let verified = run(0, m)?;
+            for sk in 0..2 {
+                for (i, row) in plain.iter().take(m).enumerate() {
+                    let start = (sk * m + i) * n;
+                    assert_eq!(&verified[start..start + n], &row[sk * n..(sk + 1) * n], "m={m}, token={i}, split={sk}");
+                }
+            }
         }
     }
     Ok(())
