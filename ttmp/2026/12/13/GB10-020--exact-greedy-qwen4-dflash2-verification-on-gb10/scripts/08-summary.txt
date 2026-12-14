@@ -1,0 +1,6 @@
+CASE 08-wide.txt baseline
+jsonl n 8192 prefix 8192 orig_plain True tg 179.544 57.446 rounds 901 accepted 7297 guesses 12667
+SCORE 08-wide.txt baseline 1 / 1 original plain 1
+CASE 08-wide.txt w8
+jsonl n 8192 prefix 8192 orig_plain True tg 166.308 56.837 rounds 1286 accepted 6912 guesses 9002
+SCORE 08-wide.txt w8 1 / 1 original plain 1

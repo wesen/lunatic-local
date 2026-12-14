@@ -95,3 +95,83 @@ Replay V01 through V05 using the pinned binary hashes. Check original plain pari
 ### Technical details
 
 The first normalized input matches exactly. Stock M=8 differs from M=1 in 248/260 reconstructed FP32 down outputs and four injection words. The candidate has zero at all reachable verification widths.
+
+## Step 2: Exercise suffix extension and graph-disabled verification
+
+A long repetitive public prompt exposed how much the existing extension helps. A separate guard identified an execution path that performed no verification when graph capture was off.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Stress the full speculative loop on a public workload and preserve a way to debug it without graph capture.
+
+**Inferred user intent** — Keep high-throughput comparisons auditable and make failed experiments useful to the next investigator.
+
+### What I did
+
+I added a disposable CLI probe and width counter. I compared the 8,192-token output with the plain target twice. I extracted the verification work from the capture wrapper and reused it directly.
+
+### Why
+
+The short three-prompt CLI check cannot establish that repeated suffix matches work over thousands of tokens. Disabling graphs is useful only if it still executes the computation.
+
+### What worked
+
+Both extension settings matched every plain token. After the graph-disabled fix, the 128-token control matched the corresponding plain output.
+
+### What didn't work
+
+The pre-change guard caught an empty launch. Width 32 never ran because the suffix lookup adds only four or eight tokens.
+
+### What I learned
+
+The 16-row case accepted a smaller fraction yet produced more tokens per round. Raw acceptance alone cannot compare different proposal counts.
+
+### What was tricky to build
+
+The verifier and the next draft share mutable mapped memory. The same kernel order is required during graph capture and during direct execution.
+
+### What warrants a second pair of eyes
+
+Inspect `launch_df2_round` and the fallback after `ensure_graph_df2_round`. Check the raw final-block counts before interpreting acceptance.
+
+### What should be done in the future
+
+Evaluate sampled verification in GB10-024. Keep concurrent slots in a separate validation group.
+
+### Code review instructions
+
+Rebuild using V06 and V07. Search the logs for `WIDTHS`, `STATUS` and `Parity summary`. The reducer checks matching input IDs too.
+
+### Technical details
+
+The default used 901 rounds for the long test and the eight-row control used 1,286. The timer starts after the initial proposal and excludes prefill.
