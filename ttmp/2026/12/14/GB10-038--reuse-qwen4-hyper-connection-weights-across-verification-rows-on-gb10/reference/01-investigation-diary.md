@@ -177,3 +177,67 @@ Start at `q4_hc_down_rows` and `launch_hc_mix`. Then compare `03-native.py` agai
 ### Technical details
 
 Runs W04–W06. A 128-thread block comprises four warps. Each warp computes eight partials in the tiled path. The exact old50 and merge50 comparison for this workload appears in GB10-050 U10.
+
+## Step 3: Retain the verification tile and restore the scalar decode loop
+
+An apparently equivalent template specialization changed the register allocation of the single-token path. I put the original loop back, kept the measured four-token kernel separate and repeated all checks.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Preserve the existing low-latency path while adopting only specializations justified by the Spark measurements.
+
+**Inferred user intent** — Make a defensible optimization with a specific domain, a measured cost and straightforward review.
+
+### What I did
+
+I rebuilt `hc38b` with the `c5279e1` scalar restoration. I repeated the Rust and Compute Sanitizer checks, ran the exact-partial benchmark in both launch orders, and tested the full HTTP path against `merge50`.
+
+### Why
+
+A verification-specific speedup should not require a slower ordinary token. Sharing a template had already changed the generated scalar code.
+
+### What worked
+
+All 9,769,984 partials agreed, all 15 CUDA tests passed, and all three sanitizer tools reported no findings. The scalar path returned to 40 registers and width-one streaming time matched within 0.3%.
+
+### What didn't work
+
+CPU activity and a slower initial control affected the full-system estimate. The two paired effects differed by nine percentage points. Neither series estimates a fleet-wide gain.
+
+### What I learned
+
+Four-token reuse with two matrix rows balances weight traffic and available warps on the wider cases. M=4 performed worse in the initial changing-weight experiment.
+
+### What was tricky to build
+
+Keeping separate arithmetic loops duplicates the scalar FMA order in exchange for measured preservation of the original 40-register kernel. The shared Rust interface, buffers, scale and reduction remain unchanged.
+
+### What warrants a second pair of eyes
+
+Check the hidden-width guard, partial-plane layout, tail conditions for N=260 and the original source restoration. Confirm the timing estimator includes the first control.
+
+### What should be done in the future
+
+Inspect the contribution of this dispatch in the integrated all-request run. Reconsider width four only with a streaming test that wins in both orders.
+
+### Code review instructions
+
+Read W03 and W05 through W08. Compare `q4_hc_down_4x2_fp8` to `q4_hc_down_m1_fp8` and inspect the select in `launch_hc_mix`. Repeat the analyzer on the retained compressed transcript.
+
+### Technical details
+
+On changing weights the width-eight projection went from 1,513.712 to 1,191.552 µs, width sixteen from 2,383.072 to 1,293.632 µs. Structured pair effects +10.507106% and +1.489194%.

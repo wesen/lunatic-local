@@ -1,0 +1,31 @@
+TRACE 05-wave.txt 4f659578ef977c37cd61ce84aecbbc2bdc6cec769324ea12e023f19e0b696e6a
+FILE a1.txt 62976742310185b8e0ffdbb4b169a68cc111225971121aff482be4adf985a5da saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 29.28653 279.68489 1 0
+all 1 150 8192 8191 29.28653 279.68489 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 29.28681691 throughput 279.6821527300626
+RUN a1 merge50 36a5dda2af16a0edaba54ba56a9e58a2fa9a52059865a23fd8da8a4464e5f3b0 tps 279.6821527300626 cpu_busy 19.319
+FILE b1.txt 167efc7193225e3f144e9f5a09a79daaa09c41336464eea6fdaae0450cb6da55 saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 26.501955 309.071544 1 0
+all 1 150 8192 8191 26.501955 309.071544 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 26.502202399 throughput 309.0686531134887
+RUN b1 hc38b fac815aed12fc6e8c61bb33dc78549c584ea132f25795f0add6c3728ce329004 tps 309.0686531134887 cpu_busy 48.01
+FILE b2.txt 9a24120760adcc9f2d8a11d5092e6c201280756f24e9f16439ad9ecb7508ed66 saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 26.164004 313.063708 1 0
+all 1 150 8192 8191 26.164004 313.063708 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 26.164295041 throughput 313.06022146457724
+RUN b2 hc38b fac815aed12fc6e8c61bb33dc78549c584ea132f25795f0add6c3728ce329004 tps 313.06022146457724 cpu_busy 46.296
+FILE a2.txt 0ef195085407e576de86f4b8429a4a971266fc49083ab231af9af2e9a4e7dacc saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 26.544541 308.575688 1 0
+all 1 150 8192 8191 26.544541 308.575688 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 26.55393209 throughput 308.46655675091773
+RUN a2 merge50 36a5dda2af16a0edaba54ba56a9e58a2fa9a52059865a23fd8da8a4464e5f3b0 tps 308.46655675091773 cpu_busy 43.43
+REQUEST_AND_ANSWER ('3082d77495df72fe575b943e2ba5a6688dbb2178a82dd9d97d8636d854a78f90', 'b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e')
+RESULT 294.0743547404902 311.064437289033 gain_pct 5.7774784759915265 paired_ratios [1.1050710604755274, 1.0148919375962329] vs_published_wave_pct 24.25867889265241

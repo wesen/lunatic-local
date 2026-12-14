@@ -95,3 +95,18 @@ On 2026-12-14 21:40:47–21:43:20 UTC run GB10-050 `07-wave.sh merge50 hc38` fro
 No specialization beat the width-one original in streaming time. Even the best option here, full unrolling, lost in three of the four streaming comparisons despite a favorable repeated-weight result. The original kernel has two independent four-pair loops for a row. Keep that entire function unaltered for the generic path. Retain a dedicated kernel for the four-token, two-output calculation. This duplicates the arithmetic order because the common loop changed actual decode cost. It removes the now unused template parameters. Removing just the added `3d` section recovers the exact file from `a0dbbdd`. Its new SHA-256 is `0dcc89229766ef9f17a7218d618e77c010e67c8215583bbe522ca1df8f618272`.
 
 Prepare `hc38b` from `0e1fd35` with this single CUDA file overlaid. Rerun `03-build.sh hc38b`, `03-test.sh hc38b gb38-compileb` and [05-wave.sh](../scripts/05-wave.sh). The updated `03-summary.py` takes an optional filename. Its output on the W05 fixture remains byte-for-byte identical. Keep this isolated pair separate from the subsequent indexer and dependency changes.
+
+## W08 · 2026-12-14 23:40:27–23:44:20 UTC · Verify the retained scalar and tiled paths
+
+Executed the W07 commands on the Spark in sessions `gb38-compileb`, `gb38-checkb`, `gb38-waveb`. All exited zero. Read the [compile record](../scripts/05-compile.txt.gz) and [device transcript](../scripts/05-test.txt). Run `python3 03-summary.py 05-test.txt >05-summary.txt` from the ticket scripts directory. All 15 Rust tests passed in 3.28 s and the focused test passed again under memcheck, racecheck and synccheck. Zero errors and zero hazards. The [integrated comparison](../scripts/05-summary.txt) matched every one of 9,769,984 partial values. The scalar loop used its original 40 registers. The 4×2 kernel used 52. Neither used local memory.
+
+| M | Streaming old µs | Streaming final µs | Old / final | Repeated old µs | Repeated final µs | Old / final |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 1,022.192 | 1,019.232 | 1.00290 | 488.512 | 488.672 | 0.99967 |
+| 4 | 1,090.352 | 1,101.712 | 0.98969 | 818.928 | 819.920 | 0.99879 |
+| 8 | 1,513.712 | 1,191.552 | 1.27037 | 1,188.208 | 814.864 | 1.45817 |
+| 16 | 2,383.072 | 1,293.632 | 1.84216 | 2,144.896 | 1,067.664 | 2.00896 |
+
+The M=4 streaming ratios were 0.93552 and 1.04713 despite the unchanged scalar mapping. Treat that mixed sign as timing variation. Both orders improved at eight and sixteen rows. At M=1 the new stream ratio is consistent with keeping the original implementation, in contrast to the earlier shared loop.
+
+Run [05-wave.sh](../scripts/05-wave.sh) from the GB10 working parent with the staged trees in W07. Apply [the GB10-029 reducer](../../GB10-029--parallelize-qwen4-dflash2-ring-attention-on-gb10/scripts/06-analyze.py) to the uncompressed [05-wave.txt.gz](../scripts/05-wave.txt.gz). The [reduced output](../scripts/05-wave-summary.txt) gives rates 279.682153, 309.068653, 313.060221, 308.466557 for A1, B1, B2, A2. A is `merge50` and B is `hc38b`. The GB10-029 estimator reports 294.074355 and 311.064437 intervals/s, +5.777478%. Both pairs improve (+10.507106%, +1.489194%). All requests and all replies have the same respective hashes across the four trials. The first control was slower than the last. The processed CPU busy percentages were 19.319, 48.010, 46.296 and 43.430. This series measures the complete system under the observed conditions. It cannot isolate a stable 5.78% production effect. The decision rests on the combination of both paired signs, the independent partial test, W06 and the absence of a new scalar kernel. Retain the tile only for rowwise M=8 and M=16 on SM 12.1a with the validated geometry.

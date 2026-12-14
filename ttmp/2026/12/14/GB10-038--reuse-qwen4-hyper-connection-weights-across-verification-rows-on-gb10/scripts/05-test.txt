@@ -1,0 +1,83 @@
+Mon Dec 14 11:41:23 PM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.31 W
+TILE hot 1 base 0 reg 40 local 0 exact 42112 us 491.456 488.288 486.240 486.624 486.720 490.720 488.736 486.752 488.544
+TILE hot 1 single 0 reg 40 local 0 exact 42112 us 490.720 488.736 486.752 488.416 488.864 488.640 490.816 486.784 488.576
+TILE hot 1 single 1 reg 40 local 0 exact 42112 us 491.168 486.496 488.704 488.576 488.640 488.704 486.720 488.704 488.704
+TILE hot 1 base 1 reg 40 local 0 exact 42112 us 488.672 486.528 491.328 489.472 488.704 488.736 493.888 488.704 488.768
+TILE hot 4 base 0 reg 40 local 0 exact 168448 us 819.072 816.704 816.128 816.672 819.392 818.528 819.616 815.360 819.520
+TILE hot 4 single 0 reg 40 local 0 exact 168448 us 819.040 819.360 815.392 815.136 822.304 819.008 819.456 820.672 824.416
+TILE hot 4 single 1 reg 40 local 0 exact 168448 us 818.624 815.072 821.248 820.384 820.352 820.480 874.208 1119.040 837.888
+TILE hot 4 base 1 reg 40 local 0 exact 168448 us 853.472 827.552 815.328 821.216 817.728 817.408 815.328 819.328 820.544
+TILE hot 8 base 0 reg 40 local 0 exact 336896 us 1214.816 1166.336 1163.232 1162.816 1163.360 1224.096 1429.632 1308.640 1225.184
+TILE hot 8 tile 0 reg 52 local 0 exact 336896 us 806.656 810.048 812.480 810.432 804.128 806.176 808.288 810.144 810.208
+TILE hot 8 tile 1 reg 52 local 0 exact 336896 us 822.432 816.128 819.680 806.784 820.928 815.136 814.976 864.992 1121.248
+TILE hot 8 base 1 reg 40 local 0 exact 336896 us 1256.096 1169.696 1161.568 1161.440 1161.600 1162.368 1161.568 1161.504 1162.624
+TILE hot 16 base 0 reg 40 local 0 exact 673792 us 2150.688 2336.096 2280.512 2212.480 2144.448 2134.272 2147.264 2146.496 2145.856
+TILE hot 16 tile 0 reg 52 local 0 exact 673792 us 1070.912 1127.904 1353.504 1234.400 1144.704 1078.368 1072.448 1062.112 1070.368
+TILE hot 16 tile 1 reg 52 local 0 exact 673792 us 1063.968 1057.824 1055.936 1049.824 1053.856 1056.960 1058.720 1062.752 1048.416
+TILE hot 16 base 1 reg 40 local 0 exact 673792 us 2281.792 2142.432 2144.480 2149.600 2138.336 2142.528 2140.576 2139.360 2388.608
+TILE stream 1 base 0 reg 40 local 0 exact 42112 us 1044.480 1143.584 1027.264 1009.024 1015.840 1020.256 1022.176 1012.928 1012.064
+TILE stream 1 single 0 reg 40 local 0 exact 42112 us 1015.584 1027.488 1016.960 1017.952 1017.088 1021.280 1091.008 1277.024 1191.424
+TILE stream 1 single 1 reg 40 local 0 exact 42112 us 1279.264 1099.072 1104.544 1029.440 1017.184 1013.056 1010.976 1012.032 1013.056
+TILE stream 1 base 1 reg 40 local 0 exact 42112 us 1024.128 1015.840 1017.920 1020.896 1022.112 1089.888 1237.472 1225.056 1031.328
+TILE stream 4 base 0 reg 40 local 0 exact 168448 us 1259.488 1060.896 1053.824 1063.200 1059.104 1057.088 1070.432 1065.856 1053.824
+TILE stream 4 single 0 reg 40 local 0 exact 168448 us 1064.320 1057.728 1134.016 1451.616 1186.368 1116.480 1331.040 1232.960 1072.544
+TILE stream 4 single 1 reg 40 local 0 exact 168448 us 1054.720 1069.280 1069.408 1071.392 1063.136 1059.200 1077.280 1076.032 1070.176
+TILE stream 4 base 1 reg 40 local 0 exact 168448 us 1192.448 1474.752 1084.416 1337.728 1187.008 1119.808 1074.592 1066.336 1061.184
+TILE stream 8 base 0 reg 40 local 0 exact 336896 us 1517.056 1514.656 1509.632 1513.824 1517.760 1508.672 1511.712 1518.816 1515.904
+TILE stream 8 tile 0 reg 52 local 0 exact 336896 us 1193.984 1181.664 1197.216 1191.072 1199.328 1188.480 1187.808 1180.992 1189.888
+TILE stream 8 tile 1 reg 52 local 0 exact 336896 us 1492.672 1407.936 1422.560 1297.472 1193.216 1191.296 1183.008 1191.168 1180.992
+TILE stream 8 base 1 reg 40 local 0 exact 336896 us 1514.048 1515.744 1512.768 1510.656 1515.744 1510.656 1509.664 1511.744 1515.840
+TILE stream 16 base 0 reg 40 local 0 exact 673792 us 2390.688 2384.032 2380.672 2376.000 2777.536 2624.896 2419.968 2371.904 2363.680
+TILE stream 16 tile 0 reg 52 local 0 exact 673792 us 1284.640 1282.624 1295.712 1283.072 1285.344 1816.896 1325.312 1561.760 1457.120
+TILE stream 16 tile 1 reg 52 local 0 exact 673792 us 1289.632 1286.336 1296.544 1294.560 1306.912 1281.504 1296.736 1285.312 1291.552
+TILE stream 16 base 1 reg 40 local 0 exact 673792 us 2379.744 2388.960 2376.000 2385.248 2371.936 2368.768 2382.112 2387.296 2382.240
+    Finished `test` profile [optimized] target(s) in 0.03s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/4beeeab04ed46dc8/out/qwen4_kernels-4beeeab04ed46dc8)
+
+running 15 tests
+test cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties ... ok
+test qwen4_32gib_chunk_and_qsa_splitk_policies ... ok
+test qwen4_batched_mtp_prefill_matches_serial_m1 ... ok
+test qwen4_draft_ring_inkling_sees_all_noise_rows ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+test qwen4_hc_ple_gdn_qsa_router_kernels_match_cpu_reference ... ok
+test qwen4_hc_splitk_merged_swiglu_kv_and_multi_cta_combine_parity ... ok
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+test qwen4_host_mmap_ple_matches_pread ... ok
+test qwen4_indexer_pools_survive_prefill_and_overlapping_verification ... ok
+test qwen4_ops_cubin_is_embedded_for_each_build_target ... ok
+test qwen4_pageable_stage_guarantees_8byte_alignment_and_pdl_pairing ... ok
+test qwen4_presence_is_causal_and_follows_slot_ids ... ok
+test qwen4_qsa_idx_topk_deterministic_ties_and_sorted ... ok
+test qwen4_qsa_sparse_prefill_tc_and_idx_score_tc_parity ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.28s
+
+6cb7287c70abfd5b76355278ebb9124084ca5496db6ddcf2e82588d4a184706a  target/debug/build/cuda/4beeeab04ed46dc8/out/qwen4_kernels-4beeeab04ed46dc8
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 1.09s
+
+========= ERROR SUMMARY: 0 errors
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 1.66s
+
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.86s
+
+========= ERROR SUMMARY: 0 errors
+Mon Dec 14 11:41:32 PM UTC 2026

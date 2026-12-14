@@ -11,3 +11,7 @@ Freeze the per-layer cost model, parity checks and two-order HC experiment befor
 ## 2026-12-14
 
 Measured exact tiles over 81 changing projections and hot controls. Keep width four unchanged and test one four-token by two-output tile at widths eight and sixteen.
+
+## 2026-12-14
+
+W08. Retain the SM121a 4×2 tile for eight and sixteen verification rows. Scalar code restored, 9769984 partial values equal.
