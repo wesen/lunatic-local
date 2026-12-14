@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "ac9d0ca1c181bbe41c73224eb10add217b257c0ee1ab90db7cb3e029c5cec9a4",
+  "request": {
+    "ticket": "GB10-026",
+    "status": "complete",
+    "intent": "",
+    "entry": "Repaired global maximum and cutoff selection in d439739 and c0c10d9. Measured 155.974 to 90.009 microseconds for 16 top-20 rows. Device checks clean. Vault report 3120c095d."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-a1967e09b7378f8a08e1729d9377f2e6",
+    "state": "committed",
+    "created_at": "2026-12-14T16:09:43.6954371Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "0143cde8e6d0e7246e7111e22078fa45f1546b6b2ba41c4c1901d3ef5e11ca19",
+      "index.md": "350470d46e30c3afb2350c9f00e1ca06e181d6be0b7a437d2ae2e9b902ed65dc"
+    },
+    "after": {
+      "changelog.md": "8c0eb7804c7213702b12e4cd60665b60a8ee8f5470c93b20fa82a7ec287bc32c",
+      "index.md": "40134bb86a57b7532e077079efbd75b20b04f9f38045752739171a05a749e992"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "0143cde8e6d0e7246e7111e22078fa45f1546b6b2ba41c4c1901d3ef5e11ca19",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUjAx4oCTMDUgY2FwdHVyZWQgYm90aCBzY29yZSB2ZWN0b3JzLCBwcm92ZWQgdGhlIHJlYWwgZHJhdywgZml4ZWQgYSBzZXBhcmF0ZSByYW5raW5nIGJ1ZyBpbiBkNDM5NzM5IGFuZCBjMGMxMGQ5IGFuZCBwYXNzZWQgbWVtb3J5LCByYWNlIGFuZCBzeW5jaHJvbml6YXRpb24gY2hlY2tzLgoKIyMgMjAyNi0xMi0xNAoKUmVwYWlyZWQgZ2xvYmFsIG1heGltdW0gYW5kIGN1dG9mZiBzZWxlY3Rpb24gaW4gZDQzOTczOSBhbmQgYzBjMTBkOS4gTWVhc3VyZWQgMTU1Ljk3NCB0byA5MC4wMDkgbWljcm9zZWNvbmRzIGZvciAxNiB0b3AtMjAgcm93cy4gRGV2aWNlIGNoZWNrcyBjbGVhbi4gVmF1bHQgcmVwb3J0IDMxMjBjMDk1ZC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "350470d46e30c3afb2350c9f00e1ca06e181d6be0b7a437d2ae2e9b902ed65dc",
+      "after": "LS0tClRpdGxlOiBEZXRlcm1pbmlzdGljIHRhcmdldCBzYW1wbGluZyBvbiBHQjEwClRpY2tldDogR0IxMC0wMjYKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogRXN0YWJsaXNoIHdoZXRoZXIgdGhlIDU2ODR0aCB0b2tlbiBkaWZmZXJzIGR1ZSB0byBsb2dpdHMsIHJhbmRvbW5lc3Mgb3Igc2FtcGxpbmcgZmlsdGVycy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTE6MDk6NDMuNjk1MzgzODQ4LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIERldGVybWluaXN0aWMgdGFyZ2V0IHNhbXBsaW5nIG9uIEdCMTAKClRyYWNlIHBvc2l0aXZlLXRlbXBlcmF0dXJlIG5hdGl2ZSBRd2VuNCByZXF1ZXN0cyB3aXRoIHRoZSBleGlzdGluZyBHUFUgc2FtcGxlciB0aHJvdWdoIGdyZWVkeSwgZmluaXRlIHRvcC1rIGFuZCBudWNsZXVzIGZpbHRlcnMuIFRoZSBvcmlnaW5hbCBmYWlsdXJlIGlzIEdCMTAtMDI0IHJ1biAwMy4gVXNlIGZpeGVkLWRpc3RyaWJ1dGlvbiBwcm9iZXMgdG8gc2VwYXJhdGUgYXJpdGhtZXRpYyB1cHN0cmVhbSBvZiB0aGUgc2FtcGxlciBmcm9tIGNhbmRpZGF0ZSBzZWxlY3Rpb24uIENvbXBhcmUgb3V0cHV0IHF1YWxpdHkgYW5kIGxhdGVuY3kgd2l0aCB0aGUgb3JpZ2luYWwgaW1wbGVtZW50YXRpb24gb24gdGhlIHNhbWUgU3BhcmsuCg=="
+    }
+  ]
+}

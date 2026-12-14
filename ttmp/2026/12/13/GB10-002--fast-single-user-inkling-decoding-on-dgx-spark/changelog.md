@@ -79,3 +79,7 @@ Completed GB10-027. Fixed single-request boundary selection in b575051, document
 ## 2026-12-14
 
 Completed GB10-030. Implemented d57cf0b and recorded 888fea3 and 461be83. Verified JSONL 225.94 to 323.90 tokens/s, same answer, heterogeneous pooled control +0.28%. Vault report b51c7f1f3.
+
+## 2026-12-14
+
+Completed GB10-026. Repaired global maximum and cutoff selection in d439739 and c0c10d9. Measured 155.974 to 90.009 microseconds for 16 top-20 rows. Device checks clean. Vault report 3120c095d.
