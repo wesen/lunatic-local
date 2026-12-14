@@ -13,6 +13,34 @@ pub mod http;
 pub mod qwen4_chat;
 pub mod responses;
 
+// Request admission owns the seed. A physical CUDA slot only identifies state buffers.
+#[cfg(feature = "cuda")]
+fn cuda_sample(cfg: &SampleCfg, seed: u64) -> (cuda::CudaSampleCfg, u64) {
+    let params = cuda::CudaSampleCfg {
+        temp: cfg.temp,
+        top_k: cfg.top_k as usize,
+        top_p: cfg.top_p,
+        min_p: cfg.min_p,
+        presence_penalty: cfg.presence_penalty,
+    };
+    (params, seed)
+}
+
+#[cfg(all(test, feature = "cuda"))]
+#[test]
+fn cuda_request_keeps_sampling_parameters_and_seed() {
+    let cfg = SampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.05, presence_penalty: -1.25 };
+    for seed in [0, 37, u64::MAX] {
+        let (params, first) = cuda_sample(&cfg, seed);
+        assert_eq!(first, seed);
+        assert_eq!(params.temp, cfg.temp);
+        assert_eq!(params.top_k, cfg.top_k as usize);
+        assert_eq!(params.top_p, cfg.top_p);
+        assert_eq!(params.min_p, cfg.min_p);
+        assert_eq!(params.presence_penalty, cfg.presence_penalty);
+    }
+}
+
 #[cfg(feature = "cuda")]
 pub enum CudaGraph {
     Engine(Box<cuda::CudaEngine>),
@@ -1428,18 +1456,7 @@ impl Engine {
                 }
                 #[cfg(feature = "cuda")]
                 Backend::Cuda(runner) => {
-                    let cuda_sc = sample.map(|(sc, seed)| {
-                        (
-                            cuda::CudaSampleCfg {
-                                temp: sc.temp,
-                                top_k: sc.top_k as usize,
-                                top_p: sc.top_p,
-                                min_p: sc.min_p,
-                                presence_penalty: sc.presence_penalty,
-                            },
-                            seed,
-                        )
-                    });
+                    let cuda_sc = sample.map(|(cfg, seed)| cuda_sample(cfg, seed));
                     let sc_ref = cuda_sc.as_ref().map(|(c, seed)| (c, *seed));
                     runner.chat_stream(ids, max_new, sc_ref, &mut s)?.cached_tokens
                 }
@@ -1866,23 +1883,9 @@ pub fn drain_generation_queue(
                         }
                     }
                     if ok {
-                        let admit_samples: Vec<Option<(cuda::CudaSampleCfg, u64)>> = to_admit
+                        let admit_samples: Vec<_> = to_admit
                             .iter()
-                            .enumerate()
-                            .map(|(idx, (sl, r))| {
-                                r.sample.as_ref().map(|(c, seed)| {
-                                    (
-                                        cuda::CudaSampleCfg {
-                                            temp: c.temp,
-                                            top_k: c.top_k as usize,
-                                            top_p: c.top_p,
-                                            min_p: c.min_p,
-                                            presence_penalty: c.presence_penalty,
-                                        },
-                                        seed.wrapping_add(((*sl as u64 + 1) ^ (idx as u64 * 0x9E37_79B9)).wrapping_mul(0xBF58_476D_1CE4_E5B9)),
-                                    )
-                                })
-                            })
+                            .map(|(_, r)| r.sample.as_ref().map(|(cfg, seed)| cuda_sample(cfg, *seed)))
                             .collect();
                         let prefill_res = {
                             let req_views: Vec<(usize, &[u32], Option<(cuda::CudaSampleCfg, u64)>)> = to_admit
