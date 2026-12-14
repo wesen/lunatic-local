@@ -167,3 +167,7 @@ Completed GB10-032. The original single- and two-slot transitions mismatched 1,2
 ## 2026-12-14
 
 Completed GB10-055. 43ed07d restored dependency order on the default backend. The same live test failed on unmodified 9ce565e, then passed within the 22-case suite after the fix. Vault report b57391847.
+
+## 2026-12-14
+
+Completed GB10-033. Both release comparisons preserved complete output IDs. The larger populated vocabulary plus feedback improved 15 short cases by 12.53% and two 16,384-token math cases by 9.13%. Vault report 6df3eeace.

@@ -217,3 +217,122 @@ Inspect V05 and V06, recompute scripts/02-summary.txt, then read git show 738b1c
 ### Technical details
 
 The short screen used 15 prompts, 512 generated IDs each, 7,665 delivered intervals and a full 248,320-token ordinary target head.
+
+## Step 3: Validate the second seed through long continuations
+
+Repeated each policy in both orders and verified all requests before interpreting throughput. The larger proposal set with feedback wins on both tested lengths.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Require matched outputs and release measurements before accepting the optimization.
+
+**Inferred user intent** — Identify a reusable policy that improves complete inference on the GB10.
+
+### What I did
+
+I captured the long output, checked the short and long tables with the same reducer and generated a comparison figure from the saved summaries. I mapped the development commits to the rebased history.
+
+### Why
+
+The development comparison did not cross the sparse selection boundary or control for startup effects.
+
+### What worked
+
+98.933802 → 111.333217 on the short panel and 111.159719 → 121.305728 on the long panel. The 14,931 short tokens and 32,768 long tokens were invariant across all four trials within each panel.
+
+### What didn't work
+
+The full vocabulary produced higher acceptance but a slower loop. The long math cap did not leave a final answer suitable for scoring.
+
+### What I learned
+
+The increase in intervals per round exceeds the extra round cost on both tested lengths. Compare time and progress separately.
+
+### What was tricky to build
+
+The update follows a graph that already generated another proposal. The timing of a vocabulary insertion matters to the coverage analysis.
+
+### What warrants a second pair of eyes
+
+Verify the full ring offset in note_tokens_async and the rows excluded by an early sink exit. Matching the two long speculative runs cannot independently validate the shared target.
+
+### What should be done in the future
+
+Keep the policy in the final one-slot build. Check the complete schedule separately with GB10-053.
+
+### Code review instructions
+
+Review 0d07a18 then e53bba8. Check V05, V08 and V09 and regenerate the two-panel figure before reading the report.
+
+### Technical details
+
+Second scheduled seed, native SM121a, one slot and 131,072 configured tokens. Gzip logs include all prompt and output IDs and final stop state. The chart uses the earlier development and short release summaries.
+
+## Step 4: Publish the Qwen4 draft vocabulary study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 draft vocabulary investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I separated the incomplete initialization from the measured optimization and published the diagram, release comparisons and chart.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-033 - How the draft vocabulary changes Qwen4 decoding speed on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `6df3eeace282235938f46c7796bed02187ef04aa` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The second seed reuses the same public inputs. Long agreement tests a change of draft policy, with independent ordinary output checked in the 512-token experiment.
+
+### What I learned
+
+Fewer rounds outweighed the increased work per round. The full projection accepted the most tokens and had a slower verification loop.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review the target-ID check, coverage denominator and the source of the output feedback after graph replay.
+
+### What should be done in the future
+
+Use the 61,440-row single-sequence candidate for the 75-request comparison and retain the other policies as controls.
+
+### Code review instructions
+
+Start with `analysis/01-a-deterministic-draft-vocabulary-and-the-cost-of-omitted-tokens-in-qwen4.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 6df3eeace`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figure entered the vault commit.

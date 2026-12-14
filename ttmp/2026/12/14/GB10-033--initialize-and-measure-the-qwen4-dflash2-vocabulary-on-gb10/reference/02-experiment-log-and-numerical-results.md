@@ -124,3 +124,18 @@ The paired wall-rate changes were +15.326782% and +9.667107%. Pool intervals and
 | Translation | 92.189044 | 112.716441 |
 
 All five groups improved. A second seed varies sampling on known prompts. It does not establish transfer to independent data or the full-length corpus. The second-seed 16,384-token continuation is a separate contrast.
+
+## V09 · 22:46:02–23:05:35 UTC · Confirm the gain on 16,384-token continuations
+
+The Spark job `gb33-long` ran `bash release33/"$d"/04-heldout.sh long` with the V07 executables. It exited zero. Copy the [678,145-byte raw record](../scripts/04-long.txt.gz) from the experiment parent as `04-long.txt` and compress via `gzip -n 04-long.txt`. From the scripts directory run `python3 04-compare.py 04-short.txt.gz 04-long.txt.gz >04-summary.txt`. The [combined reduction](../scripts/04-summary.txt) includes each compressed SHA-256, prompt-level result, pair and pooled denominator. All four warmups and all four runs of both questions agree on input IDs, seed, token cap, output IDs and terminal state. Each trial delivers 32,768 output tokens and 32,766 measured intervals. Neither output terminated early.
+
+| Arm | Wall s | Verification s | Rounds | Accepted / drafted |
+|---|---:|---:|---:|---:|
+| A1 | 303.187437 | 302.913268 | 10,327 | 22,443 / 62,408 |
+| B1 | 271.392128 | 271.117259 | 9,254 | 23,514 / 63,373 |
+| B2 | 268.829683 | 268.554737 | 9,254 | 23,514 / 63,373 |
+| A2 | 286.342661 | 286.068450 | 10,327 | 22,443 / 62,408 |
+
+The two paired wall gains are 11.715634% and 6.514525%. Pooling the intervals against time gives 111.159719 → 121.305728 (+9.127415%). AIME 15 improves 106.823097 → 114.599051 (+7.2793%) and AIME 30 improves 115.863341 → 128.846189 (+11.2053%). Inside the verification loop alone the rate is 111.263216 → 121.429314, with 3.172848 → 3.540739 delivered intervals per round. Rounds cost 28.516593 → 29.158850 ms (+2.2522%) and the number of rounds fell 10.3902%. The shorter match check against ordinary sampling in V05 remains the independent reference. Here both sides use the same speculative target path.
+
+Keep the larger initialized prior and emitted-token updates. The implementation is preserved as `0d07a18` and `e53bba8` after the rebase. Rebuild [the article figure](../scripts/gb10-033-vocabulary.png) using `MPLCONFIGDIR=/tmp/gb10-mpl python3 05-figure.py` with the V05 and V08 summaries. The renderer produced a 1,920 × 864 PNG. Reviewed the two axes and all ten labels against the source tables.

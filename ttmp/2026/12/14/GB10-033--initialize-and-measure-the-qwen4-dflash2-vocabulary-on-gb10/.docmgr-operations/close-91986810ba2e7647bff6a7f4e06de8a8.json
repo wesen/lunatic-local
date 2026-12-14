@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "6fa05bea0f88c00da18cc536d534826cba687fa1d6aa6dcf2d93496b8446e5db",
+  "request": {
+    "ticket": "GB10-033",
+    "status": "complete",
+    "intent": "",
+    "entry": "Both release comparisons preserved complete output IDs. The larger populated vocabulary plus feedback improved 15 short cases by 12.53% and two 16,384-token math cases by 9.13%. Vault report 6df3eeace."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-91986810ba2e7647bff6a7f4e06de8a8",
+    "state": "committed",
+    "created_at": "2026-12-14T23:07:01.314535421Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "9d2eafa8e1152b005f3134c07cd5fab7ca0640baa2d5d81def67e3205fab7f48",
+      "index.md": "400cc27f4593ea6071f4a96d2c695a31250a42b9b40b6e2f507f2600956ad63e"
+    },
+    "after": {
+      "changelog.md": "654fb11822dc5e9ecbf10b184b14bc9b6b2fa50965f867477102f4a8c739468e",
+      "index.md": "37c7bed44b775bc04696eab3482987ae15b768de2ba6c78b051616f38b01edd9"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "9d2eafa8e1152b005f3134c07cd5fab7ca0640baa2d5d81def67e3205fab7f48",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKVjAx4oCTVjAzIHRyYWNlZCBhbiB1bmluaXRpYWxpemVkIHByb2plY3Rpb24gdGFpbCBhbmQgc3RhZ2VkIGEgc2FtZS10YXJnZXQgbWF0cml4IGFmdGVyIHRoZSA1ZmM3N2JjIGZpeC4KCiMjIDIwMjYtMTItMTQKCkFsbCAxNSBtZWFzdXJlZCBzZXF1ZW5jZXMgbWF0Y2ggdGhlIG9yZGluYXJ5IHRhcmdldCBpbiBlaWdodCBhcm1zLiBBZG9wdCB0aGUgY29tYmluZWQgY2FuZGlkYXRlIGZvciBoZWxkLW91dCByZWxlYXNlIGNoZWNrcyBpbiA3MzhiMWMwLgoKIyMgMjAyNi0xMi0xNAoKQm90aCByZWxlYXNlIGNvbXBhcmlzb25zIHByZXNlcnZlZCBjb21wbGV0ZSBvdXRwdXQgSURzLiBUaGUgbGFyZ2VyIHBvcHVsYXRlZCB2b2NhYnVsYXJ5IHBsdXMgZmVlZGJhY2sgaW1wcm92ZWQgMTUgc2hvcnQgY2FzZXMgYnkgMTIuNTMlIGFuZCB0d28gMTYsMzg0LXRva2VuIG1hdGggY2FzZXMgYnkgOS4xMyUuIFZhdWx0IHJlcG9ydCA2ZGYzZWVhY2UuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "400cc27f4593ea6071f4a96d2c695a31250a42b9b40b6e2f507f2600956ad63e",
+      "after": "LS0tClRpdGxlOiBJbml0aWFsaXplIGFuZCBtZWFzdXJlIHRoZSBRd2VuNCBERmxhc2gyIHZvY2FidWxhcnkgb24gR0IxMApUaWNrZXQ6IEdCMTAtMDMzClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFNlcGFyYXRlIHRoZSBkcmFmdCB2b2NhYnVsYXJ5IGluaXRpYWxpemF0aW9uIGRlZmVjdCBmcm9tIGl0cyBlZmZlY3Qgb24gc3BlY3VsYXRpdmUgYWNjZXB0YW5jZSBhbmQgb3B0aW1pemUgdGhlIHVzZWZ1bCByb3dzIHVuZGVyIHRoZSBzYW1lIHRhcmdldC4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTg6MDc6MDEuMzE0NDU3ODUxLTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIEluaXRpYWxpemUgYW5kIG1lYXN1cmUgdGhlIFF3ZW40IERGbGFzaDIgdm9jYWJ1bGFyeSBvbiBHQjEwCgpUaGUgY3VycmVudCBuYXRpdmUgREZsYXNoMiBzZWxlY3RvciBwcm9qZWN0cyAzNiw4NjQgc3RhdGljIHJvd3MgcGx1cyA0LDA5NiByZWNlbnQgc2xvdHMuIExvb2sgYXQgaW5pdGlhbGl6YXRpb24gb2YgdGhlIHVuZmlsbGVkIHN1ZmZpeCBhbmQgdGhlIGZhY3QgdGhhdCBvbmx5IHByb21wdHMgZW50ZXIgdGhlIGN1cnJlbnQgcmluZy4gUmVjb3JkIGdlbmVyYXRlZCB0b2tlbiBjb3ZlcmFnZSBhbmQgY29tcGxldGUgb3V0cHV0IGVxdWFsaXR5IHVuZGVyIHJlcHJlc2VudGF0aXZlIHB1YmxpYyBzdHJ1Y3R1cmVkLCByZWFzb25pbmcsIHN0b3J5LCB0cmFuc2xhdGlvbiBhbmQgY29kZSByZXF1ZXN0cy4gV29yayBvbiB0aGUgZXhpc3Rpbmcgc2hhcmVkIHNlbGVjdG9yLiBLZWVwIElua2xpbmcncyBmaXhlZCBwcmlvciBzZXBhcmF0ZS4K"
+    }
+  ]
+}

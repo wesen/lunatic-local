@@ -1,7 +1,7 @@
 ---
 Title: Initialize and measure the Qwen4 DFlash2 vocabulary on GB10
 Ticket: GB10-033
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Separate the draft vocabulary initialization defect from its effect on speculative acceptance and optimize the useful rows under the same target."
-LastUpdated: 2026-12-14T11:34:41.733676709-05:00
+Summary: Separate the draft vocabulary initialization defect from its effect on speculative acceptance and optimize the useful rows under the same target.
+LastUpdated: 2026-12-14T18:07:01.314457851-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
