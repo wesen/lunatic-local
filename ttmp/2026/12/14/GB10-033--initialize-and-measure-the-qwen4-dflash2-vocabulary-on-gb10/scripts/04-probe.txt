@@ -1,0 +1,52 @@
+TRIAL a1 matched_with_warmup 16 n 7680 wall_s 78.951634 wall_tps 97.2747 verify_s 76.886166 rounds 2861 accepted 4839 drafted 13235 round_ms 26.87388 produced_per_round 2.69137 accepted_pct 36.5621
+TRIAL b1 matched_with_warmup 16 n 7680 wall_s 71.998919 wall_tps 106.6683 verify_s 69.960891 rounds 2589 accepted 5114 drafted 12995 round_ms 27.02236 produced_per_round 2.97528 accepted_pct 39.3536
+TRIAL b2 matched_with_warmup 16 n 7680 wall_s 71.998919 wall_tps 106.6683 verify_s 69.960891 rounds 2589 accepted 5114 drafted 12995 round_ms 27.02236 produced_per_round 2.97528 accepted_pct 39.3536
+TRIAL a2 matched_with_warmup 16 n 7680 wall_s 78.955323 wall_tps 97.2702 verify_s 76.880027 rounds 2861 accepted 4839 drafted 13235 round_ms 26.87173 produced_per_round 2.69137 accepted_pct 36.5621
+PAIR a1 b1 pct_change_wall_rate 9.656694887763217 pct_change_loop_rate 9.898779510997135
+PAIR a2 b2 pct_change_wall_rate 9.661817450818798 pct_change_loop_rate 9.890004790041008
+POOL fill aime 146.580979 152.695263 4.443478 29.100302
+POOL fill code 111.661483 114.659848 3.268657 28.507422
+POOL fill long_decode_aime26_01 167.381882 175.016687 5.494624 31.394856
+POOL fill long_decode_aime26_15 112.507078 116.611172 3.134969 26.883954
+POOL fill long_decode_aime26_30 178.449996 186.646338 5.741573 30.761777
+POOL fill overall 97.082486 99.696817 2.679133 26.872805
+POOL fill scenario_code_cuda 107.293556 110.14207 3.078313 27.948569
+POOL fill scenario_code_python 116.222832 119.498399 3.384106 28.319258
+POOL fill scenario_code_typescript 111.825135 114.720333 3.361842 29.304675
+POOL fill scenario_story_en_mystery 67.32381 68.392223 1.726351 25.241925
+POOL fill scenario_story_zh_dialogue 55.342222 56.038921 1.362667 24.316433
+POOL fill scenario_story_zh_scifi 56.959602 57.715239 1.423398 24.662435
+POOL fill scenario_structured_csv 115.403224 118.43268 3.361842 28.386102
+POOL fill scenario_structured_jsonl 240.374779 255.980571 10.22 39.924905
+POOL fill scenario_structured_sql 120.520267 123.825656 3.757353 30.343897
+POOL fill scenario_translation_en_zh 70.819336 72.834393 1.825 25.056844
+POOL fill scenario_translation_markdown 86.847357 89.653466 2.333333 26.026136
+POOL fill scenario_translation_zh_en 100.629969 104.797249 2.838889 27.089346
+POOL fill story 59.430331 60.249757 1.48835 24.702996
+POOL fill structured 142.026632 146.871399 4.535503 30.880777
+POOL fill translation 84.335307 87.143258 2.257732 25.90828
+MEANING mode name intervals_per_wall_s intervals_per_loop_s delivered_per_round ms_per_round
+POOL adapt aime 151.754472 158.238573 4.645455 29.357283
+POOL adapt code 127.593852 131.41849 3.822943 29.089838
+POOL adapt long_decode_aime26_01 181.332466 190.047785 6.083333 32.009493
+POOL adapt long_decode_aime26_15 113.970546 118.201625 3.154321 26.685936
+POOL adapt long_decode_aime26_30 182.486884 190.957772 6.083333 31.856956
+POOL adapt overall 106.459932 109.561211 2.960603 27.022361
+POOL adapt scenario_code_cuda 118.106126 121.5196 3.361842 27.665019
+POOL adapt scenario_code_python 131.789385 135.763806 3.900763 28.731983
+POOL adapt scenario_code_typescript 134.097171 138.255614 4.330508 31.322478
+POOL adapt scenario_story_en_mystery 72.645454 73.850594 1.805654 24.450091
+POOL adapt scenario_story_zh_dialogue 60.584023 61.401865 1.476879 24.052667
+POOL adapt scenario_story_zh_scifi 61.428855 62.296106 1.52994 24.559162
+POOL adapt scenario_structured_csv 119.359614 122.614953 3.524138 28.741502
+POOL adapt scenario_structured_jsonl 271.156477 290.390449 11.108696 38.254342
+POOL adapt scenario_structured_sql 124.94574 128.34141 3.96124 30.864865
+POOL adapt scenario_translation_en_zh 79.082637 81.590695 2.068826 25.35615
+POOL adapt scenario_translation_markdown 99.429748 103.129069 2.718085 26.356149
+POOL adapt scenario_translation_zh_en 120.555436 126.582457 3.65 28.834959
+POOL adapt story 64.446163 65.388866 1.5919 24.345128
+POOL adapt structured 149.481115 154.711196 4.790625 30.964954
+POOL adapt translation 96.782648 100.492832 2.666087 26.530121
+MEANING mode name intervals_per_wall_s intervals_per_loop_s delivered_per_round ms_per_round
+TRIAL a1 matched_with_warmup 16 n 7680 wall_s 78.951634 wall_tps 97.2747 verify_s 76.886166 rounds 2861 accepted 4839 drafted 13235 round_ms 26.87388 produced_per_round 2.69137 accepted_pct 36.5621
+REJECTED ('b1', 'long_decode_aime26_01', 0)
