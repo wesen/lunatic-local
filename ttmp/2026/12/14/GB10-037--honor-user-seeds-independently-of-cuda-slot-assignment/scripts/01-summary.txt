@@ -1,0 +1,61 @@
+SHA 047000a5412675dea6eba2fa43de7a0be4c4d914c609d17be14cad23111bc4d1
+OBSERVED before q4 0 [(1, 0, 0, 46, 37, 13787848793156543966)] [('code-37', True, 274, 64)]
+OBSERVED before q4 1 [(1, 0, 0, 46, 18446744073709551615, 13787848793156543928)] [('code-18446744073709551615', True, 277, 64)]
+OBSERVED before q4 2 [(1, 0, 0, 36, 0, 13787848793156543929)] [('prose-0', True, 338, 64)]
+OBSERVED before q4 3 [(2, 0, 0, 46, 37, 13787848793156543966), (2, 1, 1, 46, 37, 3424207214817525576)] [('code-37', False, 122, 64), ('code-37', False, 23, 64)]
+OBSERVED before q4 4 [(2, 0, 0, 46, 37, 13787848793156543966), (2, 1, 1, 46, 18446744073709551615, 3424207214817525538)] [('code-37', False, 23, 64), ('code-18446744073709551615', False, 115, 64)]
+OBSERVED before q4 5 [(2, 0, 0, 46, 18446744073709551615, 13787848793156543928), (2, 1, 1, 46, 37, 3424207214817525576)] [('code-37', False, 122, 64), ('code-18446744073709551615', False, 23, 64)]
+OBSERVED before q4 6 [(2, 0, 0, 46, 37, 13787848793156543966), (2, 1, 1, 36, 0, 3424207214817525539)] [('prose-0', False, 6, 64), ('code-37', False, 23, 64)]
+OBSERVED before q4 7 [(2, 0, 0, 36, 0, 13787848793156543929), (2, 1, 1, 46, 37, 3424207214817525576)] [('code-37', False, 122, 64), ('prose-0', False, 46, 64)]
+OBSERVED before q4 8 [(1, 0, 0, 46, 37, 13787848793156543966)] [('code-37', True, 274, 64)]
+DUPLICATE before q4 False
+PERMUTE before q4 4 5 [] of 2
+PERMUTE before q4 6 7 [] of 2
+COHORT before q4 6 2
+ARM before q4 seeds 0 14 paired 5 5 order 5 5 repeat_matches 1 11
+DISTINCT before q4 True
+OBSERVED before ink 0 [(1, 0, 0, 44, 37, 13787848793156543966)] [('code-37', True, 242, 64)]
+OBSERVED before ink 1 [(1, 0, 0, 44, 18446744073709551615, 13787848793156543928)] [('code-18446744073709551615', True, 244, 64)]
+OBSERVED before ink 2 [(1, 0, 0, 35, 0, 13787848793156543929)] [('prose-0', True, 335, 64)]
+OBSERVED before ink 3 [(2, 0, 0, 44, 37, 13787848793156543966), (2, 1, 1, 44, 37, 3424207214817525576)] [('code-37', True, 242, 64), ('code-37', True, 242, 64)]
+OBSERVED before ink 4 [(2, 0, 0, 44, 37, 13787848793156543966), (2, 1, 1, 44, 18446744073709551615, 3424207214817525538)] [('code-37', True, 242, 64), ('code-18446744073709551615', False, 129, 64)]
+OBSERVED before ink 5 [(2, 0, 0, 44, 18446744073709551615, 13787848793156543928), (2, 1, 1, 44, 37, 3424207214817525576)] [('code-18446744073709551615', True, 244, 64), ('code-37', True, 242, 64)]
+OBSERVED before ink 6 [(2, 0, 0, 44, 37, 13787848793156543966), (2, 1, 1, 35, 0, 3424207214817525539)] [('code-37', True, 242, 64), ('prose-0', False, 18, 64)]
+OBSERVED before ink 7 [(2, 0, 0, 35, 0, 13787848793156543929), (2, 1, 1, 44, 37, 3424207214817525576)] [('prose-0', True, 335, 64), ('code-37', True, 242, 64)]
+OBSERVED before ink 8 [(1, 0, 0, 44, 37, 13787848793156543966)] [('code-37', True, 242, 64)]
+DUPLICATE before ink True
+PERMUTE before ink 4 5 ['code-37'] of 2
+PERMUTE before ink 6 7 ['code-37'] of 2
+COHORT before ink 6 1
+ARM before ink seeds 0 14 paired 5 5 order 5 5 repeat_matches 9 11
+DISTINCT before ink True
+OBSERVED after q4 0 [(1, 0, 0, 46, 37, 37)] [('code-37', True, 275, 64)]
+OBSERVED after q4 1 [(1, 0, 0, 46, 18446744073709551615, 18446744073709551615)] [('code-18446744073709551615', True, 275, 64)]
+OBSERVED after q4 2 [(1, 0, 0, 36, 0, 0)] [('prose-0', True, 333, 64)]
+OBSERVED after q4 3 [(2, 0, 0, 46, 37, 37), (2, 1, 1, 46, 37, 37)] [('code-37', False, 23, 64), ('code-37', False, 23, 64)]
+OBSERVED after q4 4 [(2, 0, 0, 46, 37, 37), (2, 1, 1, 46, 18446744073709551615, 18446744073709551615)] [('code-37', False, 23, 64), ('code-18446744073709551615', False, 23, 64)]
+OBSERVED after q4 5 [(2, 0, 0, 46, 18446744073709551615, 18446744073709551615), (2, 1, 1, 46, 37, 37)] [('code-18446744073709551615', False, 23, 64), ('code-37', False, 23, 64)]
+OBSERVED after q4 6 [(2, 0, 0, 46, 37, 37), (2, 1, 1, 36, 0, 0)] [('code-37', False, 23, 64), ('prose-0', False, 46, 64)]
+OBSERVED after q4 7 [(2, 0, 0, 36, 0, 0), (2, 1, 1, 46, 37, 37)] [('prose-0', False, 46, 64), ('code-37', False, 23, 64)]
+OBSERVED after q4 8 [(1, 0, 0, 46, 37, 37)] [('code-37', True, 275, 64)]
+DUPLICATE after q4 True
+PERMUTE after q4 4 5 ['code-18446744073709551615', 'code-37'] of 2
+PERMUTE after q4 6 7 ['code-37', 'prose-0'] of 2
+COHORT after q4 6 1
+ARM after q4 seeds 14 14 paired 5 5 order 5 5 repeat_matches 1 11
+DISTINCT after q4 True
+OBSERVED after ink 0 [(1, 0, 0, 44, 37, 37)] [('code-37', True, 244, 64)]
+OBSERVED after ink 1 [(1, 0, 0, 44, 18446744073709551615, 18446744073709551615)] [('code-18446744073709551615', True, 243, 64)]
+OBSERVED after ink 2 [(1, 0, 0, 35, 0, 0)] [('prose-0', True, 306, 64)]
+OBSERVED after ink 3 [(2, 0, 0, 44, 37, 37), (2, 1, 1, 44, 37, 37)] [('code-37', True, 244, 64), ('code-37', True, 244, 64)]
+OBSERVED after ink 4 [(2, 0, 0, 44, 37, 37), (2, 1, 1, 44, 18446744073709551615, 18446744073709551615)] [('code-18446744073709551615', True, 243, 64), ('code-37', True, 244, 64)]
+OBSERVED after ink 5 [(2, 0, 0, 44, 18446744073709551615, 18446744073709551615), (2, 1, 1, 44, 37, 37)] [('code-18446744073709551615', True, 243, 64), ('code-37', True, 244, 64)]
+OBSERVED after ink 6 [(2, 0, 0, 44, 37, 37), (2, 1, 1, 35, 0, 0)] [('code-37', True, 244, 64), ('prose-0', True, 306, 64)]
+OBSERVED after ink 7 [(2, 0, 0, 35, 0, 0), (2, 1, 1, 44, 37, 37)] [('code-37', True, 244, 64), ('prose-0', True, 306, 64)]
+OBSERVED after ink 8 [(1, 0, 0, 44, 37, 37)] [('code-37', True, 244, 64)]
+DUPLICATE after ink True
+PERMUTE after ink 4 5 ['code-18446744073709551615', 'code-37'] of 2
+PERMUTE after ink 6 7 ['code-37', 'prose-0'] of 2
+COHORT after ink 6 1
+ARM after ink seeds 14 14 paired 5 5 order 5 5 repeat_matches 11 11
+DISTINCT after ink True

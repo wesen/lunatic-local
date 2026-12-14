@@ -10,6 +10,7 @@ import sys
 def summarize(file):
     print("SHA",sha256(file.read_bytes()).hexdigest())
     groups={}
+    decoder=json.JSONDecoder()
     for line in file.read_text().splitlines():
         if line.startswith("ARM "):
             _,arm,family=line.split()
@@ -19,7 +20,12 @@ def summarize(file):
             _,i,*seeds=line.split()
             waves[int(i)]=wave={"wanted":list(map(int,seeds)),"rows":[],"seen":[]}
         if line.startswith("REPLY "):
-            wave["rows"].append(json.loads(line[6:]))
+            # Client threads can append two complete objects before either newline.
+            while line:
+                assert line.startswith("REPLY ")
+                row,end=decoder.raw_decode(line,6)
+                wave["rows"].append(row)
+                line=line[end:]
         if line.startswith("ADMIT "):
             wave["seen"].append(tuple(map(int,line.split()[1:])))
     assert set(groups)=={(a,f) for a in ("before","after") for f in ("q4","ink")}
@@ -51,6 +57,20 @@ def summarize(file):
                        min(len(r["text"]),len(ref["text"])))
                 results.append((r["name"],same,n,r["usage"]["completion_tokens"]))
             print("OBSERVED",arm,family,idx,seen,results)
+        assert batches==order==5
+        def keyed(i):
+            values={r["name"]:(r["digest"],r["finish"]) for r in waves[i]["rows"]}
+            assert len(values)==len(waves[i]["rows"])
+            return values
+        one,two=waves[3]["rows"]
+        assert one["request_sha256"]==two["request_sha256"]
+        print("DUPLICATE",arm,family,one["digest"]==two["digest"] and one["finish"]==two["finish"])
+        for i in (4,6):
+            left,right=keyed(i),keyed(i+1)
+            assert set(left)==set(right)
+            print("PERMUTE",arm,family,i,i+1,sorted(k for k in left if left[k]==right[k]),"of",len(left))
+        cohort=[r for i in (3,4,5,6,7) for r in waves[i]["rows"] if r["name"]=="code-37"]
+        print("COHORT",arm,family,len(cohort),len(set(r["digest"] for r in cohort)))
         assert seeds==14 and len(reference)==3
         assert intact==(seeds if arm=="after" else 0)
         print("ARM",arm,family,"seeds",intact,seeds,"paired",batches,5,"order",order,5,
