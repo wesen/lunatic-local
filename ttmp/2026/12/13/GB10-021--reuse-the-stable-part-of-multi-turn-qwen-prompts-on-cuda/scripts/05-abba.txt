@@ -1,0 +1,330 @@
+Mon Dec 14 05:32:57 AM UTC 2026
+TRIAL dense a1 routed
+cpu  282187494 1327440 29285695 5422313467 1327993 0 437528 0 0 0
+Mon Dec 14 05:32:57 AM UTC 2026
+RUN dense plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 15.10 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+2740937888 weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+BOUND 2875851431828390
+COMMAND routed/target/release/lunatic-local serve weights/dense/Qwen3.5-4B-Q4_K_M.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226384,"id":"Qwen3.5-4B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875858484621629
+SUITE Qwen3.5-4B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.5-4B","stream":false,"limit":64,"request_sha256":"57857c716048d48f049c5d96f3bbf8f03868e0d4822d3ef4fffd0f1026670a12","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":3,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":32},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":82.497975,"tps":null,"wall_tps":36.36452894752871,"timings":null}
+CANARY True
+REPLY {"name":"long","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"010d7879dae29dffa8724a09bd05c78b5fab7fde813c7120fb73e657b5a67c6e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1512811218,1527956358,1542801482,1558628225,1573508996,1588761449],"first_ms":1512.8112179999998,"wall_ms":1604.2220459999999,"tps":65.83258449865676,"wall_tps":3.7401306227903564,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"5a4e8b3adf86946d8d169ed928eb03ebbe16b2d5120594ce33acd9ccba82c789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[1502793993,1517746925,1533557587,1549398825,1564798750,1580134947],"first_ms":1502.793993,"wall_ms":1596.4228429999998,"tps":64.64880172023737,"wall_tps":3.7584027479366253,"timings":null}
+REVERSE True
+Mon Dec 14 05:33:08 AM UTC 2026
+Mon Dec 14 05:33:08 AM UTC 2026
+cpu  282197724 1327440 29286247 5422324275 1328261 0 437529 0 0 0
+TRIAL dense b1 sampled
+cpu  282197725 1327440 29286247 5422324275 1328261 0 437529 0 0 0
+Mon Dec 14 05:33:08 AM UTC 2026
+RUN dense plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 9 %, 2405 MHz, 50.11 W
+e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f  sampled/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+2740937888 weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+BOUND 2875862393604595
+COMMAND sampled/target/release/lunatic-local serve weights/dense/Qwen3.5-4B-Q4_K_M.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226392,"id":"Qwen3.5-4B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875867453208117
+SUITE Qwen3.5-4B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.5-4B","stream":false,"limit":64,"request_sha256":"57857c716048d48f049c5d96f3bbf8f03868e0d4822d3ef4fffd0f1026670a12","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":3,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":32},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":82.67655099999999,"tps":null,"wall_tps":36.28598391822126,"timings":null}
+CANARY True
+REPLY {"name":"long","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"010d7879dae29dffa8724a09bd05c78b5fab7fde813c7120fb73e657b5a67c6e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1509176515,1524280504,1540137614,1555585571,1570892920,1585874476],"first_ms":1509.1765149999999,"wall_ms":1601.6600979999998,"tps":65.19078127774479,"wall_tps":3.74611317812826,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"5a4e8b3adf86946d8d169ed928eb03ebbe16b2d5120594ce33acd9ccba82c789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":6144},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[204789933,220661651,236425833,251918766,267208083,283130089],"first_ms":204.789933,"wall_ms":298.228718,"tps":63.82422827955563,"wall_tps":20.11878681649968,"timings":null}
+REVERSE True
+Mon Dec 14 05:33:15 AM UTC 2026
+Mon Dec 14 05:33:16 AM UTC 2026
+cpu  282204997 1327440 29286762 5422331974 1328268 0 437529 0 0 0
+TRIAL dense b2 sampled
+cpu  282204998 1327440 29286762 5422331975 1328268 0 437529 0 0 0
+Mon Dec 14 05:33:16 AM UTC 2026
+RUN dense plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2398 MHz, 37.26 W
+e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f  sampled/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+2740937888 weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+BOUND 2875870181573280
+COMMAND sampled/target/release/lunatic-local serve weights/dense/Qwen3.5-4B-Q4_K_M.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226400,"id":"Qwen3.5-4B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875875241376050
+SUITE Qwen3.5-4B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.5-4B","stream":false,"limit":64,"request_sha256":"57857c716048d48f049c5d96f3bbf8f03868e0d4822d3ef4fffd0f1026670a12","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":3,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":32},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":83.004696,"tps":null,"wall_tps":36.14253342967487,"timings":null}
+CANARY True
+REPLY {"name":"long","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"010d7879dae29dffa8724a09bd05c78b5fab7fde813c7120fb73e657b5a67c6e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1498107940,1513181656,1528656797,1544080370,1559286375,1574655580],"first_ms":1498.1079399999999,"wall_ms":1590.884979,"tps":65.31880016157258,"wall_tps":3.7714857322818434,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"5a4e8b3adf86946d8d169ed928eb03ebbe16b2d5120594ce33acd9ccba82c789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":6144},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[199638976,214589844,230045945,245176590,260779219,276310953],"first_ms":199.63897599999999,"wall_ms":292.047647,"tps":65.21287432043131,"wall_tps":20.544592848577206,"timings":null}
+REVERSE True
+Mon Dec 14 05:33:23 AM UTC 2026
+Mon Dec 14 05:33:23 AM UTC 2026
+cpu  282211578 1327440 29287307 5422340329 1328281 0 437529 0 0 0
+TRIAL dense a2 routed
+cpu  282211578 1327440 29287307 5422340330 1328281 0 437529 0 0 0
+Mon Dec 14 05:33:23 AM UTC 2026
+RUN dense plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2411 MHz, 37.35 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+2740937888 weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+BOUND 2875878009431555
+COMMAND routed/target/release/lunatic-local serve weights/dense/Qwen3.5-4B-Q4_K_M.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226408,"id":"Qwen3.5-4B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875883053231548
+SUITE Qwen3.5-4B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.5-4B","stream":false,"limit":64,"request_sha256":"57857c716048d48f049c5d96f3bbf8f03868e0d4822d3ef4fffd0f1026670a12","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":3,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":32},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":83.07277599999999,"tps":null,"wall_tps":36.112913814268104,"timings":null}
+CANARY True
+REPLY {"name":"long","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"010d7879dae29dffa8724a09bd05c78b5fab7fde813c7120fb73e657b5a67c6e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1501893975,1517173180,1532942338,1548193478,1563742268,1578568703],"first_ms":1501.893975,"wall_ms":1594.282901,"tps":65.21053455840104,"wall_tps":3.763447501216097,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.5-4B","stream":true,"limit":32,"request_sha256":"5a4e8b3adf86946d8d169ed928eb03ebbe16b2d5120594ce33acd9ccba82c789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[1519174639,1533972835,1548730406,1564301116,1579287216,1594092435],"first_ms":1519.1746389999998,"wall_ms":1609.956201,"tps":66.7398170656275,"wall_tps":3.7268094599549917,"timings":null}
+REVERSE True
+Mon Dec 14 05:33:32 AM UTC 2026
+Mon Dec 14 05:33:32 AM UTC 2026
+cpu  282218466 1327440 29287781 5422350852 1328290 0 437530 0 0 0
+TRIAL moe a1 routed
+cpu  282218467 1327440 29287781 5422350853 1328290 0 437530 0 0 0
+Mon Dec 14 05:33:32 AM UTC 2026
+RUN moe plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2405 MHz, 50.13 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+17730509792 weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+BOUND 2875886993416386
+COMMAND routed/target/release/lunatic-local serve weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226441,"id":"Qwen3.6-35B-A3B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875916182112157
+SUITE Qwen3.6-35B-A3B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.6-35B-A3B","stream":false,"limit":64,"request_sha256":"90304eed934661789939acdf6d923b8e3542148c88b6976aae7775efa009d0ff","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":9,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":38},"finish":"stop","digest":"aa2130373b2584e8b848a25f76dbd7bf0a1c73e78b920a3970f3438994b18f76","text":"408\n</think>\n\n408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":279.482716,"tps":null,"wall_tps":32.20234914276416,"timings":null}
+CANARY False
+REPLY {"name":"long","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"c458735a0a91d32883630a7ebd237e5c9a14c9a627b2b050e136b1d9c3818518","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[2254512967,2269815819,2284302014,2299627842,2314420693,2329607930],"first_ms":2254.512967,"wall_ms":2345.017375,"tps":66.58236185561474,"wall_tps":2.558616436690581,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"2936df4ce3d08bdb8756034b6f2daef76fbbadd1e75d27f7fdf5badbd669d789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[1899617558,1914377145,1929052172,1943959392,1958957891,1973942103],"first_ms":1899.617558,"wall_ms":1989.477612,"tps":67.27252753447733,"wall_tps":3.0158670616897596,"timings":null}
+REVERSE True
+Mon Dec 14 05:34:07 AM UTC 2026
+Mon Dec 14 05:34:07 AM UTC 2026
+cpu  282245974 1327440 29290404 5422388362 1329881 0 437531 0 0 0
+TRIAL moe b1 sampled
+cpu  282245974 1327440 29290404 5422388363 1329881 0 437531 0 0 0
+Mon Dec 14 05:34:07 AM UTC 2026
+RUN moe plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 35 %, 2405 MHz, 31.52 W
+e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f  sampled/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+17730509792 weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+BOUND 2875921753613071
+COMMAND sampled/target/release/lunatic-local serve weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226456,"id":"Qwen3.6-35B-A3B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875930813940223
+SUITE Qwen3.6-35B-A3B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.6-35B-A3B","stream":false,"limit":64,"request_sha256":"90304eed934661789939acdf6d923b8e3542148c88b6976aae7775efa009d0ff","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":9,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":38},"finish":"stop","digest":"aa2130373b2584e8b848a25f76dbd7bf0a1c73e78b920a3970f3438994b18f76","text":"408\n</think>\n\n408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":201.216288,"tps":null,"wall_tps":44.72798941604568,"timings":null}
+CANARY False
+REPLY {"name":"long","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"c458735a0a91d32883630a7ebd237e5c9a14c9a627b2b050e136b1d9c3818518","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1940385757,1954972864,1969866323,1984703447,1999864155,2014950127],"first_ms":1940.385757,"wall_ms":2029.266817,"tps":67.05615564109239,"wall_tps":2.9567329193655265,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"2936df4ce3d08bdb8756034b6f2daef76fbbadd1e75d27f7fdf5badbd669d789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":6144},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[267542941,282094975,296502034,311798134,327078346,342230766],"first_ms":267.542941,"wall_ms":356.628273,"tps":66.94531538440168,"wall_tps":16.82424096532582,"timings":null}
+REVERSE True
+Mon Dec 14 05:34:19 AM UTC 2026
+Mon Dec 14 05:34:20 AM UTC 2026
+cpu  282256235 1327440 29291437 5422401857 1329889 0 437532 0 0 0
+TRIAL moe b2 sampled
+cpu  282256235 1327440 29291437 5422401858 1329889 0 437532 0 0 0
+Mon Dec 14 05:34:20 AM UTC 2026
+RUN moe plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2405 MHz, 33.58 W
+e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f  sampled/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+17730509792 weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+BOUND 2875934195343028
+COMMAND sampled/target/release/lunatic-local serve weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226468,"id":"Qwen3.6-35B-A3B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875943262656071
+SUITE Qwen3.6-35B-A3B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.6-35B-A3B","stream":false,"limit":64,"request_sha256":"90304eed934661789939acdf6d923b8e3542148c88b6976aae7775efa009d0ff","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":9,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":38},"finish":"stop","digest":"aa2130373b2584e8b848a25f76dbd7bf0a1c73e78b920a3970f3438994b18f76","text":"408\n</think>\n\n408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":196.654563,"tps":null,"wall_tps":45.76552846119314,"timings":null}
+CANARY False
+REPLY {"name":"long","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"c458735a0a91d32883630a7ebd237e5c9a14c9a627b2b050e136b1d9c3818518","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1880374470,1895144489,1910258605,1924620959,1939314706,1954497910],"first_ms":1880.37447,"wall_ms":1968.7038309999998,"tps":67.45504525963717,"wall_tps":3.047690518767523,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"2936df4ce3d08bdb8756034b6f2daef76fbbadd1e75d27f7fdf5badbd669d789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":6144},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[261780974,276475345,291009572,306106711,321207115,335976574],"first_ms":261.780974,"wall_ms":350.722225,"tps":67.38944088328688,"wall_tps":17.107555701666755,"timings":null}
+REVERSE True
+Mon Dec 14 05:34:32 AM UTC 2026
+Mon Dec 14 05:34:32 AM UTC 2026
+cpu  282266245 1327440 29292412 5422415687 1329896 0 437532 0 0 0
+TRIAL moe a2 routed
+cpu  282266246 1327440 29292413 5422415688 1329896 0 437532 0 0 0
+Mon Dec 14 05:34:32 AM UTC 2026
+RUN moe plain 8192 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 5 %, 2411 MHz, 29.30 W
+fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613  routed/target/release/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+17730509792 weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+BOUND 2875946659568752
+COMMAND routed/target/release/lunatic-local serve weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf --tp 1 --slots 1 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=f16; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797226481,"id":"Qwen3.6-35B-A3B","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2875955721738891
+SUITE Qwen3.6-35B-A3B long
+REPLY {"name":"canary","rep":0,"model":"Qwen3.6-35B-A3B","stream":false,"limit":64,"request_sha256":"90304eed934661789939acdf6d923b8e3542148c88b6976aae7775efa009d0ff","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":9,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":38},"finish":"stop","digest":"aa2130373b2584e8b848a25f76dbd7bf0a1c73e78b920a3970f3438994b18f76","text":"408\n</think>\n\n408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":193.595563,"tps":null,"wall_tps":46.48866875115314,"timings":null}
+CANARY False
+REPLY {"name":"long","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"c458735a0a91d32883630a7ebd237e5c9a14c9a627b2b050e136b1d9c3818518","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6805,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6811},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[1896129010,1911341366,1926060441,1941164909,1956063520,1970872435],"first_ms":1896.1290099999999,"wall_ms":1985.928807,"tps":66.89551622768157,"wall_tps":3.0212563405350714,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"Qwen3.6-35B-A3B","stream":true,"limit":32,"request_sha256":"2936df4ce3d08bdb8756034b6f2daef76fbbadd1e75d27f7fdf5badbd669d789","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6833,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6839},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[1880590843,1895282782,1910595778,1925390293,1940087448,1954384266],"first_ms":1880.590843,"wall_ms":1969.702094,"tps":67.75671593388479,"wall_tps":3.0461459213943445,"timings":null}
+REVERSE True
+Mon Dec 14 05:34:46 AM UTC 2026
+Mon Dec 14 05:34:46 AM UTC 2026
+cpu  282277840 1327440 29293471 5422430894 1329904 0 437533 0 0 0
+Mon Dec 14 05:34:46 AM UTC 2026

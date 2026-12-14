@@ -53,3 +53,22 @@ GB10-011 `08-serve.sh moe/target/debug FAMILY plain 8192 1 long`, replacing FAMI
 | Routed | 16/16 | 6,144 | 0.265223099 | 2.053127032 |
 
 The token cap follows the original prefix probe. These are individual comparisons. Use a balanced run for final service latency.
+
+## P05 · 05:32:57–05:34:46 UTC · Paired release service measurements
+
+From the parent of the Spark trees, run `bash repo/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/05-abba.sh` and save stdout and stderr together. The two binaries are [routed](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-016--routed-qwen3-6-experts-on-the-gb10-cuda-path/scripts/10-release.txt) (SHA-256 `fc30cf2dd90cc198d95069a0f867c8d2596d47f5366567c57ffc164327efc613`) and [sampled](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/04-release.txt) (`e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f`). The latter incorporates `b44b49f` and changes to other models. `git log 7774301..d439739 -- crates/cuda/src/qwen35.rs crates/cuda/src/engine.rs` lists only `b44b49f`. Both use a plain GGUF server, 8,192 context positions and one slot. The [driver](../scripts/05-abba.sh) calls the shared GB10-011 service wrapper. Every arm starts a fresh server for the initial history and the associated follow-up. The order within each model is original, revised, revised, original. The server runs the shared client controls first.
+
+Save [05-abba.txt](../scripts/05-abba.txt) and run `python3 05-reduce.py 05-abba.txt >05-summary.txt`. The [reducer](../scripts/05-reduce.py) checks equal input histories across arms, prompt lengths, exact answers and stops, answer digests and reported cache hits. The [summary](../scripts/05-summary.txt) retains four individual times and the median of each pair per case. Each first request completed with `485217` and each follow-up with `712584`, six output tokens each. Every first request reported zero reuse. Follow-ups had hits of [0, 6144, 6144, 0]. These are observed pairs and support no population confidence interval.
+
+| Model and turn | Original first event ms | Revised first event ms | Original complete ms | Revised complete ms | Complete ratio |
+|---|---:|---:|---:|---:|---:|
+| Dense first | 1507.353 | 1503.642 | 1599.252 | 1596.273 | 1.002× |
+| Dense follow-up | 1510.984 | 202.214 | 1603.190 | 295.138 | 5.432× |
+| Routed first | 2075.321 | 1910.380 | 2165.473 | 1998.985 | 1.083× |
+| Routed follow-up | 1890.104 | 264.662 | 1979.590 | 353.675 | 5.597× |
+
+The timer begins before the HTTP request and observes the first nonempty content or reasoning SSE delta. The full endpoint is the end of the stream. The largest first-turn variation is original routed, 2345.017 and 1985.929 ms, with zero reused tokens in both arms. The shorter follow-up is the claimed effect.
+
+## P06 · 16:16–16:17 UTC · Revalidate the evidence and draw the chart
+
+Requiring all exact response digests and both vectors of cached-token counts left [the prior reduction](../scripts/05-summary.txt) unchanged. `python3 05-reduce.py 05-abba.txt | diff -u 05-summary.txt -` printed no diff. `MPLCONFIGDIR=/tmp/gb10-mpl python3 06-plot.py` uses the saved observations. I inspected [the result](../scripts/gb10-021-conversation.png) for labels, units, order and first-event and complete medians. The warm-up and control requests do not appear in this chart.
