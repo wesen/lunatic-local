@@ -115,3 +115,7 @@ Reconciled B03 through B08 with the feature records and registered the Inco atte
 ## 2026-12-14
 
 Completed GB10-022. Evidence in 148533c and scripts in c35cf04. Measured 109.5405 intervals/s and nine valid math answers in the 75-request public replay. Vault report c51b711f9.
+
+## 2026-12-14
+
+Completed GB10-015. Native FP8 projection parity restored with GB10-020. Baseline single-stream medians 58.55 and 132.21. Four additional server runs matched all 84 responses in c61c07d. Vault report 13246135c.

@@ -297,3 +297,60 @@ Recompute 05-summary.txt from 04-io.txt then read the EVENT and EQUAL lines. The
 ### Technical details
 
 Server SHA-256 e29e9984…d57a1f. The ordered timing pairs gave 124.010219 / 56.090196 and 129.209839 / 57.415449. Each numerator and denominator is a median of nine streaming trials.
+
+## Step 4: Publish the native Qwen4 service study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the native Qwen4 service investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I separated direct acceptance, streaming, whole-response rates and first use. Both ordered pairs show more than twice the median short decode rate. The repeated long questions took about 2.04 seconds to first event in both modes.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-015 - Measuring native Qwen4 from checkpoint load to the last streamed token on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `13246135c476ab06c64bb428c0a6543a7555b8df` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No 16-second first request recurred under the instrumented client. No claim about its cause is justified.
+
+### What I learned
+
+At six outputs a 6,816-token prompt dominated user latency. Speculative verification benefited the long outputs in the short input suite.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the different binary versions for direct verification, the four service controls and the newer public workload. The two document histories answer different questions.
+
+### What should be done in the future
+
+Retain both time definitions when integrating new native checkpoints. Investigate slow storage only when process counters accompany a reproducible request.
+
+### Code review instructions
+
+Start with `analysis/01-characterizing-qwen4-target-and-speculative-inference-on-gb10.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 13246135c`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
