@@ -2195,6 +2195,10 @@ impl Qwen4Cuda {
         if use_df2 && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
             self.suffix.push_tokens(prompt);
             self.suffix.push_tokens(&[tok0]);
+            let update_prior = self.sm == Sm::Sm121a && self.n_slots == 1;
+            if let Some(df2) = self.dflash2.as_mut().filter(|_| update_prior) {
+                df2.note_tokens_async(&self.stream, &self.kernels, &self.weights.lm_head, &[tok0])?;
+            }
             let allow_w16 = !env_flag("Q4_NO_W16");
 
             // Seed `d_pos = slots[0].pos`, `d_anchor = tok0`, and run initial DFlash2 propose!
@@ -2309,6 +2313,11 @@ impl Qwen4Cuda {
                         break 'verify;
                     }
                     cur_tok = t;
+                }
+                // The graph already proposed the next block. Make delivered IDs
+                // available to the following proposal on the same stream.
+                if let Some(df2) = self.dflash2.as_mut().filter(|_| update_prior) {
+                    df2.note_tokens_async(&self.stream, &self.kernels, &self.weights.lm_head, &out_toks[..produced])?;
                 }
             }
             stats.verify_secs = t_dec.elapsed().as_secs_f64();
