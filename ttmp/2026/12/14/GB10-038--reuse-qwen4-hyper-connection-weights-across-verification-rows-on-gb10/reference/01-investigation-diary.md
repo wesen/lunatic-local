@@ -241,3 +241,60 @@ Read W03 and W05 through W08. Compare `q4_hc_down_4x2_fp8` to `q4_hc_down_m1_fp8
 ### Technical details
 
 On changing weights the width-eight projection went from 1,513.712 to 1,191.552 µs, width sixteen from 2,383.072 to 1,293.632 µs. Structured pair effects +10.507106% and +1.489194%.
+
+## Step 4: Publish the Qwen4 verification projection study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 verification projection investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I connected the measured graph budget to the warp assignment, the scalar regression and both release trials. The report derives the grid and the two-part FP32 layout.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-038 - Reusing FP8 weights across Qwen4 verification rows on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `8ca30114411fa06f8db1a48a8eda918ee391b9b9` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+A repeated-weight result can reverse on a full pass over the model. Restoring a separate scalar implementation recovered its original register allocation.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Inspect the retained scalar symbol, original split reduction order, selection predicate and tail warps on 260-row matrices.
+
+### What should be done in the future
+
+Use the final integrated service run to assess cumulative impact. Keep width four on its original mapping.
+
+### Code review instructions
+
+Start with `analysis/01-preserving-the-qwen4-decode-reduction-while-reusing-fp8-weights.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 8ca301144`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "1ded4e416e719cc7f0fdabfeace8181adaf5100ecb59e3a824f10ef61eac7fe7",
+  "request": {
+    "ticket": "GB10-038",
+    "status": "complete",
+    "intent": "",
+    "entry": "Retained the SM121a 4×2 verification projection at eight and sixteen rows with 9769984 exact partial checks. Both full-service pairs improved. Vault report 8ca301144."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-20a328291e192f6ec09ae8122bb90700",
+    "state": "committed",
+    "created_at": "2026-12-14T23:48:24.983439646Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "8ab177ea4f9ecb36c4e90894d353fa7a9eea264ce1278d2ef4010be50bf0d297",
+      "index.md": "dc7bdecfc55cf7d6f35b36cfd99e295f82e91d6b471f2d816e10b57f51262d95"
+    },
+    "after": {
+      "changelog.md": "0e8de3bd5e902ccd6225b216faa02c230be708fd7163aa1b944a79099d3744bc",
+      "index.md": "af841fd03d5b5a57bc7182295e40ef38eddf53eb6596ecd23861f75598d1b070"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "8ab177ea4f9ecb36c4e90894d353fa7a9eea264ce1278d2ef4010be50bf0d297",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKRnJlZXplIHRoZSBwZXItbGF5ZXIgY29zdCBtb2RlbCwgcGFyaXR5IGNoZWNrcyBhbmQgdHdvLW9yZGVyIEhDIGV4cGVyaW1lbnQgYmVmb3JlIHRoZSBHUFUgcnVuLgoKIyMgMjAyNi0xMi0xNAoKTWVhc3VyZWQgZXhhY3QgdGlsZXMgb3ZlciA4MSBjaGFuZ2luZyBwcm9qZWN0aW9ucyBhbmQgaG90IGNvbnRyb2xzLiBLZWVwIHdpZHRoIGZvdXIgdW5jaGFuZ2VkIGFuZCB0ZXN0IG9uZSBmb3VyLXRva2VuIGJ5IHR3by1vdXRwdXQgdGlsZSBhdCB3aWR0aHMgZWlnaHQgYW5kIHNpeHRlZW4uCgojIyAyMDI2LTEyLTE0CgpXMDguIFJldGFpbiB0aGUgU00xMjFhIDTDlzIgdGlsZSBmb3IgZWlnaHQgYW5kIHNpeHRlZW4gdmVyaWZpY2F0aW9uIHJvd3MuIFNjYWxhciBjb2RlIHJlc3RvcmVkLCA5NzY5OTg0IHBhcnRpYWwgdmFsdWVzIGVxdWFsLgoKIyMgMjAyNi0xMi0xNAoKUmV0YWluZWQgdGhlIFNNMTIxYSA0w5cyIHZlcmlmaWNhdGlvbiBwcm9qZWN0aW9uIGF0IGVpZ2h0IGFuZCBzaXh0ZWVuIHJvd3Mgd2l0aCA5NzY5OTg0IGV4YWN0IHBhcnRpYWwgY2hlY2tzLiBCb3RoIGZ1bGwtc2VydmljZSBwYWlycyBpbXByb3ZlZC4gVmF1bHQgcmVwb3J0IDhjYTMwMTE0NC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "dc7bdecfc55cf7d6f35b36cfd99e295f82e91d6b471f2d816e10b57f51262d95",
+      "after": "LS0tClRpdGxlOiBSZXVzZSBRd2VuNCBoeXBlci1jb25uZWN0aW9uIHdlaWdodHMgYWNyb3NzIHZlcmlmaWNhdGlvbiByb3dzIG9uIEdCMTAKVGlja2V0OiBHQjEwLTAzOApTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBFdmFsdWF0ZSByZXVzZSBvZiBpZGVudGljYWwgRlA4IHJvd3Mgd2hpbGUgcHJlc2VydmluZyB0aGUgZXhpc3Rpbmcgd2FycCByZWR1Y3Rpb24gYW5kIHNwbGl0IHBsYW5lcyBiaXQgZm9yIGJpdC4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTg6NDg6MjQuOTgzMzQzNDE0LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFJldXNlIFF3ZW40IGh5cGVyLWNvbm5lY3Rpb24gd2VpZ2h0cyBhY3Jvc3MgdmVyaWZpY2F0aW9uIHJvd3Mgb24gR0IxMAoKVGhpcyBleHBlcmltZW50IGNvdmVycyB0aGUgUXdlbjQgODE5Mi13aWRlIEZQOCBkb3duIHByb2plY3Rpb24gaW4gbmF0aXZlIENVREEgdmVyaWZpY2F0aW9uLiBTdGFydCB3aXRoIHRoZSBleHBlcmltZW50IGxvZyBmb3IgY29tbWFuZHMgYW5kIGV2aWRlbmNlLiBUaGUgYW5hbHlzaXMgZXhwbGFpbnMgdGhlIGluZGV4aW5nLCBjb3N0IG1vZGVsLCByZXN1bHQgYW5kIGltcGxlbWVudGF0aW9uIGRlY2lzaW9uLgo="
+    }
+  ]
+}

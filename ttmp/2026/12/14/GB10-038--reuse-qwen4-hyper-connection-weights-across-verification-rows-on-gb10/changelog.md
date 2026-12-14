@@ -15,3 +15,7 @@ Measured exact tiles over 81 changing projections and hot controls. Keep width f
 ## 2026-12-14
 
 W08. Retain the SM121a 4×2 tile for eight and sixteen verification rows. Scalar code restored, 9769984 partial values equal.
+
+## 2026-12-14
+
+Retained the SM121a 4×2 verification projection at eight and sixteen rows with 9769984 exact partial checks. Both full-service pairs improved. Vault report 8ca301144.

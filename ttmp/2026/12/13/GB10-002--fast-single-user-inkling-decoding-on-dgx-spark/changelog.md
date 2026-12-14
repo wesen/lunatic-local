@@ -179,3 +179,7 @@ Completed GB10-056. Verified the 64-token branch on Iris Xe after 6b04f76. Nine 
 ## 2026-12-14
 
 Completed GB10-057. The packed-offset repair ce1b6c3 restored all 140 intermediate comparisons and 10 paired decisions. Both the kernel and the four-model tests passed. Vault report 33c87bb2f.
+
+## 2026-12-14
+
+Completed GB10-038. Retained the SM121a 4×2 verification projection at eight and sixteen rows with 9769984 exact partial checks. Both full-service pairs improved. Vault report 8ca301144.
