@@ -53,3 +53,7 @@ The nine greedy streams had a pooled median 71.523537 tokens/s, compared with th
 ## S05 · 03:44:21–23 · Compile without the redundant initialization
 
 The CUDA-only compiler reported a redundant initial assignment. Return the count from the backend match and keep the initialized local only in the Vulkan branch, which has several model paths. [05-build.sh](../scripts/05-build.sh) with argument `compact` [compiled the updated service](../scripts/05-build.txt). The retained S04 server used the equivalent preceding assignment. Recheck the final version as part of the multi-family regression pass.
+
+## S06 · 04:17:15–04:17:42 · Final service binary
+
+GB10-020 V04 produced the CUDA release binary `916fc251ababc84eca1a98fa5def6f4fc7630a1e9c856d1e28c5d684f421b8f7`. Run GB10-011 `08-serve.sh inknext/target/release dense plain 8192 1 single features long`. The [complete HTTP transcript](../scripts/06-release.txt) was reduced by GB10-011 `09-reduce.py 03-http.txt 06-release.txt` into [06-summary.txt](../scripts/06-summary.txt). All 11 short, five feature and three long responses match the preceding development build by digest, finish and both token counts. Seed 37 completed 15 tokens twice, finishing by stop in 296.898 and 285.481 ms. The nine greedy 128-token requests produced median 72.298662 tokens/s, whole request 71.269570 tokens/s and first event at 39.174518 ms. The older release was 72.325598 tokens/s. The difference is −0.0372%. No speed claim follows from that difference. The 6,833-token follow-up again reported a genuine zero-token hit.

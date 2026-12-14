@@ -51,3 +51,7 @@ Completed GB10-012. Corrected full pp8192 measured 3257.88 tokens/s. Both 128-to
 ## 2026-12-13
 
 Completed GB10-018. 9243e64 restored single-slot Inkling DFlash2. Paired follow-up latency fell from 2414.166 to 528.174 ms. All 14 responses matched across four runs. Vault report e1abbda73.
+
+## 2026-12-13
+
+Completed GB10-019. 90ad14b corrected screened logits under graph replay and forwarded the actual cache hit. Release reproduced all 19 corrected development requests. Greedy 72.298662 tokens/s. Vault report 555cbcb15.
