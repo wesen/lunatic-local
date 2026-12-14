@@ -107,3 +107,7 @@ Completed GB10-013. Same-file dense HTTP 72.326 versus 62.306 tokens per second.
 ## 2026-12-14
 
 Completed GB10-001. Original survey and all six tasks are complete. Verified the published go-go-parc report ddd19a1 is in origin/main.
+
+## 2026-12-14
+
+Reconciled B03 through B08 with the feature records and registered the Inco attention transfer in GB10-036.
