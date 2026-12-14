@@ -84,3 +84,21 @@ Run `bash inco36/$D/scripts/05-repeat.sh >gb36-repeat.log 2>&1` after GB10-047 a
 The [two builds](../scripts/06-refresh.txt) used the same `02-release.sh` commands as A06 in the new `ink48rel` directory with the learned-scale repair `cd83701`. The serial build took 16m52.339s and the paired build 15m44.112s, from 19:37:35 to 20:10:12 UTC. This compilation used the host during quality experiments, so the [repeat script](../scripts/05-repeat.sh) waited until both builds and GB10-049's untimed measurements completed. It then ran the original binaries in `inco36` for the registered additional sixteen launches from 20:10:13 to 20:14:13. The small GB10-039 preprocessor probe also ran on CPU at 20:11:23. No other benchmark used the GPU.
 
 Use `python3 05-stats.py 03-paired.txt.gz 05-repeat.txt >05-stats.txt`. The [new runs](../scripts/05-repeat.txt) and original block together give [ten paired ratios](../scripts/05-stats.txt). Geometric change was −0.158789%, sample spread 3.012758 percentage points, min 0.925986 and max 1.031395. Means 131.305 and 131.104 tok/s, medians 131.08 and 131.89. The first four-launch block gave −4.280769%, the new ones +1.223116%, +2.278295%, −0.165280% and +0.277897%. The original short decline did not repeat consistently. The corrected release suite uses `bash ink48rel/$D/scripts/03-compare.sh ink48rel` after the last block.
+
+## A09. Re-establish the ordinary reference after fixing the target
+
+At 20:14:13–20:29:29 UTC on 2026-12-14, `bash ink48rel/$D/scripts/03-compare.sh ink48rel` ran both corrected releases. The original HTTP controls were invalid after the target calculation changed. The first reduction attempted from the scripts directory missed the project-relative GB10-004 import. From the project root the original-control check rejected the first short code digest. I retained [the full transcript](../scripts/06-renew.txt.gz), ran `bash ink48rel/$D/scripts/06-control.sh` to establish ordinary controls with the same target from 20:51:19 to 20:55:24 and saved [the ordinary responses](../scripts/06-control.txt.gz). Only this second measurement of the ordinary controls overlapped CPU builds and the short host-side score reduction. The ABBA times come solely from the earlier isolated GPU run.
+
+The [updated reducer](../scripts/04-reduce.py) accepts the corrected ordinary file as an explicit second input. It compares every original control with the replacement and reuses all existing per-row checks. Running it with the original ABBA file alone reproduced `04-summary.txt` byte-for-byte. From the project root use `python3 "$D/scripts/04-reduce.py" "$D/scripts/06-renew.txt.gz" "$D/scripts/06-control.txt.gz" >"$D/scripts/06-renew-summary.txt"`. [All observations](../scripts/06-renew-summary.txt) include each rate and the two ordered contrasts.
+
+| Metric in tokens/s | Serial A1 | Pair B1 | Pair B2 | Serial A2 | Change |
+|---|---:|---:|---:|---:|---:|
+| Direct tg128 | 143.27 | 140.80 | 146.27 | 145.94 | −0.7399% |
+| Direct follow-up 8,192 | 108.06 | 115.01 | 119.79 | 109.25 | +8.0484% |
+| Direct follow-up 31,744 | 91.27 | 98.21 | 97.07 | 93.67 | +5.5910% |
+| Short HTTP median | 82.50921 | 83.18841 | 83.51945 | 83.11938 | +0.6516% |
+| Mean of eight category medians | 112.35 | 116.0875 | 116.7875 | 113.825 | +2.9623% |
+| Category panel, pooled wall time | 90.59937 | 95.09981 | 95.33106 | 92.52242 | +3.9914% |
+| Category panel, pooled decode time | 96.96562 | 102.01663 | 102.24980 | 99.06065 | +4.2036% |
+
+All nine short digests changed across target versions. Thirteen of 40 category digests stayed the same. Within the repaired target, **196 of 196** speculative HTTP responses equaled their corresponding ordinary controls under the registered checks. There were 7,991 completion tokens per 40-request panel with no cached tokens and natural stops throughout. Five direct parity prompts matched in both variants. All four runs at both long contexts matched ordinary answer IDs, subsequent position and 128 follow-up IDs. The direct long improvements had the same sign in both orders. Retain the paired Inco specialization. The short direct change lies inside the observed dispersion from A08. Do not combine rate observations across the target arithmetic change or compare these reasoning-disabled HTTP rates to the GB10-009 checkpoint-template figures as matched samples.

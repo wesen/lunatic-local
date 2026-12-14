@@ -232,3 +232,128 @@ Read A05 through A07 and rerun `04-reduce.py`. Inspect `05-stats.py` against thr
 ### Technical details
 
 The hardware stage completed at 18:29:25 and the full paired trial at 19:16:53 UTC. Raw client records are gzip-compressed with the original uncompressed digest in `04-summary.txt`.
+
+## Step 3: Measure the draft change with the repaired target
+
+The original comparison no longer had a valid ordinary control after the clipping fix. I ran both draft implementations on the corrected target and re-established both HTTP panels from the same ordinary binary.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+>
+> what's the current specs?
+>
+> give spencs rundown
+>
+> why do you think ninfer is so much faster?
+>
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> also write a detailed analysis doc as a vault report about the ninfer architecture and how it works and how they are so fast.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> which one is better, it's not necessarily vllm, right
+>
+> fork and push btw, so we don't lose our work
+>
+> Include the complete ticket history on the public fork too
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+
+**Assistant interpretation** — Report verifiable rates and separate the effects of a model fix and a draft acceleration.
+
+**Inferred user intent** — A future change should be tested against the intended reference for its exact arithmetic.
+
+### What I did
+
+Used the GB10-048 builds for serial and paired runs. Saved the ordinary short and category replies from the corrected binary, and added an optional control input to the existing reducer. Re-ran the earlier reduction with its original inputs.
+
+### Why
+
+An ordinary reply is reference evidence for one target configuration. A different target can legitimately generate a different sequence.
+
+### What worked
+
+All 196 corrected-target HTTP cases matched their new controls. The mean of the pooled decode rates rose from 98.01313 to 102.13322 tokens/s. Both long-context follow-ups improved in both launch orders.
+
+### What didn't work
+
+Running the reducer away from the repository root failed to import the earlier script. The old baseline failed on the first short code reply. A09 explains both observations.
+
+### What I learned
+
+Zero of nine short replies and 13 of 40 category replies retained the old digest. This prevents a causal speed comparison across the normalization change.
+
+### What was tricky to build
+
+Preserving the old reduction mattered. I checked its byte equality and left the original evidence untouched.
+
+### What warrants a second pair of eyes
+
+Verify the use of one prompt position for the long follow-up after a speculative round and inspect the category-specific medians as well as the totals.
+
+### What should be done in the future
+
+Retain the shape-specific paired implementation and publish the limits on the short-context benefit.
+
+### Code review instructions
+
+Run the two commands in A09 from the project root. Check all RATE and HISTORICAL rows and the control digest assertion.
+
+### Technical details
+
+Clock times are in UTC. The comparison used the GB10-048 source before the GB10-050 rebase, CUDA 13 and ctx=32768. A06 and A09 measure different target semantics.

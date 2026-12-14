@@ -62,12 +62,27 @@ def direct(content):
     for k,v in speed.items():
         rates(k,v)
 
-def http(content):
+def http(content,control=None):
     prompts,baseline=short["read"](Path(short["here"])/"14-plain-control.txt")
     plain=types["read"]("02-plain.txt")
     samples=defaultdict(list)
     with tempfile.TemporaryDirectory(dir=here) as tmp:
         path=Path(tmp)/"trial.txt"
+        if control is not None:
+            data=gzip.decompress(control.read_bytes())
+            print("CONTROL_SHA256_uncompressed",hashlib.sha256(data).hexdigest())
+            _,tasks=data.decode().split("\nPLAIN_SHORT\n")
+            brief,public=tasks.split("\nPLAIN_TYPES\n")
+            public,_=public.split("\nCOMPLETE\n")
+            path.write_text(brief+"\n")
+            current,now=short["read"](path)
+            assert current==prompts
+            path.write_text(public+"\n")
+            longer=types["read"](path)
+            for label,old,new,fields in [("short",baseline,now,("name","rep")),("types",plain,longer,("id",))]:
+                assert all(all(r[k]==s[k] for k in fields) for r,s in zip(old,new,strict=True))
+                print("HISTORICAL",label,"same_digest",sum(r["digest"]==s["digest"] for r,s in zip(old,new)),"of",len(new))
+            baseline,plain=now,longer
         blocks=content.split("\nHTTP ")[1:]
         assert len(blocks)==8
         for i,block in enumerate(blocks):
@@ -110,4 +125,4 @@ if __name__=="__main__":
     print("SHA256_uncompressed",hashlib.sha256(b).hexdigest())
     content=b.decode()
     direct(content)
-    http(content)
+    http(content,Path(sys.argv[2]) if len(sys.argv)>2 else None)
