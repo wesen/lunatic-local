@@ -261,3 +261,63 @@ Compare GB10-050 `scripts/00-impact.tsv` to `00-conflicts.tsv`. Read U03–U05, 
 ### Technical details
 
 Rebase `3b3fc97..b154a01` onto `2f366c8` yielded `9c58a24`. Tree `73fd873beab056accba51ddc8b36fc459472c675` matches. The lease applied solely to `gb10-spark` at `85c2c4e` and moved it to `a23c8ac`.
+
+## Step 3: Test both releases on the Spark and isolate unstable comparisons
+
+I completed the native release and CUDA test runs, then compared all seven short server configurations. The cross-version comparison introduced a second question. Two of the three models with conventional QSC weights failed to reproduce the same greedy completion in repeated fresh processes.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+
+**Assistant interpretation** — Measure the impact of the incoming code down to execution paths and preserve enough context to act on a regression.
+
+**Inferred user intent** — Keep valid gains across releases and avoid attributing a change in generated work to faster kernels.
+
+### What I did
+
+I exercised synthetic multi-rank tests on the single GB10, replayed the original short client in both binary orders, forced both prefetch choices, and inspected content as well as speed. I opened GB10-051 for Qwen's marker and GB10-052 for MoE repeatability. I queued a warm-file repeat, prompt-length sweep, API checks and the long JSONL control.
+
+### Why
+
+The upstream changes target several discrete GPU sizes. Compute capability alone cannot predict which of those changes will help a 48-SM unified-memory system.
+
+### What worked
+
+All 137 CUDA-enabled tests passed. The fresh servers produced identical response keys on Qwen4, Qwen3.5 4B and Inkling across the two versions. The full and filtered history publication receipts agree with the intended trees.
+
+### What didn't work
+
+The two speculative effects changed direction on reversal. Flint and Qwen3.6 had inconsistent greedy completions. My first Responses client incorrectly required a nonempty item after one generated token.
+
+### What I learned
+
+A model can consume the budget with control IDs alone. Recording the channel digest and completion count made it possible to detect changed internal reasoning even when visible text was empty.
+
+### What was tricky to build
+
+I kept the historical wrapper and prompt set fixed while rerunning on a new pair of source trees. Concurrent checkpoint transfer and first-touch costs still limit the strength of a throughput comparison.
+
+### What warrants a second pair of eyes
+
+Check the two runs with stable-looking mean speed and unstable content first. Re-run the reducer against the compressed source and review the per-pair rates, including Qwen4's first 121.313 result.
+
+### What should be done in the future
+
+Finish the focused regression studies and rerun with controlled residency before drawing conclusions about the DFlash changes.
+
+### Code review instructions
+
+Start at U06–U08. Check `05-compare.sh`, the GB10-011 client and `05-reduce.py` in order. Compare `05-client-initial.py` and `05-client.py` for the one-token case.
+
+### Technical details
+
+The local host suite used Rust 1.90.0 and the Spark used Cargo 1.100 with CUDA 13.0. Seven modes × four server starts × eleven requests produced 308 records. Each launch contributed nine timed streams of 128 tokens.

@@ -1,0 +1,125 @@
+Mon Dec 14 09:13:08 PM UTC 2026
+54826c038c397bb2585a1951a1dba4c95093cfdbe239ee8f3a45202f2c76ef6a  merge50/ttmp/2026/12/14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/scripts/05-compare.sh
+720ffe26912e5e40f224f807ba72373c564e418fa333f4543bf14dff7c3f5c31  repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+b24940e4819dfde4c33a863f7799d1f83fc1242c49fc6c30661935b7bb632711  merge50/target/release/perf_inkling
+PREFETCH plain 0
+Mon Dec 14 09:13:08 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+0 %, 2405 MHz, 12.60 W
+CudaEngine loaded in 8.60s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=116.04 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 42.95 tok/s (23.28 ms/tok) | total = 40.96 tok/s | prefill = 144.7ms | VRAM = 116.29 GiB
+PREFETCH plain 1
+Mon Dec 14 09:13:22 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+0 %, 2405 MHz, 15.89 W
+CudaEngine loaded in 8.82s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=112.91 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.28 tok/s (21.15 ms/tok) | total = 45.21 tok/s | prefill = 124.2ms | VRAM = 113.77 GiB
+PREFETCH plain 1
+Mon Dec 14 09:13:35 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+51 %, 2405 MHz, 15.80 W
+CudaEngine loaded in 8.48s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=114.01 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.72 tok/s (20.96 ms/tok) | total = 45.63 tok/s | prefill = 122.6ms | VRAM = 113.89 GiB
+PREFETCH plain 0
+Mon Dec 14 09:13:49 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+96 %, 2411 MHz, 16.99 W
+CudaEngine loaded in 8.51s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=114.96 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.78 tok/s (20.93 ms/tok) | total = 45.66 tok/s | prefill = 124.2ms | VRAM = 114.87 GiB
+PREFETCH plain 1
+Mon Dec 14 09:14:02 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+96 %, 2405 MHz, 16.98 W
+CudaEngine loaded in 8.69s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=113.62 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.15 tok/s (21.21 ms/tok) | total = 45.10 tok/s | prefill = 122.9ms | VRAM = 114.20 GiB
+PREFETCH plain 0
+Mon Dec 14 09:14:15 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+7 %, 2411 MHz, 16.55 W
+CudaEngine loaded in 9.43s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=109.99 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 48.16 tok/s (20.76 ms/tok) | total = 46.05 tok/s | prefill = 122.2ms | VRAM = 109.45 GiB
+PREFETCH plain 0
+Mon Dec 14 09:14:29 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+6 %, 2411 MHz, 16.92 W
+CudaEngine loaded in 8.58s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=111.35 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.79 tok/s (20.92 ms/tok) | total = 45.69 tok/s | prefill = 123.2ms | VRAM = 112.41 GiB
+PREFETCH plain 1
+Mon Dec 14 09:14:42 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+12 %, 2405 MHz, 17.08 W
+CudaEngine loaded in 8.67s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=110.20 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.01 tok/s (21.27 ms/tok) | total = 44.99 tok/s | prefill = 122.4ms | VRAM = 109.99 GiB
+PREFETCH draft 0
+Mon Dec 14 09:14:56 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+96 %, 2405 MHz, 16.67 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.81s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.88 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 141.68 tok/s (7.06 ms/tok) | total = 124.56 tok/s | VRAM = 108.08 GiB
+  accept = 109/129 (84.5%, mean 7.06 tok/round, 18 rounds) | verify=900.3ms draft=2.9ms prefill=124.2ms
+PREFETCH draft 1
+Mon Dec 14 09:15:10 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+0 %, 2405 MHz, 18.63 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.60s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=110.94 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 140.10 tok/s (7.14 ms/tok) | total = 123.08 tok/s | VRAM = 111.21 GiB
+  accept = 109/128 (85.2%, mean 7.06 tok/round, 18 rounds) | verify=910.6ms draft=2.9ms prefill=126.3ms
+PREFETCH draft 1
+Mon Dec 14 09:15:24 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+7 %, 2405 MHz, 18.98 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.01s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.19 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 134.30 tok/s (7.45 ms/tok) | total = 118.68 tok/s | VRAM = 108.39 GiB
+  accept = 108/133 (81.2%, mean 6.68 tok/round, 19 rounds) | verify=950.1ms draft=2.9ms prefill=125.4ms
+PREFETCH draft 0
+Mon Dec 14 09:15:39 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+96 %, 2411 MHz, 19.09 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.69s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=111.52 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 140.43 tok/s (7.12 ms/tok) | total = 122.85 tok/s | VRAM = 111.58 GiB
+  accept = 109/130 (83.8%, mean 7.06 tok/round, 18 rounds) | verify=908.5ms draft=2.9ms prefill=130.4ms
+PREFETCH draft 1
+Mon Dec 14 09:15:53 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+96 %, 2405 MHz, 18.61 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.27s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.82 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 137.93 tok/s (7.25 ms/tok) | total = 121.59 tok/s | VRAM = 108.87 GiB
+  accept = 109/130 (83.8%, mean 7.06 tok/round, 18 rounds) | verify=924.9ms draft=2.9ms prefill=124.7ms
+PREFETCH draft 0
+Mon Dec 14 09:16:08 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+96 %, 2411 MHz, 18.61 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.03s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.21 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 141.80 tok/s (7.05 ms/tok) | total = 124.67 tok/s | VRAM = 108.25 GiB
+  accept = 109/130 (83.8%, mean 7.06 tok/round, 18 rounds) | verify=899.7ms draft=2.8ms prefill=124.0ms
+PREFETCH draft 0
+Mon Dec 14 09:16:22 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+7 %, 2411 MHz, 18.71 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.73s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.32 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 139.89 tok/s (7.15 ms/tok) | total = 123.13 tok/s | VRAM = 108.51 GiB
+  accept = 109/130 (83.8%, mean 7.06 tok/round, 18 rounds) | verify=911.9ms draft=2.9ms prefill=124.6ms
+PREFETCH draft 1
+Mon Dec 14 09:16:36 PM UTC 2026
+utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+67 %, 2405 MHz, 18.88 W
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.12s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=108.87 GiB
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 140.13 tok/s (7.14 ms/tok) | total = 123.38 tok/s | VRAM = 108.93 GiB
+  accept = 109/133 (82.0%, mean 7.06 tok/round, 18 rounds) | verify=910.4ms draft=2.9ms prefill=124.0ms
+Mon Dec 14 09:16:51 PM UTC 2026
