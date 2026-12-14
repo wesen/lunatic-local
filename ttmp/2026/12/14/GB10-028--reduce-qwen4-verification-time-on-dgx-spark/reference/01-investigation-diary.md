@@ -115,3 +115,60 @@ Read the six V entries and replay `02-extract.py` on the optional retained SQLit
 ### Technical details
 
 Nsight Systems 2025.3.2, sm_121a, host-native Qwen4 with DFlash2. The ring implementation is `0caab80`. Profiles and diagnostics live in this ticket and require no telemetry feature in the release binary.
+
+## Step 2: Publish the Qwen4 verification cost study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 verification cost investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I derived the round budget from delivered tokens, connected each term to trace exports and explained why the history predictor is worth testing.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-028 - Measuring the cost of verified Qwen4 tokens on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `cdfa2f14fed0950b6c830ccc3d47eac7220caeb2` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review the time charge for overlapping kernels and the distinction between descriptor bytes and actual DRAM traffic.
+
+### What should be done in the future
+
+Use the retained graph exports to evaluate candidate schedules. GB10-029 covers the first production change.
+
+### Code review instructions
+
+Start with `analysis/01-profile-native-gb10-qwen4-verification-and-select-an-optimization-from-measured-costs.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show cdfa2f14f`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

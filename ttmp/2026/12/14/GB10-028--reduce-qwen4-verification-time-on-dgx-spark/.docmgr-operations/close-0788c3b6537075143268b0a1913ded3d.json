@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "10f116cfb75e32452bd44b43e10e8713cbb90d48f1d9a1f8ee054ee4608afa34",
+  "request": {
+    "ticket": "GB10-028",
+    "status": "complete",
+    "intent": "",
+    "entry": "Matched 1,133 graphs in two traces, evaluated a narrow-width control and retained the routed weight estimates in f618999. Vault report cdfa2f14f."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-0788c3b6537075143268b0a1913ded3d",
+    "state": "committed",
+    "created_at": "2026-12-14T15:40:29.052389827Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "9f6dfee2e60f17bad07dc60a5dd0c20ed923758338c78a51730d5cbd8157c591",
+      "index.md": "89fe05e17dc0e8efffac386414c6e0a76b2a8c6e91d9eb205dee95cafc9a535a"
+    },
+    "after": {
+      "changelog.md": "82278bfcb3426b159b78bcc5d76d84500c5ed43fe2cac7d7bddfa55680feb1a7",
+      "index.md": "433fb2383bf53df1363c1c10829ece28c17a6679a528b2b04a3bdb8a47c87fc5"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "9f6dfee2e60f17bad07dc60a5dd0c20ed923758338c78a51730d5cbd8157c591",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKTWF0Y2hlZCB0d28gZ3JhcGggdHJhY2VzIHRvIHRoZSB2ZXJpZmllciwgbWVhc3VyZWQgcm91dGVkIGV4cGVydCBsb2FkLCByZWplY3RlZCB0aGUgbmFycm93IGNhcCBhbmQgY29tcGFyZWQgdGhlIHB1YmxpYyBzZXJ2aWNlIGJ1ZGdldC4KCiMjIDIwMjYtMTItMTQKCk1hdGNoZWQgMSwxMzMgZ3JhcGhzIGluIHR3byB0cmFjZXMsIGV2YWx1YXRlZCBhIG5hcnJvdy13aWR0aCBjb250cm9sIGFuZCByZXRhaW5lZCB0aGUgcm91dGVkIHdlaWdodCBlc3RpbWF0ZXMgaW4gZjYxODk5OS4gVmF1bHQgcmVwb3J0IGNkZmEyZjE0Zi4K"
+    },
+    {
+      "path": "index.md",
+      "before": "89fe05e17dc0e8efffac386414c6e0a76b2a8c6e91d9eb205dee95cafc9a535a",
+      "after": "LS0tClRpdGxlOiBSZWR1Y2UgUXdlbjQgdmVyaWZpY2F0aW9uIHRpbWUgb24gREdYIFNwYXJrClRpY2tldDogR0IxMC0wMjgKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogRmluZCB3aGljaCBvcGVyYXRpb25zIGRvbWluYXRlIGEgdmVyaWZpZWQgbmF0aXZlIFF3ZW40IHJvdW5kIGJlZm9yZSBjaGFuZ2luZyB0aGUga2VybmVsIHNjaGVkdWxlLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxMDo0MDoyOS4wNTIzMjYzMjYtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgUmVkdWNlIFF3ZW40IHZlcmlmaWNhdGlvbiB0aW1lIG9uIERHWCBTcGFyawoKUG9zaXRpdmUtdGVtcGVyYXR1cmUgc2luZ2xlLXVzZXIgUXdlbjQgb24gb25lIFNwYXJrLiBDb21wYXJlIHRoZSBzYW1lIHB1YmxpYyBKU09OTCBmaXh0dXJlIGFuZCBjb250cmFzdGluZyBmYWxsaWJsZSBkcmFmdCBjYXNlcy4gUmVxdWlyZSBhIHN0YWJsZSBiYXNlbGluZSwgcHJlc2VydmUgdGFyZ2V0IElEcyBhbmQga2VlcCB0aGUgY2xpZW50IGFuZCB0cmFjZSB0aW1pbmcgc2VwYXJhdGUuIEFueSBzaWduaWZpY2FudCBwcm9kdWN0aW9uIGZlYXR1cmUgZ2V0cyBpdHMgb3duIGZvY3VzZWQgaW1wbGVtZW50YXRpb24gdGlja2V0Lgo="
+    }
+  ]
+}
