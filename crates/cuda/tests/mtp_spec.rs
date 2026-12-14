@@ -20,6 +20,7 @@ fn dspark_bs8_greedy_is_bit_identical_to_plain_m1() -> Result<()> {
     assert!(spec.has_mtp());
     let (spec_zero, stats0) = spec.generate_stream(&prompt, 45, None, &mut |_| true)?;
     assert_eq!(spec_zero.len(), 45);
+    assert_eq!(spec.mtp_len(), spec.pos(), "the final single step must also commit its draft context");
     assert_eq!(&spec_zero[..9], &plain_9[..], "initial 9 tokens before near-tie must match plain m=1");
     assert_eq!(stats0.rounds, 43, "0-accept baseline executes 43 bs=8 rounds + 1 final m=1 step");
 

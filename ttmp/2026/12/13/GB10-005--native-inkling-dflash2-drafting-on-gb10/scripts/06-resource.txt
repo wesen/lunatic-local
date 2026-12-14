@@ -1,0 +1,6 @@
+Mon Dec 14 01:34:26 UTC 2026
+https://raw.githubusercontent.com/tonyd2wild/Inkling-2-Mini-NVFP4-DGX-Spark/2fe0eb57429013c0ccb1c6535339ae61a9e44d9a/tensorfold/patches/0018-mini-dflash2-drafter.patch
+0ad2d78f58a808c663fac5752f60c86eaf2fe93d607c0f03a4baf44a0734affa  sources/tensorfold-inco.patch.txt
+146
+1130
+1360

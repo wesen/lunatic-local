@@ -74,6 +74,7 @@ fn run_cuda(
     };
     let t0 = std::time::Instant::now();
     let want_mtp = !no_draft && (model_path.is_dir() || draft_path.is_some());
+    let draft_name = if want_mtp && model_path.is_dir() && draft_path.is_some() { "DFlash2" } else { "DSpark" };
     let mut opts = cuda::CudaOpts::fast(want_mtp);
     if bf16 {
         opts.disable_fp8_weights();
@@ -207,7 +208,7 @@ fn run_cuda(
             let ds_dec = (t_ds.elapsed().as_secs_f64() - ds_stats.prefill_secs).max(1e-6);
             let ds_acc = if ds_stats.drafted > 0 { 100.0 * ds_stats.accepted as f64 / ds_stats.drafted as f64 } else { 0.0 };
             println!(
-                "Long-ctx ({}K) DSpark tg128: {:.2} tok/s ({:.2} ms/tok, accept {}/{} = {:.1}%)",
+                "Long-ctx ({}K) {draft_name} tg128: {:.2} tok/s ({:.2} ms/tok, accept {}/{} = {:.1}%)",
                 total_prompt / 1024,
                 ds_out.len() as f64 / ds_dec,
                 1000.0 * ds_dec / ds_out.len() as f64,
@@ -308,7 +309,7 @@ fn run_cuda(
             runner.reset()?;
             let (spec_cont, stats) = runner.generate_stream(&ids, 32, None, &mut |_| true)?;
             println!(
-                "post-{n} DSpark continuation match: {} (accept {}/{} = {:.1}%)",
+                "post-{n} {draft_name} continuation match: {} (accept {}/{} = {:.1}%)",
                 spec_cont == plain_cont,
                 stats.accepted,
                 stats.drafted,
@@ -362,7 +363,7 @@ fn run_cuda(
                 stats.drafted
             );
         }
-        println!("5-prompt plain vs DSpark greedy summary: {exact_matches}/5 exact");
+        println!("5-prompt plain vs {draft_name} greedy summary: {exact_matches}/5 exact");
         if exact_matches != prompts.len() {
             bail!("greedy verification disagreed with plain decoding");
         }
@@ -416,7 +417,7 @@ fn run_cuda(
         let acc_pct = if stats.drafted > 0 { 100.0 * stats.accepted as f64 / stats.drafted as f64 } else { 0.0 };
         let mean_len = if stats.rounds > 0 { (stats.accepted + stats.rounds) as f64 / stats.rounds as f64 } else { 1.0 };
         println!(
-            "lunatic-local CUDA DSpark (bs=8, {n_gen} tok, prompt={} tok): decode = {:.2} tok/s ({:.2} ms/tok) | total = {:.2} tok/s | VRAM = {:.2} GiB",
+            "lunatic-local CUDA {draft_name} (bs=8, {n_gen} tok, prompt={} tok): decode = {:.2} tok/s ({:.2} ms/tok) | total = {:.2} tok/s | VRAM = {:.2} GiB",
             prompt.len(),
             n_gen as f64 / decode_wall,
             1000.0 * decode_wall / n_gen as f64,
@@ -459,7 +460,7 @@ USAGE:
 
 OPTIONS:
   --model <PATH>                  Path to Inkling-2 GGUF or HuggingFace safetensors directory
-  --draft <DSPARK.gguf>           Path to DSpark speculative draft GGUF
+  --draft <PATH>                  Inco DFlash2 directory for native Inkling, or DSpark GGUF for GGUF
   --no-draft                      Disable speculative decoding (`M=1` baseline)
   --n-draft <N>                   Draft tokens per round
   --spec-margin <FLOAT>           Near-lossless top-1 logit margin (e.g. 0.7)

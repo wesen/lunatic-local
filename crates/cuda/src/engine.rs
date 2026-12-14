@@ -7,7 +7,7 @@ use crate::qwen35::Qwen35Cuda;
 use crate::qwen4::{PleModePref, Qwen4Cuda, TpDraftSync};
 use crate::qwen4_runner::Qwen4Cuda as Qwen4HfCuda;
 use crate::runner::{sample_host_logits, CudaOpts, CudaSampleCfg, CudaSpecStats, InklingCuda};
-use crate::runtime::{Context, Device, Sm};
+use crate::runtime::{Device, Sm};
 use crate::tp::{resolve_tp_devices, Tp2Comm, TpTransportMode};
 use anyhow::{bail, Context as _, Result};
 use std::path::Path;
@@ -873,15 +873,12 @@ impl CudaEngine {
         if model_path.is_dir() {
             if tp_size == 1 {
                 let d0 = devs[0];
-                if d0.ordinal() == 0 {
-                    return Ok(Self::InklingTp1(InklingCuda::open_with_slots(
-                        model_path, ctx_len, chunk, opts, n_slots,
-                    )?));
-                }
-                let _ = Context::primary(&d0)?;
                 return Ok(Self::InklingTp1(InklingCuda::open_on_device_with_slots(
-                    model_path, d0, ctx_len, chunk, opts, n_slots,
+                    model_path, draft_path, d0, ctx_len, chunk, opts, n_slots,
                 )?));
+            }
+            if opts.load_mtp && draft_path.is_some() {
+                bail!("Inkling DFlash2 requires a single GPU");
             }
             let (r0, r1, comm) =
                 InklingCuda::open_hf_tp2(model_path, [devs[0], devs[1]], ctx_len, chunk, opts, n_slots)?;

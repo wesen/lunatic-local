@@ -1,0 +1,30 @@
+Mon Dec 14 01:36:14 AM UTC 2026
+e087124fb9630f9b2908520857443caa50303498f8c62bc6d70813b79c0a4932  crates/cuda/src/runner.rs
+03d6a5a68938249933611d61eb4f74833a166b1a06b2dbb444881590f1502127  crates/cuda/src/qwen4_dflash2.rs
+b6b36e2d116a3b0b982a36b27a4e06053458ff517ef7db6fb308c4f8c03c47b1  crates/cuda/src/engine.rs
+d17b4bfa0926a1f87633a8c7dae359b23a72ae058cd74d6481093056655b1f4b  crates/cuda/tests/gb10_df2_state.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/df/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 8.33s
+     Running tests/gb10_df2_state.rs (target/debug/build/cuda/fc9bc849f01ef2a0/out/gb10_df2_state-fc9bc849f01ef2a0)
+
+running 1 test
+test verify_consumed_prefix_and_continue ... Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+len=45 plain=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=45 corruption=Some(0) pass=true pos=69 rounds=3 accept=21/21 actual=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+len=45 corruption=Some(3) pass=true pos=69 rounds=8 accept=16/56 actual=[223, 68014, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373, 374, 375, 376, 377, 378, 379, 68019, 371, 372, 373] continuation=[374, 375, 376, 377]
+
+thread 'verify_consumed_prefix_and_continue' (493284) panicked at crates/cuda/tests/gb10_df2_state.rs:41:42:
+assertion `left == right` failed
+  left: 68
+ right: 69
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    verify_consumed_prefix_and_continue
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.26s
+
+error: test failed, to rerun pass `-p cuda --test gb10_df2_state`
