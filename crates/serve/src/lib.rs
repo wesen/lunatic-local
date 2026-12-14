@@ -1333,6 +1333,7 @@ impl Engine {
                                 top_k: sc.top_k as usize,
                                 top_p: sc.top_p,
                                 min_p: sc.min_p,
+                                presence_penalty: sc.presence_penalty,
                             },
                             seed,
                         )
@@ -1774,6 +1775,7 @@ pub fn drain_generation_queue(
                                             top_k: c.top_k as usize,
                                             top_p: c.top_p,
                                             min_p: c.min_p,
+                                            presence_penalty: c.presence_penalty,
                                         },
                                         seed.wrapping_add(((*sl as u64 + 1) ^ (idx as u64 * 0x9E37_79B9)).wrapping_mul(0xBF58_476D_1CE4_E5B9)),
                                     )

@@ -19,6 +19,8 @@ pub struct CudaSampleCfg {
     pub top_k: usize,
     pub top_p: f32,
     pub min_p: f32,
+    /// Native Qwen4 CUDA sampling subtracts this once for each previously generated ID.
+    pub presence_penalty: f32,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
