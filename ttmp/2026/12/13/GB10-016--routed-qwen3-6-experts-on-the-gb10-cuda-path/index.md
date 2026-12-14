@@ -1,7 +1,7 @@
 ---
 Title: Routed Qwen3.6 experts on the GB10 CUDA path
 Ticket: GB10-016
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Bring Qwen3.6-35B-A3B into the GB10 matrix. Check dense and routed Qwen paths independently using one device and the pinned model."
-LastUpdated: 2026-12-13T22:15:45.331971871-05:00
+Summary: Bring Qwen3.6-35B-A3B into the GB10 matrix. Check dense and routed Qwen paths independently using one device and the pinned model.
+LastUpdated: 2026-12-14T00:26:50.220701867-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

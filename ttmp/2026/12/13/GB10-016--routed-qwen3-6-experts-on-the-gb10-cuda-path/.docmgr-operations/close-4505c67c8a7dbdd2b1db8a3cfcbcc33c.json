@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "b6029f61dd929d93fad6d73c52c0ad5147f6bfcde20d978fa7d90646943140ae",
+  "request": {
+    "ticket": "GB10-016",
+    "status": "complete",
+    "intent": "",
+    "entry": "Implemented routed GGUF inference in 84a2c47 and 7774301. Paired medians 73.152319 versus 65.340641 tokens/s on one GB10, single slot. Extra reasoning marker under investigation. Vault report 45745a033."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-4505c67c8a7dbdd2b1db8a3cfcbcc33c",
+    "state": "committed",
+    "created_at": "2026-12-14T05:26:50.220757053Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "0ca5e61154c9149cd8881ce0c2a4e5179bc9cc35fdd6245bdc75df165793da47",
+      "index.md": "ece9db4ba9d384b8fbc357404163ce86ea9d84a1c744794fbfe02c0af6a07b2d"
+    },
+    "after": {
+      "changelog.md": "e82c2c386cde2244acdb99398741721981a8af1c338f1649de47d52cb1e4649f",
+      "index.md": "baf8430a43b0a82571e5e55d67679e19fd4e53985a7cf50125a0310ef650cc3e"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "0ca5e61154c9149cd8881ce0c2a4e5179bc9cc35fdd6245bdc75df165793da47",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKSW5zcGVjdCB0aGUgMjU2LXdheSBjaGVja3BvaW50IGFuZCBjb21wYXJlIGxsYW1hLmNwcC4gU2hhcmUgdGhlIFFTQyBleHBlcnQgbGF1bmNoIHdpdGggRmxpbnQgYW5kIGFkZCB0aGUgb3B0aW9uYWwgZ2F0ZS4gRm91cnRlZW4gZm9jdXNlZCB0ZXN0cyBwYXNzZWQuCgojIyAyMDI2LTEyLTEzCgpJbXBsZW1lbnRlZCBuYXRpdmUgcm91dGVkIFF3ZW4zLjYgaW5mZXJlbmNlLCB2ZXJpZmllZCBib3RoIGV4cGVydCBsYXlvdXRzIGFuZCBjYXB0dXJlZCB0aGUgaW5pdGlhbCByZWFsLWNoZWNrcG9pbnQgZmFpbHVyZXMgaW4gRTA04oCTRTA2LgoKIyMgMjAyNi0xMi0xMwoKNzc3NDMwMSBjb21wbGV0ZWQgdGhlIHJvdXRlZCBtb2RlbC4gRTA34oCTRTA4IG1lYXN1cmVkIDczLjE1MiB2cyA2NS4zNDEgdG9rZW5zL3MgYWNyb3NzIDE4IHBhaXJzLiBiNDRiNDlmIHJlc3RvcmVkIHJlYWwgcHJlZml4IHBhcml0eS4KCiMjIDIwMjYtMTItMTQKCkltcGxlbWVudGVkIHJvdXRlZCBHR1VGIGluZmVyZW5jZSBpbiA4NGEyYzQ3IGFuZCA3Nzc0MzAxLiBQYWlyZWQgbWVkaWFucyA3My4xNTIzMTkgdmVyc3VzIDY1LjM0MDY0MSB0b2tlbnMvcyBvbiBvbmUgR0IxMCwgc2luZ2xlIHNsb3QuIEV4dHJhIHJlYXNvbmluZyBtYXJrZXIgdW5kZXIgaW52ZXN0aWdhdGlvbi4gVmF1bHQgcmVwb3J0IDQ1NzQ1YTAzMy4K"
+    },
+    {
+      "path": "index.md",
+      "before": "ece9db4ba9d384b8fbc357404163ce86ea9d84a1c744794fbfe02c0af6a07b2d",
+      "after": "LS0tClRpdGxlOiBSb3V0ZWQgUXdlbjMuNiBleHBlcnRzIG9uIHRoZSBHQjEwIENVREEgcGF0aApUaWNrZXQ6IEdCMTAtMDE2ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IEJyaW5nIFF3ZW4zLjYtMzVCLUEzQiBpbnRvIHRoZSBHQjEwIG1hdHJpeC4gQ2hlY2sgZGVuc2UgYW5kIHJvdXRlZCBRd2VuIHBhdGhzIGluZGVwZW5kZW50bHkgdXNpbmcgb25lIGRldmljZSBhbmQgdGhlIHBpbm5lZCBtb2RlbC4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMDA6MjY6NTAuMjIwNzAxODY3LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFJvdXRlZCBRd2VuMy42IGV4cGVydHMgb24gdGhlIEdCMTAgQ1VEQSBwYXRoCgpUaGUgZXhpc3RpbmcgQ1VEQSBxd2VuMzUgYnJhbmNoIGxvYWRzIGRlbnNlIGJsb2Nrcy4gVGhlIHF3ZW4zNW1vZSBmYW1pbHkgaGFzIGEgc2hhcmVkIHJlY3VycmVudCBhbmQgYXR0ZW50aW9uIHN0cnVjdHVyZSB3aXRoIGEgc2VwYXJhdGUgZXhwZXJ0IGZlZWQtZm9yd2FyZCBwYXRoLiBSZXVzZSB0aGUgbW9kZWwncyBjdXJyZW50IENQVSBkZWZpbml0aW9uIGFuZCBhbnkgc3VpdGFibGUgQ1VEQSBvcGVyYXRpb25zLCB3aXRoIGEgc21hbGwgaW5kZXBlbmRlbnQgdGVzdCBvZiBlYWNoIGluZmVycmVkIGxheW91dC4gU3RhcnQgd2l0aCBUUDEgYW5kIHRoZSBzb3VyY2UgY2hlY2twb2ludCBmcm9tIEdCMTAtMDExLiBSZWNvcmQgYW55IGFkZGl0aW9uYWwgc2lnbmlmaWNhbnQgb3B0aW1pemF0aW9uIGFzIGl0cyBvd24gdGlja2V0Lgo="
+    }
+  ]
+}
