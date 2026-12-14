@@ -523,7 +523,7 @@ fn qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity() -> Re
     assert_eq!(a0_out1, run_cold(&agent0_t1, 8)?, "Agent 0 Turn 1 MTP diverged from cold oracle");
 
     // 2. Identical prompt retry (`l == prompt.len()`): 100% cache hit (`hit == 140`, 0 prefill tokens) for BOTH T > 0 & greedy!
-    let scfg = SampleCfg { temp: 0.85, top_k: 40, top_p: 0.95, min_p: 0.0 };
+    let scfg = SampleCfg { temp: 0.85, top_k: 40, top_p: 0.95, min_p: 0.0, presence_penalty: 0.0 };
     let retry_hit_t = eng.restore_prefix_or_reset(&gpu, &agent0_t1, true)?;
     assert_eq!(retry_hit_t, agent0_t1.len());
     let mut retry_sampled = Vec::new();
