@@ -1,0 +1,13 @@
+Mon Dec 14 03:32:16 PM UTC 2026
+ddf795a84fc384ebbe5e480c66e7e220357e8b2adaedf1e2f584a59ba81e1cbf  crates/cuda/src/qwen4_runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 2.41s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 2 tests
+test qwen4_runner::qwen4_periodic_proposals_keep_the_anchor_and_learned_variable_fields ... ok
+test qwen4_runner::qwen4_periodic_proposals_stay_in_vocabulary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+Mon Dec 14 03:32:18 PM UTC 2026
