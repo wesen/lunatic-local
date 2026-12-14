@@ -1,0 +1,16 @@
+Mon Dec 14 04:44:20 AM UTC 2026
+MODE old
+CONTROL actual_free=5698908160 simulated_free=1500000000 effective=1500000000 cap=2048 fit=2048
+Qwen4Cuda loaded in 28.17s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=116.02 GiB
+pp512: 0.40s -> 1295.2 tok/s
+Mon Dec 14 04:44:50 AM UTC 2026
+MODE current
+CONTROL actual_free=6429257728 simulated_free=1500000000 effective=57428086784 cap=32768 fit=5240448
+Qwen4Cuda loaded in 9.16s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=116.29 GiB
+pp512: 0.19s -> 2703.0 tok/s
+Mon Dec 14 04:45:00 AM UTC 2026
+MODE bounded
+CONTROL actual_free=6771384320 simulated_free=1500000000 effective=1500000000 cap=2048 fit=2048
+Qwen4Cuda loaded in 9.52s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=115.55 GiB
+pp512: 0.19s -> 2684.5 tok/s
+Mon Dec 14 04:45:11 AM UTC 2026
