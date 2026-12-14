@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "d2c144560fddd6fedc8fa2872079003ff339cbdc976ebc9c663d3c10e140da90",
+  "request": {
+    "ticket": "GB10-012",
+    "status": "complete",
+    "intent": "",
+    "entry": "Corrected full pp8192 measured 3257.88 tokens/s. Both 128-token follow-ups matched after visible transcript reconstruction in c1e77d6 and 1c9b8e8. Vault report ee57fd01f."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-a3fc37fc361b3742658c7cdd9db65190",
+    "state": "committed",
+    "created_at": "2026-12-14T03:58:19.875396596Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "16075e48fb250754056dc1977794161e65c6504dfd51dbc51801265dc7ce9dd9",
+      "index.md": "7519fe41bbe826508a7404712012e8733e055ce4001cae584a1c9f9399a31cb5"
+    },
+    "after": {
+      "changelog.md": "c0631f9c75f924ff531157de9a98af7dcb2e99633ea02c87a358d9a00091f7a0",
+      "index.md": "8132aaa65ba303bd279ea9bfcdff6f5daa3067daeee75f90e26b23a737659fd5"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "16075e48fb250754056dc1977794161e65c6504dfd51dbc51801265dc7ce9dd9",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKQ29ycmVjdGVkIGhpZGRlbiBwcmVmaXggaGl0cyBhbmQgbWlzbWF0Y2hlZCBmb2xsb3ctdXAgaGlzdG9yaWVzLiBSZXRyaWV2ZWQgYXQgYm90aCBsZW5ndGhzIGFuZCBtYXRjaGVkIGFsbCAxMjggZm9sbG93LXVwIHRva2Vucy4gT3BlbmVkIEdCMTAtMDE4IGZvciBtZWFzdXJlZCBIVFRQIGxhdGVuY3kuCgojIyAyMDI2LTEyLTEzCgpDb3JyZWN0ZWQgZnVsbCBwcDgxOTIgbWVhc3VyZWQgMzI1Ny44OCB0b2tlbnMvcy4gQm90aCAxMjgtdG9rZW4gZm9sbG93LXVwcyBtYXRjaGVkIGFmdGVyIHZpc2libGUgdHJhbnNjcmlwdCByZWNvbnN0cnVjdGlvbiBpbiBjMWU3N2Q2IGFuZCAxYzliOGU4LiBWYXVsdCByZXBvcnQgZWU1N2ZkMDFmLgo="
+    },
+    {
+      "path": "index.md",
+      "before": "7519fe41bbe826508a7404712012e8733e055ce4001cae584a1c9f9399a31cb5",
+      "after": "LS0tClRpdGxlOiBJbmtsaW5nIHByZWZpbGwgYW5kIGxvbmcgY29udGV4dCByZWxlYXNlIGNoZWNrcwpUaWNrZXQ6IEdCMTAtMDEyClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFZlcmlmeSB0aGUgb3B0aW1pemVkIHJlbGVhc2UgYWdhaW5zdCBsb25nIGlucHV0LCBzbGlkaW5nLXdpbmRvdyBhbmQgcmVzZXQgY2FzZXMgdXNpbmcgdGhlIHNhbWUgZGV2aWNlLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xM1QyMjo1ODoxOS44NzUzNDI1OTEtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgSW5rbGluZyBwcmVmaWxsIGFuZCBsb25nIGNvbnRleHQgcmVsZWFzZSBjaGVja3MKCkNvbXBsZW1lbnQgdGhlIHNob3J0IHByb21wdCBtZWFzdXJlbWVudHMgaW4gR0IxMC0wMDggYW5kIEdCMTAtMDA5IHdpdGggdGhlIGV4aXN0aW5nIHBlcmZfaW5rbGluZyBzeW50aGV0aWMgcHJlZmlsbCBhbmQgcmV0cmlldmFsIGV4cGVyaW1lbnRzLiBDaGVjayBhIGxvbmcgcmVhbCB0b2tlbml6ZWQgdGV4dCByZXF1ZXN0IGluIHRoZSBzaGFyZWQgSFRUUCBtYXRyaXguIFN0YXRlIHRoZSByZXF1ZXN0IHNpemUgYW5kIGRpc3Rpbmd1aXNoIHRoZSBtZWFzdXJlbWVudCBjbG9ja3MuCg=="
+    }
+  ]
+}

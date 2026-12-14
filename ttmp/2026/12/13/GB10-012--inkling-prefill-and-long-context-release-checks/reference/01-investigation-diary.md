@@ -175,3 +175,60 @@ Review L05, run `03-compare.py 06-final.txt` and compare ANSWER and FOLLOW lines
 ### Technical details
 
 The previous benchmark is pinned in c1e77d6. No production model state or kernel changed here.
+
+## Step 3: Publish the long-context measurement study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the long-context measurement investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I described how a reset can retain 4,096 evaluated input positions, reconstructed the visible assistant message at a callback stop, and included a procedure for checking new models. The study shows both short-answer latency and sustained generation.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-012 - Measuring Inkling prefill and long conversations on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `ee57fd01f90fbd38cf141d0340caa818b6328df7` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+Input identity and live state are separate measurements at a callback boundary.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the difference between the offset used to predict the first token and the device position at callback return. Compare L01 and L05 on the same retrieval setup.
+
+### What should be done in the future
+
+Use GB10-018 to inspect the missing state and benchmark repeated requests, including the cold overhead.
+
+### Code review instructions
+
+Start with `analysis/01-measuring-inkling-prefill-and-long-context-behavior-on-a-single-spark.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show ee57fd01f`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
