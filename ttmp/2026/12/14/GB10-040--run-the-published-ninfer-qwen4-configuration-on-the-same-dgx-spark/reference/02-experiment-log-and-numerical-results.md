@@ -55,3 +55,7 @@ The first `git diff --cached --check` flagged twelve trailing spaces in the pkg-
 ## N04. Reserve an independent arithmetic check during the build
 
 At 19:11 UTC `05-run.sh` gained a wait on the single tmux session `gb46-math` before any model access. The run reads Inkling weights during the NInfer CPU build and network transfer. Only the NInfer GPU launch waits. The launcher passed `bash -n` before transfer. The command line and performance configuration of the benchmark remain unchanged.
+
+### Additional sequencing
+
+At 19:17 UTC I appended the four GB10-047 groups to the readiness check in `05-run.sh`. The two native arms may run during the host build. Both vLLM arms wait for the build and download. No timing result in the NInfer experiment includes these checks.
