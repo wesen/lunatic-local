@@ -1,0 +1,21 @@
+Mon Dec 14 05:08:11 AM UTC 2026
+125127a6c32955ac9513c1bac3f4e07e20590846597f964d96e309fad692f4c8  crates/cuda/src/qwen4_runner.rs
+39170edc9d7551bbf339d0e4a79e9e9473a6e0d4adbb03841b6389674c63e1e7  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/00-probe.rs
+c97c68c94506b19ed4f92d096d9d150f5b6a51e4c06e3504733b19cb20a3dda1  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/00-dump.rs
+Mon Dec 14 05:08:11 AM UTC 2026
+87860482f94f15b4b3b2b376980722b298ac0749a3325e8bdcbb284d26db48c4  crates/cli/src/bin/perf_qwen4_cuda.rs
+b026ffc023b1c156d08cb7b6714334eb6e0d51915022f7ea1ed6b8abcd776be9  crates/cuda/src/qwen4_runner.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+e553f5155f768e6758bf0395b560e9fb100d791185972d6f6d859cbe0d4620d6  crates/cuda/src/params.rs
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+52109e7e1225824f72ab2e9c46699e1709c064474b4ba2385cf94c34d63ea50c  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/request.txt
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 3.68s
+1701da6fa4d3b985f2efa3afc9fa2c7f30a05c7115df590935fb08e24602e4a8  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/probe-states
+d72ff29049a4f1b058deb4763feaba49c8bb4fc6b124fca1fc386529b4b285f7  target/debug/lunatic-local
+Mon Dec 14 05:08:15 AM UTC 2026
+Mon Dec 14 05:08:15 AM UTC 2026
