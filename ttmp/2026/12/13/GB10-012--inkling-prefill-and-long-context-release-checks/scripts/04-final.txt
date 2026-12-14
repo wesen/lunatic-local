@@ -1,0 +1,119 @@
+Mon Dec 14 03:16:30 AM UTC 2026
+3a0a3f7dc103a602d823f48c32cc580627a870ba1d8c98b8e7a8d2e8f5153464  crates/cli/src/bin/perf_inkling.rs
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.26s
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling tempfile v3.27.0
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slim/crates/cli)
+    Finished `release` profile [optimized] target(s) in 2.10s
+     Running unittests src/bin/perf_inkling.rs (target/release/build/lunatic-local/5aad365d7c853cd6/out/perf_inkling-5aad365d7c853cd6)
+
+running 1 test
+test tests::verify_parity_plain_runner_preserves_all_cuda_opts_and_chunk ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+Mon Dec 14 03:16:33 AM UTC 2026
+3a0a3f7dc103a602d823f48c32cc580627a870ba1d8c98b8e7a8d2e8f5153464  crates/cli/src/bin/perf_inkling.rs
+883d337d1758deb4ccd6b81d017bbf1461f49bc72bf0bee721b018b1a62e52b4  target/release/perf_inkling
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slim/crates/cli)
+    Finished `release` profile [optimized] target(s) in 1.01s
+25f7cd4e2652010551a8ab62cb36b55a810e8bd09e0d4096c1a47122b2a83580  crates/cli/src/bin/perf_inkling.rs
+83992a6413470a2bff24860a3a5f2c5fcb401d6e71103b52e33719f6fc5bb9ce  /tmp/lunatic-gb10-dev.lxr1jNC4/slim/ttmp/2026/12/13/GB10-012--inkling-prefill-and-long-context-release-checks/scripts/trace
+Mon Dec 14 03:16:34 AM UTC 2026
+name, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 0 %, 2405 MHz, 10.27 W
+CudaEngine loaded in 22.37s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=94.58 GiB
+lunatic-local CUDA prefill (pp8192, chunk=4096): 3256.22 tok/s (2515.80 ms total, VRAM=97.10 GiB)
+CASE df2 31744
+Mon Dec 14 03:17:08 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.02s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=99.39 GiB
+NIAH long-context eval: prompt=31744 tokens (needle '739184' at pos=7943, 25.0% depth), ctx=32768, kv_fp8=true
+[spec] out=24 rounds=3 drafted=20 accepted=20 (7.67 tok/rnd) v_ms=130.0 w_hist=[0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.070103, 28.954834, 32.92197, 38.10112, 38.203777, 42.65561, 46.433136, 49.263832, 51.8049, 54.345966, 55.705765, 57.065567, 58.440308, 59.815044, 61.18978, 62.56452]
+  prefill      0.. 27648:  3126.3 tok/s (8.84s, cum 8.8s, VRAM 96.67 GiB)
+[spec] out=3 rounds=2 drafted=8 accepted=2 (1.00 tok/rnd) v_ms=120.9 w_hist=[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.070103, 28.954834, 32.92197, 38.10112, 38.203777, 42.65561, 46.433136, 49.263832, 51.8049, 54.345966, 55.705765, 57.065567, 58.440308, 59.815044, 61.18978, 62.56452]
+ANSWER pos=31748 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 31744 tok in 10.24s (3100.8 tok/s) | decode = 23.02 tok/s (43.45 ms/tok, accept 2/8 = 25.0%) | VRAM = 96.94 GiB
+[spec] out=128 rounds=17 drafted=128 accepted=110 (7.47 tok/rnd) v_ms=1348.2 w_hist=[0, 0, 0, 0, 0, 1, 1, 13, 0, 0, 0, 1, 0, 0, 0, 1] costs=[24.070103, 28.954834, 32.92197, 38.10112, 38.203777, 42.65561, 46.433136, 49.263832, 51.8049, 54.345966, 55.705765, 57.065567, 58.440308, 59.815044, 61.18978, 62.56452]
+Long-ctx (31K) DFlash2 tg128: 94.29 tok/s (10.61 ms/tok, accept 110/128 = 85.9%)
+FOLLOW pos=31894 ids=[3828, 6, 82, 149878, 149911, 4123, 152743, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 198, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 198, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 198, 149862, 150583, 196973, 16, 198, 68790, 68014, 145054, 41404, 809, 25, 145054, 198, 12, 197033]
+Long-ctx (31K) plain m=1 tg32: 40.34 tok/s (24.79 ms/tok)
+STATUS df2 31744 ok
+CASE df2 8192
+Mon Dec 14 03:17:44 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.89s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=100.14 GiB
+NIAH long-context eval: prompt=8192 tokens (needle '739184' at pos=2055, 25.1% depth), ctx=32768, kv_fp8=true
+[spec] out=24 rounds=3 drafted=20 accepted=20 (7.67 tok/rnd) v_ms=129.7 w_hist=[0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.13659, 30.9238, 33.23822, 35.763023, 38.240818, 42.40101, 46.010006, 49.675465, 51.696, 53.71653, 55.459335, 57.202145, 58.44018, 59.67822, 60.916256, 62.154293]
+  prefill      0..  4096:  3268.0 tok/s (1.25s, cum 1.3s, VRAM 100.21 GiB)
+[spec] out=3 rounds=2 drafted=8 accepted=2 (1.00 tok/rnd) v_ms=106.0 w_hist=[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.13659, 30.9238, 33.23822, 35.763023, 38.240818, 42.40101, 46.010006, 49.675465, 51.696, 53.71653, 55.459335, 57.202145, 58.44018, 59.67822, 60.916256, 62.154293]
+ANSWER pos=8196 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 8192 tok in 2.54s (3226.0 tok/s) | decode = 26.07 tok/s (38.36 ms/tok, accept 2/8 = 25.0%) | VRAM = 100.49 GiB
+[spec] out=128 rounds=18 drafted=136 accepted=109 (7.06 tok/rnd) v_ms=1187.4 w_hist=[0, 0, 0, 0, 2, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 2] costs=[24.13659, 30.9238, 33.23822, 35.763023, 38.240818, 42.40101, 46.010006, 49.675465, 51.696, 53.71653, 55.459335, 57.202145, 58.44018, 59.67822, 60.916256, 62.154293]
+Long-ctx (8K) DFlash2 tg128: 106.90 tok/s (9.35 ms/tok, accept 109/136 = 80.1%)
+FOLLOW pos=8342 ids=[3828, 23064, 82, 149878, 149911, 4123, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 68014, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 68014, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 68014, 149862, 150583, 196973, 16, 198, 68790, 68014, 41404, 809, 25, 198, 12, 152367, 25, 196997, 46]
+Long-ctx (8K) plain m=1 tg32: 44.31 tok/s (22.57 ms/tok)
+STATUS df2 8192 ok
+CASE plain 31744
+Mon Dec 14 03:18:04 AM UTC 2026
+CudaEngine loaded in 9.11s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=97.55 GiB
+NIAH long-context eval: prompt=31744 tokens (needle '739184' at pos=7943, 25.0% depth), ctx=32768, kv_fp8=true
+  prefill      0.. 27648:  3090.9 tok/s (8.95s, cum 8.9s, VRAM 100.38 GiB)
+ANSWER pos=31746 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 31744 tok in 10.35s (3066.4 tok/s) | decode = 58.89 tok/s (16.98 ms/tok, accept 0/0 = 0.0%) | VRAM = 99.23 GiB
+Long-ctx (31K) plain tg128: 41.27 tok/s (24.23 ms/tok, accept 0/0 = 0.0%)
+FOLLOW pos=31894 ids=[3828, 6, 82, 149878, 149911, 4123, 152743, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 198, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 198, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 198, 149862, 150583, 196973, 16, 198, 68790, 68014, 145054, 41404, 809, 25, 145054, 198, 12, 197033]
+Long-ctx (31K) plain m=1 tg32: 41.07 tok/s (24.35 ms/tok)
+STATUS plain 31744 ok
+CASE plain 8192
+Mon Dec 14 03:18:32 AM UTC 2026
+CudaEngine loaded in 8.24s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=102.35 GiB
+NIAH long-context eval: prompt=8192 tokens (needle '739184' at pos=2055, 25.1% depth), ctx=32768, kv_fp8=true
+  prefill      0..  4096:  3311.1 tok/s (1.24s, cum 1.2s, VRAM 102.55 GiB)
+ANSWER pos=8194 ids=[103905, 72398, 200010]
+NIAH answer (3 tok): "739184<|end_message|>"
+NIAH PASS=true | prefill 8192 tok in 2.50s (3273.9 tok/s) | decode = 64.77 tok/s (15.44 ms/tok, accept 0/0 = 0.0%) | VRAM = 102.67 GiB
+Long-ctx (8K) plain tg128: 45.45 tok/s (22.00 ms/tok, accept 0/0 = 0.0%)
+FOLLOW pos=8342 ids=[3828, 23064, 82, 149878, 149911, 4123, 154767, 151306, 150131, 25, 68014, 68790, 4326, 198, 1719, 154767, 62, 1404, 7, 4754, 11, 150968, 8, 25, 198, 149862, 150706, 11, 150349, 196977, 220, 15, 11, 151083, 7, 4754, 8, 196973, 220, 16, 68014, 149862, 150419, 150706, 197012, 150349, 25, 198, 149860, 149862, 152049, 196977, 196976, 929, 196986, 150349, 8, 197034, 220, 17, 68014, 149860, 149862, 150003, 156881, 58, 2150, 60, 197010, 150968, 25, 198, 149861, 149862, 150583, 152049, 198, 149860, 149862, 220, 31777, 156881, 58, 2150, 60, 196982, 150968, 25, 198, 149861, 149862, 150706, 196977, 152049, 196986, 220, 16, 198, 149860, 149862, 150506, 25, 198, 149861, 149862, 150349, 196977, 152049, 196973, 220, 16, 68014, 149862, 150583, 196973, 16, 198, 68790, 68014, 41404, 809, 25, 198, 12, 152367, 25, 196997, 46]
+Long-ctx (8K) plain m=1 tg32: 44.73 tok/s (22.36 ms/tok)
+STATUS plain 8192 ok
+Mon Dec 14 03:18:51 AM UTC 2026

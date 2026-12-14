@@ -1,0 +1,19 @@
+Mon Dec 14 02:54:02 AM UTC 2026
+50386250ba5cc816a2ecf67396d9b766729a74361248284c2b0d2d86685264f0  crates/cli/src/bin/perf_inkling.rs
+1d43b3e26fdf02fb249615095a6083da5c5b056a15ea545f7b6a511e4d707df6  target/release/perf_inkling
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slim/crates/cli)
+    Finished `release` profile [optimized] target(s) in 1.53s
+1b700be530b32b515fb86f2b5b7ed8120037e4b191fc9420093f0ac9c3a58bf7  crates/cli/src/bin/perf_inkling.rs
+2219add4311657ab80c8f30bd171770a2041f702b09090d5aa0da82407e6f475  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-012--inkling-prefill-and-long-context-release-checks/scripts/trace
+Mon Dec 14 02:54:04 AM UTC 2026

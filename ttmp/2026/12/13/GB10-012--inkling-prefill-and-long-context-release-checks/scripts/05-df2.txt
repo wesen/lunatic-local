@@ -1,0 +1,37 @@
+Mon Dec 14 03:20:07 AM UTC 2026
+RUN ink df2 32768 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 12.09 W
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  slim/target/release/lunatic-local
+e6cbe251cf0dd4be494f02d26f519c271ae80a44ea0b4ec9fef8037ad65ff391  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+21b7d4a00418e685d8c7fcb91211bb7cf9c0ef42c5bc4fd9c6982601eb1cfe36  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+BOUND 2867880883332034
+COMMAND slim/target/release/lunatic-local serve /home/manuel/data/inkling/models/Inkling-2-Mini --tp 1 --slots 1 --ctx 32768 --reasoning-effort none --draft df2 --host 127.0.0.1 --port 18671
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+serving on 127.0.0.1:18671 (ctx 32768, cuda TP=1 (NVIDIA GB10), dspark bs=8, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797218419,"id":"Inkling-2-Mini","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2867893978273196
+SUITE Inkling-2-Mini long
+[spec] out=2 rounds=1 drafted=5 accepted=3 (1.00 tok/rnd) v_ms=47.0 w_hist=[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.955616, 29.938707, 33.726597, 36.631794, 42.09964, 43.523407, 46.844254, 51.194813, 53.41308, 55.63134, 57.243538, 58.855732, 60.268124, 61.68052, 63.09291, 64.5053]
+REPLY {"name":"canary","rep":0,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"0fd9c8abf4a743aaf0aa976a7836055d12abb1e5ed5c791baa9a8634f12d1cb2","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":1,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":175.906396,"tps":null,"wall_tps":5.684841613149757,"timings":null}
+CANARY True
+[spec] out=3 rounds=2 drafted=10 accepted=3 (1.00 tok/rnd) v_ms=110.5 w_hist=[0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.955616, 29.938707, 33.726597, 36.631794, 42.09964, 43.523407, 46.844254, 51.194813, 53.41308, 55.63134, 57.243538, 58.855732, 60.268124, 61.68052, 63.09291, 64.5053]
+REPLY {"name":"long","rep":0,"model":"Inkling-2-Mini","stream":true,"limit":32,"request_sha256":"bdd279e9d089076ae7d593bfa1400d1179269e6858e50d7e4c6f80c7863583d2","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":2,"prompt_tokens":6935,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6937},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[2343424143,2403125717],"first_ms":2343.4241429999997,"wall_ms":2463.182587,"tps":16.749977144656185,"wall_tps":0.8119576723850882,"timings":null}
+RETRIEVAL True
+[spec] out=3 rounds=2 drafted=10 accepted=2 (1.00 tok/rnd) v_ms=112.7 w_hist=[0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[24.955616, 29.938707, 33.726597, 36.631794, 42.09964, 43.523407, 46.844254, 51.194813, 53.41308, 55.63134, 57.243538, 58.855732, 60.268124, 61.68052, 63.09291, 64.5053]
+REPLY {"name":"follow","rep":0,"model":"Inkling-2-Mini","stream":true,"limit":32,"request_sha256":"c06e498135b344a53a52608d6df909ac62caff3ab3cb85c0038cf245028302ca","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":2,"prompt_tokens":6956,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6958},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[2341862443,2408808369],"first_ms":2341.862443,"wall_ms":2463.763501,"tps":14.93742875406638,"wall_tps":0.811766226420772,"timings":null}
+REVERSE True
+Mon Dec 14 03:20:25 AM UTC 2026
+Mon Dec 14 03:20:25 AM UTC 2026
