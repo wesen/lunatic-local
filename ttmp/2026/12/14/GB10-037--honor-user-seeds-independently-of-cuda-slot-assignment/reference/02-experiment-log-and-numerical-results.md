@@ -38,3 +38,18 @@ From an isolated `slots37` tree with source at `62c176a`, place `git show 6e08df
 The script runs Qwen4 and Inkling on each revision with context 8,192 and two slots as in the GB10-031 replay. Each test has three individual requests, five simultaneous pairs and a final repeat. Within a pair the delay is half of the scheduler's two-millisecond polling interval. `01-analyze.py` checks the **actual** admission widths and ordering from the diagnostic output. The difference between this measurement and client submission order is observable. The duplicate pair shares seed and prompt, one pair varies only seed and one varies seed and text. Both distinct pairs are sent in both orders. The 64-token limit matches the GB10-011 seeded check. The dry probe reported nine groups, fourteen requests, three distinct request identities. See `01-dry.txt`. At registration the hardware comparison is queued as `gb37-http` after `gb31-fixed`.
 
 Report actual seed agreement separately from text digests. Identical seeds provide identical pseudorandom inputs when the sampler and emitted position match. The test provides no general guarantee of identical floating-point probabilities across batch shapes or runtimes.
+
+## S03. Compare initial seeds, duplicate rows and reversed orders
+
+On 2026-12-14 from 19:18:42 to 19:20:18 UTC `gb37-http` completed successfully. [The log](../scripts/01-http.txt) has SHA-256 `047000a5412675dea6eba2fa43de7a0be4c4d914c609d17be14cad23111bc4d1`. Run `python3 01-analyze.py 01-http.txt >01-summary.txt` in this ticket's scripts directory. The first parse failed because some concurrent calls printed two complete `REPLY` objects before either newline. The [reducer](../scripts/01-analyze.py) now consumes complete JSON values with `JSONDecoder.raw_decode`, checking for another literal prefix at each next byte. No line was removed. Each of 36 waves has as many responses as admissions, every request hash matches its individual control, and the twenty simultaneous pairs were each admitted as two rows in the intended order. The paired tests have no speculative model. Both servers use the native checkpoint, 8,192-token context, two slots and the same client parameters. This run predates the separate Inkling correction in GB10-048.
+
+| Arm | Seeds preserved | Matching duplicate pair | Per-request matches across reversed orders | Repeats matching isolated run |
+|---|---:|---:|---:|---:|
+| Qwen4 before | 0/14 | 0/1 | 0/4 | 1/11 |
+| Qwen4 after | 14/14 | 1/1 | 4/4 | 1/11 |
+| Inkling before | 0/14 | 1/1 | 2/4 | 9/11 |
+| Inkling after | 14/14 | 1/1 | 4/4 | 11/11 |
+
+The [summary](../scripts/01-summary.txt) shows the results for each request. Compare waves 4→5 and 6→7 by unique name. Wave 3 has two identical names, so compare the two digests and finish reasons directly. The six appearances of the seed-37 code request in two-row Qwen4 admissions produced two distinct response digests before the change and one afterward. All six matched each other after the change. None matched the first single-row response. In ordinary isolated generation the same code prompt with seeds 37 and 18,446,744,073,709,551,615 produced distinct digests in every arm.
+
+This establishes correct admission and order-invariance on the tested pairs. The remaining Qwen4 single-to-batched arithmetic question is tracked in [GB10-031](../../GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/reference/02-experiment-log-and-numerical-results.md). The generation change only removes the seed perturbation on admission. Once a token is emitted, the stream advances the existing counter by `0x9E3779B97F4A7C15` modulo \(2^{64}\).

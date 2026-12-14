@@ -1,0 +1,331 @@
+slots37/crates/serve/src/lib.rs.37base: OK
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+05a7d51fca8b71a2f769a4f0c5cf9d216703df49011d49b72065767f04ff9237  slots37/crates/serve/src/lib.rs.37
+48795e18f17bd99fbf799f6a024a8bd597c30e7f06e24dd588be7eacaea39b30  slots37/crates/serve/src/lib.rs.37base
+   Compiling rustix v1.1.6
+   Compiling getrandom v0.4.3
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/cuda)
+   Compiling tempfile v3.27.0
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/serve)
+    Finished `test` profile [optimized] target(s) in 3.05s
+     Running unittests src/lib.rs (target/debug/build/serve/fa15986ae2f51001/out/serve-fa15986ae2f51001)
+
+running 1 test
+test cuda_request_keeps_sampling_parameters_and_seed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+0d5f0c2da133b3fbb50cb8286beb12396662bb881e2ec02baec1d86db9e8f37e  slots37/crates/serve/src/lib.rs
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 1.32s
+ARM before q4
+Mon Dec 14 07:18:42 PM UTC 2026
+RUN q4 plain 8192 2 --client /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.07 W
+3725195ae258b0968940ccb699a772437c82d1c320499747fbd5f0f3106e32ce  slots37/target/debug/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  weights/q4/config.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  weights/draft/config.json
+BOUND 2925395865777387
+COMMAND slots37/target/debug/lunatic-local serve weights/q4 --tp 1 --slots 2 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda qwen4-hf plain, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797275928,"id":"q4","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2925402919971256
+f2962830af94bedb9116be0fc4d1b1272e755355e08f2a41bc81310aaf0651db  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py
+SUITE q4 seeds
+WAVE 0 37
+ADMIT 1 0 0 46 37 13787848793156543966
+REPLY {"name":"code-37","rep":0,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"4ac48accbfd1e51605bf136cdf9f974c6d41dd14e34f2cc107dbdbb385605c1a","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n\n    Args:\n        capacity: Maximum","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1448.431591,"tps":null,"wall_tps":44.185725026761034,"timings":null}
+ENDWAVE 0
+WAVE 1 18446744073709551615
+ADMIT 1 0 0 46 18446744073709551615 13787848793156543928
+REPLY {"name":"code-18446744073709551615","rep":1,"model":"q4","stream":false,"limit":64,"request_sha256":"cb91fb864bd3886cff8e402b9ac63dc0d3ff85c8bb00c0099c74d8a4f7a4faa5","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"23af7952e5f6189d3b454ca80ae2acdd572a8711dc7437c98fb01842d6743ba6","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional, Any\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Uses Python","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1199.798699,"tps":null,"wall_tps":53.342281545514496,"timings":null}
+ENDWAVE 1
+WAVE 2 0
+ADMIT 1 0 0 36 0 13787848793156543929
+REPLY {"name":"prose-0","rep":2,"model":"q4","stream":false,"limit":64,"request_sha256":"5300cdf2b539ca307c6eaa24e17bab60e8df1e0b38e8c8c8880f86fe992c2220","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":100},"finish":"length","digest":"6bf8c30802f5fa5492522de372df7082ee600fca224e680daa6a66b3c515d825","text":"# The Quiet Revolution of Local AI Inference\n\nFor years, the promise of artificial intelligence in personal computing arrived as a distant service\u2014a cloud entity we petitioned through fiber-optic supplication. We typed our queries into boxes, waited for the spinner to resolve, and received answers that felt less like tools and more like","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1562.1260089999998,"tps":null,"wall_tps":40.96980629684913,"timings":null}
+ENDWAVE 2
+WAVE 3 37 37
+ADMIT 2 0 0 46 37 13787848793156543966
+ADMIT 2 1 1 46 37 3424207214817525576
+REPLY {"name":"code-37","rep":3,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"54dd477d61c99afdcb504f28a2fa44fb735f10664d066332d567e7d08acf272c","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n\n    Args:\n        capacity: Maximum number of","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1609.540624,"tps":null,"wall_tps":39.76289821188136,"timings":null}
+REPLY {"name":"code-37","rep":3,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"7e711607cde3fb943e4cb232c557de9d2cb1cb4cb25c0561951e86bd85890223","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom typing import Optional\n\n\nclass Node:\n    \"\"\"Doubly-linked list node.\"\"\"\n\n    def __init__(self, key: str, value: int):\n        self.key = key\n        self.value = value\n        self.prev:","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1610.990716,"tps":null,"wall_tps":39.727106658260844,"timings":null}
+ENDWAVE 3
+WAVE 4 37 18446744073709551615
+ADMIT 2 0 0 46 37 13787848793156543966
+ADMIT 2 1 1 46 18446744073709551615 3424207214817525538
+REPLY {"name":"code-37","rep":4,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"7e711607cde3fb943e4cb232c557de9d2cb1cb4cb25c0561951e86bd85890223","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom typing import Optional\n\n\nclass Node:\n    \"\"\"Doubly-linked list node.\"\"\"\n\n    def __init__(self, key: str, value: int):\n        self.key = key\n        self.value = value\n        self.prev:","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1346.435027,"tps":null,"wall_tps":47.532928597823826,"timings":null}
+REPLY {"name":"code-18446744073709551615","rep":4,"model":"q4","stream":false,"limit":64,"request_sha256":"cb91fb864bd3886cff8e402b9ac63dc0d3ff85c8bb00c0099c74d8a4f7a4faa5","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"4ab96f320586e0a9dcd6e079af3c4d1255f764daf81f214d834381b5ffbc06f5","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Uses an OrderedDict to maintain insertion","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1345.887534,"tps":null,"wall_tps":47.55226449701257,"timings":null}
+ENDWAVE 4
+WAVE 5 18446744073709551615 37
+ADMIT 2 0 0 46 18446744073709551615 13787848793156543928
+ADMIT 2 1 1 46 37 3424207214817525576
+REPLY {"name":"code-37","rep":5,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"54dd477d61c99afdcb504f28a2fa44fb735f10664d066332d567e7d08acf272c","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n\n    Args:\n        capacity: Maximum number of","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1317.1227199999998,"tps":null,"wall_tps":48.590764572036235,"timings":null}
+REPLY {"name":"code-18446744073709551615","rep":5,"model":"q4","stream":false,"limit":64,"request_sha256":"cb91fb864bd3886cff8e402b9ac63dc0d3ff85c8bb00c0099c74d8a4f7a4faa5","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"0903a747358e891e7dbb9334c5bbd5751c441f7e2c37eec8d9762c33b80c748f","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Both `get` and `put","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1318.471084,"tps":null,"wall_tps":48.541072137764075,"timings":null}
+ENDWAVE 5
+WAVE 6 37 0
+ADMIT 2 0 0 46 37 13787848793156543966
+ADMIT 2 1 1 36 0 3424207214817525539
+REPLY {"name":"prose-0","rep":6,"model":"q4","stream":false,"limit":64,"request_sha256":"5300cdf2b539ca307c6eaa24e17bab60e8df1e0b38e8c8c8880f86fe992c2220","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":100},"finish":"length","digest":"724b8f84dbb884d4cbb5a7c7a0059846b9107832648c2088e1fff84143cef5a2","text":"# The Return of the Machine That Thinks for You\n\nFor years, personal computing has been quietly hollowing itself out. The desktop on your desk is increasingly a thin shell\u2014a portal to someone else's data center, someone else's model, someone else's terms of service. Every suggestion, every autocomplete, every summary","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1756.7801809999999,"tps":null,"wall_tps":36.43028347665541,"timings":null}
+REPLY {"name":"code-37","rep":6,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"7e711607cde3fb943e4cb232c557de9d2cb1cb4cb25c0561951e86bd85890223","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom typing import Optional\n\n\nclass Node:\n    \"\"\"Doubly-linked list node.\"\"\"\n\n    def __init__(self, key: str, value: int):\n        self.key = key\n        self.value = value\n        self.prev:","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1758.15024,"tps":null,"wall_tps":36.401894755023896,"timings":null}
+ENDWAVE 6
+WAVE 7 0 37
+ADMIT 2 0 0 36 0 13787848793156543929
+ADMIT 2 1 1 46 37 3424207214817525576
+REPLY {"name":"code-37","rep":7,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"54dd477d61c99afdcb504f28a2fa44fb735f10664d066332d567e7d08acf272c","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n\n    Args:\n        capacity: Maximum number of","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1725.5399889999999,"tps":null,"wall_tps":37.08983877973749,"timings":null}
+REPLY {"name":"prose-0","rep":7,"model":"q4","stream":false,"limit":64,"request_sha256":"5300cdf2b539ca307c6eaa24e17bab60e8df1e0b38e8c8c8880f86fe992c2220","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":100},"finish":"length","digest":"9640d94ab51ecd3fe3d4029933461fa3ba54c148a192993bec7a8652ef58ddf2","text":"# The Quiet Revolution of Local AI Inference\n\n## How Bringing Intelligence Home Will Reshape Personal Computing\n\nFor years, the story of AI on personal computers was a story of absence. The machines on our desks were powerful enough to render three-dimensional worlds in real time, yet the intelligence we'd come to expect\u2014from the","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1726.8510079999999,"tps":null,"wall_tps":37.06168030913296,"timings":null}
+ENDWAVE 7
+WAVE 8 37
+ADMIT 1 0 0 46 37 13787848793156543966
+REPLY {"name":"code-37","rep":8,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"4ac48accbfd1e51605bf136cdf9f974c6d41dd14e34f2cc107dbdbb385605c1a","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n\n    Args:\n        capacity: Maximum","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1142.350947,"tps":null,"wall_tps":56.0248145879114,"timings":null}
+ENDWAVE 8
+Mon Dec 14 07:19:02 PM UTC 2026
+Mon Dec 14 07:19:02 PM UTC 2026
+ENDARM before q4
+ARM before ink
+Mon Dec 14 07:19:02 PM UTC 2026
+RUN ink plain 8192 2 --client /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 11 %, 2411 MHz, 21.56 W
+3725195ae258b0968940ccb699a772437c82d1c320499747fbd5f0f3106e32ce  slots37/target/debug/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+BOUND 2925416605406442
+COMMAND slots37/target/debug/lunatic-local serve /home/manuel/data/inkling/models/Inkling-2-Mini --tp 1 --slots 2 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), plain m=1, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797275951,"id":"Inkling-2-Mini","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2925425676167759
+f2962830af94bedb9116be0fc4d1b1272e755355e08f2a41bc81310aaf0651db  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py
+SUITE Inkling-2-Mini seeds
+WAVE 0 37
+ADMIT 1 0 0 44 37 13787848793156543966
+REPLY {"name":"code-37","rep":0,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2014.7950059999998,"tps":null,"wall_tps":31.765018182698434,"timings":null}
+ENDWAVE 0
+WAVE 1 18446744073709551615
+ADMIT 1 0 0 44 18446744073709551615 13787848793156543928
+REPLY {"name":"code-18446744073709551615","rep":1,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"85c93679d0fd164e5692f9e519138da7ada7043d4fd7e654414b60e74754828d","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"99f17c73917649f87ad9581e0258d0c834abb97a5354a0f6529a3ab69faf5e3f","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A least-recently-used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2017.8796229999998,"tps":null,"wall_tps":31.716460818832502,"timings":null}
+ENDWAVE 1
+WAVE 2 0
+ADMIT 1 0 0 35 0 13787848793156543929
+REPLY {"name":"prose-0","rep":2,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"5f472f2ed78969149682e197d84e4eb7b5005a803ad700fc54d92ad7430c1aa4","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":35,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":99},"finish":"length","digest":"31ed735a5e24757ab3f5d31008fd467369c95f15d262239c29c9c85679dce62a","text":"Local AI inference\u2014running models on your own device rather than a remote server\u2014changes personal computing in several meaningful ways.\n\nFirst, it shifts ownership. When intelligence lives in a distant data center, your data, prompts, and habits become part of someone else\u2019s infrastructure. Local inference returns that control to the","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1995.8011139999999,"tps":null,"wall_tps":32.06732351788837,"timings":null}
+ENDWAVE 2
+WAVE 3 37 37
+ADMIT 2 0 0 44 37 13787848793156543966
+ADMIT 2 1 1 44 37 3424207214817525576
+REPLY {"name":"code-37","rep":3,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1536.761043,"tps":null,"wall_tps":41.64603227777163,"timings":null}
+REPLY {"name":"code-37","rep":3,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1535.983229,"tps":null,"wall_tps":41.667121614125385,"timings":null}
+ENDWAVE 3
+WAVE 4 37 18446744073709551615
+ADMIT 2 0 0 44 37 13787848793156543966
+ADMIT 2 1 1 44 18446744073709551615 3424207214817525538
+REPLY {"name":"code-37","rep":4,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1522.667852,"tps":null,"wall_tps":42.031490922946205,"timings":null}
+REPLY {"name":"code-18446744073709551615","rep":4,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"85c93679d0fd164e5692f9e519138da7ada7043d4fd7e654414b60e74754828d","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1521.880054,"tps":null,"wall_tps":42.05324843556955,"timings":null}
+ENDWAVE 4
+WAVE 5 18446744073709551615 37
+ADMIT 2 0 0 44 18446744073709551615 13787848793156543928
+ADMIT 2 1 1 44 37 3424207214817525576
+REPLY {"name":"code-18446744073709551615","rep":5,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"85c93679d0fd164e5692f9e519138da7ada7043d4fd7e654414b60e74754828d","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"99f17c73917649f87ad9581e0258d0c834abb97a5354a0f6529a3ab69faf5e3f","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A least-recently-used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1737.9171079999999,"tps":null,"wall_tps":36.82569191901873,"timings":null}REPLY {"name":"code-37","rep":5,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1737.0331019999999,"tps":null,"wall_tps":36.844433146559574,"timings":null}
+
+ENDWAVE 5
+WAVE 6 37 0
+ADMIT 2 0 0 44 37 13787848793156543966
+ADMIT 2 1 1 35 0 3424207214817525539
+REPLY {"name":"code-37","rep":6,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2045.344899,"tps":null,"wall_tps":31.290566217604947,"timings":null}
+REPLY {"name":"prose-0","rep":6,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"5f472f2ed78969149682e197d84e4eb7b5005a803ad700fc54d92ad7430c1aa4","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":35,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":99},"finish":"length","digest":"b3edfaf3b622ad538ba7d0281276f6c6666ec90b43bd3a288f6b82bf8b725b0f","text":"Local AI inference changes personal computing by moving intelligence from a remote server into the device itself. For decades, the personal computer was a tool: it stored files, rendered interfaces, and ran programs whose heavy lifting often happened elsewhere. Local inference shifts that balance. The laptop, phone, or embedded device can now process language","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2044.5032769999998,"tps":null,"wall_tps":31.3034470132571,"timings":null}
+ENDWAVE 6
+WAVE 7 0 37
+ADMIT 2 0 0 35 0 13787848793156543929
+ADMIT 2 1 1 44 37 3424207214817525576
+REPLY {"name":"prose-0","rep":7,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"5f472f2ed78969149682e197d84e4eb7b5005a803ad700fc54d92ad7430c1aa4","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":35,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":99},"finish":"length","digest":"31ed735a5e24757ab3f5d31008fd467369c95f15d262239c29c9c85679dce62a","text":"Local AI inference\u2014running models on your own device rather than a remote server\u2014changes personal computing in several meaningful ways.\n\nFirst, it shifts ownership. When intelligence lives in a distant data center, your data, prompts, and habits become part of someone else\u2019s infrastructure. Local inference returns that control to the","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2017.44817,"tps":null,"wall_tps":31.72324372526507,"timings":null}
+REPLY {"name":"code-37","rep":7,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2016.57082,"tps":null,"wall_tps":31.737045565302786,"timings":null}
+ENDWAVE 7
+WAVE 8 37
+ADMIT 1 0 0 44 37 13787848793156543966
+REPLY {"name":"code-37","rep":8,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"bb5a8e81b0330fb79fe88a74d7338402eebaf2a44b510d1dcd78a1ef7e93492d","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be positive\")","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1983.07965,"tps":null,"wall_tps":32.273035528351066,"timings":null}
+ENDWAVE 8
+Mon Dec 14 07:19:28 PM UTC 2026
+Mon Dec 14 07:19:29 PM UTC 2026
+ENDARM before ink
+c31e9a42646f5cb8cbb59f83bd63ef33a40423be683b805646674879c3b62bb9  slots37/crates/serve/src/lib.rs
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 1.16s
+ARM after q4
+Mon Dec 14 07:19:30 PM UTC 2026
+RUN q4 plain 8192 2 --client /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.41 W
+ecfe662c599e3e39fa527f5225a775dd707a400abc73f18f6ab6c91bb902ed0a  slots37/target/debug/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  weights/q4/config.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  weights/draft/config.json
+BOUND 2925444338664928
+COMMAND slots37/target/debug/lunatic-local serve weights/q4 --tp 1 --slots 2 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda qwen4-hf plain, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797275977,"id":"q4","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2925451402049706
+f2962830af94bedb9116be0fc4d1b1272e755355e08f2a41bc81310aaf0651db  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py
+SUITE q4 seeds
+WAVE 0 37
+ADMIT 1 0 0 46 37 37
+REPLY {"name":"code-37","rep":0,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"cb0b02253401b904cdd780375427f7835fd224c4e28c854da2f2ad7bdda2cd0e","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Uses an OrderedDict to maintain insertion/access order in O(1","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1225.821416,"tps":null,"wall_tps":52.209888948456744,"timings":null}
+ENDWAVE 0
+WAVE 1 18446744073709551615
+ADMIT 1 0 0 46 18446744073709551615 18446744073709551615
+REPLY {"name":"code-18446744073709551615","rep":1,"model":"q4","stream":false,"limit":64,"request_sha256":"cb91fb864bd3886cff8e402b9ac63dc0d3ff85c8bb00c0099c74d8a4f7a4faa5","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"68c377b251a4cbd011457fa3eb28c85484f618ea51086a9b8a6eb2d2feef65f7","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation.\n\nUses a combination of a dictionary and a doubly-linked list to achieve\nO(1) time complexity for both get and put operations.\n\"\"\"\n\nfrom typing import Optional, Any\n\n\nclass","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1388.661377,"tps":null,"wall_tps":46.08754953512328,"timings":null}
+ENDWAVE 1
+WAVE 2 0
+ADMIT 1 0 0 36 0 0
+REPLY {"name":"prose-0","rep":2,"model":"q4","stream":false,"limit":64,"request_sha256":"5300cdf2b539ca307c6eaa24e17bab60e8df1e0b38e8c8c8880f86fe992c2220","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":100},"finish":"length","digest":"2448c8619b0c080cd280d7e15c3279036c6a01cf918096321379889648337d90","text":"# The Quiet Revolution of Local AI Inference\n\nFor years, the promise of artificial intelligence in personal computing followed a single arc: send your data to a distant server, wait for a response, and trust that the machine on the other end would handle things competently. That model worked well enough to produce remarkable tools,","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1376.8157139999998,"tps":null,"wall_tps":46.484071433252105,"timings":null}
+ENDWAVE 2
+WAVE 3 37 37
+ADMIT 2 0 0 46 37 37
+ADMIT 2 1 1 46 37 37
+REPLY {"name":"code-37","rep":3,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"1ae9c19b83ad758aedc4af60813f6bc8cbea37618f1c934fb4bb96cbcb5c0998","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation using Python's standard library.\n\nThis cache evicts the least recently used item when it exceeds its capacity.\nIt leverages `collections.OrderedDict` for O(1) time complexity on","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1392.102995,"tps":null,"wall_tps":45.973609876473255,"timings":null}
+REPLY {"name":"code-37","rep":3,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"1ae9c19b83ad758aedc4af60813f6bc8cbea37618f1c934fb4bb96cbcb5c0998","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation using Python's standard library.\n\nThis cache evicts the least recently used item when it exceeds its capacity.\nIt leverages `collections.OrderedDict` for O(1) time complexity on","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1391.45003,"tps":null,"wall_tps":45.995183887415635,"timings":null}
+ENDWAVE 3
+WAVE 4 37 18446744073709551615
+ADMIT 2 0 0 46 37 37
+ADMIT 2 1 1 46 18446744073709551615 18446744073709551615
+REPLY {"name":"code-37","rep":4,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"1ae9c19b83ad758aedc4af60813f6bc8cbea37618f1c934fb4bb96cbcb5c0998","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation using Python's standard library.\n\nThis cache evicts the least recently used item when it exceeds its capacity.\nIt leverages `collections.OrderedDict` for O(1) time complexity on","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1362.5269879999998,"tps":null,"wall_tps":46.971546665613644,"timings":null}REPLY {"name":"code-18446744073709551615","rep":4,"model":"q4","stream":false,"limit":64,"request_sha256":"cb91fb864bd3886cff8e402b9ac63dc0d3ff85c8bb00c0099c74d8a4f7a4faa5","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"4ad0fba23d39948ee9662a04854a3042ee3d29344773220fc24b831579bbe79b","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Uses an OrderedDict internally to maintain insertion","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1361.5619239999999,"tps":null,"wall_tps":47.004839715244565,"timings":null}
+
+ENDWAVE 4
+WAVE 5 18446744073709551615 37
+ADMIT 2 0 0 46 18446744073709551615 18446744073709551615
+ADMIT 2 1 1 46 37 37
+REPLY {"name":"code-18446744073709551615","rep":5,"model":"q4","stream":false,"limit":64,"request_sha256":"cb91fb864bd3886cff8e402b9ac63dc0d3ff85c8bb00c0099c74d8a4f7a4faa5","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"4ad0fba23d39948ee9662a04854a3042ee3d29344773220fc24b831579bbe79b","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Uses an OrderedDict internally to maintain insertion","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1349.8934809999998,"tps":null,"wall_tps":47.411148287484764,"timings":null}
+REPLY {"name":"code-37","rep":5,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"1ae9c19b83ad758aedc4af60813f6bc8cbea37618f1c934fb4bb96cbcb5c0998","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation using Python's standard library.\n\nThis cache evicts the least recently used item when it exceeds its capacity.\nIt leverages `collections.OrderedDict` for O(1) time complexity on","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1349.2192519999999,"tps":null,"wall_tps":47.43484048654829,"timings":null}
+ENDWAVE 5
+WAVE 6 37 0
+ADMIT 2 0 0 46 37 37
+ADMIT 2 1 1 36 0 0
+REPLY {"name":"code-37","rep":6,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"1ae9c19b83ad758aedc4af60813f6bc8cbea37618f1c934fb4bb96cbcb5c0998","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation using Python's standard library.\n\nThis cache evicts the least recently used item when it exceeds its capacity.\nIt leverages `collections.OrderedDict` for O(1) time complexity on","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1635.675924,"tps":null,"wall_tps":39.1275551965635,"timings":null}
+REPLY {"name":"prose-0","rep":6,"model":"q4","stream":false,"limit":64,"request_sha256":"5300cdf2b539ca307c6eaa24e17bab60e8df1e0b38e8c8c8880f86fe992c2220","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":100},"finish":"length","digest":"4cb21de152de8c67e15e23bf4ceed279ce647fd2be0dd826b26d49d36f189088","text":"# The Quiet Revolution of Local AI Inference\n\n## How Bringing Intelligence Home Will Reshape Personal Computing\n\n---\n\nFor nearly a decade, the story of artificial intelligence in consumer technology has been told as a story of the cloud. You speak into your phone, and a voice thousands of miles away interprets your words.","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1634.991119,"tps":null,"wall_tps":39.14394350909009,"timings":null}
+ENDWAVE 6
+WAVE 7 0 37
+ADMIT 2 0 0 36 0 0
+ADMIT 2 1 1 46 37 37
+REPLY {"name":"prose-0","rep":7,"model":"q4","stream":false,"limit":64,"request_sha256":"5300cdf2b539ca307c6eaa24e17bab60e8df1e0b38e8c8c8880f86fe992c2220","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":36,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":100},"finish":"length","digest":"4cb21de152de8c67e15e23bf4ceed279ce647fd2be0dd826b26d49d36f189088","text":"# The Quiet Revolution of Local AI Inference\n\n## How Bringing Intelligence Home Will Reshape Personal Computing\n\n---\n\nFor nearly a decade, the story of artificial intelligence in consumer technology has been told as a story of the cloud. You speak into your phone, and a voice thousands of miles away interprets your words.","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1429.297124,"tps":null,"wall_tps":44.7772537461567,"timings":null}
+REPLY {"name":"code-37","rep":7,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"1ae9c19b83ad758aedc4af60813f6bc8cbea37618f1c934fb4bb96cbcb5c0998","text":"# LRU Cache in Python\n\n## Implementation\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache Implementation using Python's standard library.\n\nThis cache evicts the least recently used item when it exceeds its capacity.\nIt leverages `collections.OrderedDict` for O(1) time complexity on","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1428.436269,"tps":null,"wall_tps":44.80423900521949,"timings":null}
+ENDWAVE 7
+WAVE 8 37
+ADMIT 1 0 0 46 37 37
+REPLY {"name":"code-37","rep":8,"model":"q4","stream":false,"limit":64,"request_sha256":"eb3b36955c47737f20df7cd0cd191a60f434ae482106bd1f98a43f8b0f041d45","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":46,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":110},"finish":"length","digest":"cb0b02253401b904cdd780375427f7835fd224c4e28c854da2f2ad7bdda2cd0e","text":"# LRU Cache in Python\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"\n    Least Recently Used (LRU) Cache.\n\n    Evicts the least recently used item when the cache exceeds its capacity.\n    Uses an OrderedDict to maintain insertion/access order in O(1","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1149.236131,"tps":null,"wall_tps":55.68916454472314,"timings":null}
+ENDWAVE 8
+Mon Dec 14 07:19:49 PM UTC 2026
+Mon Dec 14 07:19:50 PM UTC 2026
+ENDARM after q4
+ARM after ink
+Mon Dec 14 07:19:50 PM UTC 2026
+RUN ink plain 8192 2 --client /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 96 %, 2411 MHz, 21.55 W
+ecfe662c599e3e39fa527f5225a775dd707a400abc73f18f6ab6c91bb902ed0a  slots37/target/debug/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+BOUND 2925464265083052
+COMMAND slots37/target/debug/lunatic-local serve /home/manuel/data/inkling/models/Inkling-2-Mini --tp 1 --slots 2 --ctx 8192 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 8192, cuda TP=1 (NVIDIA GB10), plain m=1, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797275999,"id":"Inkling-2-Mini","max_model_len":8192,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2925474346861256
+f2962830af94bedb9116be0fc4d1b1272e755355e08f2a41bc81310aaf0651db  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-037--honor-user-seeds-independently-of-cuda-slot-assignment/scripts/01-seeds.py
+SUITE Inkling-2-Mini seeds
+WAVE 0 37
+ADMIT 1 0 0 44 37 37
+REPLY {"name":"code-37","rep":0,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2023.7229989999998,"tps":null,"wall_tps":31.62488148408892,"timings":null}
+ENDWAVE 0
+WAVE 1 18446744073709551615
+ADMIT 1 0 0 44 18446744073709551615 18446744073709551615
+REPLY {"name":"code-18446744073709551615","rep":1,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"85c93679d0fd164e5692f9e519138da7ada7043d4fd7e654414b60e74754828d","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"16129e157198cf81dc0aa6f221610a88288adeded6129f30dd53cf3b231868a9","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used cache with fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= 0:\n","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2007.6069969999999,"tps":null,"wall_tps":31.878749225140304,"timings":null}
+ENDWAVE 1
+WAVE 2 0
+ADMIT 1 0 0 35 0 0
+REPLY {"name":"prose-0","rep":2,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"5f472f2ed78969149682e197d84e4eb7b5005a803ad700fc54d92ad7430c1aa4","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":35,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":99},"finish":"length","digest":"42bf36e7c590704f9fd3c0cef2dba3e3b70798ef137285f5a95abd54f21a0ed8","text":"Local AI inference is quietly reshaping what a personal computer is for. For decades, the laptop and desktop were tools for processing information you already owned: documents, spreadsheets, photos, code. Cloud-based AI changed that by moving the \"thinking\" off your machine and onto someone else\u2019s servers","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2010.965268,"tps":null,"wall_tps":31.825512363846556,"timings":null}
+ENDWAVE 2
+WAVE 3 37 37
+ADMIT 2 0 0 44 37 37
+ADMIT 2 1 1 44 37 37
+REPLY {"name":"code-37","rep":3,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1536.512532,"tps":null,"wall_tps":41.65276798406224,"timings":null}
+REPLY {"name":"code-37","rep":3,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1537.954861,"tps":null,"wall_tps":41.61370507219327,"timings":null}
+ENDWAVE 3
+WAVE 4 37 18446744073709551615
+ADMIT 2 0 0 44 37 37
+ADMIT 2 1 1 44 18446744073709551615 18446744073709551615
+REPLY {"name":"code-18446744073709551615","rep":4,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"85c93679d0fd164e5692f9e519138da7ada7043d4fd7e654414b60e74754828d","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"16129e157198cf81dc0aa6f221610a88288adeded6129f30dd53cf3b231868a9","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used cache with fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= 0:\n","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1714.1376309999998,"tps":null,"wall_tps":37.33655853682148,"timings":null}
+REPLY {"name":"code-37","rep":4,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1715.349591,"tps":null,"wall_tps":37.310178832228495,"timings":null}
+ENDWAVE 4
+WAVE 5 18446744073709551615 37
+ADMIT 2 0 0 44 18446744073709551615 18446744073709551615
+ADMIT 2 1 1 44 37 37
+REPLY {"name":"code-18446744073709551615","rep":5,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"85c93679d0fd164e5692f9e519138da7ada7043d4fd7e654414b60e74754828d","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"16129e157198cf81dc0aa6f221610a88288adeded6129f30dd53cf3b231868a9","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"Least Recently Used cache with fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= 0:\n","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1731.040474,"tps":null,"wall_tps":36.97198359095098,"timings":null}
+REPLY {"name":"code-37","rep":5,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":1730.375877,"tps":null,"wall_tps":36.98618366719175,"timings":null}
+ENDWAVE 5
+WAVE 6 37 0
+ADMIT 2 0 0 44 37 37
+ADMIT 2 1 1 35 0 0
+REPLY {"name":"code-37","rep":6,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2035.251587,"tps":null,"wall_tps":31.44574381309646,"timings":null}REPLY {"name":"prose-0","rep":6,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"5f472f2ed78969149682e197d84e4eb7b5005a803ad700fc54d92ad7430c1aa4","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":35,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":99},"finish":"length","digest":"42bf36e7c590704f9fd3c0cef2dba3e3b70798ef137285f5a95abd54f21a0ed8","text":"Local AI inference is quietly reshaping what a personal computer is for. For decades, the laptop and desktop were tools for processing information you already owned: documents, spreadsheets, photos, code. Cloud-based AI changed that by moving the \"thinking\" off your machine and onto someone else\u2019s servers","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2034.351901,"tps":null,"wall_tps":31.45965059857164,"timings":null}
+
+ENDWAVE 6
+WAVE 7 0 37
+ADMIT 2 0 0 35 0 0
+ADMIT 2 1 1 44 37 37
+REPLY {"name":"code-37","rep":7,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2048.08167,"tps":null,"wall_tps":31.248753864390572,"timings":null}
+REPLY {"name":"prose-0","rep":7,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"5f472f2ed78969149682e197d84e4eb7b5005a803ad700fc54d92ad7430c1aa4","history_sha256":"8d9eec2758c3c82db39a66e45a79370bfa7444f72d5ec9c69ee4f40645a570f6","usage":{"completion_tokens":64,"prompt_tokens":35,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":99},"finish":"length","digest":"42bf36e7c590704f9fd3c0cef2dba3e3b70798ef137285f5a95abd54f21a0ed8","text":"Local AI inference is quietly reshaping what a personal computer is for. For decades, the laptop and desktop were tools for processing information you already owned: documents, spreadsheets, photos, code. Cloud-based AI changed that by moving the \"thinking\" off your machine and onto someone else\u2019s servers","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2049.421503,"tps":null,"wall_tps":31.228324630299344,"timings":null}
+ENDWAVE 7
+WAVE 8 37
+ADMIT 1 0 0 44 37 37
+REPLY {"name":"code-37","rep":8,"model":"Inkling-2-Mini","stream":false,"limit":64,"request_sha256":"771279790fe9dbca92035b915701ba6d3c5b269b276ff54153627b8bee1a376b","history_sha256":"79b1bff1b341c2a44a8f10d8c900439e7a596af5f0545c9023491a201252eac6","usage":{"completion_tokens":64,"prompt_tokens":44,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":108},"finish":"length","digest":"f8cfad7289ad5fe32d0f7f2e0316955d6cf8b4a520a3f01a32418f38f3f749bf","text":"Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used cache with a fixed capacity.\"\"\"\n\n    def __init__(self, capacity):\n        if capacity <= ","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":2041.2831299999998,"tps":null,"wall_tps":31.352828551519945,"timings":null}
+ENDWAVE 8
+Mon Dec 14 07:20:17 PM UTC 2026
+Mon Dec 14 07:20:18 PM UTC 2026
+ENDARM after ink
+Mon Dec 14 07:20:18 PM UTC 2026
