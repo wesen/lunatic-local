@@ -1,7 +1,7 @@
 ---
 Title: GB10 decode kernel study
 Ticket: GB10-001
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "DGX Spark measurements, reproducible CUDA experiments and an intern guide for Inkling-2-Mini."
-LastUpdated: 2026-12-13T18:26:41.26970284-05:00
+Summary: DGX Spark measurements, reproducible CUDA experiments and an intern guide for Inkling-2-Mini.
+LastUpdated: 2026-12-14T11:57:08.59958099-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
