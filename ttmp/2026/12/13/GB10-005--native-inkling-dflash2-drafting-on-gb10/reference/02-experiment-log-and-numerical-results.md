@@ -33,3 +33,9 @@ Local copies of external references live under `scripts/sources` as inert text, 
 | Config specifies 32 query heads, eight KV heads, head width 128, RoPE theta 10000 and four taps. | Launch four query warps per KV head. Parse the nested `rope_parameters`. Use visits 5, 23, 41 and final normalization at 48. |
 
 No performance inference follows from the checkpoint's public H200 evaluation. The starting Spark engine with both attention changes is 1017fb0.
+
+## D02 · December 14, 01:15:48–01:16:16 UTC · Compile the shared numerical path
+
+Use an isolated tree `df` at the upstream revision with the GB10-003 and GB10-004 implementations through 1017fb0, the shared DFlash2 changes and the new pack kernel. Run `bash df/ttmp/2026/12/13/GB10-005--native-inkling-dflash2-drafting-on-gb10/scripts/03-shared.sh df` from its parent. [03-shared.txt](../scripts/03-shared.txt) gives source digests, exact dependency versions and build times. CUDA test build finished in 17.34 s, 2/2 config tests passed (existing Qwen4 and Inco), 1 unrelated case filtered. Both optimized development clients built in 10.88 s. Only the existing unnecessary mutability warning in serve appeared. No GPU throughput or correctness claim in this entry.
+
+Changes at this point include the parsed nested RoPE value and post-correction mode, typed 136-byte attention and 160-byte selection argument structs on both sides of the ABI, the shared KV commit, four or eight warps per key head, independent physical and valid vocabulary bounds, and conditional confidence returned alongside the seven guesses. The CUDA compiler's static assertions and Rust size assertions compiled together. We start with the full projection on a padded model to measure proposal quality before shortlist effects. Both previous Qwen4 batch callers pass a null confidence output. These checks do not constitute a Qwen4 model run.

@@ -51,6 +51,7 @@ pub struct Df2Shortlist {
 
 pub struct Qwen4DFlash2 {
     pub cfg: DFlash2Config,
+    valid_vocab: usize,
     pub fc: LinearWeight,              // [H, num_taps * H]
     pub hidden_norm: DeviceBuffer,     // bf16 [H]
     pub norm: DeviceBuffer,            // bf16 [H]
@@ -127,6 +128,7 @@ impl Qwen4DFlash2 {
         kernels: &Kernels,
         model_dir: &Path,
         draft_dir: &Path,
+        cfg: DFlash2Config,
         embed_bytes: &[u8],
         lm_head: &LinearWeight,
         vocab_size: usize,
@@ -135,7 +137,16 @@ impl Qwen4DFlash2 {
         use_fp8: bool,
     ) -> Result<Self> {
         let max_slots = max_slots.clamp(1, 64);
-        let cfg = DFlash2Config::load(draft_dir)?;
+        ensure!(
+            cfg.vocab_size >= vocab_size && cfg.hidden_size > 0
+                && embed_bytes.len() / 2 / cfg.hidden_size == cfg.vocab_size,
+            "DFlash2 embedding shape does not match the target"
+        );
+        ensure!(
+            cfg.num_attention_heads.is_multiple_of(cfg.num_key_value_heads)
+                && matches!(cfg.num_attention_heads / cfg.num_key_value_heads, 4 | 8),
+            "unsupported DFlash2 query to KV head ratio"
+        );
         let st = Safetensors::open_dir(draft_dir)?;
         let h = cfg.hidden_size;
         let q_dim = cfg.num_attention_heads * cfg.head_dim;
@@ -227,8 +238,8 @@ impl Qwen4DFlash2 {
         } else {
             "candidate_selector.successor_codebook.weight"
         };
-        let pred_bytes = st.get(pred_name, Dtype::Bf16, &[vocab_size, cfg.selector_rank])?;
-        let succ_bytes = st.get(succ_name, Dtype::Bf16, &[vocab_size, cfg.selector_rank])?;
+        let pred_bytes = st.get(pred_name, Dtype::Bf16, &[cfg.vocab_size, cfg.selector_rank])?;
+        let succ_bytes = st.get(succ_name, Dtype::Bf16, &[cfg.vocab_size, cfg.selector_rank])?;
         let (free_cb, _) = ctx.mem_info()?;
         let (pred_book, succ_book) = if free_cb > 1_200_000_000 && !crate::runner::env_flag("Q4_HOST_CODEBOOKS") {
             (
@@ -244,7 +255,9 @@ impl Qwen4DFlash2 {
 
         // Build 40,960-row FP8 shortlist (36,864 static ASCII/code/English + codebook-norm + 4,096 dynamic context).
         // Cuts DFlash2 draft LM head + topk16 from ~470 us -> ~105 us (-0.37 ms/round) while preserving ~99.7% recall!
-        let shortlist = if !crate::runner::env_flag("Q4_NO_SHORTLIST") && vocab_size > SL_TOTAL {
+        // A padded target needs an exact bound on eligible IDs. Score its full
+        // head and skip padded columns during top-k selection.
+        let shortlist = if vocab_size == cfg.vocab_size && !crate::runner::env_flag("Q4_NO_SHORTLIST") && vocab_size > SL_TOTAL {
             if let Some((lm_codes_ptr, lm_scales_ptr)) = lm_head.fp8_ptrs() {
                 let rank = cfg.selector_rank;
                 let ascii_mask = load_ascii_code_mask(model_dir, vocab_size);
@@ -351,7 +364,7 @@ impl Qwen4DFlash2 {
             None
         };
 
-        let sl_len = shortlist.as_ref().map_or(vocab_size, |s| s.total_len);
+        let sl_len = shortlist.as_ref().map_or(cfg.vocab_size, |s| s.total_len);
         let max_rows = if max_slots > 1 { max_slots * cfg.block_size } else { cfg.block_size - 1 };
         let logits_f32 = DeviceBuffer::alloc(ctx, max_rows * sl_len * 4)?;
         // Layout: `[rows * top_k]` final output followed by `[rows * TOPK_CHUNKS * top_k]` stage-1 partials!
@@ -363,6 +376,7 @@ impl Qwen4DFlash2 {
         let mb_bs = max_slots * cfg.block_size;
         Ok(Self {
             cfg,
+            valid_vocab: vocab_size,
             fc,
             hidden_norm,
             norm,
@@ -546,6 +560,8 @@ impl Qwen4DFlash2 {
                 win: self.cfg.sliding_window as i32,
                 rope_theta: self.cfg.rope_theta,
                 eps: self.cfg.rms_norm_eps,
+                causal: self.cfg.is_causal as i32,
+                _pad: 0,
             };
             let mut lcfg = LaunchConfig::new([self.cfg.num_key_value_heads as u32, count as u32, batch_b as u32], [128, 1, 1], stream);
             lcfg.pdl = use_pdl;
@@ -582,6 +598,7 @@ impl Qwen4DFlash2 {
         d_anchor: u64,
         d_slot_ids: u64,
         d_verify_toks: u64,
+        confidences: u64,
         mxfp8_scratch: Option<(u64, u64)>,
     ) -> Result<()> {
         ensure!(batch_b >= 1 && batch_b <= self.max_slots, "DFlash2 batch_b {batch_b} > max_slots {}", self.max_slots);
@@ -608,7 +625,7 @@ impl Qwen4DFlash2 {
         lcfg_init.pdl = use_pdl;
         unsafe { kernels.launch("q4_df2_init_block8", &lcfg_init, &mut init_a)? };
 
-        // 2. 5 causal GQA + Grouped Dynamic Conv layers
+        // 2. Sliding-window GQA and grouped dynamic convolution.
         for (l, lw) in self.layers.iter().enumerate() {
             if l == 0 {
                 let mut rn = Ink2RmsNormArgs {
@@ -666,7 +683,7 @@ impl Qwen4DFlash2 {
                 lw.kv_proj.as_ref().gemm_bf16_ex(kernels, stream, self.block_conv.ptr(), self.block_kv_raw.ptr(), total_bs, 2 * kv_dim, h, mxfp8_scratch)?;
             }
 
-            // Q/K norm + RoPE + causal ring attention
+            // Q/K norm + RoPE + ring attention with model-specific noise visibility.
             let mut aa = Q4Df2AttnArgs {
                 q_raw: self.block_q.ptr(),
                 kv_raw: self.block_kv_raw.ptr(),
@@ -688,12 +705,19 @@ impl Qwen4DFlash2 {
                 win: self.cfg.sliding_window as i32,
                 rope_theta: self.cfg.rope_theta,
                 eps: self.cfg.rms_norm_eps,
+                causal: self.cfg.is_causal as i32,
+                _pad: 0,
             };
             let mut lcfg_ap = LaunchConfig::new([(self.cfg.num_attention_heads + self.cfg.num_key_value_heads) as u32, bs as u32, batch_b as u32], [128, 1, 1], stream);
             lcfg_ap.pdl = use_pdl;
             unsafe { kernels.launch("q4_df2_attn_prep", &lcfg_ap, &mut aa)? };
 
-            let mut lcfg_ar = LaunchConfig::new([self.cfg.num_key_value_heads as u32, bs as u32, batch_b as u32], [256, 1, 1], stream);
+            let gqa = self.cfg.num_attention_heads / self.cfg.num_key_value_heads;
+            let mut lcfg_ar = LaunchConfig::new(
+                [self.cfg.num_key_value_heads as u32, bs as u32, batch_b as u32],
+                [32 * gqa as u32, 1, 1],
+                stream,
+            );
             lcfg_ar.pdl = use_pdl;
             unsafe { kernels.launch("q4_df2_attn_ring", &lcfg_ar, &mut aa)? };
 
@@ -807,6 +831,9 @@ impl Qwen4DFlash2 {
             top_k: self.cfg.selector_top_k as i32,
             hidden: h as i32,
             out_mult: self.cfg.output_multiplier,
+            valid_vocab: self.valid_vocab as i32,
+            post_softcap: if self.cfg.softcap_after_correction { self.cfg.final_logit_softcapping } else { 0.0 },
+            confidences,
         };
         let mut lcfg_tk1 = LaunchConfig::new([TOPK_CHUNKS as u32, lm_rows as u32, 1], [256, 1, 1], stream);
         lcfg_tk1.pdl = use_pdl;
@@ -839,6 +866,6 @@ impl Qwen4DFlash2 {
         d_anchor: u64,
         d_verify_toks: u64,
     ) -> Result<()> {
-        self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, None)
+        self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, 0, None)
     }
 }

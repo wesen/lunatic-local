@@ -1,4 +1,4 @@
-// Qwen4 (`sm_120a`) DFlash 2 Block Drafter kernels (`RadixArk/Qwen4-35B-A3B-Dflash2`):
+// DFlash2 block drafter shared by RadixArk Qwen4 and Inco Inkling-2-Mini.
 //   - `q4_df2_init_block8`: builds `[embed(anchor), embed(MASK) x 7]` (BF16 `[8, 2048]`) on GPU!
 //   - `q4_df2_conv_prep`: 2-tap grouped dynamic causal conv (side 0) over the 8-token block!
 //   - `q4_df2_conv_finish_add`: 2-tap grouped dynamic causal conv (side 1) + residual add + optional RMSNorm!
@@ -120,23 +120,23 @@ LF_KERNEL(q4_df2_conv_op, Q4Df2ConvArgs) {
         for (int tap = 0; tap < kern; ++tap) {
             if (t >= tap) {
                 float k = lf_bf(base_side[tap * h + c]) + lf_bf(dyn_t[tap * ng + grp]);
-                acc = fmaf(k, lf_bf(a.x_in[(int64_t)(t - tap) * h + c]), acc);
+                acc = fmaf(k, lf_bf(a.x_in[(int64_t)(tok - tap) * h + c]), acc);
             }
         }
         if (a.side == 1 && a.residual != nullptr) {
-            acc += lf_bf(a.residual[(int64_t)t * h + c]);
-            a.out_res[(int64_t)t * h + c] = lf_tobf(acc);
+            acc += lf_bf(a.residual[(int64_t)tok * h + c]);
+            a.out_res[(int64_t)tok * h + c] = lf_tobf(acc);
             ss = fmaf(acc, acc, ss);
         } else {
-            a.out_conv[(int64_t)t * h + c] = lf_tobf(acc);
+            a.out_conv[(int64_t)tok * h + c] = lf_tobf(acc);
         }
     }
     if (a.side == 1 && a.residual != nullptr && a.norm_w != nullptr) {
         float tot = lf_block_sum<8>(ss, s_red);
         float rrms = rsqrtf(tot / (float)h + a.eps);
         for (int c = tid; c < h; c += (int)blockDim.x) {
-            float v = lf_bf(a.out_res[(int64_t)t * h + c]);
-            a.out_conv[(int64_t)t * h + c] = lf_tobf(v * rrms * lf_bf(a.norm_w[c]));
+            float v = lf_bf(a.out_res[(int64_t)tok * h + c]);
+            a.out_conv[(int64_t)tok * h + c] = lf_tobf(v * rrms * lf_bf(a.norm_w[c]));
         }
     }
     lf_pdl_launch();
@@ -153,7 +153,9 @@ LF_KERNEL(q4_df2_kv_commit, Q4Df2AttnArgs) {
     int t = (int)blockIdx.y;
     int b = (int)blockIdx.z;
     int cnt = a.d_count ? a.d_count[b] : a.count;
-    if (kh >= a.nkv || t >= cnt) {
+    // Only the last window survives a prefill chunk. Earlier positions would
+    // race the surviving keys at identical ring addresses.
+    if (kh >= a.nkv || t >= cnt || t < cnt - a.win) {
         lf_pdl_launch();
         return;
     }
@@ -164,7 +166,9 @@ LF_KERNEL(q4_df2_kv_commit, Q4Df2AttnArgs) {
         lf_pdl_launch();
         return;
     }
-    int base_pos = a.d_pos ? (a.d_pos[b] - cnt) : a.pos_offset;
+    // A variable-length commit follows accept_advance (position is the end).
+    // Fixed-size device commits see the position before the advance.
+    int base_pos = a.d_pos ? a.d_pos[b] - (a.d_count ? cnt : 0) : a.pos_offset;
     int pos = base_pos + t;
     if (pos < 0) {
         lf_pdl_launch();
@@ -318,7 +322,8 @@ LF_KERNEL(q4_df2_attn_ring, Q4Df2AttnArgs) {
     }
 
     // 2. Causal noise tokens `[0 .. t]`
-    for (int jn = 0; jn <= t; ++jn) {
+    int noise_len = a.causal ? t + 1 : a.count;
+    for (int jn = 0; jn < noise_len; ++jn) {
         const bf16_t* kp = a.k_noise + ((int64_t)(tok_base + jn) * a.nkv + kh) * hd + lane * 4;
         const bf16_t* vp = a.v_noise + ((int64_t)(tok_base + jn) * a.nkv + kh) * hd + lane * 4;
         float dot = 0.f;
@@ -360,12 +365,12 @@ LF_KERNEL(q4_df2_topk16_stage1, Q4Df2SelectArgs) {
     int tid = (int)threadIdx.x;
     int wid = tid >> 5;
     int lane = tid & 31;
-    int n = a.sl_len;
+    int n = a.sl_ids ? a.sl_len : a.valid_vocab;
     int n_chunks = (int)gridDim.x;
     int c_len = (n + n_chunks - 1) / n_chunks;
     int c_beg = chunk * c_len;
     int c_end = min(n, c_beg + c_len);
-    const float* row = a.logits_f32 + (int64_t)step * n;
+    const float* row = a.logits_f32 + (int64_t)step * a.sl_len;
     int K = a.top_k; // 16
     int64_t out_base = ((int64_t)step * n_chunks + chunk) * K;
 
@@ -616,7 +621,11 @@ LF_KERNEL(q4_df2_selector_walk, Q4Df2SelectArgs) {
                 }
                 dot = lf_warp_sum(dot);
                 if (lane == 0) {
-                    s_scores[k] = a.top_vals[(int64_t)s_idx * K + k] + dot;
+                    float score = a.top_vals[(int64_t)s_idx * K + k] + dot;
+                    if (a.post_softcap > 0.f) {
+                        score = a.post_softcap * tanhf(score / a.post_softcap);
+                    }
+                    s_scores[k] = score;
                 }
             }
         }
@@ -630,6 +639,13 @@ LF_KERNEL(q4_df2_selector_walk, Q4Df2SelectArgs) {
                     best_s = s_scores[k];
                     best_k = k;
                 }
+            }
+            if (a.confidences) {
+                // Conditional probability among the sixteen scored candidates.
+                // Width selection can calibrate this against actual acceptances.
+                float mass = 0.f;
+                for (int k = 0; k < K; ++k) mass += __expf(s_scores[k] - best_s);
+                a.confidences[b * a.steps + step] = 1.f / mass;
             }
             int chosen = a.top_ids[(int64_t)s_idx * K + best_k];
             s_pred_tok = chosen;
