@@ -91,3 +91,20 @@ The [phase rows](https://github.com/Neroued/ninfer/blob/218171ca023945861d64f5e4
 Extended [07-reduce.py](../scripts/07-reduce.py) for the complete corpus. The optional estimate applies our observed pooled client rate within each group to the other run's approximate token counts, from its rounded mean completion lengths. It weights by sums of intervals, with time equal to the sum of (group intervals divided by local group throughput). It cannot control for length effects within a group, model differences or token content. The actual local elapsed time remains primary.
 
 The Python probe `from statistics import mean,stdev` on [1,2,3] gave 2 and 1.0. Run `python3 07-reduce.py 04-smoke.txt 05-sat.txt 06-greedy.txt | diff -u 07-summary.txt -`, and the equivalent one-input comparisons for 08 and 09. All three prior outputs remained byte identical. Calling `detail` on the twelve non-warm-up replies from 06 with `full=False` reproduced the 141.29852 pooled structured rate and 46.20253 story rate. For the corpus use `python3 07-reduce.py 10-corpus.txt >10-summary.txt`.
+
+## N11 · 17:03–17:41 UTC · Preserve the interim observations and define the optimization budget
+
+The observed order was stable throughout. For a progress check, read only the completed rows with `grep '^DONE ' gb22-corpus.log | awk '{o+=$7; t=$NF} END {print NR,o,t,(o-NR)/t}'` on the Spark. No other benchmark issued GPU work during this service run. Between 17:31 and 17:34 UTC I probed packages, prepared a source checkout and ran CMake compiler identification in GB10-040. Those small CPU and network operations overlapped the fourth #30 response. The large archive transfer and full build remain queued. Each recorded observation below is a prefix of the same run.
+
+| Observed UTC | Completed | Completion tokens | Elapsed s | Intervals/s |
+|---|---:|---:|---:|---:|
+| 17:03 | 55 | 460,581 | See row 54 of the trace | 111.04 |
+| 17:15:46 | 59 | 538,405 | 4,872.518226265 | 110.486 |
+| 17:23:33 | 60 | 603,941 | 5,466.268690596 | 110.474 |
+| 17:29:10 | 66 | 649,319 | 5,888.690151946 | 110.254 |
+| 17:33:19 | 68 | 654,348 | 5,974.211823522 | 109.517 |
+| 17:37:37 | 70 | 705,162 | 6,415.000426725 | 109.913 |
+
+By trial 59 all five AIME 15 draws reached the cap without an answer in the visible channel. Keep each in the time calculation. Compare only final visible numeric boxes to the fixed oracle, using the last numeric box when present. The reasoning character count is a separate measurement. These few problems do not estimate overall math accuracy.
+
+[11-budget.py](../scripts/11-budget.py) uses \(D=\sum_i(c_i-1)\) and computes the time saving \(S=T-D/(723902/5046.15)\) needed to equal the published rate at unchanged local output length. A group of duration \(G>S\) would have to improve by \(G/(G-S)\) if it alone made up the shortfall. A smaller group cannot close the gap in isolation. This is a sensitivity calculation. A four-group host probe at 1,000 intervals over 10 s returned 3.02923600156 s to save and a factor of 2.53709 for a 5 s group. The structured reference lookup recovered the exact 323.9039589374 median from GB10-030.
