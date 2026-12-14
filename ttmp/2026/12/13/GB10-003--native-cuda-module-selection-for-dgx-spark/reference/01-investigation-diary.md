@@ -70,3 +70,58 @@ Read the four match additions in runtime.rs, the precedence in resolve_target_ar
 ### Technical details
 
 The isolated checkout is /tmp/lunatic-gb10-dev.lxr1jNC4/repo on bling.local at 3b3fc97 plus the listed files. Shell scripts run in its parent directory. Logs are redirected with both streams. The first tmux session was gb3-native. Source checksums are printed before compilation.
+
+## Step 2: Validate two packages and publish the native port
+
+The native implementation is in commit `327d51a01f4ba1b2deeb266ba6dd36969f6b5712`. Both package layouts loaded on GB10. Two full-model runs reproduced the discrepancy from the original study. The complete tutorial is in go-go-parc as `984f1e68aa2ad631773902876d0897cf89e5bdc1`.
+
+### Prompt Context
+
+**User prompt (verbatim)** — See GB10-002, Step 1, including both follow-up instructions.
+
+**Assistant interpretation** — Finish this milestone with measurements, a reproducible procedure and a full Obsidian article.
+
+**Inferred user intent** — Ensure the next engineer can distinguish packaging success from numerical correctness.
+
+### What I did
+
+- Collected 01-native.txt, 02-native.txt, 02-triple.txt and 03-control.txt from the Spark. Checked SHA-256, the generated primary key, the triple list order, the log of the live device test and the test counts.
+- Ran `bash repo/ttmp/2026/12/13/GB10-003--native-cuda-module-selection-for-dgx-spark/scripts/03-control.sh` a second time on the same release binary after other GPU work finished, saving 03-repeat.txt. Compared both to GB10-001 E13–E16.
+- Consulted NVIDIA's GPU list, the CUDA 13 compiler manual, the programming guide and the Cargo build script reference. Stored links and implications in the article and GB10-002's public source record.
+- Copied the full article to `Projects/2026/12/13/PROJECT REPORT - GB10-003 - How lunatic-local selects a CUDA binary on DGX Spark.md`. Checked YAML, 2,424 body words, identical text, local links, the previous report link, Pandoc parsing and a Mermaid render of eight nodes with seven edges. Verified the vault's upstream before and after a one-file commit and push.
+
+### Why
+
+The architecture-only patch should release the previous binary restriction. A CLI comparison on the original workload provides an additional check that the unmodified kernel math still behaves the same.
+
+### What worked
+
+Native package 15+11+7+1 tests passed, three-image suite 15 passed. Native 128-token repetitions 49.24/48.97 plain and 102.22/103.07 DSpark. In both, three of five greedy comparisons were exact. Git ls-remote returned 984f1e68aa2ad631773902876d0897cf89e5bdc1 for go-go-parc main.
+
+### What didn't work
+
+The TLS and storage reference comparisons still disagreed after the port. A different development build and, late in the first parity check, device tests overlapped with the initial control. I repeated it without those GPU tests. CPU compilation continued, so these are installation controls. The server warning at lib.rs:1214 predates the port.
+
+### What I learned
+
+One GPU can check an entire package's compiled entry points and can execute only compatible images. The desktop binary checks are structural. The 5090 and 3090 have not been physically tested.
+
+### What was tricky to build
+
+The first binary-search call includes prefill, an initial prediction and usually a final plain step. The 26 rounds in the second run account for 126 of 128 tokens. I reported both denominators and separated the five-prompt validation.
+
+### What warrants a second pair of eyes
+
+Review the new Linux AArch64 default against the intended distribution machines. The override takes priority. In particular, this is a source build, not a prebuilt archive release.
+
+### What should be done in the future
+
+Use GB10-004 for output equality and GB10-005 for the Inco draft integration. Future desktop testing can validate the other devices on hardware.
+
+### Code review instructions
+
+Check the source in 327d51a. See sections 5–7 of the analysis for the command sequence and measured rows. Compare the two source and binary digests in 01-native.txt to those in the control files.
+
+### Technical details
+
+Control times in UTC were 00:53:37–00:55:09 and 00:56:37–00:57:59 on December 14. The new tasks use the local ticket date, December 13. Driver 580.178.04. Release binary perf_inkling SHA-256 4eeabff602da8440f3060a431c37b5466e1160dbc5d7c7028e3bb5bb79197537. No untracked vault research artifacts were included.
