@@ -117,3 +117,118 @@ Read `git show cd98d0b`, `00-masks.py`, `01-generate.py` and the release scripts
 ### Technical details
 
 The metadata comes from GB10-002 `00-inputs.txt`. The case-specific sweep starts from the GB10-029 vector prototype. Only the shared paired implementation enters the CUDA crate.
+
+## Step 2: Confirm the long-context improvement and challenge the short result
+
+The paired implementation sped up a full ring by a factor of 8.27. The application measurements varied by input length, and two short direct comparisons were negative. I kept that difference visible and scheduled matched repetitions with the same release binaries.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+>
+> what's the current specs?
+>
+> give spencs rundown
+>
+> why do you think ninfer is so much faster?
+>
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> also write a detailed analysis doc as a vault report about the ninfer architecture and how it works and how they are so fast.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> which one is better, it's not necessarily vllm, right
+
+**Assistant interpretation** — Revisit Inkling using the head-sharing technique learned from Qwen4 and report the tradeoffs.
+
+**Inferred user intent** — Retain a broadly useful optimization only if whole-request measurements support it.
+
+### What I did
+
+I reduced the hardware test, checked all six original Qwen4 outputs and compared Inco against FP64. I reduced two independent builds and four complete release trials in reverse order, and prepared the repeated binary-search control.
+
+### Why
+
+The small original share of attention on the 39-token prompt limits the benefit of a faster attention kernel. A negative application result there needs checking even if filled-window performance improves.
+
+### What worked
+
+Both parity sets passed, all HTTP controls agreed, long continuations matched ordinary decoding on all 128 positions, and all three compute sanitizer tools reported clean results. The pooled type-panel decode rate rose from 91.795 to 94.925 tokens/s.
+
+### What didn't work
+
+The 128-token short CLI test fell 4.29% and the short SSE median fell 1.47%. The latter changed sign when the order changed. A 37-second CPU-only build overlapped part of the fourth category panel. See A06.
+
+### What I learned
+
+The four-head variant saved six more microseconds per full-window launch at roughly twice the shared storage. Its additional benefit is much smaller than the available gain from the reusable paired kernel.
+
+### What was tricky to build
+
+The per-request cost adaptation selected different work despite equivalent visible output. A kernel benchmark lacks that feedback mechanism. I preserved both per-position metrics and client timing.
+
+### What warrants a second pair of eyes
+
+Check whether fresh direct trials exhibit a consistent regression and confirm that the change in Qwen4 register use has a negligible contribution at service scale.
+
+### What should be done in the future
+
+Run the registered follow-up using the released control files, decide the final scope and publish the report.
+
+### Code review instructions
+
+Read A05 through A07 and rerun `04-reduce.py`. Inspect `05-stats.py` against three inputs, the first measured pair, the reverse order and the fresh control.
+
+### Technical details
+
+The hardware stage completed at 18:29:25 and the full paired trial at 19:16:53 UTC. Raw client records are gzip-compressed with the original uncompressed digest in `04-summary.txt`.

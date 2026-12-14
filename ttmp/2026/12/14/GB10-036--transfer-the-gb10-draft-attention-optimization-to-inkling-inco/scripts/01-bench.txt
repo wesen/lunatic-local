@@ -1,0 +1,197 @@
+Mon Dec 14 06:28:48 PM UTC 2026
+7a8a8e9a2e8d75cec041b27dd07b7d4eb03f853961142b588dd8bbdbb087a778  /tmp/lunatic-gb10-dev.lxr1jNC4/inco36/ttmp/2026/12/14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/scripts/.generated/01-bench.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  inco36/crates/cuda/cu/qwen4_dflash2.cu
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  inco36/crates/cuda/src/qwen4_dflash2.rs
+ef6cac7b69bd535e0e39dc531e38f99130240ca762abda2e941b9549b7e90b6f  inco36/crates/cuda/tests/qwen4_kernels.rs
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 11.69 W
+CASE qwen4
+ATTN 0 base reg 39 smem 0 local 0 maxerr 0.00758360817 rmse 0.000933625695 unequal 0 us 5.2210 sorted 5.078 5.106 5.114 5.196 5.221 5.288 5.290 5.308 5.352
+ATTN 0 old reg 83 smem 16768 local 0 maxerr 0.00758360817 rmse 0.000933625695 unequal 0 us 4.1350 sorted 4.061 4.069 4.073 4.076 4.135 4.138 4.140 4.140 4.154
+ATTN 0 pair reg 90 smem 16768 local 0 maxerr 0.00758360817 rmse 0.000933625695 unequal 0 us 4.1330 sorted 4.068 4.070 4.132 4.133 4.133 4.135 4.137 4.139 4.140
+SAME_QWEN 0 16384
+ATTN 150 base reg 39 smem 0 local 0 maxerr 0.0016346924 rmse 0.000221460107 unequal 0 us 55.2750 sorted 55.265 55.268 55.270 55.272 55.275 55.277 55.306 55.328 55.334
+ATTN 150 old reg 83 smem 16768 local 0 maxerr 0.0016346924 rmse 0.000221460098 unequal 5 us 7.9150 sorted 7.857 7.910 7.912 7.913 7.915 7.916 7.917 7.979 7.980
+ATTN 150 pair reg 90 smem 16768 local 0 maxerr 0.0016346924 rmse 0.000221460098 unequal 5 us 8.0450 sorted 7.947 7.948 7.978 7.981 8.045 8.046 8.108 8.110 8.145
+SAME_QWEN 150 16384
+ATTN 1024 base reg 39 smem 0 local 0 maxerr 0.000487754808 rmse 8.4471951e-05 unequal 0 us 343.5830 sorted 343.080 343.122 343.272 343.437 343.583 344.641 349.455 350.333 350.881
+ATTN 1024 old reg 83 smem 16768 local 0 maxerr 0.000487754808 rmse 8.44719442e-05 unequal 6 us 26.5990 sorted 26.532 26.597 26.597 26.597 26.599 26.600 26.601 26.601 26.698
+ATTN 1024 pair reg 90 smem 16768 local 0 maxerr 0.000487754808 rmse 8.44719442e-05 unequal 6 us 26.6640 sorted 26.602 26.641 26.661 26.663 26.664 26.664 26.664 26.666 26.666
+SAME_QWEN 1024 16384
+ATTN 2047 base reg 39 smem 0 local 0 maxerr 0.000280945347 rmse 6.03235357e-05 unequal 0 us 678.5680 sorted 678.394 678.403 678.566 678.567 678.568 678.824 685.281 685.774 688.316
+ATTN 2047 old reg 83 smem 16768 local 0 maxerr 0.000280945347 rmse 6.0323527e-05 unequal 6 us 48.0600 sorted 47.785 47.849 48.034 48.035 48.060 48.108 48.359 48.426 48.485
+ATTN 2047 pair reg 90 smem 16768 local 0 maxerr 0.000280945347 rmse 6.0323527e-05 unequal 6 us 49.2000 sorted 49.181 49.184 49.187 49.192 49.200 49.223 50.504 55.325 58.248
+SAME_QWEN 2047 16384
+ATTN 2048 base reg 39 smem 0 local 0 maxerr 0.000333505594 rmse 6.11448385e-05 unequal 0 us 678.5710 sorted 678.334 678.337 678.349 678.466 678.571 678.593 678.641 678.886 685.378
+ATTN 2048 old reg 83 smem 16768 local 0 maxerr 0.000333505594 rmse 6.11448352e-05 unequal 14 us 48.1680 sorted 47.840 47.976 48.104 48.137 48.168 48.416 48.423 48.455 48.483
+ATTN 2048 pair reg 90 smem 16768 local 0 maxerr 0.000333505594 rmse 6.11448352e-05 unequal 14 us 49.1890 sorted 49.129 49.130 49.186 49.186 49.189 49.192 49.192 49.259 49.415
+SAME_QWEN 2048 16384
+ATTN 8342 base reg 39 smem 0 local 0 maxerr 0.000464159623 rmse 6.04426039e-05 unequal 0 us 678.7570 sorted 678.409 678.600 678.721 678.728 678.757 679.098 684.944 685.598 685.732
+ATTN 8342 old reg 83 smem 16768 local 0 maxerr 0.000464159623 rmse 6.04425563e-05 unequal 12 us 47.9080 sorted 47.721 47.777 47.783 47.785 47.908 47.963 47.969 48.107 48.230
+ATTN 8342 pair reg 90 smem 16768 local 0 maxerr 0.000464159623 rmse 6.04425563e-05 unequal 12 us 49.2040 sorted 49.123 49.188 49.189 49.193 49.204 49.206 49.210 49.214 49.216
+SAME_QWEN 8342 16384
+CASE inco
+ATTN 0 base reg 39 smem 0 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 0 us 5.2900 sorted 5.198 5.224 5.280 5.285 5.290 5.338 5.350 5.351 5.389
+ATTN 0 pair reg 83 smem 16768 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 5.9270 sorted 5.857 5.862 5.864 5.872 5.927 5.930 5.942 5.967 5.996
+ATTN 0 v8x1 reg 55 smem 4192 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 4.1360 sorted 4.109 4.131 4.134 4.135 4.136 4.136 4.138 4.140 4.140
+ATTN 0 v16x1 reg 55 smem 8384 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 6.0540 sorted 5.991 5.991 6.047 6.052 6.054 6.055 6.113 6.113 6.120
+ATTN 0 v32x1 reg 55 smem 16768 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 6.1840 sorted 6.157 6.159 6.176 6.180 6.184 6.185 6.187 6.190 6.258
+ATTN 0 v8x2 reg 85 smem 8384 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 4.0790 sorted 4.046 4.073 4.074 4.075 4.079 4.108 4.118 4.129 4.132
+ATTN 0 v16x2 reg 83 smem 16768 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 6.1210 sorted 6.115 6.118 6.120 6.121 6.121 6.131 6.157 6.158 6.180
+ATTN 0 v32x2 reg 83 smem 33536 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 6.9210 sorted 6.887 6.893 6.893 6.894 6.921 6.946 6.951 6.957 7.062
+ATTN 0 v8x4 reg 128 smem 16768 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 4.1360 sorted 4.124 4.132 4.135 4.136 4.136 4.137 4.139 4.140 4.234
+ATTN 0 v16x4 reg 128 smem 33536 local 0 maxerr 0.00569426673 rmse 0.000820478808 unequal 12 us 4.1340 sorted 4.108 4.112 4.115 4.132 4.134 4.135 4.136 4.139 4.192
+ATTN 150 base reg 39 smem 0 local 0 maxerr 0.00194694567 rmse 0.000217062791 unequal 0 us 55.2750 sorted 55.262 55.269 55.271 55.273 55.275 55.281 55.318 55.345 57.573
+ATTN 150 pair reg 83 smem 16768 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 10 us 10.2830 sorted 10.251 10.276 10.276 10.276 10.283 10.283 10.284 10.284 10.337
+ATTN 150 v8x1 reg 55 smem 4192 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 9 us 12.2030 sorted 12.135 12.135 12.198 12.202 12.203 12.203 12.236 12.259 12.320
+ATTN 150 v16x1 reg 55 smem 8384 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 10 us 12.3320 sorted 12.328 12.329 12.329 12.332 12.332 12.333 12.350 12.360 12.399
+ATTN 150 v32x1 reg 55 smem 16768 local 0 maxerr 0.00194694567 rmse 0.00021706278 unequal 8 us 16.4400 sorted 16.359 16.362 16.421 16.422 16.440 16.444 16.447 16.449 16.453
+ATTN 150 v8x2 reg 85 smem 8384 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 9 us 10.3100 sorted 10.213 10.216 10.220 10.307 10.310 10.434 11.341 12.272 20.321
+ATTN 150 v16x2 reg 83 smem 16768 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 10 us 10.6330 sorted 10.251 10.279 10.283 10.284 10.633 12.735 12.838 13.537 13.754
+ATTN 150 v32x2 reg 83 smem 33536 local 0 maxerr 0.00194694567 rmse 0.00021706278 unequal 8 us 12.3290 sorted 12.297 12.323 12.325 12.327 12.329 12.331 12.331 12.335 12.343
+ATTN 150 v8x4 reg 128 smem 16768 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 9 us 10.2170 sorted 10.207 10.212 10.215 10.216 10.217 10.219 10.219 10.221 10.278
+ATTN 150 v16x4 reg 128 smem 33536 local 0 maxerr 0.00194694567 rmse 0.000217062779 unequal 10 us 10.2200 sorted 10.210 10.216 10.217 10.217 10.220 10.222 10.284 10.301 10.307
+ATTN 1024 base reg 39 smem 0 local 0 maxerr 0.000649747353 rmse 8.5609604e-05 unequal 0 us 343.8850 sorted 343.845 343.881 343.882 343.884 343.885 344.060 347.202 348.831 353.072
+ATTN 1024 pair reg 83 smem 16768 local 0 maxerr 0.000649747353 rmse 8.56096043e-05 unequal 18 us 42.9850 sorted 42.854 42.854 42.915 42.923 42.985 42.985 43.010 43.102 43.176
+ATTN 1024 v8x1 reg 55 smem 4192 local 0 maxerr 0.000649747353 rmse 8.56096025e-05 unequal 20 us 54.5980 sorted 54.127 54.368 54.442 54.508 54.598 54.635 54.696 54.762 54.889
+ATTN 1024 v16x1 reg 55 smem 8384 local 0 maxerr 0.000649747353 rmse 8.56096043e-05 unequal 18 us 59.4600 sorted 58.918 58.951 58.982 59.097 59.460 59.491 60.301 62.664 68.924
+ATTN 1024 v32x1 reg 55 smem 16768 local 0 maxerr 0.000649747353 rmse 8.56096033e-05 unequal 19 us 74.4780 sorted 74.150 74.161 74.248 74.271 74.478 74.504 74.656 78.609 82.574
+ATTN 1024 v8x2 reg 85 smem 8384 local 0 maxerr 0.000649747353 rmse 8.56096025e-05 unequal 20 us 43.2380 sorted 43.050 43.124 43.147 43.210 43.238 43.242 43.243 43.296 43.371
+ATTN 1024 v16x2 reg 83 smem 16768 local 0 maxerr 0.000649747353 rmse 8.56096043e-05 unequal 18 us 42.9850 sorted 42.918 42.918 42.920 42.983 42.985 42.986 42.990 43.047 43.099
+ATTN 1024 v32x2 reg 83 smem 33536 local 0 maxerr 0.000649747353 rmse 8.56096033e-05 unequal 19 us 43.1010 sorted 42.849 42.971 43.046 43.073 43.101 43.610 44.112 48.084 49.921
+ATTN 1024 v8x4 reg 128 smem 16768 local 0 maxerr 0.000649747353 rmse 8.56096025e-05 unequal 20 us 43.3090 sorted 43.101 43.179 43.295 43.302 43.309 43.310 43.492 43.520 43.561
+ATTN 1024 v16x4 reg 128 smem 33536 local 0 maxerr 0.000649747353 rmse 8.56096043e-05 unequal 18 us 38.9830 sorted 38.927 38.928 38.949 38.950 38.983 38.984 41.059 42.919 46.286
+ATTN 2047 base reg 39 smem 0 local 0 maxerr 0.000472941571 rmse 6.24699711e-05 unequal 0 us 678.3830 sorted 678.275 678.320 678.348 678.368 678.383 678.529 678.702 689.236 692.168
+ATTN 2047 pair reg 83 smem 16768 local 0 maxerr 0.000472941571 rmse 6.24699686e-05 unequal 20 us 82.3750 sorted 82.056 82.170 82.254 82.342 82.375 82.411 82.503 83.865 94.322
+ATTN 2047 v8x1 reg 55 smem 4192 local 0 maxerr 0.000472941571 rmse 6.24699693e-05 unequal 27 us 105.4130 sorted 104.713 105.099 105.354 105.376 105.413 105.547 106.217 118.885 119.665
+ATTN 2047 v16x1 reg 55 smem 8384 local 0 maxerr 0.000472941571 rmse 6.24699686e-05 unequal 20 us 134.1870 sorted 133.176 133.311 133.420 133.488 134.187 134.202 134.566 135.018 135.463
+ATTN 2047 v32x1 reg 55 smem 16768 local 0 maxerr 0.000472941571 rmse 6.24699674e-05 unequal 18 us 142.3750 sorted 142.052 142.091 142.125 142.303 142.375 142.434 142.505 142.726 142.790
+ATTN 2047 v8x2 reg 85 smem 8384 local 0 maxerr 0.000472941571 rmse 6.24699693e-05 unequal 27 us 84.0370 sorted 83.853 83.914 83.977 83.985 84.037 84.037 84.039 89.632 92.077
+ATTN 2047 v16x2 reg 83 smem 16768 local 0 maxerr 0.000472941571 rmse 6.24699686e-05 unequal 20 us 82.3150 sorted 82.246 82.247 82.288 82.313 82.315 82.375 82.505 89.071 90.794
+ATTN 2047 v32x2 reg 83 smem 33536 local 0 maxerr 0.000472941571 rmse 6.24699674e-05 unequal 18 us 77.5770 sorted 77.317 77.352 77.499 77.576 77.577 77.665 77.767 77.928 87.221
+ATTN 2047 v8x4 reg 128 smem 16768 local 0 maxerr 0.000472941571 rmse 6.24699693e-05 unequal 27 us 83.9770 sorted 83.851 83.876 83.884 83.970 83.977 84.005 87.451 87.464 90.932
+ATTN 2047 v16x4 reg 128 smem 33536 local 0 maxerr 0.000472941571 rmse 6.24699686e-05 unequal 20 us 76.1920 sorted 75.976 76.066 76.171 76.190 76.192 76.205 76.324 76.328 84.637
+ATTN 2048 base reg 39 smem 0 local 0 maxerr 0.00048253217 rmse 6.28259084e-05 unequal 0 us 678.5490 sorted 678.299 678.313 678.334 678.381 678.549 679.015 685.878 686.568 688.043
+ATTN 2048 pair reg 83 smem 16768 local 0 maxerr 0.00048253217 rmse 6.28259065e-05 unequal 15 us 82.0900 sorted 81.929 82.055 82.061 82.065 82.090 82.148 82.153 82.250 82.331
+ATTN 2048 v8x1 reg 55 smem 4192 local 0 maxerr 0.00048253217 rmse 6.28259082e-05 unequal 15 us 105.2290 sorted 104.787 104.867 104.913 105.228 105.229 105.498 106.746 116.966 118.781
+ATTN 2048 v16x1 reg 55 smem 8384 local 0 maxerr 0.00048253217 rmse 6.28259065e-05 unequal 15 us 141.9320 sorted 141.643 141.698 141.829 141.889 141.932 142.067 142.083 142.459 143.206
+ATTN 2048 v32x1 reg 55 smem 16768 local 0 maxerr 0.00048253217 rmse 6.28259067e-05 unequal 18 us 142.3760 sorted 141.862 141.994 142.214 142.253 142.376 142.476 142.504 142.660 142.759
+ATTN 2048 v8x2 reg 85 smem 8384 local 0 maxerr 0.00048253217 rmse 6.28259082e-05 unequal 15 us 84.0400 sorted 83.975 83.978 83.980 84.014 84.040 84.041 84.042 84.066 84.072
+ATTN 2048 v16x2 reg 83 smem 16768 local 0 maxerr 0.00048253217 rmse 6.28259065e-05 unequal 15 us 82.2490 sorted 82.026 82.058 82.124 82.217 82.249 82.513 84.463 90.406 94.031
+ATTN 2048 v32x2 reg 83 smem 33536 local 0 maxerr 0.00048253217 rmse 6.28259067e-05 unequal 18 us 77.7420 sorted 77.453 77.508 77.605 77.646 77.742 77.831 81.777 84.442 88.225
+ATTN 2048 v8x4 reg 128 smem 16768 local 0 maxerr 0.00048253217 rmse 6.28259082e-05 unequal 15 us 83.9730 sorted 83.915 83.951 83.971 83.971 83.973 83.978 83.981 88.138 90.942
+ATTN 2048 v16x4 reg 128 smem 33536 local 0 maxerr 0.00048253217 rmse 6.28259065e-05 unequal 15 us 76.0050 sorted 75.849 75.853 75.925 75.974 76.005 76.005 76.028 77.316 86.212
+ATTN 8342 base reg 39 smem 0 local 0 maxerr 0.000488160108 rmse 6.28543916e-05 unequal 0 us 678.6610 sorted 678.569 678.585 678.591 678.601 678.661 678.916 679.041 686.946 689.496
+ATTN 8342 pair reg 83 smem 16768 local 0 maxerr 0.000488160108 rmse 6.28543262e-05 unequal 26 us 82.1870 sorted 81.993 82.060 82.089 82.140 82.187 82.210 82.240 82.406 90.792
+ATTN 8342 v8x1 reg 55 smem 4192 local 0 maxerr 0.000488160108 rmse 6.2854326e-05 unequal 26 us 106.1200 sorted 105.506 105.543 105.742 105.897 106.120 106.212 106.246 109.374 118.150
+ATTN 8342 v16x1 reg 55 smem 8384 local 0 maxerr 0.000488160108 rmse 6.28543262e-05 unequal 26 us 144.0410 sorted 143.632 143.814 143.847 143.933 144.041 144.426 144.551 145.320 145.741
+ATTN 8342 v32x1 reg 55 smem 16768 local 0 maxerr 0.000488160108 rmse 6.28543262e-05 unequal 27 us 141.3840 sorted 140.923 141.221 141.319 141.357 141.384 141.412 141.541 141.602 141.703
+ATTN 8342 v8x2 reg 85 smem 8384 local 0 maxerr 0.000488160108 rmse 6.2854326e-05 unequal 26 us 84.0040 sorted 83.975 83.975 83.979 84.001 84.004 84.006 84.038 84.066 89.767
+ATTN 8342 v16x2 reg 83 smem 16768 local 0 maxerr 0.000488160108 rmse 6.28543262e-05 unequal 26 us 82.2670 sorted 82.121 82.153 82.184 82.210 82.267 82.310 84.113 88.020 95.414
+ATTN 8342 v32x2 reg 83 smem 33536 local 0 maxerr 0.000488160108 rmse 6.28543262e-05 unequal 27 us 78.2760 sorted 78.150 78.152 78.218 78.250 78.276 78.283 78.302 78.306 78.343
+ATTN 8342 v8x4 reg 128 smem 16768 local 0 maxerr 0.000488160108 rmse 6.2854326e-05 unequal 26 us 83.9750 sorted 83.852 83.970 83.973 83.974 83.975 83.988 84.005 88.388 91.304
+ATTN 8342 v16x4 reg 128 smem 33536 local 0 maxerr 0.000488160108 rmse 6.28543262e-05 unequal 26 us 75.8570 sorted 75.787 75.810 75.845 75.849 75.857 75.912 76.314 76.968 84.188
+Mon Dec 14 06:28:56 PM UTC 2026
+Mon Dec 14 06:28:56 PM UTC 2026
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  crates/cuda/src/qwen4_dflash2.rs
+ef6cac7b69bd535e0e39dc531e38f99130240ca762abda2e941b9549b7e90b6f  crates/cuda/tests/qwen4_kernels.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling serde_json v1.0.154
+   Compiling rustix v1.1.6
+   Compiling cudarc v0.19.10
+   Compiling bitflags v2.13.2
+   Compiling memchr v2.8.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/inco36/crates/cuda)
+   Compiling libloading v0.9.1
+   Compiling itoa v1.0.19
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/inco36/crates/gguf)
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling zerocopy-derive v0.8.63
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/inco36/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/inco36/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/inco36/crates/model)
+    Finished `test` profile [optimized] target(s) in 20.94s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1)
+
+running 15 tests
+test cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties ... ok
+test qwen4_32gib_chunk_and_qsa_splitk_policies ... ok
+test qwen4_batched_mtp_prefill_matches_serial_m1 ... ok
+test qwen4_draft_ring_inkling_sees_all_noise_rows ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+test qwen4_hc_ple_gdn_qsa_router_kernels_match_cpu_reference ... ok
+test qwen4_hc_splitk_merged_swiglu_kv_and_multi_cta_combine_parity ... ok
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+test qwen4_host_mmap_ple_matches_pread ... ok
+test qwen4_indexer_pools_survive_prefill_and_overlapping_verification ... ok
+test qwen4_ops_cubin_is_embedded_for_each_build_target ... ok
+test qwen4_pageable_stage_guarantees_8byte_alignment_and_pdl_pairing ... ok
+test qwen4_presence_is_causal_and_follows_slot_ids ... ok
+test qwen4_qsa_idx_topk_deterministic_ties_and_sorted ... ok
+test qwen4_qsa_sparse_prefill_tc_and_idx_score_tc_parity ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.22s
+
+53c68f887e20fc6fdbdd296098de87f764cace5d24dc436d5867fd371565b16e  target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1
+========= COMPUTE-SANITIZER
+
+running 2 tests
+test qwen4_draft_ring_inkling_sees_all_noise_rows ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.43s
+
+========= ERROR SUMMARY: 0 errors
+========= COMPUTE-SANITIZER
+
+running 2 tests
+test qwen4_draft_ring_inkling_sees_all_noise_rows ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.84s
+
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= COMPUTE-SANITIZER
+
+running 2 tests
+test qwen4_draft_ring_inkling_sees_all_noise_rows ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.24s
+
+========= ERROR SUMMARY: 0 errors
+Mon Dec 14 06:29:25 PM UTC 2026

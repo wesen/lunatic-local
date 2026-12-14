@@ -59,3 +59,5 @@ At 19:11 UTC `05-run.sh` gained a wait on the single tmux session `gb46-math` be
 ### Additional sequencing
 
 At 19:17 UTC I appended the four GB10-047 groups to the readiness check in `05-run.sh`. The two native arms may run during the host build. Both vLLM arms wait for the build and download. No timing result in the NInfer experiment includes these checks.
+
+GB10-036’s follow-up repeats use the same serial GPU interval after GB10-047 and before server launch. The readiness list includes `gb36-repeat`.

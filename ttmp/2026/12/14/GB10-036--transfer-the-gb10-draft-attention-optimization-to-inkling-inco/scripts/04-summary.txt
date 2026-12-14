@@ -1,0 +1,34 @@
+SHA256_uncompressed 2503b22933b0ac6bee546458574c52b7b521d8c2f4fa76ab572336905809931d
+NIAH 8192 serial 8194 8342 [103905, 72398, 200010] 46.40 0 0
+NIAH 31744 serial 31746 31894 [103905, 72398, 200010] 42.83 0 0
+DIRECT serial tg128 135.38
+NIAH 8192 serial 8196 8342 [103905, 72398, 200010] 110.58 109 136
+NIAH 31744 serial 31748 31894 [103905, 72398, 200010] 97.31 110 128
+DIRECT pair tg128 125.36
+NIAH 8192 pair 8196 8342 [103905, 72398, 200010] 113.54 109 135
+NIAH 31744 pair 31748 31894 [103905, 72398, 200010] 98.54 110 129
+DIRECT pair tg128 128.49
+NIAH 8192 pair 8196 8342 [103905, 72398, 200010] 115.72 109 136
+NIAH 31744 pair 31748 31894 [103905, 72398, 200010] 101.34 110 129
+DIRECT serial tg128 129.86
+NIAH 8192 serial 8196 8342 [103905, 72398, 200010] 106.65 109 136
+NIAH 31744 serial 31748 31894 [103905, 72398, 200010] 93.47 110 132
+RATE tg128 trials 135.38 125.36 128.49 129.86 serial 132.62 pair 126.925 gain_pct -4.2942 gain_by_order_pct -7.4014 -1.055
+RATE 8192 trials 110.58 113.54 115.72 106.65 serial 108.615 pair 114.63 gain_pct 5.5379 gain_by_order_pct 2.6768 8.5045
+RATE 31744 trials 97.31 98.54 101.34 93.47 serial 95.39 pair 99.94 gain_pct 4.7699 gain_by_order_pct 1.264 8.4198
+HTTP 1 serial short 9 equal {"n": 9, "median": 78.37418326799666, "low": 75.75362038486588, "high": 108.9368773540634, "first_ms": 135.09668299999998, "cached": 0, "equal": 9, "rounds": 432.0, "drafted": 1821.0, "accepted": 999.0, "verify_ms": 16753.899999999998, "tokens_per_round": 3.3125, "ms_per_round": 38.78217592592592}
+CATEGORIES 1 serial {"coding": 144.7, "math": 121.5, "json": 114.2, "html": 113.8, "prose": 61.2, "narrative": 59.2, "summary": 68.0, "counting": 163.9}
+HTTP 1 serial types 40 equal {"median_tps": 106.94999999999999, "low": 55.6, "high": 210.1, "med_tokens": 166.5, "total_tokens": 7773, "first_ms": 157.0891135, "med_prompt": 74.0, "cached": 0, "reasoning_chars": 0, "finish": {"stop": 40}, "rounds": 1999, "drafts": 8850, "accepted": 5848, "verify": 84290.7, "generated": 7813, "ms_per_round": 42.166433216608304, "visible_progress": 3.8684342171085544}
+HTTP 2 pair short 9 equal {"n": 9, "median": 74.7798689829135, "low": 71.42383653517079, "high": 105.7686779078571, "first_ms": 142.945954, "cached": 0, "equal": 9, "rounds": 429.0, "drafted": 1830.0, "accepted": 1002.0, "verify_ms": 17530.6, "tokens_per_round": 3.335664335664336, "ms_per_round": 40.86386946386946}
+CATEGORIES 2 pair {"coding": 145.1, "math": 120.3, "json": 131.2, "html": 116.7, "prose": 61.5, "narrative": 61.9, "summary": 71.0, "counting": 176.5}
+HTTP 2 pair types 40 equal {"median_tps": 109.45, "low": 57.6, "high": 206.9, "med_tokens": 166.5, "total_tokens": 7773, "first_ms": 156.16438649999998, "med_prompt": 74.0, "cached": 0, "reasoning_chars": 0, "finish": {"stop": 40}, "rounds": 1993, "drafts": 9126, "accepted": 5851, "verify": 81887.30000000002, "generated": 7813, "ms_per_round": 41.08745609633719, "visible_progress": 3.8800802809834423}
+HTTP 3 pair short 9 equal {"n": 9, "median": 75.67468403502771, "low": 72.18384772756124, "high": 105.60065310776153, "first_ms": 139.609887, "cached": 0, "equal": 9, "rounds": 435.0, "drafted": 1842.0, "accepted": 996.0, "verify_ms": 17386.100000000002, "tokens_per_round": 3.2896551724137932, "ms_per_round": 39.9680459770115}
+CATEGORIES 3 pair {"coding": 146.3, "math": 124.0, "json": 131.6, "html": 116.8, "prose": 63.3, "narrative": 62.2, "summary": 71.3, "counting": 177.0}
+HTTP 3 pair types 40 equal {"median_tps": 111.05, "low": 57.6, "high": 210.7, "med_tokens": 166.5, "total_tokens": 7773, "first_ms": 154.2067685, "med_prompt": 74.0, "cached": 0, "reasoning_chars": 0, "finish": {"stop": 40}, "rounds": 1989, "drafts": 9175, "accepted": 5855, "verify": 80775.49999999999, "generated": 7813, "ms_per_round": 40.61111111111111, "visible_progress": 3.8878833584715937}
+HTTP 4 serial short 9 equal {"n": 9, "median": 74.32130568926286, "low": 66.09203821114431, "high": 105.44480750056955, "first_ms": 140.541639, "cached": 0, "equal": 9, "rounds": 432.0, "drafted": 1812.0, "accepted": 999.0, "verify_ms": 17860.4, "tokens_per_round": 3.3125, "ms_per_round": 41.34351851851852}
+CATEGORIES 4 serial {"coding": 145.7, "math": 110.0, "json": 120.9, "html": 113.0, "prose": 63.2, "narrative": 58.4, "summary": 66.1, "counting": 157.5}
+HTTP 4 serial types 40 equal {"median_tps": 103.25, "low": 55.4, "high": 205.6, "med_tokens": 166.5, "total_tokens": 7773, "first_ms": 153.31550099999998, "med_prompt": 74.0, "cached": 0, "reasoning_chars": 0, "finish": {"stop": 40}, "rounds": 2020, "drafts": 8891, "accepted": 5821, "verify": 83866.0, "generated": 7813, "ms_per_round": 41.51782178217822, "visible_progress": 3.8282178217821783}
+RATE short trials 78.37418 74.77987 75.67468 74.32131 serial 76.34774 pair 75.22728 gain_pct -1.4676 gain_by_order_pct -4.5861 1.821
+RATE types trials 105.8125 110.525 111.5625 104.35 serial 105.08125 pair 111.04375 gain_pct 5.6742 gain_by_order_pct 4.4536 6.9118
+RATE types_wall trials 85.35551 87.8042 89.00646 85.83732 serial 85.59641 pair 88.40533 gain_pct 3.2816 gain_by_order_pct 2.8688 3.692
+RATE types_decode trials 91.58136 94.26971 95.58008 92.00902 serial 91.79519 pair 94.92489 gain_pct 3.4094 gain_by_order_pct 2.9355 3.8812

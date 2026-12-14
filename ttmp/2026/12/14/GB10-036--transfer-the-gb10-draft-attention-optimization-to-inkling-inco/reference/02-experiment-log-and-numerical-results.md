@@ -41,3 +41,40 @@ Each version first runs the existing five-case parity harness. The ordinary cont
 From the repository root run `python3 ttmp/2026/12/14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/scripts/04-probe.py`. This [synthetic control](../scripts/04-probe.py) reuses actual raw rows from GB10-008 and GB10-012 for all four trial slots. The first parser expected an extra newline after ENDHTTP when the next block immediately began. The split had consumed that newline. Supplying the section terminator explicitly fixed the check. The [probe output](../scripts/04-probe.txt) then reported 0% change on seven measures, including 108.6 for the 40-request category statistic. A corrupted final follow-up position was rejected.
 
 For the real trace, use [04-reduce.py](../scripts/04-reduce.py) from the repository root with the filename of the paired log, optionally gzip compressed. It reuses GB10-004 `21-verify.py` for the three short prompts and GB10-006 `03-summary.py` for 40 categorized requests. Temporary split logs stay in this ticket. Short HTTP reports the within-run median of first-to-last SSE content rate across nine rows. The type statistic is the mean of eight medians, each formed from five one-decimal per-request rates. Also report pooled decode intervals over pooled post-first-token wall time and pooled completion tokens over pooled whole-request time. For each statistic, compare the mean of the two trial values per arm and show both individual ratios. For long retrieval require the same stop-inclusive answer, all 128 continuation IDs and final live position against ordinary decode. The intermediate answer position can be ahead because Inkling rolls back the unused part of a speculative round before the next user turn.
+
+## A05. Hardware results at both head geometries
+
+The [complete device log](../scripts/01-bench.txt) ran at 18:28:48–18:29:25 UTC with NVCC 13.0.88, GB10 driver 580.178.04, no active compute at entry and 2,411 MHz reported SM clock. The six Qwen4 checks each matched all 16,384 BF16 elements of the original paired kernel. The new version used 90 registers instead of 83 and took 49.189 instead of 48.168 μs at 2,048. The generic comparison there was 678.571 μs. The Qwen measurement is a single microbenchmark. The test suite passed 15/15, then memcheck, racecheck and synccheck each passed both selected ring tests, with zero reported errors or hazards.
+
+| Inco context | Serial μs | Paired μs | 16 groups × 4 heads μs | Paired BF16 values different from serial | Maximum absolute error against FP64 for both |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 5.290 | 5.927 | 4.134 | 12 | 0.00569426673 |
+| 150 | 55.275 | 10.283 | 10.220 | 10 | 0.00194694567 |
+| 1,024 | 343.885 | 42.985 | 38.983 | 18 | 0.000649747353 |
+| 2,047 | 678.383 | 82.375 | 76.192 | 20 | 0.000472941571 |
+| 2,048 | 678.549 | 82.090 | 76.005 | 15 | 0.00048253217 |
+| 8,342 | 678.661 | 82.187 | 75.857 | 26 | 0.000488160108 |
+
+The implementation candidate used 83 registers and 16,768 shared bytes. The four-head alternative used 128 registers and 33,536 shared bytes. At 2,048 the latter would save a further 6.085 μs per invocation, compared with the first 596.459 μs saved by the paired implementation. Given the narrow additional saving, keep the paired geometry as the whole-service candidate with the existing Qwen merge. The larger variant remains available as an experimental control. The parallel reduction reordered a small number of final BF16 roundings. On this particular 2,048 case, serial RMSE was 0.0000628259084 and pair RMSE 0.0000628259065. Different internal draft values require a separate check of all committed target IDs.
+
+## A06. Measure end-to-end release runs
+
+The [full transcript](../scripts/03-paired.txt.gz) covers 18:29:25–19:16:53 UTC. Its decompressed SHA-256 is `2503b22933b0ac6bee546458574c52b7b521d8c2f4fa76ab572336905809931d`. Both builds completed. The first direct run after the link started at 19:02 UTC. The brief accuracy pilots of GB10-045 ran during CPU linking only. A separate CPU-only GB10-047 compile overlapped roughly the last 37 seconds of arm four’s 40-request sequence. Interpret timings accordingly. The earlier order pair also improves on all four longer or pooled statistics. Run `python3 "$D/scripts/04-reduce.py" "$D/scripts/03-paired.txt.gz" >"$D/scripts/04-summary.txt"` from the checkout root. The [summary](../scripts/04-summary.txt) validates each alignment and provides the per-request category observations.
+
+| Measure in tokens/s | Serial 1 | Paired 2 | Paired 3 | Serial 4 | Change in mean |
+|---|---:|---:|---:|---:|---:|
+| Direct tg128 | 135.38 | 125.36 | 128.49 | 129.86 | −4.2942% |
+| 8,192 follow-up | 110.58 | 113.54 | 115.72 | 106.65 | +5.5379% |
+| 31,744 follow-up | 97.31 | 98.54 | 101.34 | 93.47 | +4.7699% |
+| Short SSE median | 78.37418 | 74.77987 | 75.67468 | 74.32131 | −1.4676% |
+| Mean of 8 category medians | 105.8125 | 110.525 | 111.5625 | 104.35 | +5.6742% |
+| Type panel, pooled whole request | 85.35551 | 87.80420 | 89.00646 | 85.83732 | +3.2816% |
+| Type panel, pooled decode | 91.58136 | 94.26971 | 95.58008 | 92.00902 | +3.4094% |
+
+Both parity runs matched 5/5 prompts. All 36 short responses met the exact check. The 160 type-panel responses (40 × 4) agreed on digest, usage, finish reason and identity, with 7,773 visible tokens and 40 natural stops per trial. Every long retrieval produced the same three output IDs as the corresponding ordinary control, followed by 128 identical continuation IDs and the same final position. Intermediate positions were two tokens ahead in the speculative runner. Ordinary long follow-ups delivered 46.40 and 42.83 tokens/s. Short SSE order effects had opposite signs. The four direct binary-search tests each accepted 108 proposals across 19 rounds, but the two pairs had differing numbers of verified columns. A direct throughput decrease on both orders warrants an independent repeat.
+
+## A07. Register fresh short repeats
+
+The [first calculation](../scripts/05-control.txt), via `python3 05-stats.py 03-paired.txt.gz`, gives sample standard deviation 4.4876 percentage points across the two ordered ratios and a geometric effect of −4.2808%. Dividing by the square root of eight pairs gives a rough standard error of 1.59 percentage points, less than half that initial effect. This is a workload-sizing heuristic based on only two pairs. Eight pairs also permit two full repetitions with each starting order. Each process pays its own startup and performs the existing 24-token warm pass before timing the next 128 outputs. No additional CPU compilation is scheduled during these timed repetitions.
+
+Run `bash inco36/$D/scripts/05-repeat.sh >gb36-repeat.log 2>&1` after GB10-047 and before the NInfer launch. Keep the exact builds from A06. The [launcher](../scripts/05-repeat.sh) uses four blocks ABBA, BAAB, BAAB and ABBA and [analysis](../scripts/05-stats.py) groups adjacent opposite-arm observations. Report fresh and combined results independently. This check resolves the reliability of the short result. The long and full-panel results are kept as measured.
