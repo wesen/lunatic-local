@@ -95,3 +95,103 @@ Review D01–D04 and run GB10-011 `09-reduce.py` on both D04 logs. Check the pai
 ### Technical details
 
 The input is a 2,740,937,888-byte GGUF with 248,320 embedding rows. Its embedding is Q6_K. The 8,192-token context estimate is 3.32 GiB.
+
+## Step 2: Isolate screened projection and compare its byte cost with the timing
+
+I measured the existing output screen against its own disabled control and derived the expected order of the latency difference from the checkpoint shape. I kept the alternate precision reported online separate from the same-file control.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+
+**Assistant interpretation** — Explain how much this model benefits from the project's existing optimization and how it compares to other runtimes.
+
+**Inferred user intent** — Use comparable conditions, keep negative behavior visible and retain a cost estimate that can guide future kernels.
+
+### What I did
+
+I preserved the four direct runs, verified the shared reducer output, wrote a byte and timing calculator and connected later service correctness and cache tests.
+
+### Why
+
+The dense model uses one large tied embedding as its output projection. Its storage layout admits a precise estimate of avoidable code traffic.
+
+### What worked
+
+Both reversed comparisons favored screening. Measured saving 0.645936 ms per generated token, versus 0.674067 ms for the omitted plane at the synthetic read rate.
+
+### What didn't work
+
+The public FP16 benchmark and the concurrent leaderboard have different precision or load. The local runtime also trails llama.cpp in the direct prompt tests.
+
+### What I learned
+
+Screening a large head can change the latency of the complete decoder measurably even without a new architecture-specific kernel.
+
+### What was tricky to build
+
+Neither the weight-volume quotient nor the difference of reciprocal throughputs measures physical traffic. I used the same binary for the toggle and retained the separate controls.
+
+### What warrants a second pair of eyes
+
+Check that the later sampled logit repair is included in release testing. The initial fixed-length CLI runs are greedy and do not emit all IDs.
+
+### What should be done in the future
+
+Consider a prefill optimization only after a trace of the two prompt lengths. Maintain a raw JSON correctness case with a prompt that explicitly excludes fences.
+
+### Code review instructions
+
+Run `06-head-cost.py` and read `qsc_q6kp_screen_m1`, `qsc_q6kp_seed` and `qsc_q6kp_rescore`. Check the metadata stride and the actual embedding width.
+
+### Technical details
+
+The compared rates were 68.54 and 71.715 tokens/s over the 128-token timed generations. The 20.17 FP16 value is context only.

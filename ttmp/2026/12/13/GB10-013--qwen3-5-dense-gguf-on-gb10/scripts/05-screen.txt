@@ -1,0 +1,20 @@
+Mon Dec 14 03:47:44 AM UTC 2026
+de0a96c044f7c52dd70b3dad9493618130b176a5c63ba4829a551580ead71af1  multi/target/release/perf_qwen35
+00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4  weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+Mon Dec 14 03:47:46 AM UTC 2026
+MODE screened
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=5.77 GiB in 3.89s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=4996.3 t/s (102.5 ms) | tg128=71.61 t/s (13.96 ms/tok) | VRAM=6.10 GiB
+Mon Dec 14 03:47:52 AM UTC 2026
+MODE full
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=5.37 GiB in 3.96s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=4962.4 t/s (103.2 ms) | tg128=68.49 t/s (14.60 ms/tok) | VRAM=5.47 GiB
+Mon Dec 14 03:47:58 AM UTC 2026
+MODE full
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=4.49 GiB in 4.05s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=4935.3 t/s (103.7 ms) | tg128=68.59 t/s (14.58 ms/tok) | VRAM=3.36 GiB
+Mon Dec 14 03:48:04 AM UTC 2026
+MODE screened
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=6.08 GiB in 4.00s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=512 tok -> pf=4977.5 t/s (102.9 ms) | tg128=71.82 t/s (13.92 ms/tok) | VRAM=6.33 GiB
+Mon Dec 14 03:48:11 AM UTC 2026
