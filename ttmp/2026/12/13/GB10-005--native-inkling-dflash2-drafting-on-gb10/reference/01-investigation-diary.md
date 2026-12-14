@@ -183,3 +183,57 @@ Read runner.rs from InklingDraft through commit_df2_taps, propose_only_device_bo
 ### Technical details
 
 D03–D08 retain the derivation, SHA-256 digests and raw logs. A pre-tail release compilation started at 01:36 UTC. The final source in df-final was compiled separately from 01:42 UTC. Only the second tree includes the tail fix.
+
+## Step 4: Measure the corrected release and publish the DFlash2 integration
+
+**Commit** — 1d37473a9f3b20218b07df6ec9ec270a845068fb. The final tree contains the target-tail repair, updated help and tests. I excluded the earlier pre-tail release from all performance claims.
+
+### Prompt Context
+
+**User prompt (verbatim)** — See GB10-002, Step 1, including both follow-up instructions.
+
+**Assistant interpretation** — Price the new proposal with controls and publish the measurements after the milestone.
+
+**Inferred user intent** — Understand how much of the advantage survives when moving from one familiar coding question to an interactive mix.
+
+### What I did
+
+- Counterbalanced the three CLI modes and ran both exact parity suites.
+- Ran a new DSpark, DFlash2, DFlash2, DSpark HTTP crossover, each with a fresh server. Audited every arrival timestamp and digest against the previous plain control.
+- Wrote a 2,935-word report. Verified local links, YAML, Pandoc parsing and both Mermaid diagrams in Chromium. Pushed only the article to go-go-parc and checked the remote main revision.
+
+### Why
+
+Keeping the final release identical across configurations avoids a comparison between old and new target code. Reversing the launch order reduces the influence of linear time drift.
+
+### What worked
+
+Two-run mean 124.93 tokens/s for DFlash2 versus 48.05 plain and 106.575 DSpark on tg128. The HTTP medians were 72.3961 and 66.0322 for DFlash2 and DSpark. All 36 response digests matched plain. The release parity suites produced 399/399 matching IDs with each drafter.
+
+### What didn't work
+
+An earlier binary lacked the final-step repair. It was kept separate. The 2.60 ratio on binary search did not generalize to the mixed prompts.
+
+### What I learned
+
+On these streams the number of rounds fell by 291 and the latency per round increased from 35.90 to 42.73 ms. Use post-anchor visible tokens for progress when the client can stop inside a block.
+
+### What was tricky to build
+
+The number of checked guesses differs even across the two DFlash2 coding launches. Their accepted counts and output are the same. Width calibration uses measured graph timings at startup.
+
+### What warrants a second pair of eyes
+
+Review the release hashes in 08-final-build.txt, then verify the event protocol in GB10-004 scripts/21-verify.py. Neither an average of medians nor a ratio of totals is the pooled request median.
+
+### What should be done in the future
+
+See GB10-006 for 40 prompts, GB10-007 for graph timing, GB10-008 for draft candidate retention and GB10-009 for cross-engine input boundaries.
+
+### Code review instructions
+
+Read the article first, then D09–D10, 13-release-cli.txt and 15-check.txt. Recompute the latter from the four raw launches. Confirm explicit draft selection in the server startup lines.
+
+### Technical details
+
+Vault commit 5547764a0f65e4d6c97ad61a39eaaef9b9e8cde1, file Projects/2026/12/13/PROJECT REPORT - GB10-005 - Native DFlash2 drafting for Inkling on DGX Spark.md. The remote and local main commit matched after the push. I left two unrelated untracked vault items untouched.

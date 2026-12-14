@@ -1,0 +1,66 @@
+Mon Dec 14 01:58:14 AM UTC 2026
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 10.10 W
+0def3a579ba1e3f8179ef3aad319f97e977c70bcd2fae7df23c9bbb236c8064f  df-final/target/release/perf_inkling
+a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2  /home/manuel/data/inkling/models/Inkling-2-Mini/config.json
+7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6  /home/manuel/data/inkling/models/Inkling-2-Mini/tokenizer.json
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+  --draft <PATH>                  Inco DFlash2 directory for native Inkling, or DSpark GGUF for GGUF
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 12.91s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=98.39 GiB
+[spec] out=34 rounds=8 drafted=42 accepted=27 (4.12 tok/rnd) v_ms=357.6 w_hist=[0, 0, 1, 0, 3, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.918827, 30.552223, 34.626965, 37.48873, 39.79163, 44.540787, 48.784153, 51.424644, 53.69838, 55.97211, 57.49662, 59.021126, 60.53988, 62.058636, 63.577393, 65.096146]
+[spec] out=96 rounds=13 drafted=99 accepted=82 (7.31 tok/rnd) v_ms=697.0 w_hist=[0, 0, 0, 0, 0, 2, 0, 9, 0, 0, 0, 1, 0, 0, 0, 1] costs=[25.918827, 30.552223, 34.626965, 37.48873, 39.79163, 44.540787, 48.784153, 51.424644, 53.69838, 55.97211, 57.49662, 59.021126, 60.53988, 62.058636, 63.577393, 65.096146]
+[spec] out=77 rounds=35 drafted=108 accepted=41 (2.17 tok/rnd) v_ms=1383.6 w_hist=[0, 6, 4, 7, 17, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.918827, 30.552223, 34.626965, 37.48873, 39.79163, 44.540787, 48.784153, 51.424644, 53.69838, 55.97211, 57.49662, 59.021126, 60.53988, 62.058636, 63.577393, 65.096146]
+[spec] out=96 rounds=15 drafted=94 accepted=80 (6.33 tok/rnd) v_ms=732.3 w_hist=[0, 0, 1, 0, 2, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.918827, 30.552223, 34.626965, 37.48873, 39.79163, 44.540787, 48.784153, 51.424644, 53.69838, 55.97211, 57.49662, 59.021126, 60.53988, 62.058636, 63.577393, 65.096146]
+[spec] out=96 rounds=42 drafted=111 accepted=52 (2.26 tok/rnd) v_ms=1569.8 w_hist=[0, 12, 8, 7, 14, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.918827, 30.552223, 34.626965, 37.48873, 39.79163, 44.540787, 48.784153, 51.424644, 53.69838, 55.97211, 57.49662, 59.021126, 60.53988, 62.058636, 63.577393, 65.096146]
+prompt #0: exact=true common=34/34 accept=27/42 (64.3%)
+prompt #1: exact=true common=96/96 accept=82/99 (82.8%)
+prompt #2: exact=true common=77/77 accept=41/108 (38.0%)
+prompt #3: exact=true common=96/96 accept=80/94 (85.1%)
+prompt #4: exact=true common=96/96 accept=52/111 (46.8%)
+5-prompt plain vs DFlash2 greedy summary: 5/5 exact
+CudaEngine loaded in 12.04s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=96.01 GiB
+[spec] out=34 rounds=10 drafted=59 accepted=26 (3.30 tok/rnd) v_ms=435.7 w_hist=[0, 0, 0, 2, 0, 0, 3, 5, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.477324, 27.489845, 30.975962, 33.84643, 36.097267, 37.33707, 38.22267, 39.51145, 40.901283, 42.291115, 43.43955, 44.587982, 45.621788, 46.65559, 47.689392, 48.723198]
+[spec] out=96 rounds=18 drafted=117 accepted=77 (5.28 tok/rnd) v_ms=862.0 w_hist=[0, 1, 0, 1, 1, 0, 4, 10, 0, 0, 0, 0, 0, 0, 0, 1] costs=[22.477324, 27.489845, 30.975962, 33.84643, 36.097267, 37.33707, 38.22267, 39.51145, 40.901283, 42.291115, 43.43955, 44.587982, 45.621788, 46.65559, 47.689392, 48.723198]
+[spec] out=77 rounds=44 drafted=88 accepted=32 (1.73 tok/rnd) v_ms=1387.0 w_hist=[4, 17, 14, 5, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0] costs=[22.477324, 27.489845, 30.975962, 33.84643, 36.097267, 37.33707, 38.22267, 39.51145, 40.901283, 42.291115, 43.43955, 44.587982, 45.621788, 46.65559, 47.689392, 48.723198]
+[spec] out=96 rounds=20 drafted=131 accepted=75 (4.75 tok/rnd) v_ms=917.4 w_hist=[0, 0, 1, 1, 1, 0, 2, 13, 1, 0, 0, 1, 0, 0, 0, 0] costs=[22.477324, 27.489845, 30.975962, 33.84643, 36.097267, 37.33707, 38.22267, 39.51145, 40.901283, 42.291115, 43.43955, 44.587982, 45.621788, 46.65559, 47.689392, 48.723198]
+[spec] out=96 rounds=51 drafted=114 accepted=43 (1.86 tok/rnd) v_ms=1657.6 w_hist=[3, 16, 14, 9, 4, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[22.477324, 27.489845, 30.975962, 33.84643, 36.097267, 37.33707, 38.22267, 39.51145, 40.901283, 42.291115, 43.43955, 44.587982, 45.621788, 46.65559, 47.689392, 48.723198]
+prompt #0: exact=true common=34/34 accept=26/59 (44.1%)
+prompt #1: exact=true common=96/96 accept=77/117 (65.8%)
+prompt #2: exact=true common=77/77 accept=32/88 (36.4%)
+prompt #3: exact=true common=96/96 accept=75/131 (57.3%)
+prompt #4: exact=true common=96/96 accept=43/114 (37.7%)
+5-prompt plain vs DSpark greedy summary: 5/5 exact
+Mon Dec 14 01:59:30 AM UTC 2026
+CudaEngine loaded in 9.69s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=95.76 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 48.51 tok/s (20.61 ms/tok) | total = 46.32 tok/s | prefill = 125.2ms | VRAM = 96.68 GiB
+Mon Dec 14 01:59:45 AM UTC 2026
+CudaEngine loaded in 12.23s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=96.51 GiB
+[spec] out=24 rounds=6 drafted=33 accepted=17 (3.83 tok/rnd) v_ms=267.0 w_hist=[0, 0, 0, 1, 1, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.29324, 27.55694, 31.107533, 34.02958, 35.919174, 37.71772, 38.82783, 39.79063, 41.33111, 42.87159, 43.85466, 44.837734, 46.01568, 47.19362, 48.371563, 49.549507]
+[spec] out=128 rounds=25 drafted=160 accepted=102 (5.08 tok/rnd) v_ms=1187.9 w_hist=[0, 1, 0, 1, 2, 2, 3, 15, 0, 0, 0, 0, 0, 0, 0, 1] costs=[23.29324, 27.55694, 31.107533, 34.02958, 35.919174, 37.71772, 38.82783, 39.79063, 41.33111, 42.87159, 43.85466, 44.837734, 46.01568, 47.19362, 48.371563, 49.549507]
+lunatic-local CUDA DSpark (bs=8, 128 tok, prompt=39 tok): decode = 107.57 tok/s (9.30 ms/tok) | total = 97.30 tok/s | VRAM = 95.92 GiB
+  accept = 102/160 (63.8%, mean 5.08 tok/round, 25 rounds) | verify=1187.9ms draft=1.8ms prefill=125.5ms
+Mon Dec 14 02:00:00 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 12.76s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=97.10 GiB
+[spec] out=24 rounds=4 drafted=29 accepted=19 (5.75 tok/rnd) v_ms=211.4 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0] costs=[25.595661, 30.952347, 34.701054, 37.681717, 39.57497, 44.161953, 47.71451, 51.339596, 53.66426, 55.98893, 57.320313, 58.65169, 60.670773, 62.68985, 64.70893, 66.72801]
+[spec] out=128 rounds=19 drafted=131 accepted=108 (6.68 tok/rnd) v_ms=1008.8 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 2, 0, 0, 0, 0] costs=[25.595661, 30.952347, 34.701054, 37.681717, 39.57497, 44.161953, 47.71451, 51.339596, 53.66426, 55.98893, 57.320313, 58.65169, 60.670773, 62.68985, 64.70893, 66.72801]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 126.27 tok/s (7.92 ms/tok) | total = 112.04 tok/s | VRAM = 97.33 GiB
+  accept = 108/131 (82.4%, mean 6.68 tok/round, 19 rounds) | verify=1008.8ms draft=4.7ms prefill=128.7ms
+Mon Dec 14 02:00:15 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 13.09s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=96.70 GiB
+[spec] out=24 rounds=4 drafted=33 accepted=19 (5.75 tok/rnd) v_ms=220.8 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1] costs=[26.436455, 30.724949, 34.851234, 37.940086, 40.08655, 44.789658, 48.124985, 51.467457, 54.0435, 56.61954, 59.71193, 62.804317, 63.28787, 63.771416, 64.25497, 64.73852]
+[spec] out=128 rounds=19 drafted=139 accepted=108 (6.68 tok/rnd) v_ms=1030.9 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[26.436455, 30.724949, 34.851234, 37.940086, 40.08655, 44.789658, 48.124985, 51.467457, 54.0435, 56.61954, 59.71193, 62.804317, 63.28787, 63.771416, 64.25497, 64.73852]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 123.59 tok/s (8.09 ms/tok) | total = 109.86 tok/s | VRAM = 96.73 GiB
+  accept = 108/139 (77.7%, mean 6.68 tok/round, 19 rounds) | verify=1030.9ms draft=4.6ms prefill=129.4ms
+Mon Dec 14 02:00:31 AM UTC 2026
+CudaEngine loaded in 12.62s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=98.93 GiB
+[spec] out=24 rounds=6 drafted=33 accepted=17 (3.83 tok/rnd) v_ms=270.5 w_hist=[0, 0, 0, 1, 1, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.427008, 27.5252, 31.519405, 34.166485, 36.603546, 38.230915, 39.41335, 40.70379, 42.048683, 43.393574, 46.035393, 48.677216, 48.87667, 49.076126, 49.275578, 49.475033]
+[spec] out=128 rounds=25 drafted=160 accepted=102 (5.08 tok/rnd) v_ms=1210.2 w_hist=[0, 1, 0, 1, 2, 2, 3, 15, 0, 0, 0, 0, 0, 0, 0, 1] costs=[23.427008, 27.5252, 31.519405, 34.166485, 36.603546, 38.230915, 39.41335, 40.70379, 42.048683, 43.393574, 46.035393, 48.677216, 48.87667, 49.076126, 49.275578, 49.475033]
+lunatic-local CUDA DSpark (bs=8, 128 tok, prompt=39 tok): decode = 105.58 tok/s (9.47 ms/tok) | total = 95.52 tok/s | VRAM = 99.09 GiB
+  accept = 102/160 (63.8%, mean 5.08 tok/round, 25 rounds) | verify=1210.2ms draft=1.8ms prefill=127.7ms
+Mon Dec 14 02:00:47 AM UTC 2026
+CudaEngine loaded in 9.77s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=96.60 GiB
+lunatic-local CUDA plain (m=1, 128 tok, prompt=39 tok): decode = 47.59 tok/s (21.01 ms/tok) | total = 45.43 tok/s | prefill = 128.1ms | VRAM = 96.15 GiB
+Mon Dec 14 02:01:01 AM UTC 2026

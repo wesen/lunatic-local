@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "d8d99ea0ca765a56340ae9217166ff52402e9c276753d7fe3583da13ac064980",
+  "request": {
+    "ticket": "GB10-005",
+    "status": "complete",
+    "intent": "",
+    "entry": "Engine 1d37473. Native DFlash2 reached 124.93 tok/s on tg128 and 72.3961 over the live HTTP mix. All 36 outputs matched. Report pushed at go-go-parc 5547764."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-3f872b061f38c32200c1d5ed8ae36f0d",
+    "state": "committed",
+    "created_at": "2026-12-14T02:10:45.376674129Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "72d6b1bbff8754539d0a3002644386b1c010c3defbcb1ad8053c76b5142f7abd",
+      "index.md": "5a16a53dd3e6467ad5d4aad66a4cdf89ea9fbf79949cf8be4f55f25cfd94fbfe"
+    },
+    "after": {
+      "changelog.md": "437310b7fbc07dfc3d126aa9f152c0694483f45dbe6540f11db829e52d5bef60",
+      "index.md": "adb02b9307e79a7ec0efc5ef8a3f29cb43c3f39209540f56abbb15a3e07f0f90"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "72d6b1bbff8754539d0a3002644386b1c010c3defbcb1ad8053c76b5142f7abd",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKUGluIEluY28gYW5kIERGbGFzaDIgYXJ0aWZhY3RzIGFuZCBpbnNwZWN0IHRoZSBtb2RlbCBjb250cmFjdCwgaW5jbHVkaW5nIGZvdXIgaW5wdXQgdmlzaXRzLCBub2lzZSB2aXNpYmlsaXR5IGFuZCBzZWxlY3RvciBvcmRlci4gU2VlIEQwMS4KCiMjIDIwMjYtMTItMTMKCkNvbm5lY3RlZCB0aGUgSW5jbyBkcmFmdCB0byB0aGUgdGFyZ2V0LCBjb3JyZWN0ZWQgdGhlIGVtYmVkZGluZyBub3JtIGFuZCBzaW5nbGUtc3RlcCBjb21taXRzLiBTYXZlZCB0d28gZWFybGllciBwYXRjaGVzLCBudW1lcmljYWwgcmVwbGF5IGFuZCBjb250aW51YXRpb24gcmVzdWx0cyBpbiBEMDPigJNEMDguCgojIyAyMDI2LTEyLTEzCgpWZXJpZmllZCAxZDM3NDczIHdpdGggYSByZWxlYXNlIGNyb3Nzb3Zlci4gTWF0Y2hlZCAzOTkgSURzIHBlciBkcmFmdGVyIGFuZCAzNiBIVFRQIHJlc3BvbnNlcy4gRDA54oCTRDEwIHJldGFpbiBhbGwgcmF0ZXMsIHN0YXRlcyBhbmQgdGltaW5ncy4KCiMjIDIwMjYtMTItMTMKCkVuZ2luZSAxZDM3NDczLiBOYXRpdmUgREZsYXNoMiByZWFjaGVkIDEyNC45MyB0b2svcyBvbiB0ZzEyOCBhbmQgNzIuMzk2MSBvdmVyIHRoZSBsaXZlIEhUVFAgbWl4LiBBbGwgMzYgb3V0cHV0cyBtYXRjaGVkLiBSZXBvcnQgcHVzaGVkIGF0IGdvLWdvLXBhcmMgNTU0Nzc2NC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "5a16a53dd3e6467ad5d4aad66a4cdf89ea9fbf79949cf8be4f55f25cfd94fbfe",
+      "after": "LS0tClRpdGxlOiBOYXRpdmUgSW5rbGluZyBERmxhc2gyIGRyYWZ0aW5nIG9uIEdCMTAKVGlja2V0OiBHQjEwLTAwNQpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBBZGQgYW4gZXhwbGljaXQgSW5jbyBERmxhc2gyIGRyYWZ0ZXIgdG8gbmF0aXZlIElua2xpbmcgaW5mZXJlbmNlLiBNZWFzdXJlIHRhcmdldCBhZ3JlZW1lbnQgYW5kIGVmZmVjdGl2ZSBwcm9ncmVzcyBhZ2FpbnN0IERTcGFyay4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTNUMjE6MTA6NDUuMzc2NDk4NzI1LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIE5hdGl2ZSBJbmtsaW5nIERGbGFzaDIgZHJhZnRpbmcgb24gR0IxMAoKUGFyZW50IEdCMTAtMDAyLiBUYXJnZXQgYXJpdGhtZXRpYyBhbmQgYWNjZXB0YW5jZSBhcmUgZGVmaW5lZCBieSBHQjEwLTAwNC4gVGhpcyB0aWNrZXQgb3ducyB0aGUgbmV3IHByb3Bvc2VyLCBpdHMgc3RhdGUgYW5kIHB1YmxpYyBlbnRyeSBwb2ludHMuCgotIFtJbnRlZ3JhdGlvbiBhbmQgbWVhc3VyZWQgcmVzdWx0c10oYW5hbHlzaXMvMDEtYWRhcHRpbmctZGZsYXNoMi10by10aGUtbmF0aXZlLWlua2xpbmctdGFyZ2V0Lm1kKQotIFtEaWFyeV0ocmVmZXJlbmNlLzAxLWludmVzdGlnYXRpb24tZGlhcnkubWQpCi0gW0V4cGVyaW1lbnQgbG9nXShyZWZlcmVuY2UvMDItZXhwZXJpbWVudC1sb2ctYW5kLW51bWVyaWNhbC1yZXN1bHRzLm1kKQotIFtSZXByb2R1Y3Rpb24gZmlsZXNdKHNjcmlwdHMvKQo="
+    }
+  ]
+}

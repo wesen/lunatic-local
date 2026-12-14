@@ -1,0 +1,97 @@
+Mon Dec 14 01:36:10 AM UTC 2026
+9dd4a5024866375465c685353e67a5710cbf48b68b5ad0b1f920a9d876c77d9c  crates/cuda/src/lib.rs
+d21a06a1e23620174824d8f3a517a709f080cfde7ace9ae6ad104fd620c04a28  crates/cuda/src/runtime.rs
+ce9f91e5e708418d0b5ac476cf1db334ade8fe8431c3fbd28753ec8b9ffe0e44  crates/cuda/build.rs
+e087124fb9630f9b2908520857443caa50303498f8c62bc6d70813b79c0a4932  crates/cuda/src/runner.rs
+50386250ba5cc816a2ecf67396d9b766729a74361248284c2b0d2d86685264f0  crates/cli/src/bin/perf_inkling.rs
+18c7f6166d64e13df074d3b39cf59ad5a6c57e53977615ec6cf5d1dbbbcdc720  crates/cuda/cu/inkling2_attn.cu
+faff94784cee379b9d4af4156233d36972b27c034af4a34b8840c8c8bd140a7f  crates/cuda/tests/kernels_smoke.rs
+7f95a5dd033f075d2a3d3c37866080df3ba04c2fc4b009025b521b24172ecc4e  crates/cuda/src/qwen4_config.rs
+a410475bdaa0a3d531a5f6665a9879f2c7861194ea3fc0d12768c6cf7189370b  crates/cuda/src/qwen4_runner.rs
+03d6a5a68938249933611d61eb4f74833a166b1a06b2dbb444881590f1502127  crates/cuda/src/qwen4_dflash2.rs
+6beb180b30fa76304bd413a3836917440934703c5ed751f9f3dea9c1d22d15ff  crates/cuda/src/params.rs
+476db6657ca2206d3d6616e5e39ee31d21ea7066e42ab421afa34c198dc3f07c  crates/cuda/cu/qwen4_common.cuh
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+b6b36e2d116a3b0b982a36b27a4e06053458ff517ef7db6fb308c4f8c03c47b1  crates/cuda/src/engine.rs
+5f0629c623b166af65dd1156f44d521421c034228fb6f6baa4936f4753bc0bf9  crates/serve/src/lib.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling cudarc v0.19.10
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling serde v1.0.229
+   Compiling libloading v0.9.1
+   Compiling httpdate v1.0.3
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/cuda)
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling aho-corasick v1.1.5
+   Compiling http v1.5.0
+   Compiling bit-set v0.8.0
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling regex-automata v0.4.19
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/model)
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/native-df/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 16m 01s
+
+real	16m1.906s
+user	18m58.101s
+sys	0m10.467s
+8ea76463c4cf34932094a28395eb0bb9416bff3c991b38a9268e77239e43a64b  target/release/perf_inkling
+4a8fd30d44603545bf8bd872202aeb4ea62aa9dc931104e4cdc6d7fb842373d7  target/release/lunatic-local
+Mon Dec 14 01:52:11 AM UTC 2026
