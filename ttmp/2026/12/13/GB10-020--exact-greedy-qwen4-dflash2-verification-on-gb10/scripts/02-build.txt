@@ -1,0 +1,72 @@
+Mon Dec 14 03:47:08 AM UTC 2026
+230a00a35fca88e4b1b5f836c70263631403571f0a396a91d9af1b48c04e2e06  crates/cuda/src/qwen4_runner.rs
+940d42bc0b5aab1207bd1d8979686e09ea4866cb678e8f8f10591fcb30f52e9f  crates/cuda/cu/qwen4_hc_ple.cu
+184e890645e2b92503a902f387ae96ecab5fffdb8f17f33aa420dbbd9ae19bec  crates/cli/src/bin/perf_qwen4_cuda.rs
+90bf59c55f8dcb3f2309daddfab30989d3b0b89740385c27ba10f5a15ff211d2  crates/cuda/src/qwen4_runner.rs
+244163d900bb1124e20755eee7393b8c5ef9ec65c2c73db72e7d74e19f2a819e  crates/cuda/cu/qwen4_hc_ple.cu
+e0592005cd2b8f98b8059c1cfae867ee37ff94f6b5ad4d1c2eaf2c88f15278fd  crates/cli/src/bin/perf_qwen4_cuda.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.19
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling libloading v0.9.1
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling bit-set v0.8.0
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/cuda)
+   Compiling aho-corasick v1.1.5
+   Compiling http v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling regex-automata v0.4.19
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 30.80s
+555207f9ce24b61e17351ed7c181bdb1e1bd57d1e9bc890c2f93458bfdfff4f0  /tmp/lunatic-gb10-dev.lxr1jNC4/qnative/ttmp/2026/12/13/GB10-020--exact-greedy-qwen4-dflash2-verification-on-gb10/scripts/expanded
+f76fc44165b981901318408fb40a4f883acce609729333d1edbd182a205051b1  target/debug/lunatic-local
+Mon Dec 14 03:47:39 AM UTC 2026

@@ -1,0 +1,70 @@
+FILE 05-plain.txt 75ced56c4f03f061d3ac14532955da0a6382eabb7e6c04111eeda39c5027077e
+RUN q4 plain 32768 1 single features long
+CASE single canary 0 40 3 0 stop None 187.38 0 '408'
+CANARY True
+CASE single warmup 0 31 32 0 length 85.825 768.786 0 '# Why Fresh Snow Looks White\n\nThe whiteness of fresh snow comes down to how its structure interacts '
+CASE features canary 0 40 3 0 stop None 110.66 0 '408'
+CANARY True
+CASE features json 0 51 13 0 stop 207.643 483.304 0 '{"count": 37, "zone": "eu"}'
+JSON_MATCH True
+CASE features seed 0 33 34 0 stop 108.502 869.826 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features seed 1 33 34 0 stop 56.167 660.616 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features stop 0 39 13 0 stop 143.038 383.273 0 '1, 2, 3, 4, '
+CASE long canary 0 40 3 0 stop None 110.109 0 '408'
+CANARY True
+CASE long long 0 6816 6 0 stop 14830.142 14953.639 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6846 6 0 stop 2033.342 2160.204 0 '712584'
+REVERSE True
+RATES code 3 tps/whole/first_ms 58.40046 57.229586 62.545859 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 58.183882 57.048772 61.526224 prompt [36, 46] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 57.929329 56.900775 57.177205 prompt [36] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 58.183882 57.048772 61.526224 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+FILE 05-df2.txt a3bb32d5b797a80faf101dcfbaef9e32475fad2eca76af1195a60547a1d39c2f
+RUN q4 df2 32768 1 single features long
+CASE single canary 0 40 3 0 stop None 110.023 0 '408'
+CANARY True
+CASE single warmup 0 31 32 0 length 56.963 543.381 0 '# Why Fresh Snow Looks White\n\nThe whiteness of fresh snow comes down to how its structure interacts '
+CASE features canary 0 40 3 0 stop None 88.82 0 '408'
+CANARY True
+CASE features json 0 51 13 0 stop 70.846 143.579 0 '{"count": 37, "zone": "eu"}'
+JSON_MATCH True
+CASE features seed 0 33 34 0 stop 57.981 676.874 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features seed 1 33 34 0 stop 55.882 650.11 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features stop 0 39 13 0 stop 68.088 130.738 0 '1, 2, 3, 4, '
+CASE long canary 0 40 3 0 stop None 89.829 0 '408'
+CANARY True
+CASE long long 0 6816 0 0 stop None 15.199 0 ''
+RETRIEVAL False
+CASE long follow 0 6840 0 0 stop None 14.52 0 ''
+REVERSE False
+RATES code 3 tps/whole/first_ms 130.818533 123.709235 63.846662 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 130.818533 123.709235 62.555635 prompt [36, 46] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 68.780359 67.185442 58.690233 prompt [36] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 197.32411 181.401018 62.555635 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+COMPARE features common 5 history 5 prompt_lengths 5 digest 5 finish 5 completion_counts 5 different []
+COMPARE long common 3 history 2 prompt_lengths 2 digest 1 finish 3 completion_counts 1 different [('follow', 0), ('long', 0)]
+COMPARE single common 11 history 11 prompt_lengths 11 digest 11 finish 11 completion_counts 11 different []
+FILE 05-parallel.txt 7dd030bd58eea3e14bb985ca018e13e37e0dd9ce6d43f7945736e3610aaea6f8
+RUN q4 df2 8192 2 parallel
+CASE parallel canary 0 40 3 0 stop None 178.863 0 '408'
+CANARY True
+CASE parallel serial-code 0 46 128 0 length 71.895 1456.852 0 '# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom typing import Optional\n\n\nclass Node:\n    ""'
+CASE parallel serial-struct 0 46 128 0 length 87.4 943.687 0 '```json\n[\n  {\n    "id": 1,\n    "name": "Alice Johnson",\n    "email": "alice.johnson@example.com",\n  '
+PAIR serial seconds 2.400907085 wall_tokens_per_s 106.6263670091173
+CASE parallel parallel-struct 0 46 128 0 length 122.038 1245.479 0 '```json\n[\n  {\n    "id": 1,\n    "name": "Alice Johnson",\n    "email": "alice.johnson@example.com",\n  '
+CASE parallel parallel-code 0 46 128 0 length 121.647 2394.837 0 '# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing '
+PAIR parallel seconds 2.396131391 wall_tokens_per_s 106.8388824425697
+COUNT parallel 5 / 5
+PAIR_MATCH code False
+PAIR_MATCH struct False

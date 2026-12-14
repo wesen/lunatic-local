@@ -1,0 +1,32 @@
+Mon Dec 14 03:55:01 AM UTC 2026
+RUN q4 df2 32768 1 long
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.43 W
+f76fc44165b981901318408fb40a4f883acce609729333d1edbd182a205051b1  qnative/target/debug/lunatic-local
+e6cbe251cf0dd4be494f02d26f519c271ae80a44ea0b4ec9fef8037ad65ff391  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+21b7d4a00418e685d8c7fcb91211bb7cf9c0ef42c5bc4fd9c6982601eb1cfe36  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+Error: No such device (os error 19)
+info requires GGUF. Using the matching native load probe.
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  weights/q4/config.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  weights/draft/config.json
+BOUND 2869975667985774
+COMMAND qnative/target/debug/lunatic-local serve weights/q4 --tp 1 --slots 1 --ctx 32768 --reasoning-effort none --draft weights/draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 32768, cuda qwen4-hf dflash2, kv=fp8; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797220513,"id":"q4","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2869987752890167
+SUITE q4 long
+REPLY {"name":"canary","rep":0,"model":"q4","stream":false,"limit":64,"request_sha256":"e765b153c7ed88e29a4e127ce729d7247e3c12a6e34c6e4bf9873d4098daaed8","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":3,"prompt_tokens":40,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":43},"finish":"stop","digest":"108185226af63ebc802d509dc0d16630de69c761138d64e0cad854325e1f1b91","text":"408","reasoning_chars":0,"event_ns":[],"first_ms":null,"wall_ms":93.84686699999999,"tps":null,"wall_tps":31.966970191983073,"timings":null}
+CANARY True
+REPLY {"name":"long","rep":0,"model":"q4","stream":true,"limit":32,"request_sha256":"9967b94c45dfd4c4362409bf830fd6a557d3d4f93dc10abeb55426397b51f6ed","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":6,"prompt_tokens":6816,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6822},"finish":"stop","digest":"a3b0c953e28d0a4c869e1cc8fe8512d437c3bdb284e37c9f2fb5f7d6e388c6f0","text":"485217","reasoning_chars":0,"event_ns":[2374491400,2433842802,2433858130,2471099330,2471114498,2471121266],"first_ms":2374.4914,"wall_ms":2471.149314,"tps":51.743836631212965,"wall_tps":2.4280200172477318,"timings":null}
+RETRIEVAL True
+REPLY {"name":"follow","rep":0,"model":"q4","stream":true,"limit":32,"request_sha256":"630041396c1874ccdd2859e722fed0c178676f6a0ae096b55c586b9adcee4f74","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":6,"prompt_tokens":6846,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6852},"finish":"stop","digest":"2766f03f5f6300695e01b2bd7fd4451b6c07ca90ea406ec6b7d9b176b4750303","text":"712584","reasoning_chars":0,"event_ns":[1995524642,2062154110,2062169134,2062175886,2062180830,2116698188],"first_ms":1995.5246419999999,"wall_ms":2116.725916,"tps":41.26313180601317,"wall_tps":2.834566324646445,"timings":null}
+REVERSE True
+Mon Dec 14 03:55:18 AM UTC 2026
+Mon Dec 14 03:55:19 AM UTC 2026
