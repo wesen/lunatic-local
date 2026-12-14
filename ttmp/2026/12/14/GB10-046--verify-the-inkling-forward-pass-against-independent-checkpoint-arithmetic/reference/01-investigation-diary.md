@@ -130,3 +130,118 @@ Read C01–C03. Run `python3 scripts/02-test.py` from this ticket, then inspect 
 ### Technical details
 
 The launcher uses the same offline image as the comparison with no serving runtime imports. Decode at most eight experts’ matrices per group to avoid a full 24-layer FP32 allocation.
+
+## Step 2: Score both sets of histories before attributing a precision gap
+
+I ran the four registered profiles over the fixed histories. The aggregate result reversed the impression from the first three disagreements. I preserved the two candidate histories and the full log so that any later changes can be compared at exactly the same input.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+>
+> what's the current specs?
+>
+> give spencs rundown
+>
+> why do you think ninfer is so much faster?
+>
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> also write a detailed analysis doc as a vault report about the ninfer architecture and how it works and how they are so fast.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> which one is better, it's not necessarily vllm, right
+
+**Assistant interpretation** — Decide whether either engine is closer to the checkpoint on the same input.
+
+**Inferred user intent** — Separate computational fidelity from a better answer and from maximizing tokens per second.
+
+### What I did
+
+I ran the offline image on the Spark and joined the result to the forced native runs and the vLLM prompt scores. See C04 and C05 for commands, hashes and every counts table.
+
+### Why
+
+The first point of divergence can occur near a tie. All later conditional distributions still matter.
+
+### What worked
+
+No shared prefix changed its leading token or margin when the future suffix differed. The ranking between the two candidates survived all four precision settings.
+
+### What didn't work
+
+The four optional FP8 conversions did not explain the aggregate gap. The first three contested words were unrepresentative.
+
+### What I learned
+
+The FP32 reference preferred the vLLM prompt choice 84 times to 9 at the 102 disagreements. On nine rows it chose a third token.
+
+### What was tricky to build
+
+Deduplication must include the distribution just before the first different token. Removing only the common tokens would leave three duplicated rows.
+
+### What warrants a second pair of eyes
+
+Check the assumption about which BF16 boundaries to round and the candidate log-probability join. The prompt scorer does not follow the same execution path as one-row decode.
+
+### What should be done in the future
+
+Compare direct live scores and replay actual inputs at the first divergent operation in GB10-048.
+
+### Code review instructions
+
+Inspect `scripts/03-reduce.py`, re-run it from the scripts directory and compare all lines with `03-summary.txt`. Confirm C05 distinguishes margins from regret.
+
+### Technical details
+
+**Input** — six histories with 960 positions per mode. **Control** — all 100 duplicates exact in each condition. **Evidence** — `02-all.txt.gz` and `03-summary.txt`.
