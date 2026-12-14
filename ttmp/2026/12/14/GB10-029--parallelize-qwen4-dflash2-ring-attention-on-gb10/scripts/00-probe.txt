@@ -1,0 +1,12 @@
+Mon Dec 14 05:32:14 AM UTC 2026
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+476db6657ca2206d3d6616e5e39ee31d21ea7066e42ab421afa34c198dc3f07c  crates/cuda/cu/qwen4_common.cuh
+38895ffad9f14e8f442a0932b0518d3768b3487fbce2d0f0ff5112efd9b12f7a  crates/cuda/cu/common.cuh
+acfa0b500cd17a534e5beac2e51afab8e8135e957b8f6604a67a43f922b6fc30  crates/cuda/cu/params.h
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+q4_df2_attn_ring binary=121 reg=39 shared=0 maxthreads=1024
+Mon Dec 14 05:32:16 AM UTC 2026
