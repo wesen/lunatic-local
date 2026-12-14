@@ -101,3 +101,26 @@ The [comparison](../scripts/04-compare.py) requires every warmup, prompt, output
 ## V07. Identify the release pair before measuring
 
 The [release build record](../scripts/03-release.txt) spans 18:19:54–18:52:03 UTC and contains the control and candidate server digests `e98c7d5d961522ef6e30eeecac9f31a58c73f60b25cf40b0edae0f836edd73bd` and `a24617c489f2cc18f60129d495cca5c26716ce8698d5e3146fe9554627279b9a`. The adapted direct probe begins `3c185865`. Both executables are stored in the isolated `release33` working tree. Keep these paired measurements distinct from any run after integrating the upstream 0.4.7 changes in GB10-050.
+
+## V08 · 22:35:47–22:46:01 UTC · Measure second-seed short release trajectories
+
+Run `bash release33/"$d"/04-heldout.sh short` from the Spark parent using the binaries in V07. Collect and compress via `gzip -n 04-short.txt`. From the scripts folder run `python3 04-compare.py 04-short.txt.gz >04-short-summary.txt`. The [raw data](../scripts/04-short.txt.gz) and [reduction](../scripts/04-short-summary.txt) include every prompt, seed, limit, output and stop. All three other arms matched A1 on the warmup and 15 measured requests. All four produced 14,931 tokens, or 14,916 decode intervals after charging the initial decision to prefill for each request.
+
+| Order | Policy | Wall seconds | Loop seconds | Rounds | Accepted / drafted |
+|---|---|---:|---:|---:|---:|
+| A1 | fill | 156.481378 | 153.527373 | 5,406 | 9,554 / 26,270 |
+| B1 | adapt | 135.685202 | 133.652642 | 4,778 | 10,183 / 25,298 |
+| B2 | adapt | 132.267173 | 130.231419 | 4,778 | 10,183 / 25,298 |
+| A2 | fill | 145.053582 | 143.016796 | 5,406 | 9,554 / 26,270 |
+
+The paired wall-rate changes were +15.326782% and +9.667107%. Pool intervals and time first. The result is 98.933802 → 111.333217 delivered intervals per wall second (+12.533042%), or 100.598842 → 113.049647 per loop second. The mean cost per round rose from 27.427319 to 27.614489 ms. Progress per round rose from 2.759156 to 3.121808. Acceptance increased from 36.3685% to 40.2522%. Dropping 628 rounds per panel accounted for the gain. The raw TRIAL wall_tps field counts the prefill decision, so use POOL for cross-workload rates.
+
+| Family | Fill | Adapt |
+|---|---:|---:|
+| AIME | 127.522795 | 135.037559 |
+| Code | 124.766170 | 138.084256 |
+| Story | 58.566693 | 65.170787 |
+| Structured | 145.694852 | 165.799048 |
+| Translation | 92.189044 | 112.716441 |
+
+All five groups improved. A second seed varies sampling on known prompts. It does not establish transfer to independent data or the full-length corpus. The second-seed 16,384-token continuation is a separate contrast.

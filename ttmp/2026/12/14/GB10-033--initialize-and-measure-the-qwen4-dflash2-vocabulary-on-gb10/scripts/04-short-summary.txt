@@ -1,0 +1,52 @@
+SHA ce522c8371534e61d413196557240f4f26097d5652845fc1d77060f6fd55c4ed 04-short.txt.gz
+SUITE short
+TRIAL a1 matched_with_warmup 16 n 14931 wall_s 156.481378 wall_tps 95.4171 verify_s 153.527373 rounds 5406 accepted 9554 drafted 26270 round_ms 28.39944 produced_per_round 2.76730 accepted_pct 36.3685
+TRIAL b1 matched_with_warmup 16 n 14931 wall_s 135.685202 wall_tps 110.0415 verify_s 133.652642 rounds 4778 accepted 10183 drafted 25298 round_ms 27.97251 produced_per_round 3.13123 accepted_pct 40.2522
+TRIAL b2 matched_with_warmup 16 n 14931 wall_s 132.267173 wall_tps 112.8852 verify_s 130.231419 rounds 4778 accepted 10183 drafted 25298 round_ms 27.25647 produced_per_round 3.13123 accepted_pct 40.2522
+TRIAL a2 matched_with_warmup 16 n 14931 wall_s 145.053582 wall_tps 102.9344 verify_s 143.016796 rounds 5406 accepted 9554 drafted 26270 round_ms 26.45520 produced_per_round 2.76730 accepted_pct 36.3685
+PAIR a1 b1 pct_change_wall_rate 15.326782287529506 pct_change_loop_rate 14.870436228174144
+PAIR a2 b2 pct_change_wall_rate 9.66710716252297 pct_change_loop_rate 9.817428781739412
+POOL fill aime 127.522795 130.06758 3.623377 27.857646
+POOL fill code 124.76617 126.991733 3.779557 29.762226
+POOL fill long_decode_aime26_01 186.467205 192.226005 6.433962 33.470821
+POOL fill long_decode_aime26_15 108.953975 110.834798 3.026627 27.307554
+POOL fill long_decode_aime26_30 111.307196 113.118513 2.922857 25.838893
+POOL fill overall 98.933802 100.598842 2.759156 27.427319
+POOL fill scenario_code_cuda 126.21135 128.586662 3.802974 29.575182
+POOL fill scenario_code_python 139.035112 141.69459 4.353191 30.722355
+POOL fill scenario_code_typescript 111.990434 113.774751 3.321429 29.19302
+POOL fill scenario_story_en_mystery 69.951277 70.605518 1.776042 25.154431
+POOL fill scenario_story_zh_dialogue 54.924767 55.354775 1.362184 24.608243
+POOL fill scenario_story_zh_scifi 53.41519 53.840004 1.371314 25.470163
+POOL fill scenario_structured_csv 114.888398 116.53738 3.62766 31.128721
+POOL fill scenario_structured_jsonl 264.321851 274.186201 10.65625 38.865012
+POOL fill scenario_structured_sql 123.401703 125.396813 3.91954 31.257096
+POOL fill scenario_translation_en_zh 83.559301 85.834638 2.310345 26.91623
+POOL fill scenario_translation_markdown 81.521566 83.238679 2.152425 25.858471
+POOL fill scenario_translation_zh_en 119.224384 123.696025 3.559055 28.772591
+POOL fill story 58.566693 59.05275 1.480463 25.070181
+POOL fill structured 145.694852 148.494425 4.802817 32.343416
+POOL fill translation 92.189044 94.719381 2.550725 26.929279
+MEANING mode name intervals_per_wall_s intervals_per_loop_s delivered_per_round ms_per_round
+POOL adapt aime 135.037559 137.540476 3.870113 28.137997
+POOL adapt code 138.084256 140.310779 4.158537 29.638041
+POOL adapt long_decode_aime26_01 196.088375 201.097081 6.6 32.819969
+POOL adapt long_decode_aime26_15 113.866467 115.929916 3.186916 27.490022
+POOL adapt long_decode_aime26_30 119.989203 121.756154 3.227129 26.504856
+POOL adapt overall 111.333217 113.049647 3.121808 27.614489
+POOL adapt scenario_code_cuda 140.488093 142.931217 4.209877 29.453863
+POOL adapt scenario_code_python 152.537473 155.223894 4.736111 30.511482
+POOL adapt scenario_code_typescript 124.191845 125.906065 3.666667 29.12224
+POOL adapt scenario_story_en_mystery 73.832415 74.444734 1.843243 24.759888
+POOL adapt scenario_story_zh_dialogue 63.529781 63.976955 1.571429 24.562416
+POOL adapt scenario_story_zh_scifi 59.70841 60.114011 1.50885 25.099799
+POOL adapt scenario_structured_csv 128.649283 130.491684 4.227273 32.394959
+POOL adapt scenario_structured_jsonl 284.989653 295.012666 11.494382 38.962334
+POOL adapt scenario_structured_sql 146.794962 149.143737 4.848341 32.507843
+POOL adapt scenario_translation_en_zh 103.289392 105.972687 2.88172 27.193049
+POOL adapt scenario_translation_markdown 96.59392 98.471881 2.655271 26.96476
+POOL adapt scenario_translation_zh_en 150.94315 156.176648 4.732984 30.305326
+POOL adapt story 65.170787 65.647713 1.628981 24.813978
+POOL adapt structured 165.799048 168.938421 5.662362 33.517311
+POOL adapt translation 112.716441 115.587658 3.215591 27.819499
+MEANING mode name intervals_per_wall_s intervals_per_loop_s delivered_per_round ms_per_round

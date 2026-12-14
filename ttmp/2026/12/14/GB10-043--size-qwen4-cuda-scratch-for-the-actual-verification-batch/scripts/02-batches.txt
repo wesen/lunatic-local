@@ -1,0 +1,235 @@
+Mon Dec 14 10:33:24 PM UTC 2026
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling linux-raw-sys v0.12.1
+   Compiling cudarc v0.19.10
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/cuda)
+   Compiling memchr v2.8.3
+   Compiling libloading v0.9.1
+   Compiling once_cell v1.21.4
+   Compiling itoa v1.0.19
+   Compiling fastrand v2.5.0
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/gguf)
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling zerocopy-derive v0.8.63
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/model)
+    Finished `test` profile [optimized] target(s) in 16.33s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test qwen4_runner::native_qwen4_verification_covers_active_slots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+BUILD old
+056ea5b67228ccb409433df862251a49bf2f802116768512ce7ae635add316eb  batch43/crates/cuda/src/qwen4_runner.rs
+5c8e78cb4ca944549859c815a39bed011f95201b53b8f79a22ca3f5ed5fbc26e  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/00-probe.rs
+f49f2c14794575e8aa5389d598c217fb86b701b70bdbbb018648c904073e3762  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/02-measure.rs
+0b173d04190d90e13f5df3ed9efe06dcf2d2d876134bade9544c9b79530f3c1b  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/02-instrument.py
+Mon Dec 14 10:33:40 PM UTC 2026
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+3f3c5517aad7a454ac7b6f6fb8a310e6c380b13fa78e6d56f41b2f0082e188b4  crates/cuda/src/qwen4_runner.rs
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  crates/cuda/src/qwen4_dflash2.rs
+a71066beab0868272958667c4fa96d5aab80fb70483c370ee08470e01d266baf  crates/cuda/src/params.rs
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+d75e9ce9bc88c965b7c4e7f6be4d49fee260dee2c721aa2d195d8d2289934eae  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/request.txt
+   Compiling syn v3.0.10
+   Compiling bytes v1.12.2
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling futures-core v0.3.34
+   Compiling regex-syntax v0.8.12
+   Compiling bit-vec v0.8.0
+   Compiling aho-corasick v1.1.5
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling bit-set v0.8.0
+   Compiling http v1.5.0
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling regex-automata v0.4.19
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/tokenizer)
+   Compiling tokio-macros v2.7.2
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/model)
+   Compiling hyper v1.13.0
+   Compiling serde v1.0.229
+   Compiling hyper-util v0.1.21
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 11.23s
+9f6465a6d7bd254469ba2e6387940c0376024adb5d424a0670aa591cc7f8c913  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/probe-old
+a1a0e3f866451e5dd256b7360229903647aedde72269082e919b271202ece6d0  target/debug/lunatic-local
+Mon Dec 14 10:33:51 PM UTC 2026
+BUILD fixed
+a3670d80740a1b734207325cdf10ea023acfa90f72a06dd21a35a2c4b4db62b2  batch43/crates/cuda/src/qwen4_runner.rs
+5c8e78cb4ca944549859c815a39bed011f95201b53b8f79a22ca3f5ed5fbc26e  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/00-probe.rs
+f49f2c14794575e8aa5389d598c217fb86b701b70bdbbb018648c904073e3762  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/02-measure.rs
+0b173d04190d90e13f5df3ed9efe06dcf2d2d876134bade9544c9b79530f3c1b  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/02-instrument.py
+Mon Dec 14 10:33:51 PM UTC 2026
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+769bca22c626a8c14a5c881db1a9aa73704d2c142d29660fed0a1a13eb947956  crates/cuda/src/qwen4_runner.rs
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  crates/cuda/src/qwen4_dflash2.rs
+a71066beab0868272958667c4fa96d5aab80fb70483c370ee08470e01d266baf  crates/cuda/src/params.rs
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+d75e9ce9bc88c965b7c4e7f6be4d49fee260dee2c721aa2d195d8d2289934eae  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/request.txt
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/batch43/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 3.31s
+d415dfc82666684aa0b8a85f78d420f7a18a1f47582260d9c5db281355e51fa0  /tmp/lunatic-gb10-dev.lxr1jNC4/batch43/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/probe-fixed
+4615a7f4127c725cafcbbf0ebef758a69f4e257a9eba30ef581e325543714d78  target/debug/lunatic-local
+Mon Dec 14 10:33:55 PM UTC 2026
+TRIAL old 2 2048
+Qwen4Cuda loaded in 18.33s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=110.66 GiB
+ALLOC 2 2048 2048 2048 1024 256 1903587328
+CHECK 2 8 50 [436, 34810, 18887, 303]
+CHECK 2 16 53 [12654, 271, 550]
+CHECK 2 8 56 [29806, 271, 71093]
+IDS 2 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093]
+TRIAL fixed 2 2048
+Qwen4Cuda loaded in 8.89s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=108.97 GiB
+ALLOC 2 2048 2048 2048 64 64 166651648
+CHECK 2 8 50 [436, 34810, 18887, 303]
+CHECK 2 16 53 [12654, 271, 550]
+CHECK 2 8 56 [29806, 271, 71093]
+IDS 2 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093]
+TRIAL fixed 2 64
+Qwen4Cuda loaded in 8.97s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=64 dflash2=true fp8_dense=true kv_fp8=true | VRAM=107.32 GiB
+ALLOC 2 64 64 64 64 64 166651648
+CHECK 2 8 50 [436, 34810, 18887, 303]
+CHECK 2 16 53 [12654, 271, 550]
+CHECK 2 8 54 [29806]
+IDS 2 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806]
+TRIAL old 8 2048
+Qwen4Cuda loaded in 9.22s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=109.58 GiB
+ALLOC 8 2048 2048 2048 1024 256 1903587328
+CHECK 8 8 50 [436, 34810, 18887, 303]
+CHECK 8 16 53 [12654, 271, 550]
+CHECK 8 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 8 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+TRIAL fixed 8 2048
+Qwen4Cuda loaded in 9.13s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=108.90 GiB
+ALLOC 8 2048 2048 2048 128 128 333303296
+CHECK 8 8 50 [436, 34810, 18887, 303]
+CHECK 8 16 53 [12654, 271, 550]
+CHECK 8 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 8 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+TRIAL fixed 8 64
+Qwen4Cuda loaded in 9.00s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=64 dflash2=true fp8_dense=true kv_fp8=true | VRAM=108.27 GiB
+ALLOC 8 64 128 128 128 128 333303296
+CHECK 8 8 50 [436, 34810, 18887, 303]
+CHECK 8 16 53 [12654, 271, 550]
+CHECK 8 8 60 [29806, 271, 71093, 12305, 198, 1445, 14856]
+IDS 8 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856]
+TRIAL old 64 2048
+Qwen4Cuda loaded in 9.41s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=113.17 GiB
+ALLOC 64 2048 2048 2048 1024 256 1903587328
+CHECK 5 8 50 [436, 34810, 18887, 303]
+CHECK 5 16 53 [12654, 271, 550]
+CHECK 5 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 5 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 9 8 50 [436, 34810, 18887, 303]
+CHECK 9 16 53 [12654, 271, 550]
+CHECK 9 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 9 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 16 8 50 [436, 34810, 18887, 303]
+CHECK 16 16 53 [12654, 271, 550]
+CHECK 16 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 16 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 32 8 50 [436, 34810, 18887, 303]
+CHECK 32 16 53 [12654, 271, 550]
+CHECK 32 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 32 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 64 8 50 [436, 34810, 18887, 303]
+CHECK 64 16 53 [12654, 271, 550]
+CHECK 64 8 61 [29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+IDS 64 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+TRIAL fixed 64 2048
+Qwen4Cuda loaded in 9.69s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=113.46 GiB
+ALLOC 64 2048 2048 2048 1024 256 1903587328
+CHECK 5 8 50 [436, 34810, 18887, 303]
+CHECK 5 16 53 [12654, 271, 550]
+CHECK 5 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 5 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 9 8 50 [436, 34810, 18887, 303]
+CHECK 9 16 53 [12654, 271, 550]
+CHECK 9 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 9 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 16 8 50 [436, 34810, 18887, 303]
+CHECK 16 16 53 [12654, 271, 550]
+CHECK 16 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 16 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 32 8 50 [436, 34810, 18887, 303]
+CHECK 32 16 53 [12654, 271, 550]
+CHECK 32 8 59 [29806, 271, 71093, 12305, 198, 1445]
+IDS 32 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445]
+CHECK 64 8 50 [436, 34810, 18887, 303]
+CHECK 64 16 53 [12654, 271, 550]
+CHECK 64 8 61 [29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+IDS 64 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+TRIAL fixed 64 64
+Qwen4Cuda loaded in 10.23s on NVIDIA GB10 (Sm121a) | ctx=2048 chunk=64 dflash2=true fp8_dense=true kv_fp8=true | VRAM=112.02 GiB
+ALLOC 64 64 1024 1024 1024 256 1903587328
+CHECK 5 8 50 [436, 34810, 18887, 303]
+CHECK 5 16 53 [12654, 271, 550]
+CHECK 5 8 60 [29806, 271, 71093, 12305, 198, 1445, 14856]
+IDS 5 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856]
+CHECK 9 8 50 [436, 34810, 18887, 303]
+CHECK 9 16 53 [12654, 271, 550]
+CHECK 9 8 54 [29806]
+IDS 9 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806]
+CHECK 16 8 50 [436, 34810, 18887, 303]
+CHECK 16 16 53 [12654, 271, 550]
+CHECK 16 8 54 [29806]
+IDS 16 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806]
+CHECK 32 8 50 [436, 34810, 18887, 303]
+CHECK 32 16 53 [12654, 271, 550]
+CHECK 32 8 54 [29806]
+IDS 32 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806]
+CHECK 64 8 50 [436, 34810, 18887, 303]
+CHECK 64 16 53 [12654, 271, 550]
+CHECK 64 8 54 [29806]
+IDS 64 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806]
+Mon Dec 14 10:35:46 PM UTC 2026

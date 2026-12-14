@@ -1,0 +1,7 @@
+SLOTS 2 CHUNK 2048 verification_bytes 1903587328 166651648 saved 1736935680 saved_MiB 1656.470947265625 validated_rows 64 returned_ids 22
+Traceback (most recent call last):
+  File "/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/03-compare.py", line 40, in <module>
+    assert r["steps"]==baseline["steps"] and r["answers"]==baseline["answers"]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+status=1

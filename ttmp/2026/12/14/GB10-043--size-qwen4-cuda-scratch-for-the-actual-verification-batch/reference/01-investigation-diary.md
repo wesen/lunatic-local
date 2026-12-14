@@ -117,3 +117,65 @@ Start with 00-rows.py, then the diff in 3a33c26. The instrumented CLI controls o
 ### Technical details
 
 At two slots the arithmetic estimate is 1,736,935,680 bytes saved. The 64-slot, 16-row maximum remains 1,024 verification rows.
+
+## Step 2: Retain the short-chunk failure and separate allocation from arithmetic
+
+The default chunk reproduced all 2,026 returned IDs across the old and new verification allocations. The extra condition comparing against a 64-row chunk failed. I kept the failure, traced the first different length and registered two controls.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Require evidence that reduced scratch preserves outputs and investigate an explicit test failure even when the main allocation comparison passed.
+
+**Inferred user intent** — Avoid shipping a memory optimization on the strength of a size estimate alone.
+
+### What I did
+
+Collected all nine device runs, reran the strict comparison and extracted its parser for a separate prefix analysis. Prepared isolated repeats with the split-K projection disabled and with known third-step proposals.
+
+### Why
+
+Changing allocation capacity and changing launch selection can both affect the same result. Holding the chunk constant isolates the allocation decision.
+
+### What worked
+
+All return vectors, positions and widths matched at 2,048. The byte savings were 1,736,935,680 at two slots and 1,570,284,032 at eight. The maximum case retained its full allocation.
+
+### What didn't work
+
+At chunk 64 the third round returned a different number of IDs for every active count. The strict historical test exited nonzero and the [transcript](../scripts/03-failure.txt) is preserved.
+
+### What I learned
+
+A speculative verifier can return a different length without having emitted a single different token among the overlapping positions. The remaining continuation requires its own proof.
+
+### What was tricky to build
+
+The forced proposal must write both the mapped verifier input and the host-side IDs for PLE. The ordinary width-eight path assumes the draft already populated the device input.
+
+### What warrants a second pair of eyes
+
+Check the prefill dispatch condition and the comparability of prompt, anchor and history. The new analysis leaves the original strict assertion intact.
+
+### What should be done in the future
+
+Determine whether fixed candidates or disabling the projection split resolves the difference. Report the smallest supported chunk separately.
+
+### Code review instructions
+
+Follow B04–B05, run [04-chunks.py](../scripts/04-chunks.py) and inspect [04-force.py](../scripts/04-force.py). Compare each controlled run against its own unmodified reference.
+
+### Technical details
+
+2, 8, 64 configured slots. Active counts include 5, 9, 16, 32 and 64. Each case used widths 8, 16 and 8. At matched chunk the comparison covered 4,352 forward rows.

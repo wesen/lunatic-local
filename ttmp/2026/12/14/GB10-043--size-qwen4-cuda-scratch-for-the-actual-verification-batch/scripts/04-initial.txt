@@ -1,0 +1,11 @@
+READ 02-batches.txt
+MATCHED_DEFAULT_CHUNK 2 bytes 1903587328 166651648 saved 1736935680 rows 64 ids 22
+CHUNK 2 2 common 9 lengths 11 9 rounds [4, 3, 3] [4, 3, 1] equal False prefix True
+MATCHED_DEFAULT_CHUNK 8 bytes 1903587328 333303296 saved 1570284032 rows 256 ids 112
+CHUNK 8 8 common 14 lengths 14 15 rounds [4, 3, 6] [4, 3, 7] equal False prefix True
+MATCHED_DEFAULT_CHUNK 64 bytes 1903587328 1903587328 saved 0 rows 4032 ids 1892
+CHUNK 64 5 common 14 lengths 14 15 rounds [4, 3, 6] [4, 3, 7] equal False prefix True
+CHUNK 64 9 common 9 lengths 14 9 rounds [4, 3, 6] [4, 3, 1] equal False prefix True
+CHUNK 64 16 common 9 lengths 14 9 rounds [4, 3, 6] [4, 3, 1] equal False prefix True
+CHUNK 64 32 common 9 lengths 14 9 rounds [4, 3, 6] [4, 3, 1] equal False prefix True
+CHUNK 64 64 common 9 lengths 16 9 rounds [4, 3, 8] [4, 3, 1] equal False prefix True

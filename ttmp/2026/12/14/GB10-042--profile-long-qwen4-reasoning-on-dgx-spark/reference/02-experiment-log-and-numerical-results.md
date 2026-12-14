@@ -80,3 +80,26 @@ done
 ```
 
 GB10-028 `03-account.py` previously interpreted the caller's arguments at import time. A main guard now permits a second CLI to reuse its exact overlap rules. Running it on `ring.json.gz` still matched `04-ring.txt` byte for byte. The new [04-profile.py](../scripts/04-profile.py) charged all 566 historical graphs exactly in [its self-check](../scripts/04-check.txt). The [paired reducer](../scripts/04-compare.py) on four copies of R05 recovered the entire schedule and reported [zero differences](../scripts/04-zero.txt) in every stratum. Both require real event or schedule alignment before interpretation.
+
+## R07 · 22:22:28–22:33:23 UTC · Attribute late work and expose run-order sensitivity
+
+Retrieve [late capture](../scripts/late.json.gz), [the compressed Nsight summary](../scripts/runs/late/summary.csv.gz) and [the full second timeline](../scripts/01-late.txt.gz). Use `python3 02-timeline.py 01-base.txt.gz 01-late.txt.gz >02-summary.txt` and `python3 04-profile.py late.json.gz 01-late.txt.gz >04-late.txt`. The [timelines](../scripts/02-summary.txt) verify every prompt ID, all 65,536 output IDs, the same stop condition and exactly the same 21,665 decisions about width, context, periodicity, consumption and post-commit position. Instrumentation and repeated execution still changed elapsed time. The second prefill took 0.165370088 s and verification took 633.833499737 s at 103.394661259 intervals/s. The earlier run took 706.534515494 s. These are repeats of one binary. Treat the difference as a reason to run both orders.
+
+The last window delivered 2,048 intervals across 542 graph replays. It accepted 1,510 of 4,326 proposals. The widths were 4 (203), 8 (167), 12 (8) and 16 (164). [All charges](../scripts/04-late.txt) account for 503,518 kernel records. Their graph spans sum to 17,773.283744 ms, with 94.397312 ms between graphs. The host window also includes acquisition overhead. Assign each overlapping interval once in launch order. End-to-end speed measurements use unprofiled repeats.
+
+| Group | Mean ms per graph |
+|---|---:|
+| Expert gate and up, then down | 7.295820 + 3.519091 |
+| Router and associated kernels | 1.367935 |
+| Other trunk matrix operations | 7.416725 |
+| Hyper-connections | 3.398812 |
+| Gated recurrence | 1.126308 |
+| QSA entire path | 2.709299 |
+| Of which score and selection | 1.504931 + 0.450060 |
+| Vocabulary projection and sampling | 2.258169 + 0.144075 |
+| Commit | 0.858284 |
+| Draft attention and other draft work | 0.412314 + 1.779160 |
+| Remaining operations and gaps | 0.129243 + 0.376803 |
+| Whole graph | 32.792036 |
+
+The indexer consumes 5.961786% of this profile. It rises from 1.132124 ms at width 4 to 3.108680 ms at 16. The R06 intervention targets this subset. Removing the cost entirely would give about 6.34% more throughput in this particular window if everything else remained fixed. A larger claim needs independent evidence about other activity. The profiled graph measure excludes service, prefill and inter-graph delays.

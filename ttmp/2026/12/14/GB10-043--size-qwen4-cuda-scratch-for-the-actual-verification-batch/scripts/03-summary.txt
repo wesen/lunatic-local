@@ -1,0 +1,1 @@
+SLOTS 2 CHUNK 2048 verification_bytes 1903587328 166651648 saved 1736935680 saved_MiB 1656.470947265625 validated_rows 64 returned_ids 22
