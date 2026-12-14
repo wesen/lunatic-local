@@ -1,0 +1,15 @@
+MATH {'no_numeric_box': 6, 'stop': 9, 'numeric_box': 9, 'correct': 9}
+JSONL local 323.90395893739475 published 250.33618581907092
+GAP 776302 s 7086.893719277 between_sends_s 0.023868459000368603 actual 109.54051672715049 published 143.45629836608109 pct_throughput_needed 30.961860188600234 pct_time_to_remove 23.641890962767008 seconds_to_remove 1675.4756857586517
+IF_ONLY group intervals seconds percent_of_wall current_intervals_s required_intervals_s required_speedup
+IF_ONLY aime15 327675 3034.720195 42.8216 107.9754 241.0714 2.23265
+IF_ONLY aime30 245778 2046.713627 28.8803 120.0842 662.0498 5.51321
+IF_ONLY story 59557 979.224535 13.8174 60.8206 impossible impossible
+IF_ONLY code 61425 473.896918 6.6869 129.6168 impossible impossible
+IF_ONLY structured 61425 366.809695 5.1759 167.4574 impossible impossible
+IF_ONLY translation 15412 158.860814 2.2416 97.0157 impossible impossible
+IF_ONLY aime01 5030 26.644068 0.376 188.785 impossible impossible
+IF_ONLY long_math 573453 5081.433822 71.7018 112.8526 168.3676 1.49192
+IF_ONLY all_math 578483 5108.07789 72.0778 113.2487 168.5261 1.48811
+IF_ONLY non_math 197819 1978.791961 27.9219 99.9696 652.1872 6.52386
+Unchanged output lengths, unchanged time outside selected group, no overlap.

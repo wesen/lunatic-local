@@ -1,0 +1,56 @@
+FILE 10-corpus.txt c16612ea2a230b767e1fe47ab9c5af9831c43182f0bdf0f77a50fb75831f669c corpus penalty
+JSONL 5 complete_objects 66 lines 67 stop length
+AIME 11 long_decode_aime26_15 9060622443728853932 None 83 False length
+AIME 14 long_decode_aime26_30 912910298659544128 None 393 False length
+AIME 18 long_decode_aime26_01 7632647173703958409 277 277 True stop
+JSONL 20 complete_objects 66 lines 67 stop length
+AIME 22 long_decode_aime26_30 7968175640111700217 393 393 True stop
+JSONL 24 complete_objects 65 lines 66 stop length
+JSONL 27 complete_objects 66 lines 67 stop length
+AIME 30 long_decode_aime26_15 4939353812939007330 None 83 False length
+AIME 38 long_decode_aime26_15 7632647173703958409 None 83 False length
+AIME 44 long_decode_aime26_01 912910298659544128 277 277 True stop
+JSONL 50 complete_objects 66 lines 67 stop length
+AIME 51 long_decode_aime26_01 7968175640111700217 277 277 True stop
+AIME 55 long_decode_aime26_15 912910298659544128 None 83 False length
+AIME 59 long_decode_aime26_15 7968175640111700217 None 83 False length
+AIME 60 long_decode_aime26_30 9060622443728853932 393 393 True stop
+AIME 62 long_decode_aime26_01 9060622443728853932 277 277 True stop
+AIME 68 long_decode_aime26_30 7632647173703958409 393 393 True stop
+AIME 73 long_decode_aime26_30 4939353812939007330 393 393 True stop
+AIME 74 long_decode_aime26_01 4939353812939007330 277 277 True stop
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 15 1930 61440 61425 366.809695 167.457406 15 0
+all 75 15715 776377 776302 7086.869851 109.540886 48 1429168
+DELTA_PROMPT_VS_NINFER 0
+story 15 2130 59572 59557 979.224535 60.820576 12 0
+code 15 2105 61440 61425 473.896918 129.616796 15 0
+translation 15 5945 15427 15412 158.860814 97.015744 0 0
+aime 15 3605 578498 578483 5108.07789 113.248665 6 1429168
+SUMMARY requests 75 totals [15715, 776377, 776302] elapsed 7086.893719277 throughput 109.54051672715049
+PHASE group n stops mean_completion sd_completion mean_client_rate sd_client_rate pooled_client_rate seconds wall_share_pct ref_stops ref_mean_completion ref_mean_engine_rate
+PHASE aime01 5 5 1007 61.36774 189.2699 8.23742 188.78499 26.64407 0.37596 5 985 238.0
+PHASE aime15 5 0 65536 0.0 108.00164 1.88644 107.97536 3034.7202 42.82173 0 65536 139.7
+PHASE aime30 5 4 49156.6 12896.63504 120.32753 3.03218 120.08422 2046.71363 28.88036 5 39223.6 163.8
+PHASE code 15 0 4096 0.0 130.27869 9.84322 129.6168 473.89692 6.68697 1 4042.1 177.0
+PHASE story 15 3 3971.46667 346.854 61.54015 7.64089 60.82058 979.22453 13.81745 5 3897.7 82.0
+PHASE translation 15 15 1028.46667 133.14646 100.01014 19.90114 97.01574 158.86081 2.24162 15 981.1 152.2
+PHASE structured 15 0 4096 0.0 193.90199 83.29412 167.45741 366.80969 5.17591 0 4096 205.0
+PUBLIC_TOKEN_MIX_ESTIMATE 723901.5 seconds 6640.9484014539075 client_rate 109.00574078267431
+PUBLIC_CORPUS 723902 5046.15 143.45629836608109
+STOPS 27 public 31
+FIXTURE long_decode_aime26_01 5 5030 26.64407 188.78499 completion_lengths [953, 978, 1030, 970, 1104] unique_hashes 5
+FIXTURE long_decode_aime26_15 5 327675 3034.7202 107.97536 completion_lengths [65536, 65536, 65536, 65536, 65536] unique_hashes 5
+FIXTURE long_decode_aime26_30 5 245778 2046.71363 120.08422 completion_lengths [65536, 43349, 32357, 46718, 57823] unique_hashes 5
+FIXTURE scenario_code_cuda 5 20475 154.32329 132.67602 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_code_python 5 20475 162.85704 125.72376 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_code_typescript 5 20475 156.71658 130.64986 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_story_en_mystery 5 20381 289.49988 70.40072 completion_lengths [4002, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_story_zh_dialogue 5 20475 366.22231 55.90866 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_story_zh_scifi 5 18701 323.50234 57.80793 completion_lengths [4096, 4096, 3618, 4096, 2800] unique_hashes 5
+FIXTURE scenario_structured_csv 5 20475 158.23856 129.39324 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_structured_jsonl 5 20475 66.82612 306.39217 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_structured_sql 5 20475 141.74501 144.44953 completion_lengths [4096, 4096, 4096, 4096, 4096] unique_hashes 5
+FIXTURE scenario_translation_en_zh 5 4906 50.63038 96.89834 completion_lengths [1026, 972, 805, 1032, 1076] unique_hashes 5
+FIXTURE scenario_translation_markdown 5 5172 63.39768 81.58027 completion_lengths [1043, 1057, 1014, 1130, 933] unique_hashes 5
+FIXTURE scenario_translation_zh_en 5 5334 44.83275 118.97553 completion_lengths [905, 1050, 1407, 918, 1059] unique_hashes 5

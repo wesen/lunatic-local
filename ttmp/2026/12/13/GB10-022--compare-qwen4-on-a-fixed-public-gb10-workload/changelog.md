@@ -15,3 +15,7 @@ Pinned the calibrated service settings, measured the parallel attention release 
 ## 2026-12-14
 
 Recorded the paired structured result and launched the 75-request corpus. Added grouped wall rates and a token mix estimate with regression checks.
+
+## 2026-12-14
+
+Close all 75 public requests at 109.540517 decode intervals/s and quantify the 1675.476 second gap. See N12.

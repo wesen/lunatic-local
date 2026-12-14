@@ -98,7 +98,7 @@ The observed order was stable throughout. For a progress check, read only the co
 
 | Observed UTC | Completed | Completion tokens | Elapsed s | Intervals/s |
 |---|---:|---:|---:|---:|
-| 17:03 | 55 | 460,581 | See row 54 of the trace | 111.04 |
+| 17:03 | 55 | 460,581 | 4,147.416454946 | 111.04 |
 | 17:15:46 | 59 | 538,405 | 4,872.518226265 | 110.486 |
 | 17:23:33 | 60 | 603,941 | 5,466.268690596 | 110.474 |
 | 17:29:10 | 66 | 649,319 | 5,888.690151946 | 110.254 |
@@ -108,3 +108,30 @@ The observed order was stable throughout. For a progress check, read only the co
 By trial 59 all five AIME 15 draws reached the cap without an answer in the visible channel. Keep each in the time calculation. Compare only final visible numeric boxes to the fixed oracle, using the last numeric box when present. The reasoning character count is a separate measurement. These few problems do not estimate overall math accuracy.
 
 [11-budget.py](../scripts/11-budget.py) uses \(D=\sum_i(c_i-1)\) and computes the time saving \(S=T-D/(723902/5046.15)\) needed to equal the published rate at unchanged local output length. A group of duration \(G>S\) would have to improve by \(G/(G-S)\) if it alone made up the shortfall. A smaller group cannot close the gap in isolation. This is a sensitivity calculation. A four-group host probe at 1,000 intervals over 10 s returned 3.02923600156 s to save and a factor of 2.53709 for a 5 s group. The structured reference lookup recovered the exact 323.9039589374 median from GB10-030.
+
+## N12 · 17:48:35–17:51:32 UTC · Reduce the complete public schedule
+
+The server stopped at 17:48:36, status 0. Preserve the original [stdout and stderr](../scripts/10-corpus.txt), SHA-256 `c16612ea2a230b767e1fe47ab9c5af9831c43182f0bdf0f77a50fb75831f669c` (1,028,863 bytes, 257 lines, same on both hosts). The first 15 lines include an unsuccessful GGUF info check against a native model. The wrapper used the native check, confirmed model q4 and length 131072 and completed its warmup. For the same pinned `inputs.json` from N01 and binary from N09, run these in the ticket's `scripts` directory.
+
+```sh
+sha256sum 10-corpus.txt
+python3 07-reduce.py 10-corpus.txt >10-summary.txt
+python3 11-budget.py >11-budget.txt
+MPLCONFIGDIR=/tmp/gb10-mpl python3 11-plot.py
+```
+
+The [reduction](../scripts/10-summary.txt) found exactly 75 measured responses, 15,715 prompt tokens (published difference zero), 776,377 completion tokens and 776,302 decode intervals. The client timer read **7,086.893719277 s**, giving **109.54051672715 intervals/s**. The sum of response times excludes 0.023868459 s between requests. This explains the slightly higher 109.540886 in the output line beginning `all`. No response was removed for reaching its cap. There were 27 natural stops, compared to 31 published.
+
+| Group | N | Stops | Mean output | Sample SD output | Seconds | Pooled intervals/s |
+|---|---:|---:|---:|---:|---:|---:|
+| AIME 01 | 5 | 5 | 1,007 | 61.36774 | 26.64407 | 188.78499 |
+| AIME 15 | 5 | 0 | 65,536 | 0 | 3,034.72020 | 107.97536 |
+| AIME 30 | 5 | 4 | 49,156.6 | 12,896.63504 | 2,046.71363 | 120.08422 |
+| Code | 15 | 0 | 4,096 | 0 | 473.89692 | 129.61680 |
+| Story | 15 | 3 | 3,971.46667 | 346.854 | 979.22453 | 60.82058 |
+| Translation | 15 | 15 | 1,028.46667 | 133.14646 | 158.86081 | 97.01574 |
+| Structured | 15 | 0 | 4,096 | 0 | 366.80969 | 167.45741 |
+
+The nine math stops contained the expected final numeric box (277 for #1 five times, 393 for #30 four times). The other six reached the cap with no numeric box, including every #15. Report 9/15 on that narrow test. The five 4,096-token JSONL responses contain 66, 66, 65, 66 and 66 parseable whole objects. Repetition improves throughput regardless of the semantic quality of the fields. Independent safety checks for changing sparse-attention layouts are in GB10-032.
+
+The public full-wave rate is 723,902 / 5,046.15 = 143.45629836608. Substituting their approximate per-group lengths gives 723,901.5 intervals / 6,640.948401454 s = 109.00574078267. Different completion lengths alone cannot explain the discrepancy in this group-level estimate. The [time budget](../scripts/11-budget.txt) shows 1,675.475685759 s to recover at the same local lengths, equivalent to +30.96186% throughput or −23.64189% duration. #15 and #30 account for 573,453 intervals and 5,081.433822 s. Changing only their execution would require 112.8526 → 168.3676 intervals/s. All 15 structured runs took less than a quarter of the required saving. See the [chart](../scripts/gb10-022-workloads.png). The estimator fixes rates within a group, so it cannot explain how token difficulty and context position change inside a response. GB10-040 compares the two stacks on one machine.
