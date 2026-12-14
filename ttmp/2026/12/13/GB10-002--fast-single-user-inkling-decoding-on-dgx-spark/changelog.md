@@ -123,3 +123,7 @@ Completed GB10-015. Native FP8 projection parity restored with GB10-020. Baselin
 ## 2026-12-14
 
 Completed GB10-035. Flint reasoning separation f93ca08 passed 20 CUDA gateway tests and 12 live responses, with offline results a49a30e. Vault report 9d701ff34.
+
+## 2026-12-14
+
+Completed GB10-044. Explained 143.4563 intervals/s from 3.63262 intervals/step and 25.32216 ms including overhead. Compared 22,640 local group counts to the routing feature. Vault report 4ff3b69d0.
