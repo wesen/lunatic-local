@@ -1085,7 +1085,13 @@ impl Qwen4Cuda {
                 has_inject: i32::from(hc_w.has_inject),
                 ..Default::default()
             };
-            let (kernel, grid) = if rowwise {
+            // On GB10 the 4-token x 2-output tile amortizes FP8 loads for
+            // widths 8 and 16. Width 4 has too few warps with streaming weights.
+            let tiled = rowwise && self.sm == Sm::Sm121a && matches!(m, 8 | 16)
+                && matches!(down_rows, 256 | 260);
+            let (kernel, grid) = if tiled {
+                ("q4_hc_down_4x2_fp8", [(down_rows as u32).div_ceil(8), 2, (m / 4) as u32])
+            } else if rowwise {
                 ("q4_hc_down_m1_fp8", [(down_rows as u32).div_ceil(4), 2, m as u32])
             } else {
                 ("q4_hc_down_splitk_fp8", [(down_rows as u32).div_ceil(16), 8, 1])
