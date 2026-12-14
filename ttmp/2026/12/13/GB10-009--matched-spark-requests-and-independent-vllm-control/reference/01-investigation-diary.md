@@ -169,3 +169,60 @@ From scripts, run `python3 08-progress.py` and `python3 10-check-ids.py`. Recomp
 ### Technical details
 
 The forced trace used 954 anchors. R08 captured 3,870 IDs in each implementation. All raw observations are retained with their configuration.
+
+## Step 3: Publish the matched-input study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the matched-input investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I separated the short pooled rate, the longer category means and the forced-answer experiment. I kept the release template comparison separate and gave the independent runtime its exact input and digest results.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-009 - Why the same Inkling prompts give different speculative decoding rates.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `474bf7750e7692ea74f7a42a6fc9e77d720bc9fb` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+A different continuation can reverse a runtime comparison on a single question even with identical inputs.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review the single-token tail in the pass count and the distinction between reconstructed prompts and a live trace. The alternate renderer is for diagnosis only.
+
+### What should be done in the future
+
+Use full prompt IDs, channel-aware hashes and response timing in subsequent model comparisons.
+
+### Code review instructions
+
+Start with `analysis/01-separating-prompt-construction-from-inference-cost-on-one-gb10.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 474bf7750`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

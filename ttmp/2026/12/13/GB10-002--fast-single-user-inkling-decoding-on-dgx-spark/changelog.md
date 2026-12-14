@@ -31,3 +31,7 @@ Completed GB10-007. Measured 86106 nodes in 113 graphs and traced 1081 proposal 
 ## 2026-12-13
 
 Completed GB10-008. Validated the compact head from 08d119c on the 36 stream release control and 40 questions per mode at cfc2380. Vault report 13edb0664.
+
+## 2026-12-13
+
+Completed GB10-009. Matched all 3870 prompt IDs in forty questions. Local compact and plain agree 49/49. Forcing the alternate coding answer saved 21 passes with the same proposer. Vault report 474bf7750.
