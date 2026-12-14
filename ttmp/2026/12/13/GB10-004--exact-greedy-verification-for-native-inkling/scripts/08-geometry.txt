@@ -1,0 +1,89 @@
+config=loop
+357b93c652b9f352ef20a8c170e48be1080d961101320dcccc89447bb6332287  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 0.64s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... Error: GQA-3 mismatch at row 0 tap 2 column 5: -0.072753906 vs -0.072265625
+FAILED
+
+failures:
+
+failures:
+    runner::gb10_gqa3_verification_matches_single_step_taps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.46s
+
+error: test failed, to rerun pass `-p cuda --lib`
+test failed for loop
+config=no_loop
+250d25fc938d8cc0113f0809acffecbf8dd252ba4051feec3d569cfde5c96fed  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.29s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.46s
+
+config=no_loop_old
+0c76501d339e571c5798b8151f601e85fe275dd8617a20db3268cc59c069c5a4  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.28s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... Error: GQA-3 mismatch at row 0 tap 2 column 0: -0.14550781 vs -0.1484375
+FAILED
+
+failures:
+
+failures:
+    runner::gb10_gqa3_verification_matches_single_step_taps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.48s
+
+error: test failed, to rerun pass `-p cuda --lib`
+test failed for no_loop_old
+config=loop_heads
+a8a60041e42fb8cf2e3486a174298c0a71b3df41bcaf4c61bfbb2773c3f3a4e8  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.30s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... Error: GQA-3 mismatch at row 0 tap 2 column 0: 0.100097656 vs 0.09716797
+FAILED
+
+failures:
+
+failures:
+    runner::gb10_gqa3_verification_matches_single_step_taps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.61s
+
+error: test failed, to rerun pass `-p cuda --lib`
+test failed for loop_heads
+config=loop_rank
+50f5c727868deb6b12c58221d756a21fb0c6c4520ba956417db1b7a4fc5112e2  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.23s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.47s
+
+config=loop_heads_rank
+a567d3b14d6bb8e10892e4d158676db8324a1e5a49065e8b8c65b37cb160fb35  crates/cuda/src/runner.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.25s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.61s

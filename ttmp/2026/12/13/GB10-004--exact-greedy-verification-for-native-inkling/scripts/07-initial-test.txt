@@ -1,0 +1,32 @@
+Mon Dec 14 12:47:47 AM UTC 2026
+357b93c652b9f352ef20a8c170e48be1080d961101320dcccc89447bb6332287  crates/cuda/src/runner.rs
+2fdfb9a322071b90ffb2aaf8f1f8d73dff61373c74b02c78fab2c85bc1c33fa5  crates/cli/src/bin/perf_inkling.rs
+   Compiling syn v3.0.10
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/model)
+   Compiling serde v1.0.229
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/probe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 6.47s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test runner::gb10_gqa3_verification_matches_single_step_taps ... Error: GQA-3 mismatch at row 0 tap 2 column 5: -0.072753906 vs -0.072265625
+FAILED
+
+failures:
+
+failures:
+    runner::gb10_gqa3_verification_matches_single_step_taps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.46s
+
+error: test failed, to rerun pass `-p cuda --lib`

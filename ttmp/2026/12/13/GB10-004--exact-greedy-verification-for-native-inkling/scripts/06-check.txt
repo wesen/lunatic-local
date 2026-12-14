@@ -1,0 +1,45 @@
+03-first
+cases (prompt, original length, new plain length, new speculative length, plain kept, spec vs original, pair agrees)
+0 34 34 34 True True True
+1 96 96 96 True True True
+2 77 77 95 True False False
+3 96 96 96 True True True
+4 96 96 96 True False False
+width 0 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 1 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 2 unequal values within run 634192 of 739584 changed tensors vs original plain 257
+width 4 unequal values within run 634192 of 739584 changed tensors vs original plain 257
+width 8 unequal values within run 634192 of 739584 changed tensors vs original plain 257
+width 10 unequal values within run 634192 of 739584 changed tensors vs original plain 257
+width 11 unequal values within run 634192 of 739584 changed tensors vs original plain 257
+width 16 unequal values within run 634192 of 739584 changed tensors vs original plain 257
+04-attention
+cases (prompt, original length, new plain length, new speculative length, plain kept, spec vs original, pair agrees)
+0 34 34 34 True True True
+1 96 96 96 True True True
+2 77 95 95 False False True
+3 96 96 96 True True True
+4 96 96 96 False False True
+width 0 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 1 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 2 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 4 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 8 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 10 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 11 unequal values within run 0 of 739584 changed tensors vs original plain 257
+width 16 unequal values within run 0 of 739584 changed tensors vs original plain 257
+05-simt
+cases (prompt, original length, new plain length, new speculative length, plain kept, spec vs original, pair agrees)
+0 34 34 34 True True True
+1 96 96 96 True True True
+2 77 77 77 True True True
+3 96 96 96 True True True
+4 96 96 96 True True True
+width 0 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 1 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 2 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 4 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 8 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 10 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 11 unequal values within run 0 of 739584 changed tensors vs original plain 0
+width 16 unequal values within run 0 of 739584 changed tensors vs original plain 0
