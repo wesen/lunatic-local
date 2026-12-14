@@ -327,24 +327,35 @@ fn qwen4_hc_verification_preserves_each_decode_partial() -> Result<()> {
     dw.write(0, &codes)?;
     ds.write(0, bytemuck::cast_slice(&scales))?;
     for n in [256usize, N] {
-        let run = |first: usize, m: usize| -> Result<Vec<u32>> {
+        let run = |first: usize, m: usize, tiled: bool| -> Result<Vec<u32>> {
             let mut args = Q4HcMixArgs {
                 xn_bf16: dx.ptr() + (first * K * 2) as u64,
                 w_down_codes: dw.ptr(), w_down_scales: ds.ptr(), part_buf: dy.ptr(),
                 m: m as i32, hidden: 2048, hc: 4, lr: 256, has_inject: i32::from(n == N),
                 ..Default::default()
             };
-            let cfg = LaunchConfig::new([(n as u32).div_ceil(4), 2, m as u32], [128, 1, 1], &stream);
-            unsafe { kernels.launch("q4_hc_down_m1_fp8", &cfg, &mut args)?; }
+            let (kernel, grid) = if tiled {
+                ("q4_hc_down_4x2_fp8", [(n as u32).div_ceil(8), 2, (m / 4) as u32])
+            } else {
+                ("q4_hc_down_m1_fp8", [(n as u32).div_ceil(4), 2, m as u32])
+            };
+            let cfg = LaunchConfig::new(grid, [128, 1, 1], &stream);
+            dy.write(0, &vec![0xff; 2 * m * n * 4])?;
+            unsafe { kernels.launch(kernel, &cfg, &mut args)?; }
             stream.synchronize()?;
             let mut bits = vec![0u32; 2 * m * n];
             dy.read(0, bytemuck::cast_slice_mut(&mut bits))?;
             Ok(bits)
         };
-        let plain = (0..MAX_M).map(|i| run(i, 1)).collect::<Result<Vec<_>>>()?;
+        let plain = (0..MAX_M).map(|i| run(i, 1, false)).collect::<Result<Vec<_>>>()?;
         assert_ne!(plain[0], plain[1]);
         for m in [4, 8, 12, 16, MAX_M] {
-            let verified = run(0, m)?;
+            let verified = run(0, m, false)?;
+            if matches!(m, 8 | 16) {
+                let tiled = run(0, m, true)?;
+                assert!(tiled.iter().all(|&v| f32::from_bits(v).is_finite()));
+                assert_eq!(tiled, verified, "tiled HC partials, m={m}, n={n}");
+            }
             for sk in 0..2 {
                 for (i, row) in plain.iter().take(m).enumerate() {
                     let start = (sk * m + i) * n;

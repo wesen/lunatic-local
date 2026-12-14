@@ -353,55 +353,73 @@ LF_KERNEL(q4_hc_down_splitk_fp8, Q4HcMixArgs) {
     lf_pdl_launch();
 }
 
-// 3c. FP8 HC down for decode and verification. One independent GEMV per token.
-//     grid = [ceil(N/4), 2, M], block = [128, 1, 1]. Each warp reduces 4096 columns.
-//     Preserve the decode FMA and reduction order for every verified token.
-LF_KERNEL(q4_hc_down_m1_fp8, Q4HcMixArgs) {
+// 3c. Each warp computes T tokens by R output rows, reducing the same
+//     4096 columns per split in decode order. Grid [ceil(N/(4*R)), 2, M/T].
+template <int T, int R>
+LF_DEV void q4_hc_down_rows(const Q4HcMixArgs& a) {
     lf_pdl_wait();
-    int N = a.lr + (a.has_inject ? a.hc : 0);
-    int K = a.hc * a.hidden; // 8192
-    int tid = (int)threadIdx.x;
-    int wid = tid >> 5;
-    int lane = tid & 31;
-    int row = (int)blockIdx.x * 4 + wid;
-    int sk = (int)blockIdx.y; // 0..1
-    if (row >= N || K != 8192) {
+    const int n = a.lr + (a.has_inject ? a.hc : 0);
+    const int row = (blockIdx.x * 4 + (threadIdx.x >> 5)) * R;
+    const int m = blockIdx.z * T;
+    const int lane = threadIdx.x & 31;
+    const int sk = blockIdx.y;
+    constexpr int K = 8192;
+    if (row + R > n || m + T > a.m || a.hc * a.hidden != K) {
         lf_pdl_launch();
         return;
     }
-    int k_beg = sk * 4096;
-    const uint8_t* w_row = ((const uint8_t*)a.w_down_codes) + (int64_t)row * K + k_beg;
-    const bf16_t* x_ptr = a.xn_bf16 + (int64_t)blockIdx.z * K + k_beg;
-    float acc = 0.f;
-    for (int s = 0; s < 8; ++s) {
-        int c = (s * 32 + lane) * 16;
-        uint4 wu = __ldg((const uint4*)(w_row + c));
-        uint4 x0 = __ldg((const uint4*)(x_ptr + c));
-        uint4 x1 = __ldg((const uint4*)(x_ptr + c + 8));
-        const uint16_t* wp = (const uint16_t*)&wu;
-        const bf16_t* xb0 = (const bf16_t*)&x0;
-        const bf16_t* xb1 = (const bf16_t*)&x1;
+    const uint8_t* w = ((const uint8_t*)a.w_down_codes) + (int64_t)row * K + sk * 4096;
+    const bf16_t* x = a.xn_bf16 + (int64_t)m * K + sk * 4096;
+    // Every weight is reused T times, every input R times. Accumulate
+    // independently so verification sees exactly the two decode partials.
+    float sum[R][T] = {};
+#pragma unroll 1
+    for (int stripe = 0; stripe < 8; ++stripe) {
+        int col = (stripe * 32 + lane) * 16;
+        uint4 packed[R], in[T][2];
 #pragma unroll
-        for (int p = 0; p < 4; ++p) {
-            uint32_t h2 = q4_e4m3x2_to_f16x2(wp[p]);
-            const __half* hp = (const __half*)&h2;
-            acc = fmaf(__half2float(hp[0]), lf_bf(xb0[2 * p + 0]), acc);
-            acc = fmaf(__half2float(hp[1]), lf_bf(xb0[2 * p + 1]), acc);
+        for (int r = 0; r < R; ++r)
+            packed[r] = __ldg((const uint4*)(w + r * K + col));
+#pragma unroll
+        for (int t = 0; t < T; ++t) {
+            in[t][0] = __ldg((const uint4*)(x + t * K + col));
+            in[t][1] = __ldg((const uint4*)(x + t * K + col + 8));
         }
 #pragma unroll
-        for (int p = 0; p < 4; ++p) {
-            uint32_t h2 = q4_e4m3x2_to_f16x2(wp[4 + p]);
-            const __half* hp = (const __half*)&h2;
-            acc = fmaf(__half2float(hp[0]), lf_bf(xb1[2 * p + 0]), acc);
-            acc = fmaf(__half2float(hp[1]), lf_bf(xb1[2 * p + 1]), acc);
+        for (int p = 0; p < 8; ++p) {
+#pragma unroll
+            for (int r = 0; r < R; ++r) {
+                uint32_t hv = q4_e4m3x2_to_f16x2(((const uint16_t*)&packed[r])[p]);
+                const __half* pair = (const __half*)&hv;
+                float a0 = __half2float(pair[0]);
+                float a1 = __half2float(pair[1]);
+#pragma unroll
+                for (int t = 0; t < T; ++t) {
+                    const bf16_t* xi = (const bf16_t*)&in[t][p >> 2] + 2 * (p & 3);
+                    sum[r][t] = fmaf(a0, lf_bf(xi[0]), sum[r][t]);
+                    sum[r][t] = fmaf(a1, lf_bf(xi[1]), sum[r][t]);
+                }
+            }
         }
     }
-    acc = lf_warp_sum(acc);
-    if (lane == 0) {
-        const float* w_sc = (const float*)a.w_down_scales;
-        a.part_buf[((int64_t)sk * a.m + blockIdx.z) * N + row] = acc * __ldg(w_sc + row);
+#pragma unroll
+    for (int r = 0; r < R; ++r) {
+        float sc = __ldg((const float*)a.w_down_scales + row + r);
+#pragma unroll
+        for (int t = 0; t < T; ++t) {
+            float v = lf_warp_sum(sum[r][t]);
+            if (lane == 0) a.part_buf[((int64_t)sk * a.m + m + t) * n + row + r] = v * sc;
+        }
     }
     lf_pdl_launch();
+}
+
+LF_KERNEL(q4_hc_down_m1_fp8, Q4HcMixArgs) {
+    q4_hc_down_rows<1, 1>(a);
+}
+
+LF_KERNEL(q4_hc_down_4x2_fp8, Q4HcMixArgs) {
+    q4_hc_down_rows<4, 2>(a);
 }
 
 // 4. HC Gate-Mix (prefill or general path when `gate_f32` is already materialized `[M, hc * H]` BF16):
