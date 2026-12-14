@@ -149,6 +149,80 @@ fn qwen4_presence_is_causal_and_follows_slot_ids() -> Result<()> {
 }
 
 #[test]
+fn qwen4_indexer_pools_survive_prefill_and_overlapping_verification() -> Result<()> {
+    use cuda::params::Q4QsaPrepArgs;
+
+    let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
+    const D: usize = 128;
+    const K: usize = 4;
+    const W: usize = 16;
+    const CAP: usize = W + K - 1;
+    const POOLS: usize = 64; // The minimum pool allocation in Qwen4Cuda.
+    let tail = DeviceBuffer::alloc(&ctx, CAP * D * 4)?;
+    let pool = DeviceBuffer::alloc(&ctx, POOLS * (D + 2))?;
+    let keys = DeviceBuffer::alloc(&ctx, W * D * 2)?;
+    let positions = DeviceBuffer::alloc(&ctx, W * 4)?;
+    let slots = DeviceBuffer::alloc(&ctx, W * 5 * 8)?;
+    let norm = DeviceBuffer::alloc(&ctx, D * 4)?;
+    norm.write(0, bytemuck::cast_slice(&[1.0f32; D]))?;
+    let slot = [0u64, 0, 0, tail.ptr(), pool.ptr()];
+    slots.write(0, bytemuck::cast_slice(&[slot; W]))?;
+
+    // Leave Q, K/V and indexer-Q head counts at zero to isolate the raw indexer-K CTA.
+    // One distinct non-rotary coordinate per key. Rejected guesses use a disjoint range.
+    let run = |pos: usize, rows: usize, keep: usize, batched: bool| -> Result<()> {
+        let mut raw = vec![0u16; rows * D];
+        for t in 0..rows {
+            raw[t * D + 64 + pos + t + if t < keep { 0 } else { 32 }] = bf16::from_f32(1.0).to_bits();
+        }
+        keys.write(0, bytemuck::cast_slice(&raw))?;
+        let offsets: Vec<_> = (pos..pos + rows).map(|p| p as i32).collect();
+        positions.write(0, bytemuck::cast_slice(&offsets))?;
+        let mut a = Q4QsaPrepArgs {
+            qkv_idx: keys.ptr(), idx_k_norm: norm.ptr(), idx_k_tail: tail.ptr(),
+            idx_k_pool: pool.ptr(), idx_k_pscale: pool.ptr() + (POOLS * D) as u64,
+            d_pos: if batched { positions.ptr() } else { 0 }, slot_kv_base: slots.ptr(),
+            m: rows as i32, start_pos: pos as i32, idx_hd: D as i32, rotary_dim: 64,
+            kpool: K as i32, tail_cap: CAP as i32, batched: i32::from(batched),
+            rope_theta: 1e7, eps: 1e-6, ..Default::default()
+        };
+        let prep = LaunchConfig::new([1, rows as u32, 1], [256, 1, 1], &stream);
+        let update = LaunchConfig::new([rows as u32, 1, 1], [128, 1, 1], &stream);
+        unsafe {
+            kernels.launch("q4_qsa_prep_append", &prep, &mut a)?;
+            kernels.launch("q4_qsa_pool_update", &update, &mut a)?;
+        }
+        stream.synchronize()
+    };
+    let read = || -> Result<Vec<u8>> {
+        let mut bytes = vec![0; pool.len()];
+        pool.read(0, &mut bytes)?;
+        Ok(bytes)
+    };
+    pool.zero()?;
+    for pos in 0..24 {
+        run(pos, 1, 1, false)?;
+    }
+    let reference = read()?;
+    for p in 0..6 {
+        let active: Vec<_> = (0..D).filter(|&j| reference[p * D + j] & 0x7f != 0).collect();
+        assert_eq!(active, (64 + K * p..64 + K * (p + 1)).collect::<Vec<_>>());
+        assert_ne!(&reference[POOLS * D + 2 * p..][..2], &[0, 0]);
+    }
+    for batched in [false, true] {
+        pool.zero()?;
+        tail.zero()?;
+        run(0, 3, 3, false)?;
+        run(3, W, 6, batched)?;
+        run(9, 15, 15, batched)?;
+        let actual = read()?;
+        let first = actual.iter().zip(&reference).position(|(a, b)| a != b);
+        assert_eq!(first, None, "indexer pool byte mismatch, batched={batched}");
+    }
+    Ok(())
+}
+
+#[test]
 fn qwen4_draft_ring_respects_causal_window_and_physical_slots() -> Result<()> {
     use cuda::params::Q4Df2AttnArgs;
     let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
