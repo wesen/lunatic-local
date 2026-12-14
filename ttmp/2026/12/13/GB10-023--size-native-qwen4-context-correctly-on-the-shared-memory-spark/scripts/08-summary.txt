@@ -1,0 +1,20 @@
+FILE 08-inkplain.txt 7a6dc224837afca6c2aeb9d948731ab9d435a219b6c249d1254e2f5a863f6d7f
+RUN ink plain 8192 2 parallel long
+CASE parallel canary 0 36 1 0 stop None 151.607 0 '408'
+CANARY True
+CASE parallel serial-code 0 44 128 0 length 144.866 2891.135 0 "Here's a complete LRU cache implementation with 5 unit tests:\n\n```python\nfrom collections import Ord"
+CASE parallel serial-struct 0 43 128 0 length 139.115 2788.711 0 '[\n  {"id": 1, "name": "Ava Martinez", "email": "ava.martinez@example.com", "tier": "gold", "balance"'
+PAIR serial seconds 5.680155748000001 wall_tokens_per_s 45.06918671906811
+CASE parallel parallel-code 0 44 128 0 length 154.065 3931.111 0 "Here's a complete LRU cache implementation with unit tests:\n\n```python\nfrom collections import Order"
+CASE parallel parallel-struct 0 43 128 0 length 154.426 3931.492 0 '[\n  {"id": 1, "name": "Alex Morgan", "email": "alex.morgan@example.com", "tier": "gold", "balance": '
+PAIR parallel seconds 3.9324167680000004 wall_tokens_per_s 65.09991567607922
+CASE long canary 0 36 1 0 stop None 145.962 0 '408'
+CANARY True
+CASE long long 0 6935 2 0 stop 2263.446 2309.088 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6956 2 6144 stop 396.557 441.633 0 '712584'
+REVERSE True
+COUNT long 3 / 3
+COUNT parallel 5 / 5
+PAIR_MATCH code False
+PAIR_MATCH struct False

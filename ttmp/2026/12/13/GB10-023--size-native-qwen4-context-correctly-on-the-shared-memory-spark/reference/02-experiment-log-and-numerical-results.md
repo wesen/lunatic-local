@@ -47,3 +47,25 @@ Run GB10-011 `08-serve.sh budget/target/debug q4 df2 32768 1 single features lon
 ## A05 · Controlled low counter
 
 [05-limited.sh](../scripts/05-limited.sh) with argument `budget` compiles three temporary variants with an injected free estimate of exactly 1,500,000,000, the existing scratch reserve. [Compilation](../scripts/05-limited.txt) records source hashes. [06-limited.sh](../scripts/06-limited.sh) runs each with native Qwen4, DFlash2, 32,768 context and 512 prefill. This is an input substitution to the estimator. It does not allocate dummy memory, modify cgroups or flush caches.
+
+## A06 · 04:44:20–04:45:11 UTC · Verify all three branches at the same low input
+
+Run A05. [06-controls.txt](../scripts/06-controls.txt) records each actual and substituted reading. All binaries load the same checkpoint and attempt 512-token prefill. The restricted variant makes the visible memory-control check fail in the test binary. No system limit was changed.
+
+| Case | Actual free B | Supplied free B | Selected B | Computed fit | Admitted |
+|---|---:|---:|---:|---:|---:|
+| Original | 5,698,908,160 | 1,500,000,000 | 1,500,000,000 | 2,048 | 2,048 |
+| Integrated | 6,429,257,728 | 1,500,000,000 | 57,428,086,784 | 5,240,448 | 32,768 |
+| Restricted | 6,771,384,320 | 1,500,000,000 | 1,500,000,000 | 2,048 | 2,048 |
+
+At small free estimates the legacy fallback selects 2,048. This deliberately constructed condition reproduces the symptom. The actual first failure lacks a pressure trace. These results demonstrate the mechanism without proving the exact free count on that occasion. The computed fit can exceed the configured model limit. The runner caps it by both the request and the architecture.
+
+## A07 · 04:45:11–04:45:49 UTC · Exercise the other consumer with plain Inkling
+
+Run GB10-011 `08-serve.sh budget/target/debug ink plain 8192 2 parallel long`. The service SHA-256 begins `99d13877`. Apply GB10-011 `09-reduce.py 08-inkplain.txt` to [08-inkplain.txt](../scripts/08-inkplain.txt). The [summary](../scripts/08-summary.txt) shows eight completed responses. The 6,935-token prompt returned 485217 in 2,309.088 ms. The 6,956-token follow-up returned 712584 after 6,144 cached positions in 441.633 ms. Both stop naturally. The pair of 128-token completions took 5.680155748 s serially (45.069187 aggregate output tokens/s) and 3.932416768 s in parallel (65.099916 aggregate). Both parallel texts differ from their serial controls. This supports allocation and execution only. GB10-031 M01 records both first unequal character offsets from this input.
+
+## A08 · 16:19 UTC · Cross-check service restarts and the subsequent indexer change
+
+Run `python3 09-verify.py >09-verify.txt` with [the script](../scripts/09-verify.py) in this directory. The [result](../scripts/09-verify.txt) checks A06 and recomputes the old and new fixed estimate. It validates the advertised context, the count of completed replies and both exact long answers in A04, A07, and two additional releases [ordinary](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-015--qwen4-with-native-nvfp4-and-dflash2-on-gb10/scripts/03-plain.txt) and [speculative](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-015--qwen4-with-native-nvfp4-and-dflash2-on-gb10/scripts/03-df2.txt). The three Qwen4 starts advertise 32,768 and complete 19 replies each. The plain two-slot Inkling start advertises 8,192 and completes eight replies. Regeneration of 08-summary.txt matches byte for byte.
+
+The calculation in A01 is scoped to `db46631`. At `4c71f2f`, for this single-slot shape, the fixed term changes to 85,771,780 bytes because ten raw indexer tails are charged at 4,099 rows instead of the previous estimate of 32. The 248,320-entry presence array and one float are also counted. The revised threshold is 1,935,078,660 bytes for the 32,768-token request. These are capacities estimated from the source. They do not include every transient allocation in the process.
