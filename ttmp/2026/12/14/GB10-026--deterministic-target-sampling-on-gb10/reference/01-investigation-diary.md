@@ -109,3 +109,60 @@ Compare d439739 and c0c10d9 in inkling2_mtp.cu and qwen4_kernels.rs. Run 00-comp
 ### Technical details
 
 Public inputs only. R01 records seed 12929778519495673272 and variate 0.7772482633590698. R03 uses nine groups of 32 launches, each with the stated width. No Nsight profiling during these event tests.
+
+## Step 2: Publish the CUDA sampler study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the CUDA sampler investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I aligned the captured seeds and probabilities, derived the lower bound from the thread maxima, documented both selection paths and reported their event times.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-026 - Deterministic top-k sampling on the Spark and the first unequal token.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `3120c095db748800f23fca793902e0d11870c4cf` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The first correction made unbounded top-k 4.55 times slower. Staging candidate IDs restored and then improved that timing on the recorded rows.
+
+### What I learned
+
+The same random number can yield two correct local decisions when model state has already diverged.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check normalization when k exceeds 256 or is disabled. The candidate budget remains capped even then.
+
+### What should be done in the future
+
+Keep the synthetic controls and the activation trace separate when triaging future seeded differences.
+
+### Code review instructions
+
+Start with `analysis/01-tracing-candidate-selection-and-long-sampled-divergence-in-qwen4.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 3120c095d`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
