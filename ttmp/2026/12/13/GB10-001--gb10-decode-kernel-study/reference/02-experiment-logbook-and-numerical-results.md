@@ -255,6 +255,23 @@ The largest gap relative to DFlash2 on these three prompts is code, 16.20 tok/s.
 
 **Code beats shorthand.** The phase notes describe multiplicative ASCII weighting. The actual scorer at `crates/cuda/src/mtp.rs:196–227` adds an ASCII bonus (default 1.10) to the row norm and other terms when constructing the list. Likewise the 5090 side-stream prefetch has a 32 MiB L2 gate at `runner.rs:1469`, so that default is off on our 24 MiB device. Preserve the numerical baseline before testing policy changes.
 
+## E16 · 2026-12-13 · Check the round cost model against the release logs
+
+**Hypothesis.** If startup replay times describe the observed widths well, multiplying each time by its observed frequency should approximate the accumulated verification timer. This is an offline analysis of E13 with E14 as the service control, plus E05 and E11 for the project figures. No new hardware runs. From this ticket run `MPLCONFIGDIR=/tmp/gb10-mpl python3 scripts/27-report.py` with Matplotlib 3.9.2. See [script](../scripts/27-report.py) and [full precision calculation](../scripts/27-results.txt).
+
+**Method.** Skip the one HTTP warm-up log. Join the next nine lines to sequential code, prose and math requests by order. Check the sum of the width histogram against rounds and its first moment minus rounds against drafted. Require identical counts and estimated sums for the three repeats of each case. Use the median of the three observed `v_ms` values. Use the CLI's own calibration for its one 128-token case. The estimate is the dot product of `w_hist` and `costs`. Excess is 100 × (observed / estimate − 1).
+
+| Case | Rounds | Accepted / drafted | Plain tail | Estimate ms | Observed ms | Excess |
+|---|---:|---:|---:|---:|---:|---:|
+| Code | 61 | 98 / 249 | 0 | 2089.998851 | 2366.3 | 13.2202% |
+| Prose | 63 | 95 / 210 | 1 | 2057.406743 | 2310.3 | 12.2918% |
+| Math | 49 | 110 / 237 | 0 | 1774.970194 | 1873.6 | 5.5567% |
+| CLI | 26 | 100 / 180 | 1 | 999.916638 | 1287.3 | 28.7407% |
+
+**Interpretation.** The timer includes plain tails, the histogram does not. The code and math gaps persist without this asymmetry. Warm-up replays twice per synchronization, unlike normal round timing. The sums identify neither a specific width nor a cause. Even a uniformly wrong cost multiplier would leave the best width unchanged. Collect same-boundary individual timings before testing an updated policy.
+
+**Second derivation.** The E11 trace processed 202 target rows for 127 transitions, yielding 71,104 routed pairs at 44 visits × 8 experts. It used 34,007 descriptors or 2.09086 pairs per descriptor. Plain generation of 127 transitions would require 44,704 descriptors by construction. The observed layout saved 23.9285% of those logical group evaluations. The additional opportunity for pairing was only 224 / 34,007 = 0.65869%. Neither fraction measures physical traffic. E11 has 175 drafted tokens and is separate from the 180-draft release CLI run.
+
 ## Rechecking the record
 
 Run `python3 scripts/26-audit.py` from the ticket directory. It uses only saved data. The audit checks table entries, repetitions, digest relationships, descriptor totals and suite outcomes. It cannot recreate individual model activations or replace a fresh hardware measurement.
