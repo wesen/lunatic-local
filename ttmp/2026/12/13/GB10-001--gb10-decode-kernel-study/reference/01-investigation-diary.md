@@ -394,3 +394,103 @@ Inspect `git show --stat ddd19a1` in go-go-parc and the E16 calculation in this 
 ### Technical details
 
 The vault note is 89,863 bytes. Its file links point to the local evidence. Both PNG charts were compared byte-for-byte to the source files. No service deployment, reMarkable transfer or push to the inference repository was made.
+
+## Step 7: Reconcile the completed study with ticket status
+
+All six tasks were complete and the report was already in the vault. The ticket still appeared active in the broader review.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+
+**Assistant interpretation** — Keep the original evidence intact while making the current state discoverable.
+
+**Inferred user intent** — Allow a later reader to distinguish the original survey from work that subsequently changed the inference engine.
+
+### What I did
+
+I checked the task list and `docmgr doctor`, resolved the original vault commit to `ddd19a10a70fe932517319aae9f058b2d8c2c886` and checked that it is an ancestor of the vault's `origin/main`. I closed the legacy ticket.
+
+### Why
+
+The engineering work continued in GB10-002 and the feature tickets. This study remains the pinned historical starting point.
+
+### What worked
+
+All six tasks were checked. Doctor passed. The original report is already present in the published history.
+
+### What didn't work
+
+Status had stayed active after publication. Correcting the metadata required no rerun of the hardware experiments.
+
+### What I learned
+
+The performance estimates here predate exact multi-row verification, DFlash2 and current release tests. The original measurements must retain their original labels.
+
+### What was tricky to build
+
+The first survey and later native results use some shared prompts but different output checks. The follow-up running record links both.
+
+### What warrants a second pair of eyes
+
+Check E13–E16 when comparing raw speed to the matched controls in GB10-004 and GB10-005.
+
+### What should be done in the future
+
+Use GB10-002 for the Inkling implementation record and GB10-011 for the multi-model evaluation.
+
+### Code review instructions
+
+Read the final evidence links in Step 6. Inspect the status change and follow the parent changelog.
+
+### Technical details
+
+The ancestry check was `git merge-base --is-ancestor ddd19a1 origin/main` in go-go-parc. No measurements or published files changed.

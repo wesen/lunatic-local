@@ -39,3 +39,7 @@ E16 compared setup estimates to complete-request counters. Published the illustr
 ### Related Files
 
 - /home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-001--gb10-decode-kernel-study/analysis/02-how-lunatic-local-runs-inkling-on-dgx-spark.md — Complete technical report
+
+## 2026-12-14
+
+Original survey and all six tasks are complete. Verified the published go-go-parc report ddd19a1 is in origin/main.
