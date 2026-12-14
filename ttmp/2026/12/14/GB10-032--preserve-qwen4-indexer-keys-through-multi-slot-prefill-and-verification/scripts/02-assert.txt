@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-032--preserve-qwen4-indexer-keys-through-multi-slot-prefill-and-verification/scripts/02-compare.py", line 50, in <module>
+    if tag=="post":assert same and not any(diffs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,5 @@
+COMPARE 46 -pre pre 2 head_ids_equal True bytes_per_layer 1430 unequal [1369, 1375, 1373, 1374, 1365, 1359, 1382, 1390, 1379, 1400]
+COMPARE 46 -pre post 1 head_ids_equal True bytes_per_layer 1430 unequal [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+COMPARE 46 -pre post 2 head_ids_equal True bytes_per_layer 1430 unequal [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+COMPARE 46 -post pre 2 head_ids_equal True bytes_per_layer 1950 unequal [1489, 1502, 1496, 1497, 1492, 1484, 1506, 1519, 1503, 1528]
+COMPARE 46 -post post 1 head_ids_equal True bytes_per_layer 1950 unequal [120, 127, 123, 123, 127, 125, 124, 129, 124, 128]

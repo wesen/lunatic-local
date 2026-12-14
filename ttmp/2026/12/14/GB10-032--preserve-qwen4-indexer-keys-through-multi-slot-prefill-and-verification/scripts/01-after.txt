@@ -1,0 +1,95 @@
+Mon Dec 14 05:55:51 PM UTC 2026
+f948b39ea2fa25d94b0d7c6372d4ad7c9e257d164428b01e01d2d4f90921cf4b  crates/cuda/src/qwen4_runner.rs
+8d0be8d8effdb916e041415181e252f540660c679fb4936766798e4dcbae52ca  crates/cuda/cu/qwen4_qsa.cu
+e7c5c5f5414d70d501a7bffcc89197fdce746bbea44cdd034408372c553ff3b7  crates/cuda/tests/qwen4_kernels.rs
+a71066beab0868272958667c4fa96d5aab80fb70483c370ee08470e01d266baf  crates/cuda/src/params.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling serde_json v1.0.154
+   Compiling rustix v1.1.6
+   Compiling cudarc v0.19.10
+   Compiling itoa v1.0.19
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/pool32/crates/cuda)
+   Compiling bitflags v2.13.2
+   Compiling memchr v2.8.3
+   Compiling libloading v0.9.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/pool32/crates/gguf)
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/pool32/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/pool32/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/pool32/crates/model)
+    Finished `test` profile [optimized] target(s) in 19.78s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1)
+
+running 14 tests
+test cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties ... ok
+test qwen4_32gib_chunk_and_qsa_splitk_policies ... ok
+test qwen4_batched_mtp_prefill_matches_serial_m1 ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+test qwen4_hc_ple_gdn_qsa_router_kernels_match_cpu_reference ... ok
+test qwen4_hc_splitk_merged_swiglu_kv_and_multi_cta_combine_parity ... ok
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+test qwen4_host_mmap_ple_matches_pread ... ok
+test qwen4_indexer_pools_survive_prefill_and_overlapping_verification ... ok
+test qwen4_ops_cubin_is_embedded_for_each_build_target ... ok
+test qwen4_pageable_stage_guarantees_8byte_alignment_and_pdl_pairing ... ok
+test qwen4_presence_is_causal_and_follows_slot_ids ... ok
+test qwen4_qsa_idx_topk_deterministic_ties_and_sorted ... ok
+test qwen4_qsa_sparse_prefill_tc_and_idx_score_tc_parity ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.98s
+
+07d71c7509da1d2b66009b59d9f15dd0473868bfa1311497897a435ab73cbc55  target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_indexer_pools_survive_prefill_and_overlapping_verification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.80s
+
+========= ERROR SUMMARY: 0 errors
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_indexer_pools_survive_prefill_and_overlapping_verification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.22s
+
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_indexer_pools_survive_prefill_and_overlapping_verification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.72s
+
+========= ERROR SUMMARY: 0 errors
+Mon Dec 14 05:56:17 PM UTC 2026

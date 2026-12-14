@@ -1,0 +1,21 @@
+POOL 46 prefill pre 1 ids True bytes 0 of 14300 bad_groups 0 first None last None
+POOL 46 prefill pre 2 ids True bytes 13766 of 14300 bad_groups 110 first 0 last 10
+POOL 46 prefill post 2 ids True bytes 0 of 14300 bad_groups 0 first None last None
+POOL 46 -post pre 1 ids True bytes 1250 of 19500 bad_groups 10 first 11 last 11
+FIRST_NEW 11 bad_groups_by_layer [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] outside_partial 0
+POOL 46 -post pre 2 ids True bytes 13766 of 19500 bad_groups 110 first 0 last 10
+POOL 46 -post post 2 ids True bytes 0 of 19500 bad_groups 0 first None last None
+POOL 2051 prefill pre 1 ids True bytes 0 of 665600 bad_groups 0 first None last None
+POOL 2051 prefill pre 2 ids True bytes 634902 of 665600 bad_groups 5120 first 0 last 511
+POOL 2051 prefill post 2 ids True bytes 0 of 665600 bad_groups 0 first None last None
+POOL 2051 -post pre 1 ids True bytes 1270 of 670800 bad_groups 10 first 512 last 512
+FIRST_NEW 512 bad_groups_by_layer [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] outside_partial 0
+POOL 2051 -post pre 2 ids True bytes 637807 of 670800 bad_groups 5156 first 0 last 515
+POOL 2051 -post post 2 ids True bytes 0 of 670800 bad_groups 0 first None last None
+POOL 4099 prefill pre 1 ids True bytes 0 of 1331200 bad_groups 0 first None last None
+POOL 4099 prefill pre 2 ids True bytes 1268276 of 1331200 bad_groups 10239 first 0 last 1023
+POOL 4099 prefill post 2 ids True bytes 0 of 1331200 bad_groups 0 first None last None
+POOL 4099 -post pre 1 ids True bytes 1273 of 1336400 bad_groups 10 first 1024 last 1024
+FIRST_NEW 1024 bad_groups_by_layer [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] outside_partial 0
+POOL 4099 -post pre 2 ids True bytes 1272502 of 1336400 bad_groups 10275 first 0 last 1027
+POOL 4099 -post post 2 ids True bytes 0 of 1336400 bad_groups 0 first None last None
