@@ -79,7 +79,7 @@ fn main() -> Result<()> {
 
         if verify_parity {
             // Single-slot sampling profile from the GB10 structured-output benchmark.
-            let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0 };
+            let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0, presence_penalty: 0.0 };
             let sample = verify_sampled.then_some((&cfg, 7632647173703958409u64));
             let mut rounds = 0;
             let prompts = [

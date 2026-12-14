@@ -21,8 +21,44 @@ const SAMPLE_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 const BATCH_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
 const MAX_BATCH_SLOTS: usize = 64;
 
+#[derive(Clone, Copy, Hash, PartialEq, Eq)]
+enum VerifyHead {
+    Greedy,
+    Sample,
+    SampleWithPresence,
+}
+
+// The prompt is excluded. Previously committed IDs are visible from the first
+// row. A candidate becomes visible only when that row consumes it as input.
+fn stage_presence(first: &mut [u8], inputs: &[u32]) {
+    for (i, &id) in inputs.iter().enumerate() {
+        let row = &mut first[id as usize];
+        if *row == 0 {
+            *row = (i + 1) as u8;
+        }
+    }
+}
+
+fn commit_presence(first: &mut [u8], inputs: &[u32], consumed: usize) {
+    for &id in inputs {
+        let row = &mut first[id as usize];
+        *row = u8::from(*row != 0 && *row as usize <= consumed);
+    }
+}
+
 fn sample_seed(seed: u64, position: usize) -> u64 {
     seed.wrapping_add(SAMPLE_STEP.wrapping_mul(position as u64))
+}
+
+#[test]
+fn presence_keeps_only_first_occurrences_in_the_consumed_prefix() {
+    // ID 0 was present, 1 is the anchor, 2 occurs in both prefixes, 3 is rejected.
+    let mut first = [1, 0, 0, 0];
+    let block = [1, 2, 3, 2, 0, 3];
+    stage_presence(&mut first, &block);
+    assert_eq!(first, [1, 1, 2, 3]);
+    commit_presence(&mut first, &block, 2);
+    assert_eq!(first, [1, 1, 1, 0]);
 }
 
 fn sampling_row(cfg: &CudaSampleCfg) -> [f32; 4] {
@@ -255,6 +291,8 @@ struct Qwen4Scratch {
     logits_f32: DeviceBuffer,      // f32 [MAX_BATCH_SLOTS, vocab] (only for stochastic sampling!)
     sample_temps: DeviceBuffer,    // f32 [MAX_BATCH_SLOTS * 4]
     sample_seeds: DeviceBuffer,    // u64 [MAX_BATCH_SLOTS]
+    presence_first: HostMappedBuffer, // u8 [slots, vocabulary]
+    presence_penalty: HostMappedBuffer, // f32 [slots]
     // DFlash2 taps + graphed round state
     df2_taps: DeviceBuffer,        // bf16 [max_m, 5 * H]
     d_pos: DeviceBuffer,           // i32 [1]
@@ -297,7 +335,7 @@ pub struct Qwen4Cuda {
     persistent_grid: u32,
     graph_m1_short: Option<GraphExec>,
     graph_m1_long: Option<GraphExec>,
-    graph_df2: std::collections::HashMap<(usize, bool, bool), GraphExec>, // (width, short_ctx, sampled)
+    graph_df2: std::collections::HashMap<(usize, bool, VerifyHead), GraphExec>, // (width, short_ctx, target head)
     graph_batch_short: [Option<GraphExec>; 6], // B in [2, 4, 8, 16, 32, 64]
     graph_batch_spec: std::collections::HashMap<(usize, usize, bool), GraphExec>, // (B, W, short_ctx)
     graph_batch_df2: std::collections::HashMap<usize, GraphExec>, // B in {8, 16, 32, 64}
@@ -411,7 +449,8 @@ impl Qwen4Cuda {
         // Reserve ~1.4 GiB for scratch + driver headroom
         let scratch_reserve = 1_500_000_000usize;
         let avail_for_slots = free_after_w.saturating_sub(scratch_reserve);
-        let fixed_per_slot = gdn_state_bytes_per_slot + ple_hist_bytes_per_slot + n_qsa * 32 * cfg.indexer_head_dim * 4;
+        let fixed_per_slot = gdn_state_bytes_per_slot + ple_hist_bytes_per_slot
+            + n_qsa * 32 * cfg.indexer_head_dim * 4 + cfg.vocab_size + size_of::<f32>();
         let max_ctx_fit = if avail_for_slots > n_slots * fixed_per_slot {
             ((avail_for_slots - n_slots * fixed_per_slot) / (n_slots * kv_bytes_per_tok.max(1))) & !63
         } else {
@@ -592,6 +631,8 @@ impl Qwen4Cuda {
             logits_f32: DeviceBuffer::alloc(&ctx, (if n_slots > 1 { 256 } else { MAX_BATCH_SLOTS }) * cfg.vocab_size * 4)?,
             sample_temps: DeviceBuffer::alloc(&ctx, MAX_BATCH_SLOTS * 4 * 4)?,
             sample_seeds: DeviceBuffer::alloc(&ctx, MAX_BATCH_SLOTS * 8)?,
+            presence_first: HostMappedBuffer::alloc_zeroed(&ctx, n_slots * cfg.vocab_size)?,
+            presence_penalty: HostMappedBuffer::alloc_zeroed(&ctx, n_slots * size_of::<f32>())?,
             df2_taps: DeviceBuffer::alloc(&ctx, max_m * 5 * h * 2)?,
             d_pos: DeviceBuffer::alloc(&ctx, MAX_BATCH_SLOTS * 4)?,
             d_anchor: DeviceBuffer::alloc(&ctx, MAX_BATCH_SLOTS * 4)?,
@@ -678,6 +719,8 @@ impl Qwen4Cuda {
         s.ple_prev = [None, None];
         s.pos = 0;
         s.suffix.clear();
+        let v = self.cfg.vocab_size;
+        self.scratch.presence_first.host_slice_mut()[slot * v..(slot + 1) * v].fill(0);
         Ok(())
     }
 
@@ -1739,7 +1782,7 @@ impl Qwen4Cuda {
 
     // Both ordinary sampling and DFlash2 use the same target projection and RNG.
     // Parameters and seeds live in the existing buffers and can change between graph launches.
-    fn launch_sampled_head(&self, x_ptr: u64, m: usize) -> Result<()> {
+    fn launch_sampled_head(&self, x_ptr: u64, m: usize, presence_slots: Option<u64>) -> Result<()> {
         self.weights.lm_head.as_ref().gemm_f32(
             &self.kernels,
             &self.stream,
@@ -1749,6 +1792,20 @@ impl Qwen4Cuda {
             self.cfg.vocab_size,
             self.cfg.hidden_size,
         )?;
+        if let Some(slot_ids) = presence_slots {
+            let mut args = Q4PresenceArgs {
+                logits: self.scratch.logits_f32.ptr(),
+                first: self.scratch.presence_first.ptr(),
+                penalties: self.scratch.presence_penalty.ptr(),
+                slot_ids,
+                vocab: self.cfg.vocab_size as i32,
+                _pad: 0,
+            };
+            let grid = [(self.cfg.vocab_size as u32).div_ceil(256), m as u32, 1];
+            unsafe {
+                self.kernels.launch("q4_apply_presence", &LaunchConfig::new(grid, [256, 1, 1], &self.stream), &mut args)?;
+            }
+        }
         let mut sa = Ink2VocabRedArgs {
             logits: self.scratch.logits_f32.ptr(),
             draft_logits: 0,
@@ -1769,7 +1826,13 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn sample_logits_gpu(&self, x_ptr: u64, m: usize, cfgs: &[Option<(CudaSampleCfg, u64)>]) -> Result<Vec<u32>> {
+    fn sample_logits_gpu(
+        &self,
+        x_ptr: u64,
+        m: usize,
+        cfgs: &[Option<(CudaSampleCfg, u64)>],
+        presence_slots: Option<u64>,
+    ) -> Result<Vec<u32>> {
         let mut params = [[0.0f32; 4]; MAX_BATCH_SLOTS];
         let mut seeds = [0u64; MAX_BATCH_SLOTS];
         if cfgs.iter().any(|c| c.is_some_and(|(s, _)| s.temp > 0.0)) {
@@ -1781,7 +1844,7 @@ impl Qwen4Cuda {
             }
             self.scratch.sample_temps.write_async(0, bytemuck::cast_slice(&params[..m]), &self.stream)?;
             self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..m]), &self.stream)?;
-            self.launch_sampled_head(x_ptr, m)?;
+            self.launch_sampled_head(x_ptr, m, presence_slots)?;
         } else {
             self.launch_lm_head_greedy(x_ptr, m, self.scratch.out_toks.ptr())?;
         }
@@ -1830,7 +1893,7 @@ impl Qwen4Cuda {
         self.slots[slot].pos = pos;
         self.slots[slot].suffix.push_tokens(prompt);
         let last_h_ptr = self.scratch.mixed_bf16.ptr() + ((last_m - 1) * self.cfg.hidden_size * 2) as u64;
-        let tok0 = self.sample_logits_gpu(last_h_ptr, 1, &[sample.map(|(c, s)| (*c, s))])?[0];
+        let tok0 = self.sample_logits_gpu(last_h_ptr, 1, &[sample.map(|(c, s)| (*c, s))], None)?[0];
         Ok(tok0)
     }
 
@@ -1856,14 +1919,14 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn run_df2_round(&mut self, w: usize, short_ctx: bool, sampled: bool) -> Result<()> {
+    fn run_df2_round(&mut self, w: usize, short_ctx: bool, head: VerifyHead) -> Result<()> {
         if env_flag("Q4_NO_GRAPH") {
-            return self.launch_df2_round(w, short_ctx, sampled);
+            return self.launch_df2_round(w, short_ctx, head);
         }
-        let key = (w, short_ctx, sampled);
+        let key = (w, short_ctx, head);
         if !self.graph_df2.contains_key(&key) {
             let cap = Graph::begin_capture_relaxed(&self.stream)?;
-            self.launch_df2_round(w, short_ctx, sampled)?;
+            self.launch_df2_round(w, short_ctx, head)?;
             let exec = cap.end()?.instantiate(0)?;
             exec.upload(&self.stream)?;
             self.stream.synchronize()?;
@@ -1872,15 +1935,16 @@ impl Qwen4Cuda {
         self.graph_df2[&key].launch(&self.stream)
     }
 
-    fn launch_df2_round(&self, w: usize, short_ctx: bool, sampled: bool) -> Result<()> {
+    fn launch_df2_round(&self, w: usize, short_ctx: bool, head: VerifyHead) -> Result<()> {
         let use_pdl = !env_flag("INK_NO_PDL");
         let n_gdn = self.cfg.num_gdn_layers();
         // 1. Target verify(w) without mutating GDN/PLE state, recording GDN & DFlash2 taps!
         self.forward_body(0, self.scratch.verify_toks_host.ptr(), w, 0, self.scratch.d_pos.ptr(), true, false, true, short_ctx)?;
-        if sampled {
-            self.launch_sampled_head(self.scratch.mixed_bf16.ptr(), w)?;
-        } else {
-            self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), w, self.scratch.out_toks.ptr())?;
+        let h = self.scratch.mixed_bf16.ptr();
+        match head {
+            VerifyHead::Greedy => self.launch_lm_head_greedy(h, w, self.scratch.out_toks.ptr())?,
+            VerifyHead::Sample => self.launch_sampled_head(h, w, None)?,
+            VerifyHead::SampleWithPresence => self.launch_sampled_head(h, w, Some(0))?,
         }
 
         // 2. Compare target choices against deterministic drafts -> update d_accepted, d_anchor, d_pos, round_out_host!
@@ -1989,6 +2053,15 @@ impl Qwen4Cuda {
         }
         let mut emitted = 1usize;
         let mut cur_tok = tok0;
+        let sampling = sample.filter(|(cfg, _)| cfg.temp > 0.0);
+        let head = match sampling {
+            None => VerifyHead::Greedy,
+            Some((cfg, _)) if cfg.presence_penalty != 0.0 => {
+                bytemuck::cast_slice_mut::<_, f32>(self.scratch.presence_penalty.host_slice_mut())[0] = cfg.presence_penalty;
+                VerifyHead::SampleWithPresence
+            }
+            Some(_) => VerifyHead::Sample,
+        };
         let room_for_round = |pos: usize, cap: usize| pos + MAX_VERIFY_W + 2 < cap;
 
         if use_df2 && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
@@ -2014,7 +2087,6 @@ impl Qwen4Cuda {
             }
             self.stream.synchronize()?;
 
-            let sampling = sample.filter(|(cfg, _)| cfg.temp > 0.0);
             let mut params = [[0.0f32; 4]; MAX_VERIFY_W];
             if let Some((cfg, _)) = sampling {
                 params.fill(sampling_row(cfg));
@@ -2064,7 +2136,10 @@ impl Qwen4Cuda {
                     }
                     self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..w]), &self.stream)?;
                 }
-                self.run_df2_round(w, short_ctx, sampling.is_some())?;
+                if head == VerifyHead::SampleWithPresence {
+                    stage_presence(self.scratch.presence_first.host_slice_mut(), &block[..w]);
+                }
+                self.run_df2_round(w, short_ctx, head)?;
                 self.stream.synchronize()?;
 
                 let (produced, out_toks, new_pos) = {
@@ -2076,6 +2151,10 @@ impl Qwen4Cuda {
                     }
                     (prod, toks, rh[63] as usize)
                 };
+
+                if head == VerifyHead::SampleWithPresence {
+                    commit_presence(self.scratch.presence_first.host_slice_mut(), &block[..w], produced);
+                }
 
                 // Advance CPU `ple_prev` & `SuffixHashTable`!
                 for &t in &block[..produced] {
@@ -2133,7 +2212,11 @@ impl Qwen4Cuda {
             } else {
                 self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
                 let sc = sample.map(|(c, seed)| (*c, sample_seed(seed, emitted)));
-                self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), 1, &[sc])?[0]
+                let presence = (head == VerifyHead::SampleWithPresence).then(|| {
+                    self.scratch.presence_first.host_slice_mut()[cur_tok as usize] = 1;
+                    0
+                });
+                self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), 1, &[sc], presence)?[0]
             };
 
             self.slots[0].pos += 1;
@@ -2272,7 +2355,7 @@ impl Qwen4Cuda {
                     first_toks[dup_i] = if dup_samp.is_none_or(|(c, _)| c.temp <= 0.0) && lead_samp.is_none_or(|(c, _)| c.temp <= 0.0) {
                         t0
                     } else {
-                        self.sample_logits_gpu(last_h_ptr, 1, &[dup_samp])?[0]
+                        self.sample_logits_gpu(last_h_ptr, 1, &[dup_samp], None)?[0]
                     };
                 }
             }
@@ -2370,7 +2453,16 @@ impl Qwen4Cuda {
         for (&sl, &p) in slot_ids.iter().zip(positions.iter()) {
             self.slots[sl].pos = p + 1;
         }
-        self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), b, samples)
+        let mut presence = None;
+        let penalties: &mut [f32] = bytemuck::cast_slice_mut(self.scratch.presence_penalty.host_slice_mut());
+        for ((&slot, &id), cfg) in slot_ids.iter().zip(toks).zip(samples) {
+            penalties[slot] = cfg.map_or(0.0, |(c, _)| c.presence_penalty);
+            if penalties[slot] != 0.0 {
+                self.scratch.presence_first.host_slice_mut()[slot * self.cfg.vocab_size + id as usize] = 1;
+                presence = Some(self.scratch.b_slot_ids.ptr());
+            }
+        }
+        self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), b, samples, presence)
     }
 
     /// Returns true if all active slots can run lossless batched DFlash2 speculation (`W = 8`, `B <= 32`).

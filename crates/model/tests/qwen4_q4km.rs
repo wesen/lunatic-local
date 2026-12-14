@@ -1318,7 +1318,7 @@ fn qwen4_dflash2_replay_ssm_burst_edit_and_rejection_sampling_parity() -> Result
     assert_eq!(warm_df2, cold_df2, "warm PrefixSlot DFlash2 KV restore diverged from cold prefill");
 
     // 5. Exact `T > 0` Leviathan/Chen speculative rejection sampling (`accept_or_resample_f32`) determinism check!
-    let scfg = SampleCfg { temp: 0.7, top_p: 0.9, top_k: 32, min_p: 0.0 };
+    let scfg = SampleCfg { temp: 0.7, top_p: 0.9, top_k: 32, min_p: 0.0, presence_penalty: 0.0 };
     eng.reset_state(&gpu)?;
     let mut samp_a = Vec::new();
     eng.generate_stream_spec(&gpu, Some(&sc), &prompt, 10, 7, Some((&scfg, 42)), None, &[], &mut |t| {
@@ -2378,7 +2378,7 @@ fn swift_qwen4_gsq_rco_standalone_engram_strata_mtp_burst_and_sparse_qsa_parity(
 
     // 6. Sampled `T = 0.6, top_p = 0.95, top_k = 20` (official Swift-Qwen4 sampling config!) speculative rejection sampling
     //    with `blk.40` MTP + `ShadowBurstDrafter`: deterministic for fixed seed!
-    let scfg = SampleCfg { temp: 0.6, top_p: 0.95, top_k: 20, min_p: 0.0 };
+    let scfg = SampleCfg { temp: 0.6, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0 };
     eng.reset_state(&gpu)?;
     let mut samp_a = Vec::new();
     let st_samp = eng.generate_stream_spec(
@@ -2417,7 +2417,7 @@ fn swift_qwen4_gsq_rco_standalone_engram_strata_mtp_burst_and_sparse_qsa_parity(
 
     // 7. Direct bit-exact draft-token & KV parity between batched M=2 `cmd_mtp_acc_and_draft` and sequential
     //    2x M=1 `[kv_only(d0) + draft(bonus)]` under high-acceptance `T = 2.5` MTP-only rejection sampling!
-    let scfg_hi = SampleCfg { temp: 2.5, top_p: 1.0, top_k: 0, min_p: 0.0 };
+    let scfg_hi = SampleCfg { temp: 2.5, top_p: 1.0, top_k: 0, min_p: 0.0, presence_penalty: 0.0 };
     drop(eng);
     let mut eng_bat = Qwen4Gpu::new(&g, &cfg, &sc, &gpu, 512, 8, None, true)?;
     let mut hi_batched = Vec::new();
@@ -2763,7 +2763,7 @@ fn bench_swift_qwen4_35b_gsq_rco_iq3s_on_m4() -> Result<()> {
     let hyb_dec_s = (t_hyb.elapsed().as_secs_f64() - st_hyb.prefill_secs).max(1e-6);
     assert_eq!(hyb_toks, ref_toks);
 
-    let scfg = SampleCfg { temp: 0.6, top_p: 0.95, top_k: 20, min_p: 0.0 };
+    let scfg = SampleCfg { temp: 0.6, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0 };
     eng.reset_state(&gpu)?;
     let mut samp_toks = Vec::new();
     let t_samp = Instant::now();

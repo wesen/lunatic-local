@@ -853,6 +853,7 @@ impl_kargs!(
     Q4QsaArgs,
     Q4MoeArgs,
     Q4ArgmaxArgs,
+    Q4PresenceArgs,
     FlintElemArgs,
     FlintAttnArgs,
     FlintMoeArgs,
@@ -1362,6 +1363,18 @@ pub struct Q4MoeArgs {
     pub route_scale: f32,
 }
 const _: () = assert!(std::mem::size_of::<Q4MoeArgs>() == 160);
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Q4PresenceArgs {
+    pub logits: DPtr,    // f32 [rows, vocab]
+    pub first: DPtr,     // u8 [slots, vocab], one-based first visible row, 0 if absent
+    pub penalties: DPtr, // f32 [slots]
+    pub slot_ids: DPtr,  // i32 [rows], null for single sequence
+    pub vocab: i32,
+    pub _pad: i32,
+}
+const _: () = assert!(std::mem::size_of::<Q4PresenceArgs>() == 40);
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
