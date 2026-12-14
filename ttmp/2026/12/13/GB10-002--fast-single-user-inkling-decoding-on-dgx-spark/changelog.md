@@ -43,3 +43,7 @@ Completed GB10-010. Warm controller time fell to 521.03 microseconds from 938.89
 ## 2026-12-13
 
 Completed GB10-014. Selected the tied quantized vocabulary projection in a9b2bdd. Both layouts passed CPU and single-GPU TP2 simulation. The real GGUF passed prefix and retrieval tests. Vault report d52be78e0.
+
+## 2026-12-13
+
+Completed GB10-012. Corrected full pp8192 measured 3257.88 tokens/s. Both 128-token follow-ups matched after visible transcript reconstruction in c1e77d6 and 1c9b8e8. Vault report ee57fd01f.

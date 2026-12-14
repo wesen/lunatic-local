@@ -1,7 +1,7 @@
 ---
 Title: Inkling prefill and long context release checks
 Ticket: GB10-012
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Verify the optimized release against long input, sliding-window and reset cases using the same device."
-LastUpdated: 2026-12-13T21:52:48.120229544-05:00
+Summary: Verify the optimized release against long input, sliding-window and reset cases using the same device.
+LastUpdated: 2026-12-13T22:58:19.875342591-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
