@@ -181,3 +181,83 @@ Review E04–E06 and compare `05-fixture.rs` with the tracked test. Then use `04
 ### Technical details
 
 An optional CUDA feature dependency selects the existing model config. A rank handles every router choice and a slice of the intermediate columns. The dev benchmark used 8,192 positions, a single slot and no draft.
+
+## Step 3: Measure repeated release performance on a shared Spark
+
+The release result reversed the first ranking. I retained both and added a matched alternating comparison that recorded hardware activity through each server's lifetime.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Establish how much of a performance advantage is reproducible beyond the first run.
+
+**Inferred user intent** — Make the release data useful for an upstream review even when the machine has background activity.
+
+### What I did
+
+I built a clean CUDA-only release, ran the same direct input lengths as the dense study, and used the common HTTP client on both engines. I then ran the pair in reverse order and saved clock and allocation readings with the requests.
+
+### Why
+
+A sequential comparison several hours apart is sensitive to system conditions and different code profiles.
+
+### What worked
+
+All 18 paired generations favored the native implementation. The test suite reproduced the same answer digests within each engine. GB10-021 resolved the independent prefix issue with 16/16 in both cases.
+
+### What didn't work
+
+The first release HTTP comparison lost to the earlier reference. Its prefill numbers varied by a factor of two at the same length. Both later native canaries retained an unwanted reasoning delimiter.
+
+### What I learned
+
+Within-engine repeatability and cross-engine speed comparisons are independent of semantic equivalence. A different answer can have a different route distribution.
+
+### What was tricky to build
+
+Observe the machine without taking ownership of unrelated GPU allocations. The server script stops only the child it started, and the telemetry job terminates its own sampler.
+
+### What warrants a second pair of eyes
+
+Review ratios of medians separately from the median of per-request ratios. Check the exact model digest and do not include the canary or warm-up.
+
+### What should be done in the future
+
+Address the output-format discrepancy with an independent template and score comparison. Repeat longer prefill tests before choosing a new matrix path.
+
+### Code review instructions
+
+Read E07 and E08, then run `15-compare.py 14-paired.txt`. Use `11-direct.txt` to inspect the two 4,096-token values and the original prefix test.
+
+### Technical details
+
+The isolated release had 65.924488 tokens/s. The balanced comparison gave median 73.152319 versus 65.340641, within a 2,405–2,411 MHz SM clock range.

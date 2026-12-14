@@ -1,0 +1,14 @@
+Mon Dec 14 04:39:01 AM UTC 2026
+timestamp, name, temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W], utilization.gpu [%], utilization.memory [%]
+2026/12/13 23:39:01.461, NVIDIA GB10, 49, 2405 MHz, [N/A], 11.59 W, 4 %, 0 %
+pid, used_gpu_memory [MiB]
+1260445, 26138 MiB
+1016882, 172 MiB
+958732, 18583 MiB
+10.18 10.75 10.58 14/1414 959068
+cpu  279676525 1327202 29120594 5418594187 1293486 0 436812 0 0 0
+MemFree:         6070348 kB
+MemAvailable:   57823740 kB
+Cached:         54624636 kB
+SwapFree:       11192096 kB
+Mon Dec 14 04:39:01 AM UTC 2026

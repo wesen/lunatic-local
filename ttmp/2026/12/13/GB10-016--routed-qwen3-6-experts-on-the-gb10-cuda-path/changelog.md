@@ -11,3 +11,7 @@ Inspect the 256-way checkpoint and compare llama.cpp. Share the QSC expert launc
 ## 2026-12-13
 
 Implemented native routed Qwen3.6 inference, verified both expert layouts and captured the initial real-checkpoint failures in E04–E06.
+
+## 2026-12-13
+
+7774301 completed the routed model. E07–E08 measured 73.152 vs 65.341 tokens/s across 18 pairs. b44b49f restored real prefix parity.

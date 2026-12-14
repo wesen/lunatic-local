@@ -74,3 +74,26 @@ Run [06-model.sh](../scripts/06-model.sh) with `moe debug`. The [transcript](../
 Run GB10-011 `08-serve.sh moe/target/debug moe plain 8192 1 single features long` and reduce [09-local.txt](../scripts/09-local.txt) with `09-reduce.py 09-local.txt 02-llama-http.txt`. The [paired summary](../scripts/09-summary.txt) reports 75.927667 vs 67.173134 tokens/s for the median of nine generations (+13.03%), 73.259078 vs 64.560106 tokens/s for the complete request and 75.430271 vs 94.230841 ms to the first event. All nine reached 128 tokens on both servers. Six of the eleven short outputs including controls matched by digest. JSON, stop and repeated seed passed. The native answer to the arithmetic check was `408\n</think>\n\n408`, which fails the exact contract. The two long queries returned exactly 485217 and 712584 in 2,002.087 and 2,006.530 ms, both without reuse. Do not equate these timings with equivalent replies or a release-build result.
 
 At 04:19:50 create a fresh `routed` tree with GB10-002 `01-tree.sh` and overlay the files enumerated by [10-release.sh](../scripts/10-release.sh). This isolates the pre-cache version from ongoing development.
+
+## E07 · 04:19:57–04:38:13 · Independent release
+
+[10-release.sh](../scripts/10-release.sh) with `routed` built the six listed programs using the checked-in release profile and [recorded hashes](../scripts/10-release.txt). This tree predates GB10-021. [11-direct.sh](../scripts/11-direct.sh) with `routed` runs fixed lengths in the order 512, 4096, 4096, 512. GB10-011 `10-direct.py 11-direct.txt 01-llama.txt` reduces the [output](../scripts/11-direct.txt) to [11-summary.txt](../scripts/11-summary.txt). Generation after 512 prompt tokens measured 64.56 and 57.48 tokens/s. After 4,096, 70.51 and 60.66. Prefill measured 3,367.0 and 3,320.6 tokens/s at 512, 4,177.9 and 2,057.4 at 4,096. The 3,961-token retrieval run found the exact expected string at 3,982.9 prefill and 57.90 generation tokens/s. The release also reproduced the 10/16 prefix disagreement. See [the subsequent fix and both real-model controls](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-021--reuse-the-stable-part-of-multi-turn-qwen-prompts-on-cuda/scripts/04-results.txt) at `b44b49f` for the repaired 16/16 comparison.
+
+Use GB10-011 `08-serve.sh routed/target/release moe plain 8192 1 single features long` from prior to the GB10-022 client extension. Reduce [12-http.txt](../scripts/12-http.txt) via `09-reduce.py 12-http.txt 02-llama-http.txt`. The [summary](../scripts/12-summary.txt) gave 65.924488 vs 67.173134 tokens/s across nine streams, reversing the ranking from E06. First-event medians were 75.066311 vs 94.230841 ms. The arithmetic response still contains the extra tag. The isolated result warranted a balanced comparison.
+
+## E08 · 04:39:01 and 04:42:04–04:44:20 · Alternate the two servers
+
+[13-observe.sh](../scripts/13-observe.sh) confirmed the availability of SM clock, temperature, power and allocation fields. [Raw telemetry](../scripts/13-observe.txt) showed memory clock unavailable on this platform. [14-paired.sh](../scripts/14-paired.sh) with `routed` takes one sample approximately every second while alternating A, B, B, A. This gives equal average test order. A denotes the release CUDA runner and B llama.cpp. Tests use one slot, 8,192 context, three questions rotated through each of the three positions with 128 completion tokens. Each fresh server performs the arithmetic canary and warm-up before these timed generations. No other benchmark from this investigation ran concurrently.
+
+Run `python3 15-compare.py 14-paired.txt` on the [complete transcript](../scripts/14-paired.txt). The [reducer](../scripts/15-compare.py) pairs by name and repetition, asserts equal history hashes and length, and excludes warm-up. [Detailed results](../scripts/15-summary.txt) include the following values.
+
+| Trial | Generation tokens/s | Whole tokens/s | First event ms | CPU busy across process lifetime |
+|---|---:|---:|---:|---:|
+| A1 | 72.738855 | 70.250173 | 74.931115 | 48.427% |
+| B1 | 65.217729 | 62.661582 | 95.923170 | 51.315% |
+| B2 | 65.654730 | 62.923132 | 92.281727 | 52.673% |
+| A2 | 73.559456 | 71.221808 | 76.155727 | 63.124% |
+
+Across 18 replies per engine, medians were 73.152319 vs 65.340641 (+11.96%), 70.735990 vs 62.845759 (+12.55%), 75.109260 vs 94.102448 ms. The median of the 18 paired generation ratios was 1.126693 and all favored A. Nine digests repeated within each engine. Cross-engine text may differ. A printed the extra tag twice. SM clocks ranged 2,405–2,411 MHz. Two existing allocations (26,138 and 172 MiB) were present at each launch. CPU values span the whole startup and request sequence, from `/proc/stat`. These data cannot attribute the isolated slow E07 run to any particular process. The rotation repeats only three questions. Treat these as within-workload results.
+
+The last interrupted telemetry line contained only the word `GPU` and a trailing space. Removed that space only for Git whitespace checks. Incoming SHA-256 `0c3bd186430bdc91ff0bb67a0147c2423908feba00f83f92cf931807e0ae74ae`. The reducer output stayed byte-identical.

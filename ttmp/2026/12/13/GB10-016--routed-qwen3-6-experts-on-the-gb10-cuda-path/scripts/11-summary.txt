@@ -1,0 +1,7 @@
+DIRECT 11-direct.txt
+release n 512 pp [3367.0, 3320.6] tg [64.56, 57.48] medians 3343.8 61.019999999999996
+release n 4096 pp [4177.9, 2057.4] tg [70.51, 60.66] medians 3117.6499999999996 65.58500000000001
+CONTROL 01-llama.txt
+pp 512 tg 0 mean 2733.863816 sd 33.659103 median 2735.72 repeats 5
+pp 4096 tg 0 mean 2699.54133 sd 17.297518 median 2696.14 repeats 5
+pp 0 tg 128 mean 68.417745 sd 0.197862 median 68.4162 repeats 5
