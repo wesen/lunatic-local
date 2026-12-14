@@ -1114,9 +1114,14 @@ impl InklingCuda {
             let embed = st.get("model.llm.embed.weight", crate::safetensors::Dtype::Bf16, &[t.vocab_size, t.hidden_size])?;
             let keep = max_rows.min(draft.sliding_window);
             let packed_taps = DeviceBuffer::alloc(&ctx, keep * t.hidden_size * draft.target_layer_ids.len() * 2)?;
+            let shortlist = if sm == Sm::Sm121a && opts.fp8_mtp && weights.unembed_w.fp8_ptrs().is_some() {
+                crate::mtp::df2_static_ids(ckpt_dir, &cfg)?
+            } else {
+                None
+            };
             let mut model = Qwen4DFlash2::load(
                 &ctx, &stream, &kernels, ckpt_dir, dir, draft, embed, &weights.unembed_w,
-                t.unpadded_vocab_size, keep, 1, opts.fp8_mtp,
+                t.unpadded_vocab_size, keep, 1, opts.fp8_mtp, shortlist,
             )?;
             // Warmup starts at synthetic position 8 before a real prefill.
             // Real requests overwrite every ring position they will read.
@@ -1124,6 +1129,9 @@ impl InklingCuda {
             eprintln!("Inkling DFlash2: {} layers, visits {:?}, block {}, window {}, {} valid tokens",
                 model.cfg.num_hidden_layers, model.cfg.target_layer_ids, model.cfg.block_size,
                 model.cfg.sliding_window, t.unpadded_vocab_size);
+            if let Some(sl) = &model.shortlist {
+                eprintln!("Inkling DFlash2 draft vocabulary: {} rows", sl.total_len);
+            }
             Some(InklingDraft::DFlash2 { model: Box::new(model), packed_taps })
         } else {
             dspark.map(InklingDraft::dspark)
