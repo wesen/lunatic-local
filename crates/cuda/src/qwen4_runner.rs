@@ -1908,13 +1908,23 @@ impl Qwen4Cuda {
 
                         if !force_dense_qsa && (max_pools_vis > top_pools || d_pos != 0 || batched) {
                             let grid_p = (max_pools_vis.max(1) as u32).div_ceil(8);
+                            let small = self.sm == Sm::Sm121a && !batched && self.tp_ep.is_none() && sub_m <= 16
+                                && (inh, ihd, kp, self.cfg.indexer_budget) == (4, 128, 4, 2048);
+                            // A captured graph otherwise launches for the full context. Six
+                            // blocks per SM across all rows won the GB10 grid sweep.
+                            let (score, select, grid_p) = if small {
+                                let cap = (self.kernels.sm_count * 6).div_ceil(sub_m as u32);
+                                ("q4_qsa_indexer_score_decode", "q4_qsa_indexer_topk_decode", grid_p.min(cap))
+                            } else {
+                                ("q4_qsa_indexer_score", "q4_qsa_indexer_topk", grid_p)
+                            };
                             let mut lcfg_sc = LaunchConfig::new([grid_p, sub_m as u32, 1], [256, 1, 1], &self.stream);
                             lcfg_sc.pdl = use_pdl;
-                            unsafe { self.kernels.launch("q4_qsa_indexer_score", &lcfg_sc, &mut qa)? };
+                            unsafe { self.kernels.launch(score, &lcfg_sc, &mut qa)? };
 
                             let mut lcfg_tk = LaunchConfig::new([sub_m as u32, 1, 1], [256, 1, 1], &self.stream);
                             lcfg_tk.pdl = use_pdl;
-                            unsafe { self.kernels.launch("q4_qsa_indexer_topk", &lcfg_tk, &mut qa)? };
+                            unsafe { self.kernels.launch(select, &lcfg_tk, &mut qa)? };
                         } else {
                             // Dense causal fast path (`sel_counts = NULL` inside kernel!)
                             qa.sel_counts = 0;

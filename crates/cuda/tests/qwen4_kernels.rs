@@ -149,6 +149,73 @@ fn qwen4_presence_is_causal_and_follows_slot_ids() -> Result<()> {
 }
 
 #[test]
+fn qwen4_indexer_decode_respects_rank_ties_and_partial_pools() -> Result<()> {
+    use cuda::params::Q4QsaAttendArgs;
+
+    let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
+    const M: usize = 8; // One verification block crosses the transition and all four tail lengths.
+    const K: usize = 4;
+    const TOP: usize = 512;
+    const STRIDE: usize = K * (TOP + 1);
+    const CAP: usize = 2048 + M / K; // Exercise the second 8-strip selection segment.
+    let q = DeviceBuffer::alloc(&ctx, M * 4 * 128 * 2)?;
+    let pool = DeviceBuffer::alloc(&ctx, CAP * (128 + 2))?;
+    let pos = DeviceBuffer::alloc(&ctx, 4)?;
+    let scores = DeviceBuffer::alloc(&ctx, M * CAP * 4)?;
+    let selected = DeviceBuffer::alloc(&ctx, M * STRIDE * 4)?;
+    let counts = DeviceBuffer::alloc(&ctx, M * 4)?;
+    q.write(0, bytemuck::cast_slice(&vec![bf16::from_f32(1.0).to_bits(); M * 4 * 128]))?;
+    pool.write(CAP * 128, bytemuck::cast_slice(&[half::f16::from_f32(1.0).to_bits(); CAP]))?;
+    // At 2048 pools, every fourth score fills the budget exactly. Every
+    // eighth leaves tied scores across warp boundaries on the cutoff.
+    for (start, period, device_pos) in [(2047usize, 8, false), (8191, 4, true), (8191, 8, true)] {
+        let key = |p: usize| if p % period == 0 { 0x40u8 } else { 0x38u8 }; // E4M3: 2 and 1
+        let keys: Vec<_> = (0..CAP * 128).map(|i| key(i / 128)).collect();
+        pool.write(0, &keys)?;
+        pos.write(0, &(start as i32).to_le_bytes())?;
+        selected.write(0, &vec![0xff; M * STRIDE * 4])?;
+        counts.write(0, &[0; M * 4])?;
+        let mut a = Q4QsaAttendArgs {
+            idx_q_in: q.ptr(), idx_k_pool: pool.ptr(), idx_k_pscale: pool.ptr() + (CAP * 128) as u64,
+            pool_scores: scores.ptr(), sel_indices: selected.ptr(), sel_counts: counts.ptr(),
+            d_pos: if device_pos { pos.ptr() } else { 0 }, start_pos: if device_pos { 0 } else { start as i32 },
+            m: M as i32, idx_nh: 4, idx_hd: 128, kpool: K as i32, top_pools: TOP as i32,
+            scores_stride: CAP as i32, sel_stride: STRIDE as i32, ..Default::default()
+        };
+        // One block per row forces repeated grid strides.
+        let score = LaunchConfig::new([1, M as u32, 1], [256, 1, 1], &stream);
+        let select = LaunchConfig::new([M as u32, 1, 1], [256, 1, 1], &stream);
+        unsafe {
+            kernels.launch("q4_qsa_indexer_score_decode", &score, &mut a)?;
+            kernels.launch("q4_qsa_indexer_topk_decode", &select, &mut a)?;
+        }
+        stream.synchronize()?;
+        let mut sizes = [0i32; M];
+        let mut ids = vec![-1i32; M * STRIDE];
+        counts.read(0, bytemuck::cast_slice_mut(&mut sizes))?;
+        selected.read(0, bytemuck::cast_slice_mut(&mut ids))?;
+        for (m, &size) in sizes.iter().enumerate() {
+            let len = start + m + 1;
+            let n = len / K;
+            let mut expected = vec![-1i32; STRIDE];
+            if n <= TOP {
+                assert_eq!(size, -1);
+            } else {
+                let mut pools: Vec<_> = (0..n).collect();
+                pools.sort_by_key(|&p| std::cmp::Reverse(key(p)));
+                pools.truncate(TOP);
+                pools.sort_unstable();
+                let tokens = pools.into_iter().flat_map(|p| p * K..(p + 1) * K).chain(n * K..len);
+                for (dest, token) in expected.iter_mut().zip(tokens) { *dest = token as i32; }
+                assert_eq!(size as usize, TOP * K + len % K);
+            }
+            assert_eq!(&ids[m * STRIDE..(m + 1) * STRIDE], expected, "len={len}, period={period}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn qwen4_indexer_pools_survive_prefill_and_overlapping_verification() -> Result<()> {
     use cuda::params::Q4QsaPrepArgs;
 
