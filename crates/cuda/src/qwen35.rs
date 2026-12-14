@@ -788,7 +788,8 @@ pub struct Qwen35Cuda {
     graph_verify: [Option<GraphExec>; 3], // M = 2, 3, 4
     m1_warmed: bool,
     verify_warmed: [bool; 3],
-    last_head_row0: std::cell::Cell<usize>,
+    // Host metadata must follow each invocation, including a CUDA graph replay.
+    last_head_row0: usize,
     vram_baseline_free: usize,
 }
 
@@ -1012,7 +1013,7 @@ impl Qwen35Cuda {
             graph_verify: [None, None, None],
             m1_warmed: false,
             verify_warmed: [false; 3],
-            last_head_row0: std::cell::Cell::new(0),
+            last_head_row0: 0,
             vram_baseline_free: free_before,
         })
     }
@@ -1488,7 +1489,6 @@ impl Qwen35Cuda {
         if compute_head {
             let head_m = if head_all_rows { m } else { 1 };
             let row0 = m - head_m;
-            self.last_head_row0.set(row0);
             let bf_ptr = self.scratch.d_xn_bf16.ptr() + (row0 * e * 2) as u64;
             let q8_ptr = self.scratch.d_xn_q8.ptr() + (row0 * e) as u64;
             let ds_ptr = self.scratch.d_xn_ds.ptr() + (row0 * (e / 16) * 8) as u64;
@@ -1887,6 +1887,9 @@ impl Qwen35Cuda {
             let fr = [pos0 as u32, self.live_slot as u32, n_slots, 0u32];
             self.scratch.d_frame.write_async(0, bytemuck::cast_slice(&fr), &self.stream)?;
             self.launch_trunk_body(m, is_last, false, is_last && self.has_mtp)?;
+            if is_last {
+                self.last_head_row0 = m - 1;
+            }
             self.stream.synchronize()?;
             self.record_kv_written(pos0, slice);
             self.tok_hist.extend_from_slice(slice);
@@ -1928,6 +1931,7 @@ impl Qwen35Cuda {
         self.stream.synchronize()?;
         let mut next_tok = 0u32;
         self.scratch.d_argmax.read(0, bytemuck::bytes_of_mut(&mut next_tok))?;
+        self.last_head_row0 = 0;
         self.record_kv_written(pos, &[tok]);
         if self.tok_hist.len() == pos {
             self.tok_hist.push(tok);
@@ -1957,6 +1961,7 @@ impl Qwen35Cuda {
         }
 
         self.stream.synchronize()?;
+        self.last_head_row0 = 0;
         let mut out = vec![0u32; m];
         self.scratch.d_argmax.read(0, bytemuck::cast_slice_mut(&mut out))?;
         Ok(out)
@@ -1966,7 +1971,7 @@ impl Qwen35Cuda {
         self.ctx.bind()?;
         if self.weights.w_output.is_q6kp() {
             let e = self.full_cfg.n_embd as usize;
-            let row0 = self.last_head_row0.get();
+            let row0 = self.last_head_row0;
             self.weights.w_output.launch_prequant(
                 &self.kernels,
                 &self.stream,
