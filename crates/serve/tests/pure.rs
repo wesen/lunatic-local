@@ -711,10 +711,14 @@ fn qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint() {
     let closed = tok.encode(&format!("{head}<think>\n\n</think>\n\n")).unwrap();
     let plain = tok.encode(head).unwrap();
     let off = serde_json::json!({"chat_template_kwargs": {"enable_thinking": false}});
+    let disabled = serde_json::json!({"thinking": {"type": "disabled"}});
+    let enabled = serde_json::json!({"thinking": {"type": "enabled"}});
     for (effort, default, raw, ids) in [
         (Some("none"), None, None, &closed),
         (None, Some("off"), None, &closed),
         (None, None, Some(&off), &closed),
+        (None, Some("high"), Some(&disabled), &closed),
+        (None, Some("none"), Some(&enabled), &plain),
         (Some("low"), Some("none"), None, &plain),
         (None, None, None, &plain),
     ] {
@@ -737,6 +741,7 @@ fn qwen35_and_flint_chat_route_only_a_leading_reasoning_span() {
             ("<think>未完…", "未完…", "", "length"),
             ("<think>STOP before</think>408STOP", "STOP before", "408", "stop"),
             ("<think></think>answer", "", "answer", "stop"),
+            ("</think>answer", "", "answer", "stop"),
             ("plain", "", "plain", "stop"),
             ("say <think>x</think>", "", "say <think>x</think>", "stop"),
             ("<think>a</think><think>b</think>", "a", "<think>b</think>", "stop"),
