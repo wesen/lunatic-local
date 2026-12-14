@@ -329,6 +329,84 @@ fn inkling2_config_parses_looped_gguf_and_dflash_dspark_metadata_cleanly() -> Re
 }
 
 #[test]
+fn qsc_scalar_gemv_waits_for_normalized_activations() -> Result<()> {
+    use cuda::params::{FlintElemArgs, QscLinearArgs};
+    use cuda::runtime::Graph;
+
+    if !has_cuda_gpu() {
+        return Ok(());
+    }
+    let dev = Device::get(0)?;
+    let sm = Sm::from_cc(dev.compute_capability()?);
+    if !sm.has_pdl() {
+        return Ok(());
+    }
+    let ctx = Context::primary(&dev)?;
+    let stream = Stream::new(&ctx, 0)?;
+    let kernels = Kernels::load_auto(&ctx, sm)?;
+
+    // Qwen3.6 router dimensions. RMSNorm(ones, eps=0) and the dot product are exact.
+    let (k, n) = (2048usize, 256usize);
+    let weights = DeviceBuffer::alloc(&ctx, n * k * 4)?;
+    let norm = DeviceBuffer::alloc(&ctx, k * 4)?;
+    norm.write(0, &1.0f32.to_le_bytes().repeat(k))?;
+    for m in 1..=4 {
+        let h = DeviceBuffer::alloc(&ctx, m * k * 4)?;
+        h.write(0, &1.0f32.to_le_bytes().repeat(m * k))?;
+        let x = DeviceBuffer::alloc(&ctx, m * k * 2)?;
+        let out = DeviceBuffer::alloc(&ctx, m * n * 4)?;
+        let mut producer = FlintElemArgs {
+            h: h.ptr(),
+            norm_w: norm.ptr(),
+            out_bf16: x.ptr(),
+            m: m as i32,
+            dim: k as i32,
+            ..Default::default()
+        };
+        let mut consumer = QscLinearArgs {
+            codes: weights.ptr(),
+            x: x.ptr(),
+            out: out.ptr(),
+            m: m as i32,
+            n: n as i32,
+            k: k as i32,
+            mode: 1,
+            ..Default::default()
+        };
+        for (fmt, one) in [
+            ("f32", 1.0f32.to_le_bytes().to_vec()),
+            ("f16", half::f16::from_f32(1.0).to_bits().to_le_bytes().to_vec()),
+            ("bf16", bf16::from_f32(1.0).to_bits().to_le_bytes().to_vec()),
+        ] {
+            weights.write(0, &one.repeat(n * k))?;
+            for (suffix, rows) in [("1r_m4", 1), ("m4", 4)] {
+                let name = format!("qsc_gemv_{fmt}_{suffix}");
+                let mut cfg = LaunchConfig::new([(n / rows) as u32, 1, 1], [128, 1, 1], &stream);
+                cfg.pdl = true;
+                x.zero()?;
+                out.zero()?;
+                let cap = Graph::begin_capture_relaxed(&stream)?;
+                unsafe {
+                    let grid = LaunchConfig::new([m as u32, 1, 1], [256, 1, 1], &stream);
+                    kernels.launch("fl_res_add_rmsnorm_q8", &grid, &mut producer)?;
+                    kernels.launch(&name, &cfg, &mut consumer)?;
+                }
+                let exec = cap.end()?.instantiate(0)?;
+                exec.launch(&stream)?;
+                stream.synchronize()?;
+                let mut raw = vec![0u8; m * n * 4];
+                out.read(0, &mut raw)?;
+                for (i, b) in raw.chunks_exact(4).enumerate() {
+                    let y = f32::from_le_bytes(b.try_into().unwrap());
+                    assert_eq!(y, k as f32, "{name} m={m} output {i}");
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn qsc_gpu_dp4a_and_imma_match_cpu_gemv_ref_across_all_canonical_families() -> Result<()> {
     if !has_cuda_gpu() {
         eprintln!("skipping qsc GPU parity test: no CUDA GPU");
