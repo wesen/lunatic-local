@@ -1,0 +1,46 @@
+---
+Title: Experiment log and numerical results
+Ticket: GB10-038
+Status: active
+Topics:
+    - architecture
+    - intern-guide
+DocType: reference
+Intent: long-term
+Owners: []
+RelatedFiles: []
+ExternalSources: []
+Summary: "Chronological test inputs, raw artifacts, controls, numerical results and limits."
+LastUpdated: 2026-12-14T12:16:16.46487997-05:00
+WhatFor: ""
+WhenToUse: ""
+---
+
+## W01 · 2026-12-14 17:15–17:17 UTC · Establish the time budget
+
+At `e3c590d`, run `python3 ttmp/2026/12/14/GB10-038--reuse-qwen4-hyper-connection-weights-across-verification-rows-on-gb10/scripts/00-attribution.py` from the checkout. This reads the [GB10-028 trace](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-028--reduce-qwen4-verification-time-on-dgx-spark/scripts/ring.json.gz) and its existing interval accounting. The L2 reuse patterns are unknown, so use the [separate 339.739 MB read measurement](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-001--gb10-decode-kernel-study/scripts/07-results.txt) only to estimate the time equivalent of one copy. Its five observations were 238.66, 233.23, 236.88, 235.77, 235.77 GB/s. The script asserts the kernel launch and register histogram is invariant within each graph group. See [raw output](../scripts/00-cost.txt).
+
+| Width | Graphs on dense path | Graph µs | Down µs | Up µs | Down fraction | If down were free |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 244 | 24,797.992 | 1,249.921 | 1,458.947 | 5.0404% | 1.053080× |
+| 8 | 98 | 31,366.971 | 1,527.805 | 1,586.799 | 4.8707% | 1.051201× |
+| 16 | 175 | 41,646.466 | 2,358.974 | 1,693.469 | 5.6643% | 1.060044× |
+
+There are 80 launches with 260 output rows and one with 256. One pass over FP8 codes takes (80 × 260 + 256) × 8192 = 172,490,752 bytes. That corresponds to 731.606 µs at 235.77 GB/s. The scalar warp issues 16× this many weight bytes for width 16. Measured time already implies substantial reuse in the memory system. Interval attribution counts each overlapping nanosecond once and measures this trace only. The injector can run earlier when launch dependencies overlap, so an isolated speedup need not have the same graph effect.
+
+## W02 · 17:17–17:19 UTC · Freeze the parity and timing protocol
+
+Stage `reuse38` from `3b3fc97` with the parent ticket's `01-tree.sh`, overlay `crates/cuda/cu/{qwen4_hc_ple.cu,qwen4_common.cuh}` from `e3c590d` and copy [01-run.sh](../scripts/01-run.sh), [01-bench.cu](../scripts/01-bench.cu) and [01-tile.cuh](../scripts/01-tile.cuh) to the same ticket path on the Spark. Run from the parent of the tree in a single GPU session.
+
+```sh
+d=ttmp/2026/12/14/GB10-038--reuse-qwen4-hyper-connection-weights-across-verification-rows-on-gb10/scripts
+bash reuse38/"$d"/01-run.sh reuse38 >gb38-bench.log 2>&1
+# Once the log has been copied to the local checkout as 01-bench.txt
+python3 "$d/02-rank.py" "$d/01-bench.txt" >"$d/02-rank.txt"
+```
+
+Queued at the end of the serial benchmark chain. The benchmark launches the production kernel and nine geometries with a deterministic input stream seeded like the corpus. The two K partitions and every lane assignment are fixed. T = 1, 2, 4 divides all traced widths, R = 1, 2 divides both output counts. U = 1, 2 tests the instruction-level overlap of consecutive stripes at moderate register cost. The largest tile is included with U = 1 only, since one stripe already needs 40 registers per lane for input vectors alone. The repeated input layout is a cache control. The streaming layout advances to new inputs and weights on all 81 launches.
+
+Each comparison poisons both FP32 output planes, launches on all 81 sets and requires exact finite words against the original. M=4,8,16 yield 168,448, 336,896, 673,792 words respectively. Warm once with the comparison. Repeat nine CUDA-event samples following the established GB10-029 measurement protocol, then repeat all arms in reverse order. Report the mean of the two within-order medians and each paired ratio. Choose the smallest design that gives a consistent streaming improvement in both orders, keep plain decode intact and require actual release checks before keeping a production edit. The simpler alternative is to keep exactly one scalar warp per token and row. The timing experiment measures whether register reuse justifies a separate code path.
+
+`bash -n` passed. A synthetic numeric row with timings 9, 2, 3, 5, 4, 6, 7, 8, 1 yielded a 5 µs median. The same row twice was rejected by the [reducer](../scripts/02-rank.py). No device result was inferred from the host test.

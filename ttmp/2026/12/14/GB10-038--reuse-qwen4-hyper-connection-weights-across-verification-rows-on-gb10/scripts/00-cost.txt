@@ -1,0 +1,10 @@
+source ttmp/2026/12/14/GB10-028--reduce-qwen4-verification-time-on-dgx-spark/scripts/ring.json.gz cf3bedb0010b234720c548df2cfab9e64a062ddbf47ddc66cb65105f5db499ab
+grid_x,y,z,registers,smem {(65, 2, 4, 40, 0): 80, (64, 2, 4, 40, 0): 1}
+width 4 graphs 244 average_us 24797.992 down 1249.921 up 1458.947 down_share_pct 5.0404 max_rate_multiplier_if_free 1.053080
+one_copy_bytes 172490752 logical_weight_bytes 689963008 minimum_us_at_235.77_GBps 731.606
+grid_x,y,z,registers,smem {(65, 2, 8, 40, 0): 80, (64, 2, 8, 40, 0): 1}
+width 8 graphs 98 average_us 31366.971 down 1527.805 up 1586.799 down_share_pct 4.8707 max_rate_multiplier_if_free 1.051201
+one_copy_bytes 172490752 logical_weight_bytes 1379926016 minimum_us_at_235.77_GBps 731.606
+grid_x,y,z,registers,smem {(65, 2, 16, 40, 0): 80, (64, 2, 16, 40, 0): 1}
+width 16 graphs 175 average_us 41646.466 down 2358.974 up 1693.469 down_share_pct 5.6643 max_rate_multiplier_if_free 1.060044
+one_copy_bytes 172490752 logical_weight_bytes 2759852032 minimum_us_at_235.77_GBps 731.606
