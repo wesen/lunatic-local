@@ -1,0 +1,76 @@
+Mon Dec 14 02:45:15 AM UTC 2026
+/dev/nvme0n1p2 4031871553536 2688042475520 1138988224512  71% /
+name, driver_version, compute_cap
+NVIDIA GB10, 580.178.04, 12.1
+curl 8.5.0 (aarch64-unknown-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+q4 https://huggingface.co/api/models/RadixArk/Qwen4-35B-A3B-NVFP4?blobs=true
+RadixArk/Qwen4-35B-A3B-NVFP4 b5e5f103d0413640b83981af5b9cb932fd0e6d53 False apache-2.0
+total files 36
+.gitattributes 1652 b9a58ff0332de6f9023648f2cd86918f40bea70c
+LICENSE 11544 f938136e3adacfd92be087f6e113b5d6d97f678f
+README-tokenizer.md 7431 109b640233124ac245ae381c287fe2cbb6dbda92
+README.md 7099 01e2e01cc65d97b63f340b4c512af88da03fb394
+config.json 26083 22f230fca0c2edbb68674ba3b05cc97bff976845
+configuration.json 29 d2e70990713c4a50ee19edb60b99d85c658bea95
+encoding_qwen4.py 32745 ab094b2bfaa3c499007664ae8722eeaac3740ed6
+generation_config.json 201 8fd7f7dbbded6006f8dd45e83fca0bafe48f4a04
+hf_quant_config.json 19278 43991f10b1a2b566774238a03e87cd5eecf49f46
+model-00001-of-00011.safetensors 4320101152 566336d97ebfd9aeb83093cf024d40a73240790201dc6c4010e3aa442f189f63
+model-00002-of-00011.safetensors 4320101160 8cb0444328c504137fca8ade50c3b4a9f6220cdd94c4a41e25a0bd77d30d5ab5
+model-00003-of-00011.safetensors 4320101160 af172e98b6e71431dcaf0ce3c54c418af3b5771703d15d6bb11c19e52de9d35a
+model-00004-of-00011.safetensors 4320101168 082608a9178ef1ef898637e4efcdf538db94a22257f704cc9d359254e13950f3
+model-00005-of-00011.safetensors 3200074952 8fbb9547980711d6650a4711561d72df9495c657912726d5c567cf24070a970b
+model-00006-of-00011.safetensors 5001858732 ffb28872f4e6b7ded5d607543b3efe7a2e4227997cd6688b8d3a22da18c4899f
+model-00007-of-00011.safetensors 5003655704 a9c6ee89bdf9226257a667c6dde66d8a9ae981f1ae8282a8c8937439642b5bd3
+model-00008-of-00011.safetensors 4985053736 44312db528b88f06f84f33a2b18a5c8635ecbfa9d56fbfb10ab4474d2564239d
+model-00009-of-00011.safetensors 5003360472 268bd47f06b70c160ecd70a151e2ed5cc18c30af3c3b3f939b7841445fc8a307
+model-00010-of-00011.safetensors 4783456968 090252248c2837f16c172572f091256ec74f6af20f6911c111b66f9273f3168e
+model-00011-of-00011.safetensors 1620050576 367f88bb517355a26207ba4414cec3eca215340f5c0816bf7f2e21a9f29dade5
+model.safetensors.index.json 13708825 d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c
+preprocessor_config.json 476 5193406987c561d139035b002868f738fa857545
+processing_qwen4.py 31336 19d817396734e30033ec18022359490cedc1b7bb
+processor_config.json 132 dc4d03544015ebe91c93fe9c47d093045e9e6fa5
+qwen4_detector.py 7781 d8513248d12ac2913c5acd0a9f47e6dd1de9b3fe
+test_compat_tool_order.py 10286 344570a319564e65ba9ca3a5dc14899cc720fb5b
+test_tokenization_qwen4.py 4003 bbd552a400c70c6d2d183ca8ba1f8901f80e3f13
+tiktoken.model 4827458 0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315
+tokenization_qwen4.py 14766 b2dbd06411f0e0de33f78b4f2e3bd649dc60f638
+tokenizer-compat/chat_template.jinja 11897 b197b4ac286fe3d94b5958305738eb4467f7fd0c
+tokenizer-compat/merges.txt 3600846 082fa0b34cdf962184f3a67d538477c5dc2ee7d8
+tokenizer-compat/tokenizer.json 13305274 acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e
+tokenizer-compat/tokenizer_config.json 8645 3d4cff7c4b6ccdd4b1eecebdd23568b6508997ca
+tokenizer-compat/vocab.json 6970804 c36b3f76fb349636411f482a284d25df1bf7fdd1
+tokenizer_config.json 7334 2b41c8b4e2d42db09607c728785cb5e2bb47b60a
+video_preprocessor_config.json 471 99c30fc9460d75518770fbbb0f3804d77f671896
+draft https://huggingface.co/api/models/RadixArk/Qwen4-35B-A3B-Dflash2?blobs=true
+RadixArk/Qwen4-35B-A3B-Dflash2 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 False apache-2.0
+total files 5
+.gitattributes 1519 a6344aac8c09253b3b630fb776ae94478aa0275b
+LICENSE 11539 1c378baa9a808a6b8bf85301a1d9ca2cc0565281
+README.md 3950 df4616bf5a65f2316776e03518f2a2f56b6b5b31
+config.json 2072 b2daeb1fd1a7ba4cd3949be7a999338747fe97ee
+model.safetensors 790326352 50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d
+dense https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF?blobs=true
+unsloth/Qwen3.5-4B-GGUF e87f176479d0855a907a41277aca2f8ee7a09523 False apache-2.0
+total files 28
+Qwen3.5-4B-IQ4_XS.gguf 2477053088 658a9e7e406deb06d0179755e3c14f6a82915a4be4962a2f92a64d948d2e572f
+Qwen3.5-4B-Q4_K_M.gguf 2740937888 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
+moe https://huggingface.co/api/models/unsloth/Qwen3.6-35B-A3B-GGUF?blobs=true
+unsloth/Qwen3.6-35B-A3B-GGUF a483e9e6cbd595906af30beda3187c2663a1118c False apache-2.0
+total files 31
+Qwen3.6-35B-A3B-UD-IQ4_XS.gguf 17730509792 649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3
+Qwen3.6-35B-A3B-UD-Q4_K_M.gguf 22134528992 ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61
+flint https://huggingface.co/api/models/ggml-org/Flint-v1.1-GGUF?blobs=true
+ggml-org/Flint-v1.1-GGUF 1b02bc87634fcb7d93250afdd9f4303f7aa118c8 False apache-2.0
+total files 8
+Flint-v1.1-NVFP4.gguf 22624090944 f4a6e31e25ceb96a9b774d3981242e9fc702cb85003290d355cc917e94ed8529
+Flint-v1.1-Q4_K_M.gguf 23387911136 fc382a81e3be5b848eb2d38e90037ee334ec3f7ffcaaffef2988f858ca09c637
+q4gg https://huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF?blobs=true
+unsloth/Qwen4-35B-A3B-GGUF 3260a77d6f04ad2a5b227b1915b6a1d148140fad False apache-2.0
+total files 71
+MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf 240357440 6105d5449d575c797247cd624b72fe8c36f5507d371285ce1036a902edb8b4ca
+UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 20516282464 9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832
+UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf 11520258240 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf 23664328800 d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433
+UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf 11520258240 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+Mon Dec 14 02:45:16 AM UTC 2026

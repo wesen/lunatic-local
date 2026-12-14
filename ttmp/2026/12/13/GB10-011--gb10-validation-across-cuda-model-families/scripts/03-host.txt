@@ -1,0 +1,257 @@
+Mon Dec 14 02:48:07 UTC 2026
+dafc540c82bbd7aaf2f59f25295ec404976bdf2b
+x86_64
+cargo 1.90.0 (840b83a10 2025-07-30)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded block-buffer v0.10.4
+  Downloaded errno v0.3.15
+  Downloaded generic-array v0.14.7
+  Downloaded tempfile v3.27.0
+  Downloaded crypto-common v0.1.7
+  Downloaded cpufeatures v0.2.17
+  Downloaded digest v0.10.7
+  Downloaded memmap2 v0.9.12
+  Downloaded sha2 v0.10.9
+  Downloaded getrandom v0.4.3
+  Downloaded fancy-regex v0.14.0
+  Downloaded typenum v1.20.1
+  Downloaded regex-syntax v0.8.12
+  Downloaded rustix v1.1.6
+  Downloaded regex-automata v0.4.19
+  Downloaded linux-raw-sys v0.12.1
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling typenum v1.20.1
+   Compiling proc-macro2 v1.0.107
+   Compiling cfg-if v1.0.5
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling anyhow v1.0.104
+   Compiling cpufeatures v0.2.17
+   Compiling zerocopy v0.8.63
+   Compiling rustix v1.1.6
+   Compiling getrandom v0.4.3
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling zmij v1.0.23
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling serde_json v1.0.154
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling syn v3.0.10
+   Compiling itoa v1.0.19
+   Compiling sha2 v0.10.9
+   Compiling serde v1.0.229
+   Compiling memmap2 v0.9.12
+   Compiling gguf v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/gguf)
+   Compiling cuda v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/cuda)
+   Compiling tempfile v3.27.0
+   Compiling aho-corasick v1.1.5
+   Compiling bit-vec v0.8.0
+   Compiling regex-syntax v0.8.12
+   Compiling bit-set v0.8.0
+   Compiling regex-automata v0.4.19
+   Compiling fancy-regex v0.14.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling tokenizer v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/quant)
+   Compiling sidecar v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/sidecar)
+   Compiling model v0.4.5 (/home/manuel/code/others/llms/lunatic-local/crates/model)
+warning: unused variable: `g`
+  --> crates/sidecar/tests/freshness.rs:50:10
+   |
+50 |     let (g, sc) = build_pair(tmp.path());
+   |          ^ help: if this is intentional, prefix it with an underscore: `_g`
+   |
+   = note: `#[warn(unused_variables)]` on by default
+
+warning: `sidecar` (test "freshness") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 31s
+     Running unittests src/lib.rs (target/debug/deps/cuda-0432bf236f215899)
+
+running 2 tests
+test qwen4_config::tests::parses_inkling_dflash2_geometry ... ok
+test qwen4_config::tests::parses_radixark_qwen4_and_dflash2_configs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/all_models_23_quants.rs (target/debug/deps/all_models_23_quants-84c3366e8510a055)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/flint_kernels.rs (target/debug/deps/flint_kernels-112578c36ab1965f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kernels_smoke.rs (target/debug/deps/kernels_smoke-27df45c8d07324b9)
+
+running 3 tests
+test safetensors_rejects_truncated_and_oob_offsets ... ok
+test sm86_simd_e4m3x2_and_e2m1x4_bit_formulas_are_exhaustive_exact ... ok
+test toy_checkpoint_roundtrips_and_validates_shapes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+
+     Running tests/mtp_spec.rs (target/debug/deps/mtp_spec-c28762606dc7171c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle.rs (target/debug/deps/oracle-ddb1e31beb999f0c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qsc_parity.rs (target/debug/deps/qsc_parity-cb65c12c190604f3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qwen4_hf_fused3d.rs (target/debug/deps/qwen4_hf_fused3d-21b07c9572a637dd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qwen4_kernels.rs (target/debug/deps/qwen4_kernels-103e6b723d762d83)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/runner_parity.rs (target/debug/deps/runner_parity-f4d6b9ec9d65f432)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tp2_flint_parity.rs (target/debug/deps/tp2_flint_parity-749612901a0cfeb3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tp2_inkling_parity.rs (target/debug/deps/tp2_inkling_parity-4519acae3127dd55)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tp2_qwen35_parity.rs (target/debug/deps/tp2_qwen35_parity-66c27e8ba3d670fd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tp2_qwen4_parity.rs (target/debug/deps/tp2_qwen4_parity-451f38ee7cf27264)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tp_comm.rs (target/debug/deps/tp_comm-260b44dd3db98a44)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/gguf-526547dfdf94b7b1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parse.rs (target/debug/deps/parse-1c3643a83c5ac6c8)
+
+running 1 test
+test parses_real_model_metadata ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/sidecar-b167b171be85b553)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/freshness.rs (target/debug/deps/freshness-fb113b3bf0ccea97)
+
+running 4 tests
+test forced_stale_mtime_does_not_cause_a_rebuild_loop ... ok
+test fresh_sidecar_needs_no_rebuild ... ok
+test rebuild_on_mtime_change ... ok
+test truncated_sidecar_is_detected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/roundtrip.rs (target/debug/deps/roundtrip-c66828bb6ae83dc2)
+
+running 3 tests
+test regions_never_overlap_and_cover_every_source_byte ... ok
+test unknown_tensor_type_names_the_tensor_and_type ... ok
+test writes_two_streams_with_import_safe_alignment ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
+
+     Running unittests src/lib.rs (target/debug/deps/tokenizer-ee5aa7b34296c478)
+
+running 1 test
+test tests::qwen4_tiktoken_and_anti_injection_segments ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/parity.rs (target/debug/deps/parity-dd53958322ce6d8a)
+
+running 6 tests
+test fixtures_token_exact ... ignored, needs the 27B model on disk
+test hf_dir_decodes_non_ascii_added_tokens_without_panic ... ok
+test hf_dir_missing_tokenizer_json_errors ... ok
+test hf_dir_parses_string_and_array_merges_and_specials ... ok
+test hf_dir_supports_swift_qwen4_tokenizer_compat_layout ... ok
+test inkling_fixtures_token_exact ... ignored, needs the Inkling-2-Mini model on disk
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+   Doc-tests cuda
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests gguf
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests sidecar
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tokenizer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mon Dec 14 02:49:45 UTC 2026
