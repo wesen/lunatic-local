@@ -5552,6 +5552,10 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
     __shared__ float s_cval[256];
     __shared__ int32_t s_cidx[256];
     __shared__ uint32_t s_cnt;
+    // Six block-sized groups cover the observed 1,492 survivors for k=256.
+    // Denser rows still refine against the original logits.
+    constexpr int shortlist = 6 * 256;
+    __shared__ int32_t s_ids[shortlist];
     __shared__ uint64_t s_prefix;
     __shared__ int s_needed;
     __shared__ bool s_done;
@@ -5632,10 +5636,7 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
             my_exp += expf((lv - max_l) * inv_temp);
         if (lv >= floor_l) {
             const uint32_t pos = atomicAdd(&s_cnt, 1u);
-            if (pos < 256) {
-                s_cval[pos] = lv;
-                s_cidx[pos] = i;
-            }
+            if (pos < shortlist) s_ids[pos] = i;
         }
     }
     float tot_exp = ink2_block_sum(my_exp, s_val);
@@ -5646,12 +5647,15 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
     // Refine the boundary by bytes as in q4_qsa_indexer_topk. Including
     // the ID makes keys unique even for a flat distribution.
     if (s_cnt > 256) {
+        const bool compact = s_cnt <= shortlist;
+        const int count = compact ? (int)s_cnt : V;
         uint64_t prefix = 0, mask = 0;
         int remaining = limit;
         for (int shift = 56; shift >= 0; shift -= 8) {
             s_hist[tid] = 0;
             __syncthreads();
-            for (int i = tid; i < V; i += 256) {
+            for (int j = tid; j < count; j += 256) {
+                const int i = compact ? s_ids[j] : j;
                 const float lv = lrow[i];
                 if (lv < floor_l) continue;
                 const uint64_t key = ink2_candidate_key(lv, i);
@@ -5680,7 +5684,8 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
         }
         if (tid == 0) s_cnt = 0;
         __syncthreads();
-        for (int i = tid; i < V; i += 256) {
+        for (int j = tid; j < count; j += 256) {
+            const int i = compact ? s_ids[j] : j;
             const float lv = lrow[i];
             if (lv >= floor_l && ink2_candidate_key(lv, i) >= prefix) {
                 const uint32_t pos = atomicAdd(&s_cnt, 1u);
@@ -5691,6 +5696,10 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
             }
         }
         __syncthreads();
+    } else if (tid < s_cnt) {
+        const int i = s_ids[tid];
+        s_cval[tid] = lrow[i];
+        s_cidx[tid] = i;
     }
 
     const int n_cand = (int)min(s_cnt, 256u);
