@@ -161,3 +161,60 @@ Read P04–P06. Compare the two SHA-256 lines in 05-release.txt and 07-confirm.t
 ### Technical details
 
 GPU tests used one GB10 and TP1. The release had context 32,768, block size eight, one active request at a time and an FP8 proposal. No other architecture was timed.
+
+## Step 3: Publish the compact vocabulary study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the compact vocabulary investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I derived the byte cost of the original and selected tables, distinguished candidate recall from accepted prefixes and compared all three clocks in the final release.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-008 - Reducing the Inkling draft vocabulary on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `13edb06644181c95dafce4275e164800b84c8231` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check that the compact projection is confined to proposals and that the article gives the observed first-event regression as well as the throughput gain.
+
+### What should be done in the future
+
+Use GB10-009 to separate template effects from projection cost and GB10-012 to check longer histories.
+
+### Code review instructions
+
+Start with `analysis/01-reducing-draft-vocabulary-work-without-changing-the-target.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 13edb0664`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
