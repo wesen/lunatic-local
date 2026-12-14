@@ -57,6 +57,7 @@ fn qwen4_ops_cubin_is_embedded_for_each_build_target() -> Result<()> {
         "q4_router_top8_softmax",
         "q4_swiglu_q8",
         "q4_moe_shexp_combine",
+        "q4_apply_presence",
         "q4_argmax_stage1",
         "q4_argmax_stage2",
     ];
@@ -71,6 +72,37 @@ fn qwen4_ops_cubin_is_embedded_for_each_build_target() -> Result<()> {
             assert!(syms.iter().any(|s| s == k), "{arch} qwen4_ops missing symbol {k}");
         }
     }
+    Ok(())
+}
+
+#[test]
+fn qwen4_presence_is_causal_and_follows_slot_ids() -> Result<()> {
+    let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
+    // Token 0 is unseen. Tokens 1, 2 and 3 become visible in consecutive rows.
+    let first = [0u8, 1, 2, 3, 1, 0, 0, 0];
+    let penalties = [1.0f32, -0.5];
+    let ids = [1i32, 0];
+    let logits = DeviceBuffer::alloc(&ctx, 3 * 4 * 4)?;
+    let history = DeviceBuffer::alloc(&ctx, first.len())?;
+    let bias = DeviceBuffer::alloc(&ctx, 2 * 4)?;
+    let slots = DeviceBuffer::alloc(&ctx, 2 * 4)?;
+    history.write(0, &first)?;
+    bias.write(0, bytemuck::cast_slice(&penalties))?;
+    slots.write(0, bytemuck::cast_slice(&ids))?;
+    let run = |rows: u32, slot_ids: u64| -> Result<Vec<f32>> {
+        logits.write(0, bytemuck::cast_slice(&[3.0f32; 12]))?;
+        let mut a = cuda::params::Q4PresenceArgs {
+            logits: logits.ptr(), first: history.ptr(), penalties: bias.ptr(), slot_ids, vocab: 4, _pad: 0,
+        };
+        let cfg = LaunchConfig::new([1, rows, 1], [256, 1, 1], &stream);
+        unsafe { kernels.launch("q4_apply_presence", &cfg, &mut a)?; }
+        stream.synchronize()?;
+        let mut result = vec![0.0; rows as usize * 4];
+        logits.read(0, bytemuck::cast_slice_mut(&mut result))?;
+        Ok(result)
+    };
+    assert_eq!(run(3, 0)?, [3., 2., 3., 3., 3., 2., 2., 3., 3., 2., 2., 2.]);
+    assert_eq!(run(2, slots.ptr())?, [3.5, 3., 3., 3., 3., 2., 3., 3.]);
     Ok(())
 }
 

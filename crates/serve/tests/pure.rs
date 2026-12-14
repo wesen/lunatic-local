@@ -260,7 +260,7 @@ fn cuda_toy_engine_serves_greedy_and_sampled_tokens_without_vulkan() -> anyhow::
     })?;
     assert!(!greedy_toks.is_empty() && n1 >= greedy_toks.len());
 
-    let scfg = model::sample::SampleCfg { temp: 0.7, top_k: 8, top_p: 0.9, min_p: 0.0 };
+    let scfg = model::sample::SampleCfg { temp: 0.7, top_k: 8, top_p: 0.9, min_p: 0.0, presence_penalty: 0.0 };
     let mut sampled_toks = Vec::new();
     let _ = eng.chat_tokens(&ids, 8, Some((&scfg, 42)), &mut |t| {
         if t == eos || t == 256 {
@@ -399,7 +399,7 @@ fn models_list_includes_standard_fields_and_preserves_existing() {
 }
 
 #[test]
-fn sample_of_honors_seed_and_min_p() {
+fn sample_of_honors_seed_min_p_and_presence_penalty() {
     assert!(serve::http::sample_of(&serde_json::json!({"temperature": 0.0, "seed": 42})).is_none());
 
     let (cfg, seed) = serve::http::sample_of(&serde_json::json!({
@@ -407,6 +407,7 @@ fn sample_of_honors_seed_and_min_p() {
         "top_p": 0.9,
         "top_k": 32,
         "min_p": 0.05,
+        "presence_penalty": -1.25,
         "seed": 12345
     }))
     .unwrap();
@@ -414,6 +415,7 @@ fn sample_of_honors_seed_and_min_p() {
     assert!((cfg.top_p - 0.9).abs() < 1e-6);
     assert_eq!(cfg.top_k, 32);
     assert!((cfg.min_p - 0.05).abs() < 1e-6);
+    assert_eq!(cfg.presence_penalty, -1.25);
     assert_eq!(seed, 12345);
 
     // Negative signed seed is accepted as bit-pattern u64; out-of-range min_p clamps to [0, 1]
@@ -424,6 +426,7 @@ fn sample_of_honors_seed_and_min_p() {
     }))
     .unwrap();
     assert_eq!(cfg2.min_p, 1.0);
+    assert_eq!(cfg2.presence_penalty, 0.0);
     assert_eq!(seed2, u64::MAX);
 }
 
