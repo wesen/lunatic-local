@@ -1,7 +1,7 @@
 ---
 Title: Compare Inkling answer correctness with independent task checks on GB10
 Ticket: GB10-047
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Compare completed answers on deterministic tasks where correctness is independent of either inference runtime."
-LastUpdated: 2026-12-14T13:39:56.666831804-05:00
+Summary: Compare completed answers on deterministic tasks where correctness is independent of either inference runtime.
+LastUpdated: 2026-12-14T15:04:41.280301869-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

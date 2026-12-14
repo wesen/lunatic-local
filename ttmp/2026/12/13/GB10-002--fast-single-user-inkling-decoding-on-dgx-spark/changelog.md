@@ -131,3 +131,7 @@ Completed GB10-044. Explained 143.4563 intervals/s from 3.63262 intervals/step a
 ## 2026-12-14
 
 Completed GB10-037. GB10-037 fixed CUDA seed conversion in 62c176a. The two engines retained 28/28 supplied seeds and matched all reversed pairs. Single-row Qwen4 still differs in GB10-031. Vault report 3d1683c96.
+
+## 2026-12-14
+
+Completed GB10-047. GB10-047 verified 240 answers. Both vLLM modes passed all forty with seven full ID matches. Native corrected direct and draft agreed on forty lists and missed the same interval sum. Data in 1f2783d. Vault report 7990e645e.
