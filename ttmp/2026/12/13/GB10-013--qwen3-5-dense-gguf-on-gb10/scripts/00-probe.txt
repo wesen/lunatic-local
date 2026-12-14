@@ -1,0 +1,110 @@
+Mon Dec 14 02:59:23 UTC 2026
+lunatic-local 0.4.5
+weights/dense/Qwen3.5-4B-Q4_K_M.gguf: 32 blocks (8 full-attention, 24 linear), hidden 2560, arch qwen35
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights   2.54 GiB
+  kv        0.25 GiB
+  state     0.05 GiB
+  fixed     0.48 GiB
+  ------------------
+  total     3.32 GiB / card   (GPU heap 121.69 GiB / card)
+afe77e18fadc2e673c6a6299495a443e17378ce4
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  slim/target/release/lunatic-local
+c567567a55ce44058521629068cebc13e3f86cf899c2d89cc733117562e063ce  slim/target/release/perf_qwen35
+1c501f0803f5f7018023c600442dbd67520758010bd2fb881823214a9d712356  /home/manuel/code/wesen/2026-11-21--inkling-small/vendor/llama.cpp/build/bin/llama-bench
+3a89c272c480d5035ae0a90a91e09b3f4318400c4143643b97c6f0385badd8ba  /home/manuel/code/wesen/2026-11-21--inkling-small/vendor/llama.cpp/build/bin/llama-server
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 124608 MiB):
+  Device 0: NVIDIA GB10, compute capability 12.1, VMM: yes, VRAM: 124608 MiB
+usage: /home/manuel/code/wesen/2026-11-21--inkling-small/vendor/llama.cpp/build/bin/llama-bench [options]
+
+options:
+  -h, --help
+  --version                                   show version and build info
+  --numa <distribute|isolate|numactl>         numa mode (default: disabled)
+  -r, --repetitions <n>                       number of times to repeat each test (default: 5)
+  --prio <-1|0|1|2|3>                         process/thread priority (default: 0)
+  --delay <0...N> (seconds)                   delay between each test (default: 0)
+  -o, --output <csv|json|jsonl|md|sql>        output format printed to stdout (default: md)
+  -oe, --output-err <csv|json|jsonl|md|sql>   output format printed to stderr (default: none)
+  --list-devices                              list available devices and exit
+  -v, --verbose                               verbose output
+  --progress                                  print test progress indicators
+  --no-warmup                                 skip warmup runs before benchmarking
+  -fitt, --fit-target <MiB>                   fit model to device memory with this margin per device in MiB (default: off)
+  -fitc, --fit-ctx <n>                        minimum ctx size for --fit-target (default: 0)
+
+test parameters:
+  -m, --model <filename>                            (default: models/7B/ggml-model-q4_0.gguf)
+  -hf, -hfr, --hf-repo <user>/<model>[:quant]       Hugging Face model repository; quant is optional, case-insensitive
+                                                    default to Q4_K_M, or falls back to the first file in the repo if Q4_K_M doesn't exist.
+                                                    example: ggml-org/GLM-4.7-Flash-GGUF:Q4_K_M
+                                                    (default: unused)
+  -hff, --hf-file <file>                            Hugging Face model file. If specified, it will override the quant in --hf-repo
+                                                    (default: unused)
+  -hft, --hf-token <token>                          Hugging Face access token
+                                                    (default: value from HF_TOKEN environment variable)
+  --offline                                         Offline mode: forces use of cache, prevents network access
+                                                    (default: disabled)
+  -p, --n-prompt <n>                                (default: 512)
+  -n, --n-gen <n>                                   (default: 128)
+  -pg <pp,tg>                                       (default: )
+  -d, --n-depth <n>                                 (default: 0)
+  -b, --batch-size <n>                              (default: 2048)
+  -ub, --ubatch-size <n>                            (default: 512)
+  -ctk, --cache-type-k <t>                          (default: f16)
+  -ctv, --cache-type-v <t>                          (default: f16)
+  -t, --threads <n>                                 (default: 20)
+  -C, --cpu-mask <hex,hex>                          (default: 0x0)
+  --cpu-strict <0|1>                                (default: 0)
+  --poll <0...100>                                  (default: 50)
+  -ngl, --n-gpu-layers <n>                          (default: -1)
+  -ncmoe, --n-cpu-moe <n>                           (default: 0)
+  -sm, --split-mode <none|layer|row|tensor>         (default: layer)
+  -mg, --main-gpu <i>                               (default: 0)
+  -nkvo, --no-kv-offload <0|1>                      (default: 0)
+  -fa, --flash-attn <on|off|auto>                   (default: auto)
+  -dev, --device <dev0/dev1/...>                    (default: auto)
+  -lm, --load-mode <auto|none|mmap|mlock|mmap+mlock|dio> (default: auto)
+  -lzm, --lazy-mode <on|auto|off>                   (default: auto)
+  -embd, --embeddings <0|1>                         (default: 0)
+  -ts, --tensor-split <ts0/ts1/..>                  (default: 0)
+  -ot --override-tensor <tensor name pattern>=<buffer type>;...
+                                                    (default: disabled)
+  -nopo, --no-op-offload <0|1>                      (default: 0)
+  --no-host <0|1>                                   (default: 0)
+  --repack <0|1>                                    (default: 1)
+
+Multiple values can be given for each parameter by separating them with ','
+or by specifying the parameter multiple times. Ranges can be given as
+'first-last' or 'first-last+step' or 'first-last*mult'.
+version: 1.0.0-dev (build 1, commit afe77e1)
+built with GNU 13.3.0 for Linux aarch64
+-c,    --ctx-size N                     size of the prompt context (default: 0, 0 = loaded from model)
+-fa,   --flash-attn [on|off|auto]       set Flash Attention use ('on', 'off', or 'auto', default: 'auto')
+-ngl,  --gpu-layers, --n-gpu-layers N   max. number of layers to store in VRAM, either an exact number,
+--spec-draft-ngl, -ngld, --gpu-layers-draft, --n-gpu-layers-draft N
+                                        when set without -c/--ctx-size, the shared KV pool is sized to
+-np,   --parallel N                     number of server slots (default: -1, -1 = auto)
+--host HOST                             IP addresses to listen on, comma-separated, or UNIX socket paths
+--port PORT                             port to listen (default: 9931)
+--chat-template-kwargs STRING           sets additional params for the json template parser, must be a valid
+--cache-prompt, --no-cache-prompt       whether to enable prompt caching (default: enabled)
+--jinja, --no-jinja                     whether to use jinja template engine for chat (default: enabled)
+--reasoning-format FORMAT               controls whether thought tags are allowed and/or extracted from the
+                                        - deepseek: puts thoughts in `message.reasoning_content`
+                                        also populating `message.reasoning_content`
+-rea,  --reasoning [on|off|auto]        Use reasoning/thinking in the chat ('on', 'off', or 'auto', default:
+--reasoning-effort LEVEL                reasoning effort level given to the chat template: 'default' to keep
+--reasoning-budget N                    token budget for thinking: -1 for unrestricted, 0 for immediate end,
+--reasoning-budget-message MESSAGE      message injected before the end-of-thinking tag when reasoning budget
+--reasoning-preserve, --no-reasoning-preserve
+                                        preserve reasoning trace in the full history, not just the last
+                                        compatible with certain templates having 'supports_preserve_reasoning'
+--chat-template JINJA_TEMPLATE          set custom jinja chat template (default: template taken from model's
+                                        only commonly used templates are accepted (unless --jinja is set
+--chat-template-file JINJA_TEMPLATE_FILE
+                                        set custom jinja chat template file (default: template taken from
+                                        only commonly used templates are accepted (unless --jinja is set
+                                        reasoning and/or tool calls (default: disabled)
+Mon Dec 14 02:59:26 UTC 2026

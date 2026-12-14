@@ -1,0 +1,113 @@
+Mon Dec 14 03:13:44 AM UTC 2026
+d70dfeee44788cd5797fda304448ec6e3a24672532fad8f16c5ff9ecdc3553fe  Cargo.toml
+d49f10d87c255b5119f2330e8edb2e7ddd0ad82cac0d265d87e78f46b2a8c11c  Cargo.lock
+9dd4a5024866375465c685353e67a5710cbf48b68b5ad0b1f920a9d876c77d9c  crates/cuda/src/lib.rs
+d21a06a1e23620174824d8f3a517a709f080cfde7ace9ae6ad104fd620c04a28  crates/cuda/src/runtime.rs
+ce9f91e5e708418d0b5ac476cf1db334ade8fe8431c3fbd28753ec8b9ffe0e44  crates/cuda/build.rs
+eafa0deb2e0ff87519d276a873d6751d1053180f0de0427a39ea3833afef8eee  crates/cuda/src/runner.rs
+3a0a3f7dc103a602d823f48c32cc580627a870ba1d8c98b8e7a8d2e8f5153464  crates/cli/src/bin/perf_inkling.rs
+18c7f6166d64e13df074d3b39cf59ad5a6c57e53977615ec6cf5d1dbbbcdc720  crates/cuda/cu/inkling2_attn.cu
+faff94784cee379b9d4af4156233d36972b27c034af4a34b8840c8c8bd140a7f  crates/cuda/tests/kernels_smoke.rs
+7f95a5dd033f075d2a3d3c37866080df3ba04c2fc4b009025b521b24172ecc4e  crates/cuda/src/qwen4_config.rs
+230a00a35fca88e4b1b5f836c70263631403571f0a396a91d9af1b48c04e2e06  crates/cuda/src/qwen4_runner.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+6beb180b30fa76304bd413a3836917440934703c5ed751f9f3dea9c1d22d15ff  crates/cuda/src/params.rs
+476db6657ca2206d3d6616e5e39ee31d21ea7066e42ab421afa34c198dc3f07c  crates/cuda/cu/qwen4_common.cuh
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+b6b36e2d116a3b0b982a36b27a4e06053458ff517ef7db6fb308c4f8c03c47b1  crates/cuda/src/engine.rs
+5f0629c623b166af65dd1156f44d521421c034228fb6f6baa4936f4753bc0bf9  crates/serve/src/lib.rs
+644f52d4986deaa4cba1c346192f9c3c4a864c368bd72bc58d0da10f22a05953  crates/cuda/tests/mtp_spec.rs
+df4debd52be7bf005f1023f2f5e0b0eea41e38e966c67680db2640c6f6744c8b  crates/cuda/tests/qwen4_kernels.rs
+f4062e46ececc81430a6d84952677c169d3592ac6d9900130c977b33f4399ab9  crates/cli/src/lib.rs
+baef93f5a3d987dc119f09b0ad245257ac2bde7807c779bf3bf2fed0ffa5f49a  crates/cuda/src/mtp.rs
+aca65ce2d3499ace7718d260ab2c42a255f088c9cc03f559540ba10fb605060d  crates/cuda/tests/flint_kernels.rs
+b15e2cd67b3e0f258ca3a8542e1655c1fab654ece4ebcd1159a90e8611efb138  crates/cuda/tests/qsc_parity.rs
+bcf3289a6698858894bcdd3d268107c05531c3699c29c20487627c7b3fbcf057  crates/cuda/tests/tp_comm.rs
+eb17024bd8c43cbc4c97249cd036b066250c419b2075ed47f2652bfe051c680c  crates/cuda/src/qwen35.rs
+eca3b109ee19fe7c95cdb7d6a0431cc5ee2e1f21af3f0ce711cbd8da82a9ead5  crates/cuda/tests/tp2_qwen35_parity.rs
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.19
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling libloading v0.9.1
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling bit-set v0.8.0
+   Compiling atomic-waker v1.1.2
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/cuda)
+   Compiling aho-corasick v1.1.5
+   Compiling http v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling http-body v1.1.0
+   Compiling regex-automata v0.4.19
+   Compiling http-body-util v0.1.5
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/tokenizer)
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling tokio v1.54.1
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 16m 02s
+
+real	16m2.614s
+user	19m5.545s
+sys	0m13.295s
+5cc6c90935869365b3d85abbfa492b1a5166e5ef7669dbbe731b0e5824b9b57d  target/release/lunatic-local
+932b1ed62a74c42d2d9a51cec1451679cc0381db0bfbc35825cf42a9c0ce32c5  target/release/perf_inkling
+84b624ebb3ecb8794950ad16dc0958b9c22df3f434f6169f41d9343a11be9a10  target/release/perf_qwen4_cuda
+de0a96c044f7c52dd70b3dad9493618130b176a5c63ba4829a551580ead71af1  target/release/perf_qwen35
+e374438362e2f1ecd585ba960aeb99da58b13eca60fc78bd23ea7c92f09775d9  target/release/perf_flint
+0d73b97d3138871c0c6407cdafc314d985d50653a35281a6dc095c793b86b5b2  target/release/perf_qwen4
+Mon Dec 14 03:29:47 AM UTC 2026
