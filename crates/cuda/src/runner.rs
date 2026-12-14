@@ -4470,15 +4470,19 @@ impl InklingCuda {
                     &mut gqa,
                 )?;
             }
-        } else if fast_gqa && group == 3 && t_cfg.d_rel <= 16 && n_rows == 1 && !is_local && (use_pos_ptr || start_pos >= 256) {
-            // 8-warp SIMT GQA-3 Split-KV (`8 KV heads x 32 splits = 256 CTAs x 8 warps = 2,048 warps`!)
-            // Saturates 170-SM RTX 5090 GDDR7 on 4K–32K global decode (eliminating 2-warp TC under-occupancy!)
+        } else if fast_gqa && group == 3 && t_cfg.d_rel <= 16 && !is_local
+            && (use_pos_ptr || start_pos >= 256)
+            && (n_rows == 1 || (self.sm == Sm::Sm121a && save_verify_conv))
+        {
+            // On GB10 use the same global attention arithmetic for verification and plain decode.
+            // The SIMT kernel computes q_pos and split boundaries independently for each x row.
+            // A TC verification pass can change the first winner even on an identical prefix.
             let num_splits: u32 = if self.kernels.sm_count >= 128 { 32 } else { 16 };
             gqa.k_conv = self.scratch.d_attn_splitk.ptr();
             gqa.v_conv = 0;
             gqa._pad = 0x20000 | (num_splits as i32);
-            self.launch_pdl("ink2_gqa_decode_g3_splitk", [1, t_cfg.num_key_value_heads as u32, num_splits], [256, 1, 1], &mut gqa)?;
-            self.launch_pdl("ink2_gqa_splitk_reduce", [1, t_cfg.num_attention_heads as u32, 1], [128, 1, 1], &mut gqa)?;
+            self.launch_pdl("ink2_gqa_decode_g3_splitk", [n_rows as u32, t_cfg.num_key_value_heads as u32, num_splits], [256, 1, 1], &mut gqa)?;
+            self.launch_pdl("ink2_gqa_splitk_reduce", [n_rows as u32, t_cfg.num_attention_heads as u32, 1], [128, 1, 1], &mut gqa)?;
         } else if fast_gqa && group == 3 && t_cfg.d_rel <= 16 && n_rows * group <= 96 && (use_pos_ptr || start_pos + n_rows >= 256) {
             let num_splits: u32 = if is_local {
                 16
@@ -5830,4 +5834,49 @@ pub fn pick_adaptive_verify_width(confs: &[f32], rem_toks: usize, rem_ctx: usize
         }
     }
     best
+}
+
+#[cfg(test)]
+#[test]
+fn gb10_gqa3_verification_matches_single_step_taps() -> Result<()> {
+    if !crate::runtime::has_cuda_gpu() || Device::get(0)?.sm()? != Sm::Sm121a {
+        return Ok(());
+    }
+
+    // Use the native checkpoint's 3:1 GQA and rank-64 controller. The default fixture
+    // bypasses GQA-3 and selects a different controller above eight rows.
+    let dir = tempfile::tempdir()?;
+    let mut cfg = crate::toy_ckpt::toy_inkling2_config(true, true);
+    cfg.text.num_attention_heads = 3 * cfg.text.num_key_value_heads;
+    cfg.text.swa_num_attention_heads = cfg.text.num_attention_heads;
+    cfg.text.loop_config.as_mut().unwrap().gate_rank = 64;
+    crate::toy_ckpt::write_toy_checkpoint_with_cfg(dir.path(), &cfg)?;
+    let mut runner = InklingCuda::open(dir.path(), 256, 64, true)?;
+
+    // Start at the first observed divergence. Verify a full block of consecutive inputs,
+    // then replay exactly those inputs one by one, independent of their predicted IDs.
+    let prompt: Vec<u32> = (0..45).collect();
+    let inputs: Vec<u32> = (0..MAX_SPEC_WIDTH as u32).collect();
+    runner.prefill(&prompt, true)?;
+    let mut io = vec![runner.slot.pos as u32, runner.slot.mtp_len as u32];
+    io.extend_from_slice(&inputs);
+    runner.slot.d_round_io.write_async(0, bytemuck::cast_slice(&io), &runner.stream)?;
+    runner.verify_bs_device_body(inputs.len(), MAX_SPEC_WIDTH)?;
+    runner.stream.synchronize()?;
+    let verified = (0..inputs.len())
+        .map(|row| runner.debug_read_captured_taps(row))
+        .collect::<Result<Vec<_>>>()?;
+
+    runner.reset()?;
+    runner.prefill(&prompt, true)?;
+    for (row, token) in inputs.into_iter().enumerate() {
+        runner.step_m1_taps(token)?;
+        let single = runner.debug_read_captured_taps(0)?;
+        for (tap, (a, b)) in single.iter().zip(&verified[row]).enumerate() {
+            if let Some(col) = a.iter().zip(b).position(|(x, y)| x.to_bits() != y.to_bits()) {
+                bail!("GQA-3 mismatch at row {row} tap {tap} column {col}: {} vs {}", a[col], b[col]);
+            }
+        }
+    }
+    Ok(())
 }
