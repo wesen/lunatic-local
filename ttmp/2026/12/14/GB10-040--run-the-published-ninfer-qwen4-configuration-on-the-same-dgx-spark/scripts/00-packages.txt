@@ -1,0 +1,89 @@
+Mon Dec 14 05:32:03 PM UTC 2026
+libjpeg-turbo8 2.1.5-2ubuntu2 install ok installed
+not installed libjpeg-turbo8-dev
+libavformat60 7:6.1.1-3ubuntu5+esm15 install ok installed
+libavcodec60 7:6.1.1-3ubuntu5+esm15 install ok installed
+libavutil58 7:6.1.1-3ubuntu5+esm15 install ok installed
+libswscale7 7:6.1.1-3ubuntu5+esm15 install ok installed
+libswresample4 7:6.1.1-3ubuntu5+esm15 install ok installed
+not installed libhwloc15
+not installed liburing2
+libcurl4t64 8.5.0-2ubuntu10.16 install ok installed
+PKG libjpeg-turbo8-dev
+Version: 2.1.5-2ubuntu2
+Depends: libc-dev, libjpeg-turbo8 (= 2.1.5-2ubuntu2)
+Filename: pool/main/libj/libjpeg-turbo/libjpeg-turbo8-dev_2.1.5-2ubuntu2_arm64.deb
+SHA256: 5c54206783086e80d6b1962e8e6ad95666126ddddd532d5dfcca1bfd35c54189
+PKG libjpeg8-dev
+Version: 8c-2ubuntu11
+Depends: libjpeg-turbo8-dev (>= 1.1.90+svn722-1ubuntu6), libjpeg8 (= 8c-2ubuntu11)
+Filename: pool/main/libj/libjpeg8-empty/libjpeg8-dev_8c-2ubuntu11_arm64.deb
+SHA256: 6aef39c6d2d572236a72eacd10bf6f1ec98d3eafae7805ba6daa98a32a5b39d2
+PKG libavformat-dev
+Version: 7:6.1.1-3ubuntu5+esm15
+Depends: libavcodec-dev (= 7:6.1.1-3ubuntu5+esm15), libavformat60 (= 7:6.1.1-3ubuntu5+esm15), libavutil-dev (= 7:6.1.1-3ubuntu5+esm15), libswresample-dev (= 7:6.1.1-3ubuntu5+esm15)
+Filename: pool/main/f/ffmpeg/libavformat-dev_6.1.1-3ubuntu5+esm15_arm64.deb
+SHA256: a0e899c6d7a74d6082b7f3c6a8282e81933176f6b78e59ee0e66850f0a68576d
+Version: 7:6.1.1-3ubuntu5
+Depends: libavcodec-dev (= 7:6.1.1-3ubuntu5), libavformat60 (= 7:6.1.1-3ubuntu5), libavutil-dev (= 7:6.1.1-3ubuntu5), libswresample-dev (= 7:6.1.1-3ubuntu5)
+Filename: pool/universe/f/ffmpeg/libavformat-dev_6.1.1-3ubuntu5_arm64.deb
+SHA256: e66cc237fe46605b6d79f010528a0ad8721adb830d96c84b93229e621933a5c9
+PKG libavcodec-dev
+Version: 7:6.1.1-3ubuntu5+esm15
+Depends: libavcodec60 (= 7:6.1.1-3ubuntu5+esm15), libavutil-dev (= 7:6.1.1-3ubuntu5+esm15), libswresample-dev (= 7:6.1.1-3ubuntu5+esm15)
+Filename: pool/main/f/ffmpeg/libavcodec-dev_6.1.1-3ubuntu5+esm15_arm64.deb
+SHA256: 985460926aebcb46347f19af9eac191e80f7b682b635cc12fef3542063e6e6ea
+Version: 7:6.1.1-3ubuntu5
+Depends: libavcodec60 (= 7:6.1.1-3ubuntu5), libavutil-dev (= 7:6.1.1-3ubuntu5), libswresample-dev (= 7:6.1.1-3ubuntu5)
+Filename: pool/universe/f/ffmpeg/libavcodec-dev_6.1.1-3ubuntu5_arm64.deb
+SHA256: 3b6a0ef7c9492f368c07e803b8e5e4ec8f83d5cc14a4169ba7420c023b088394
+PKG libavutil-dev
+Version: 7:6.1.1-3ubuntu5+esm15
+Depends: libavutil58 (= 7:6.1.1-3ubuntu5+esm15)
+Filename: pool/main/f/ffmpeg/libavutil-dev_6.1.1-3ubuntu5+esm15_arm64.deb
+SHA256: 447316c8c08b852fb4ac72ee20247a16ce415f2d138a13134e5036d64057df7d
+Version: 7:6.1.1-3ubuntu5
+Depends: libavutil58 (= 7:6.1.1-3ubuntu5)
+Filename: pool/universe/f/ffmpeg/libavutil-dev_6.1.1-3ubuntu5_arm64.deb
+SHA256: 019a9384eb5a7f135a5f632d949d0cdd00fe0cd2d6248503cdb14c31b968f591
+PKG libswscale-dev
+Version: 7:6.1.1-3ubuntu5+esm15
+Depends: libavutil-dev (= 7:6.1.1-3ubuntu5+esm15), libswscale7 (= 7:6.1.1-3ubuntu5+esm15)
+Filename: pool/main/f/ffmpeg/libswscale-dev_6.1.1-3ubuntu5+esm15_arm64.deb
+SHA256: 9c4c3e3c7761de694c83dc975008eef7b20efe63ac9928e20f8c3c72745fd4d5
+Version: 7:6.1.1-3ubuntu5
+Depends: libavutil-dev (= 7:6.1.1-3ubuntu5), libswscale7 (= 7:6.1.1-3ubuntu5)
+Filename: pool/universe/f/ffmpeg/libswscale-dev_6.1.1-3ubuntu5_arm64.deb
+SHA256: 64d5e1e3161c15784d789c325f4b83d1c0bd166340328dd74a09184ac0f6e88d
+PKG libswresample-dev
+Version: 7:6.1.1-3ubuntu5+esm15
+Depends: libavutil-dev (= 7:6.1.1-3ubuntu5+esm15), libswresample4 (= 7:6.1.1-3ubuntu5+esm15)
+Filename: pool/main/f/ffmpeg/libswresample-dev_6.1.1-3ubuntu5+esm15_arm64.deb
+SHA256: f4f097286f062d38a5ee47c8fde162025367d748164d07f8c12bc686e8f999f2
+Version: 7:6.1.1-3ubuntu5
+Depends: libavutil-dev (= 7:6.1.1-3ubuntu5), libswresample4 (= 7:6.1.1-3ubuntu5)
+Filename: pool/universe/f/ffmpeg/libswresample-dev_6.1.1-3ubuntu5_arm64.deb
+SHA256: 8c2b506e7a31bc0fc78418fcefe37073026b0740bc84b78f5b3f67487e502edf
+PKG libhwloc-dev
+Version: 2.10.0-1build1
+Depends: libhwloc15 (= 2.10.0-1build1), libnuma-dev, libltdl-dev
+Filename: pool/universe/h/hwloc/libhwloc-dev_2.10.0-1build1_arm64.deb
+SHA256: 6a4ed49f4a23b48457a0090ad1d211be74aa22a72becf034ddb803f2788580e8
+PKG liburing-dev
+Version: 2.5-1build1
+Depends: liburing2 (= 2.5-1build1), libc6-dev | libc-dev, linux-libc-dev (>= 5.1)
+Filename: pool/main/libu/liburing/liburing-dev_2.5-1build1_arm64.deb
+SHA256: a5fbcb65aefb99ab02ad54b7a3da3b07d8df1df3a19e952bfd5de3b651373ed8
+PKG libcurl4-openssl-dev
+Version: 8.5.0-2ubuntu10.16
+Depends: libcurl4t64 (= 8.5.0-2ubuntu10.16)
+Filename: pool/main/c/curl/libcurl4-openssl-dev_8.5.0-2ubuntu10.16_arm64.deb
+SHA256: c8a1a6966fda3071b24abadeb56439ce8b7620fdca1be917afa9429659a95e61
+Version: 8.5.0-2ubuntu10
+Depends: libcurl4t64 (= 8.5.0-2ubuntu10)
+Filename: pool/main/c/curl/libcurl4-openssl-dev_8.5.0-2ubuntu10_arm64.deb
+SHA256: 29e86fd0611d6ebaccb07e1d6fdc226939b9f11ff4a53a8515cc39021acdeeab
+  --define-prefix                   override the prefix variable with one that is guessed based on
+  --dont-define-prefix              do not override the prefix variable under any circumstances
+10fed7e83b7c219f5c94af41de441cf2ad24c608	refs/heads/master
+Mon Dec 14 05:32:04 PM UTC 2026

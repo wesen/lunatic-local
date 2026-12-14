@@ -1,0 +1,16 @@
+Mon Dec 14 17:32:12 UTC 2026
+c64a4600f9603ab41c2455845907d754b33c495b 2026-12-07 docs(qwen4): document single-Spark support and align example config
+
+040000 tree bd7ffa2b1a4c54323cea35f68bfe2dce9081e015	third_party/cpp-httplib
+040000 tree 64870f6c056e0bb3d3958ebd1b929bb69b79ebc4	third_party/llama-jinja
+040000 tree 4cec6d769e1b02ff54ad47bca0b0826a17851703	third_party/nlohmann
+040000 tree e01f632595a78d78ea94ae77edc5a257fa3226c9	third_party/spdlog
+040000 tree 72e68b532f293f8c7bd9b2635c7a2965076bbf31	third_party/tomlplusplus
+040000 tree 2db6a8b46b570980c4472dd0275d54156b5abfcb	third_party/utf8proc
+040000 tree d54839a168208dd366fea30c21d9a6d9b9b6f24d	third_party/xgrammar
+
+PIN {"architecture": "Qwen4MoeForCausalLM", "artifact_id": "43b22931feef47d8a8ad5ea9fd6f37fb", "bytes": 34205682944, "components": ["text", "vision", "mtp", "dflash2"], "container_version": 3, "filename": "qwen4_35b_a3b.ninfer", "name": "Qwen4-35B-A3B", "sha256": "e9a56be3a40a0976a3cb1a6fe9d9bffcd8da44afcf72d96daeed51f5e1854d85"}
+MODEL 2026-12-07T15:43:33.000Z 1aecb886299af09513dd714caf5c608ea836c24c 34205684228 7bc003cc38e087cd948caba1e297236577c14c076fbd853503aee3589530c072
+MODEL 2026-12-07T09:47:13.000Z 3250bca609af3575a8f22f775171453effb5d897 34205682944 e9a56be3a40a0976a3cb1a6fe9d9bffcd8da44afcf72d96daeed51f5e1854d85
+MATCH 3250bca609af3575a8f22f775171453effb5d897
+Mon Dec 14 17:32:13 UTC 2026

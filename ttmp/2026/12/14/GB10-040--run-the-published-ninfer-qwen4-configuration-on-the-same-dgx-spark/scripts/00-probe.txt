@@ -1,0 +1,60 @@
+Mon Dec 14 05:31:23 PM UTC 2026
+aarch64
+Filesystem         1B-blocks          Used    Available Use% Mounted on
+/dev/nvme0n1p2 4031871553536 2845660254208 981370445824  75% /
+/usr/bin/cmake
+cmake version 3.28.3
+/usr/bin/ninja
+1.11.1
+/usr/bin/g++
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+/usr/bin/git
+git version 2.43.0
+/usr/bin/pkg-config
+1.8.1
+/usr/bin/dpkg-deb
+Debian 'dpkg-deb' package archive backend version 1.22.6 (arm64).
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+libjpeg missing
+libavformat missing
+libavcodec missing
+libavutil missing
+libswscale missing
+hwloc missing
+liburing missing
+libcurl missing
+libjpeg-dev:
+  Installed: (none)
+  Candidate: 8c-2ubuntu11
+libavformat-dev:
+  Installed: (none)
+  Candidate: 7:6.1.1-3ubuntu5+esm15
+libavcodec-dev:
+  Installed: (none)
+  Candidate: 7:6.1.1-3ubuntu5+esm15
+libavutil-dev:
+  Installed: (none)
+  Candidate: 7:6.1.1-3ubuntu5+esm15
+libswscale-dev:
+  Installed: (none)
+  Candidate: 7:6.1.1-3ubuntu5+esm15
+libhwloc-dev:
+  Installed: (none)
+  Candidate: 2.10.0-1build1
+liburing-dev:
+  Installed: (none)
+  Candidate: 2.5-1build1
+libcurl4-openssl-dev:
+  Installed: (none)
+  Candidate: 8.5.0-2ubuntu10.16
+ninja-build:
+  Installed: 1.11.1-2
+  Candidate: 1.11.1-2
+cmake:
+  Installed: 3.28.3-1build7
+  Candidate: 3.28.3-1build7
+Mon Dec 14 05:31:26 PM UTC 2026
