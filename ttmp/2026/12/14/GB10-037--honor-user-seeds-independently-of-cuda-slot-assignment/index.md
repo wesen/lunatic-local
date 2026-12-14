@@ -1,7 +1,7 @@
 ---
 Title: Honor user seeds independently of CUDA slot assignment
 Ticket: GB10-037
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Keep the caller's RNG seed when assigning a request to a CUDA slot, and distinguish seeded sampling from floating-point batch effects."
-LastUpdated: 2026-12-14T12:06:44.390120493-05:00
+Summary: Keep the caller's RNG seed when assigning a request to a CUDA slot, and distinguish seeded sampling from floating-point batch effects.
+LastUpdated: 2026-12-14T15:01:02.086809193-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

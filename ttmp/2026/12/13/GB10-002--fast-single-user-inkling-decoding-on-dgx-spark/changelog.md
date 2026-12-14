@@ -127,3 +127,7 @@ Completed GB10-035. Flint reasoning separation f93ca08 passed 20 CUDA gateway te
 ## 2026-12-14
 
 Completed GB10-044. Explained 143.4563 intervals/s from 3.63262 intervals/step and 25.32216 ms including overhead. Compared 22,640 local group counts to the routing feature. Vault report 4ff3b69d0.
+
+## 2026-12-14
+
+Completed GB10-037. GB10-037 fixed CUDA seed conversion in 62c176a. The two engines retained 28/28 supplied seeds and matched all reversed pairs. Single-row Qwen4 still differs in GB10-031. Vault report 3d1683c96.
