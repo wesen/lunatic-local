@@ -32,6 +32,46 @@ fn verification_rows(slots: usize, has_draft: bool) -> usize {
     batch.max(MAX_VERIFY_W).max(MAX_BATCH_SLOTS)
 }
 
+// Four-way HC split-K was selected through 512 rows at the usual GB10
+// prefill chunk (2048). Keep that reduction for a batch at every chunk.
+const HC_FOUR_WAY_ROWS: usize = 512;
+
+fn hc_batch_limit(chunk: usize, verify_rows: usize, spark: bool) -> usize {
+    if spark { 4 * verify_rows.min(HC_FOUR_WAY_ROWS) } else { chunk }
+}
+
+fn hc_down_splits(m: usize, partial_rows: usize) -> u32 {
+    if m <= 16 || 4 * m > partial_rows {
+        1
+    } else if m <= HC_FOUR_WAY_ROWS {
+        4
+    } else {
+        2
+    }
+}
+
+#[test]
+fn native_qwen4_batch_hc_preserves_default_reduction() {
+    for slots in 2..=MAX_BATCH_SLOTS {
+        for draft in [false, true] {
+            let rows = verification_rows(slots, draft);
+            let widths: &[usize] = if draft { &[1, 8, 16] } else { &[1] };
+            for chunk in [64, 2048, 4096] {
+                assert_eq!(hc_batch_limit(chunk, rows, false), chunk);
+                let limit = hc_batch_limit(chunk, rows, true);
+                for active in 1..=slots {
+                    for &width in widths {
+                        let m = active * width;
+                        let splits = hc_down_splits(m, limit);
+                        assert_eq!(splits, hc_down_splits(m, 2048), "m={m}, chunk={chunk}");
+                        assert!(m * splits as usize <= chunk.max(rows).max(limit));
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn native_qwen4_verification_covers_active_slots() {
     for slots in 1..=MAX_BATCH_SLOTS {
@@ -457,6 +497,7 @@ pub struct Qwen4Cuda {
     pub opts: CudaOpts,
     pub ctx_cap: usize,
     pub chunk: usize,
+    hc_batch_limit: usize,
     pub n_slots: usize,
     pub slot_ctx_cap: usize,
     device_name: String,
@@ -825,6 +866,9 @@ impl Qwen4Cuda {
         // DFlash2 commit both consume all verified rows before rejection.
         let max_spec_m = verification_rows(n_slots, dflash2.is_some());
         let max_m = eff_chunk.max(max_spec_m);
+        let spark_batch = sm == Sm::Sm121a && tp_ep.is_none() && n_slots > 1;
+        let hc_batch_limit = hc_batch_limit(eff_chunk, max_spec_m, spark_batch);
+        let hc_partial_rows = max_m.max(16 * 8).max(MAX_VERIFY_W * 2).max(hc_batch_limit);
         // Keep the existing 256-row greedy tile limit when the batch can reach it.
         let logits_cap = max_spec_m.min(256);
         let h = cfg.hidden_size;
@@ -852,7 +896,7 @@ impl Qwen4Cuda {
             res_hc: DeviceBuffer::alloc(&ctx, max_m * hc_dim * 2)?,
             xn_hc: DeviceBuffer::alloc(&ctx, max_m * hc_dim * 2)?,
             // Up to 16 rows with 8 partials each, or MAX_VERIFY_W rows with 2 partials.
-            hc_lo_inj: DeviceBuffer::alloc(&ctx, max_m.max(16 * 8).max(MAX_VERIFY_W * 2) * (lr + hc) * 4)?,
+            hc_lo_inj: DeviceBuffer::alloc(&ctx, hc_partial_rows * (lr + hc) * 4)?,
             hc_lo_bf16: DeviceBuffer::alloc(&ctx, max_m * lr * 2)?,
             hc_gate_bf16: DeviceBuffer::alloc(&ctx, max_m * hc_dim * 2)?,
             hc_inject: DeviceBuffer::alloc(&ctx, max_m * hc * 4)?,
@@ -954,6 +998,7 @@ impl Qwen4Cuda {
             opts,
             ctx_cap: slot_ctx_cap,
             chunk: eff_chunk,
+            hc_batch_limit,
             n_slots,
             slot_ctx_cap,
             device_name,
@@ -1055,6 +1100,7 @@ impl Qwen4Cuda {
         hc_w: &crate::qwen4_weights::Qwen4HcWeights,
         m: usize,
         verify_rows: bool,
+        down_splits: u32,
         tap_col_off: Option<usize>,
         mxfp8_sc: Option<(u64, u64)>,
     ) -> Result<()> {
@@ -1100,8 +1146,7 @@ impl Qwen4Cuda {
             lcfg_d.pdl = use_pdl;
             unsafe { self.kernels.launch(kernel, &lcfg_d, &mut da)? };
             grid[1] as i32
-        } else if m > 16 && m * 4 <= self.chunk && split_enabled {
-            let sk = if m <= 512 { 4u32 } else { 2u32 };
+        } else if down_splits > 1 && split_enabled {
             if hc_w.down_inject.as_ref().gemm_f32_splitk_ex(
                 &self.kernels,
                 &self.stream,
@@ -1110,10 +1155,10 @@ impl Qwen4Cuda {
                 m,
                 down_rows,
                 hc_dim,
-                sk,
+                down_splits,
                 mxfp8_sc,
             )? {
-                sk as i32
+                down_splits as i32
             } else {
                 hc_w.down_inject.as_ref().gemm_f32_ex(
                     &self.kernels,
@@ -1431,7 +1476,7 @@ impl Qwen4Cuda {
     /// - `batched == false`: single-slot `slot` (`m = 1`, `m = 8` verify, or `m = prefill chunk`).
     ///   If `d_pos != 0`, uses device `*d_pos` (CUDA-Graph safe!).
     ///   If `spec_verify`, leaves GDN/PLE state untouched and records GDN taps for `q4_gdn_commit_all`!
-    /// - `batched == true`: multi-slot batched decode (`m = B` independent slots of 1 token each).
+    /// - `batched == true`: `m = B` for decode, `m = B * W` for speculative verification.
     #[allow(clippy::too_many_arguments)]
     fn forward_body(
         &self,
@@ -1455,6 +1500,8 @@ impl Qwen4Cuda {
             None
         };
         let state_is_bf16 = self.n_slots > 1 || env_flag("Q4_SSM_BF16");
+
+        let hc_splits = hc_down_splits(m, if batched { self.hc_batch_limit } else { self.chunk });
 
         if let Some(ep) = &self.tp_ep {
             ep.launch_begin_step(&self.kernels, &self.stream)?;
@@ -1555,7 +1602,7 @@ impl Qwen4Cuda {
             } else {
                 None
             };
-            self.launch_hc_mix(&lw.attn_hc, m, spec_verify && !batched, tap_col_off, mxfp8_sc)?;
+            self.launch_hc_mix(&lw.attn_hc, m, spec_verify && !batched, hc_splits, tap_col_off, mxfp8_sc)?;
 
             // Token Mixer: GDN or QSA
             match &lw.mixer {
@@ -1997,7 +2044,7 @@ impl Qwen4Cuda {
             lcfg_mn.pdl = use_pdl;
             unsafe { self.kernels.launch("q4_hc_combine_norm", &lcfg_mn, &mut mna)? };
 
-            self.launch_hc_mix(&lw.mlp_hc, m, spec_verify && !batched, None, mxfp8_sc)?;
+            self.launch_hc_mix(&lw.mlp_hc, m, spec_verify && !batched, hc_splits, None, mxfp8_sc)?;
             self.launch_moe_and_shexp(lw, m, mxfp8_sc)?;
 
             // Fused MoE Partials + Shared Expert + MLP Combine + next layer's Attn HC Norm (or final `head_hc.norm`)!
@@ -2070,7 +2117,7 @@ impl Qwen4Cuda {
         }
 
         // Final HC head mixer (`has_inject = false`) -> `mixed_bf16 [m, H]`
-        self.launch_hc_mix(&self.weights.head_hc, m, spec_verify && !batched, None, mxfp8_sc)?;
+        self.launch_hc_mix(&self.weights.head_hc, m, spec_verify && !batched, hc_splits, None, mxfp8_sc)?;
         Ok(())
     }
 
