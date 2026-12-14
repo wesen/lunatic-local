@@ -80,3 +80,60 @@ Review `PeriodicAnchors::after_commit` and its four families of callers, then tr
 ### Technical details
 
 Host Iris Xe TGL GT2, 32-lane subgroup, four attention banks, 12 checkpoints. Cap 16, stride 64, fallback width eight. All nine enabled Qwen4 tests and the Vulkan diagnostic test passed.
+
+## Step 2: Publish the Qwen4 prefix restoration study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 prefix restoration investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I illustrated the two token histories, explained the eligibility checks, and compared every recorded checkpoint before and after the repair.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-056 - Restoring a shared Qwen4 prompt on devices without cooperative matrix prefill.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `a886f2fb132b50198a28869b9b869bc2eff558c2` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+Checking consumed history exposes a missed intermediate state even when complete prompt retries work.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Verify that MTP state and the prompt-end logits remain distinct from ordinary recurrent snapshots. Cross-check the saved lengths and the independent reset cases.
+
+### What should be done in the future
+
+Keep the fallback test in the release suite. Time the cooperative path only on supporting hardware.
+
+### Code review instructions
+
+Start with `analysis/01-restoring-divergent-qwen4-prefixes-in-a-bounded-cache.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show a886f2fb1`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "6f1b53b2b07f27bdd392dad87c90d279b78d9f2404bc6d4ae121f2c1dabaae06",
+  "request": {
+    "ticket": "GB10-056",
+    "status": "complete",
+    "intent": "",
+    "entry": "Verified the 64-token branch on Iris Xe after 6b04f76. Nine Qwen4 tests and the corrected Vulkan information test passed. Vault report a886f2fb1."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-239954d12d675c8d3f2a2c516fea063a",
+    "state": "committed",
+    "created_at": "2026-12-14T23:33:30.688670602Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "8ca7076c513d41b0729c01f6a5b776a8f360a1e51a491a667aac4e1ca064ed3f",
+      "index.md": "e5178c4fa2f9cb92366507b2809c9e49a08a1eb01a20ef3b6061698a1aaf763c"
+    },
+    "after": {
+      "changelog.md": "b6def010b4eabf4b3ce8b1912aaa79b74f1949c919118e1b526b82045f55cd74",
+      "index.md": "55e1c1c7a14a114db339c0a2e86b8a690ad343368118334b9660d5806e304621"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "8ca7076c513d41b0729c01f6a5b776a8f360a1e51a491a667aac4e1ca064ed3f",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKQzAx4oCTQzA0IHJlcHJvZHVjZWQgdGhlIHVwc3RyZWFtIGZhaWx1cmUgYW5kIHZlcmlmaWVkIHRoZSByZXBhaXJlZCA2NC10b2tlbiBjaGVja3BvaW50LiBOaW5lIFF3ZW40IHRlc3RzIGFuZCB0aGUgZGV2aWNlIHByb2JlIHBhc3NlZC4KCiMjIDIwMjYtMTItMTQKClZlcmlmaWVkIHRoZSA2NC10b2tlbiBicmFuY2ggb24gSXJpcyBYZSBhZnRlciA2YjA0Zjc2LiBOaW5lIFF3ZW40IHRlc3RzIGFuZCB0aGUgY29ycmVjdGVkIFZ1bGthbiBpbmZvcm1hdGlvbiB0ZXN0IHBhc3NlZC4gVmF1bHQgcmVwb3J0IGE4ODZmMmZiMS4K"
+    },
+    {
+      "path": "index.md",
+      "before": "e5178c4fa2f9cb92366507b2809c9e49a08a1eb01a20ef3b6061698a1aaf763c",
+      "after": "LS0tClRpdGxlOiBWZXJpZnkgdGhlIFF3ZW40IHBlcmlvZGljIHByZWZpeCBhbmNob3JzIGV4cG9zZWQgYnkgdGhlIGNsZWFuIHdvcmtzcGFjZSBidWlsZApUaWNrZXQ6IEdCMTAtMDU2ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IEV4cGxhaW4gYSBtaXNzZWQgcGVyaW9kaWMgY2hlY2twb2ludCBvbiBWdWxrYW4gZHVyaW5nIHRoZSB2MC40LjggcXVhbGlmaWNhdGlvbi4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTg6MzM6MzAuNjg4NTQ3NjYtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgVmVyaWZ5IHRoZSBRd2VuNCBwZXJpb2RpYyBwcmVmaXggYW5jaG9ycyBleHBvc2VkIGJ5IHRoZSBjbGVhbiB3b3Jrc3BhY2UgYnVpbGQKClRoZSBmdWxsIGhvc3QgdGVzdHMgaW4gR0IxMC0wNTMgcmVhY2hlZCB0aGUgc2hhcmVkLXByZWZpeCBhc3NlcnRpb24uIERldGVybWluZSB3aGV0aGVyIHRoZSBuZXcgY2FjaGUgcG9saWN5IG9yIHRoZSBHUFUgcG9ydCBpbnZhbGlkYXRlZCBpdC4gUmV0YWluIHRoZSBleGFjdCBpbnB1dHMgYW5kIHRlc3QgZXhwZWN0ZWQgb3V0Y29tZXMgYWdhaW5zdCBjb2xkIGluZmVyZW5jZS4K"
+    }
+  ]
+}
