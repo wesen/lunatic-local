@@ -1,0 +1,11 @@
+32c7bab6cde0cfc4d2fa2e673709e344fe2677db1e71c6868d3324a1b8dc14a5  repo/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/02-fetch.py
+0aad48797ea59bd02d86ff0800414f9b45eefab5ddf86236e62546a5304d2cc2  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/sources/ninfer.json
+Filesystem         1B-blocks          Used    Available Use% Mounted on
+/dev/nvme0n1p2 4031871553536 2854319616000 972711084032  75% /
+2026-12-14T19:20:37.343362+00:00 ninfer neroued/Qwen4-35B-A3B-NInfer 3250bca609af3575a8f22f775171453effb5d897 34205682944
+FETCH qwen4_35b_a3b.ninfer 34205682944
+OK e9a56be3a40a0976a3cb1a6fe9d9bffcd8da44afcf72d96daeed51f5e1854d85 seconds 7459.056
+COMPLETE ninfer 2026-12-14T21:24:56.407210+00:00
+Filesystem         1B-blocks          Used    Available Use% Mounted on
+/dev/nvme0n1p2 4031871553536 2917095231488 909935468544  77% /
+Mon Dec 14 09:24:56 PM UTC 2026

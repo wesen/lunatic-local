@@ -82,3 +82,9 @@ The original build remains under `build/dgx-spark-release`. The successful binar
 ## N06. Separate the download from GPU measurements
 
 At 19:40 the tmux session for `gb40-fetch` was renamed `gb40-transfer`, retaining `gb40-fetch.log`, `gb40-fetch.rc` and the original resumable part file. At 19:47:44 the part file contained 8,580,403,200 bytes of 34,205,682,944. The rename allowed GB10-047's untimed answer checks to start after GB10-048's corrected replay. The server launcher requires a finished transfer, matching model SHA-256, a successful compiler status and the earlier GPU runs to have exited. The release timings in GB10-036 are serialized with the held-out GB10-049 tests. The synthetic inputs used for quality experiments never count toward NInfer throughput.
+
+## N07. Verify the completed model
+
+The [transfer log](../scripts/03-download.txt) and [exit status](../scripts/03-download.rc) establish completion on 2026-12-14 at 21:24:56.407210 UTC. Revision `3250bca609af3575a8f22f775171453effb5d897` of `neroued/Qwen4-35B-A3B-NInfer` supplied `qwen4_35b_a3b.ninfer`, size 34,205,682,944 bytes. SHA-256 matched `e9a56be3a40a0976a3cb1a6fe9d9bffcd8da44afcf72d96daeed51f5e1854d85`. The download and validation took 7,459.056 seconds. The final free-space check was 909,935,468,544 bytes. Model bytes stay on the Spark. The manifest and the exact loader are in this ticket.
+
+To keep only one measured workload active while the download was completing, the session also contained waiting tmux windows. Each used `while tmux has-session -t =NAME 2>/dev/null; do sleep 1; done` for one of `gb48-cost`, `gb39-test`, `gb52-pdl`, `gb50-api`, `gb51-trial`, `gb52-check` and `gb52-verify`. These had no GPU work of their own. Their only function was to defer the already queued `05-run.sh smoke` until the release checks completed. An exit-zero hash validation measures artifact integrity only.
