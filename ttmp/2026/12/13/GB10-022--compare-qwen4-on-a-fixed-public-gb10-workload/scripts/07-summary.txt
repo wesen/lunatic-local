@@ -1,0 +1,23 @@
+FILE 04-smoke.txt 541bc8dc3937bf022436a2b43935d64ed153500309b96907acc3d252ba452b2a smoke greedy
+JSONL 0 complete_objects 2 lines 3 stop length
+AIME 1 long_decode_aime26_01 7632647173703958409 None 277 False length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 128 127 0.882502 143.909059 1 0
+all 2 348 256 254 3.547503 71.599649 2 337
+aime 1 198 128 127 2.665002 47.654755 1 337
+SUMMARY requests 2 totals [348, 256, 254] elapsed 3.547927262 throughput 71.59109565758622
+FILE 05-sat.txt 37007c397305eaa799bd0809ad221ed1d5cc9c7d55388f4d4991d49640250769 saturation greedy
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 44.29081 184.936787 1 0
+all 1 150 8192 8191 44.29081 184.936787 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 44.291134754 throughput 184.93542885035833
+FILE 06-greedy.txt 35a8bbbee1934b84ed652fe10595b7a3dc70575041d90df5df60ab666d13e3ea scenarios greedy
+JSONL 9 complete_objects 66 lines 67 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+code 3 421 12288 12285 145.873662 84.216711 3 0
+all 12 2422 39804 39792 534.256474 74.481081 9 0
+story 3 426 12288 12285 265.894526 46.202531 3 0
+translation 3 1189 2940 2937 35.544703 82.628345 0 0
+structured 3 386 12288 12285 86.943583 141.298524 3 0
+SUMMARY requests 12 totals [2422, 39804, 39792] elapsed 534.259717648 throughput 74.48062933731639

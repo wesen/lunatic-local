@@ -1,0 +1,53 @@
+Mon Dec 14 03:59:01 UTC 2026
+git version 2.43.0
+dc60e8e94c3562386389b3ded024223e7000ffd1	refs/heads/master
+dc60e8e94c3562386389b3ded024223e7000ffd1 chore(qwen4): update model card manifest and hash for 1207 MTP weights
+LICENSE
+bench/models/qwen4/benchmarks.cmake
+bench/models/qwen4/ple/disk_prepare.cpp
+bench/ops/context_bucket_workload.h
+bench/ops/ragged_workload.h
+docs/designs/qwen4-27b-rtx5090.md
+docs/maintainer/qwen4_exp-model.md
+docs/performance/qwen4-35b-a3b.md
+model-cards/Inkling-2-Mini-NInfer/LICENSE
+model-cards/Qwen3.6-27B-NInfer/LICENSE
+model-cards/Qwen3.6-27B-nvfp4-NInfer/LICENSE
+model-cards/Qwen3.6-35B-A3B-NInfer/LICENSE
+model-cards/Qwen3.8-27B-NInfer/LICENSE
+model-cards/Qwen3.8-27B-nvfp4-NInfer/LICENSE
+model-cards/Qwen4-35B-A3B-NInfer/LICENSE
+model-cards/Qwen4-35B-A3B-NInfer/README.md
+model-cards/Qwen4-35B-A3B-NInfer/artifact-manifest.json
+model-cards/Qwen4-35B-A3B-NInfer/evaluation.json
+tests/models/common/qwen/qwen4_goldens.json
+tests/models/qwen4/ple/disk/test_prepare.cpp
+tests/models/qwen4/ple/disk/test_prepare.py
+tests/models/qwen4/ple/disk/test_table.cpp
+tests/models/qwen4/ple/disk/test_table.py
+tests/models/qwen4/ple/test_upload.cpp
+tests/models/qwen4/test_dflash2_real.cpp
+tests/models/qwen4/test_dynamic_speculation_real.cpp
+tests/models/qwen4/test_family_loading.cpp
+tests/models/qwen4/test_family_loading.py
+tests/models/qwen4/test_graph_decision_real.cpp
+tests/models/qwen4/test_loading.cpp
+tests/models/qwen4/test_loading_real.cpp
+tests/models/qwen4/test_packed_prefill.cpp
+tests/models/qwen4/test_packed_prefill.py
+tests/models/qwen4/test_reclaim_real.cpp
+tests/models/qwen4/test_score_state_real.cpp
+tests/models/qwen4/test_state.cpp
+tests/models/qwen4/tests.cmake
+third_party/cpp-httplib/LICENSE
+third_party/llama-jinja/LICENSE
+third_party/llama-jinja/UNICODE-LICENSE
+third_party/nlohmann/LICENSE.MIT
+third_party/spdlog/LICENSE
+third_party/spdlog/include/spdlog/fmt/bundled/fmt.license.rst
+third_party/tomlplusplus/LICENSE
+third_party/utf8proc/LICENSE.md
+third_party/xgrammar/3rdparty/dlpack/LICENSE
+third_party/xgrammar/LICENSE
+tools/chat_templates/LICENSE
+Mon Dec 14 03:59:05 UTC 2026

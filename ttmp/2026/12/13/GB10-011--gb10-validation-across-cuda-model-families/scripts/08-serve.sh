@@ -68,7 +68,14 @@ until curl -fsS "http://127.0.0.1:$port/v1/models" 2>/dev/null; do
 done
 echo
 python3 -c 'import time; print("READY",time.monotonic_ns())'
-for suite in "$@"; do
-    python3 -u "$here/07-stream.py" "$port" "$suite"
-done
+if [[ "$1" == --client ]]; then
+    client=$2
+    shift 2
+    sha256sum "$client"
+    python3 -u "$client" "$port" "$@"
+else
+    for suite in "$@"; do
+        python3 -u "$here/07-stream.py" "$port" "$suite"
+    done
+fi
 date -u

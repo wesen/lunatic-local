@@ -1,0 +1,100 @@
+SOURCE c64a4600f9603ab41c2455845907d754b33c495b 3.11.3 (main, Apr 28 2023, 20:37:36) [GCC 12.2.0]
+SHA 648b066f950c1c7a1b5780b57a3f1082ff87d0a6ae90fd3f631b975d09067d27 55504 tools/bench/run_serve_corpus.py
+SHA 3255ef9dff1b9b52cc3018b24ae0c6b5db39fad2616417f4652243e822d74e41 51849 tools/bench/run_serve_concurrency.py
+SHA d2fc41e838b89669db2df97542f114157409da13454184308d0e3d1fe92f7b68 17948 examples/cli/manifest.json
+SHA c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 11357 LICENSE
+SHA 669eb8ab3889d8e34757f28f6a2194b5a9cf395b982fac8348a39bfa950aeb94 14724 docs/performance/qwen4-35b-a3b.md
+SHA 114bf4ce6b136d24c67efb09dfa486ed284b21031b2c21028e69d696bc1c6e04 11348 docs/performance/methodology.md
+SHA 2f5f3e05f805aece8a7ef26a6d686cf21b1fd6e7a0b995ad9b7f1274882ecb23 810 examples/cli/messages/long_decode_aime26_01.json
+SHA 07f96a0c9c27be3a50dd702fbf814bbc35513f9521831ad08f52e7d1419ba029 917 examples/cli/messages/long_decode_aime26_15.json
+SHA 752d9780366871d7e015cf302ad765cc791cb649d16b9de9698b3c178b59bbc8 496 examples/cli/messages/long_decode_aime26_30.json
+SHA 47b21086735b5c2d6a08cba6a16ea7e9aedef4168107d90e447293cfaf9eb5ae 694 examples/cli/messages/scenario_code_cuda.json
+SHA 467a6df1e5a5b7ccccf4bfadf7c2b7761f803e7a61d478440ab31bd41229fab5 634 examples/cli/messages/scenario_code_python.json
+SHA d0eddcbd3ef5076a02162ff94312ee851c8e8168fa8451407f931cac18da59fc 661 examples/cli/messages/scenario_code_typescript.json
+SHA acbd46f48862d36b116f79f98bf6b6e61d177cbee1b48831bca25438293f9cf7 667 examples/cli/messages/scenario_story_zh_scifi.json
+SHA e742075dbf6f5086b94e879a591551c57003ad6d8e800b07b006eb42d1e5cd39 648 examples/cli/messages/scenario_story_en_mystery.json
+SHA d4e8c079651b9c7b06ce9c793ec3e478cb891c114c9c1860d9cc2b791917e5c3 678 examples/cli/messages/scenario_story_zh_dialogue.json
+SHA 663536a15ad40fd8c84e6cec84c9f7c6b1bfb89d722900eea35aef635e5cc317 2105 examples/cli/messages/scenario_translation_zh_en.json
+SHA d714b1afdf539d01e432e67dd3c222f043e7b51c509ba6c5eb2e701eb817648e 2183 examples/cli/messages/scenario_translation_en_zh.json
+SHA c7c4a89642bb8bee2003df5c2f098ca7f6c243d9ab3a82530aebb4645d6e75fa 1717 examples/cli/messages/scenario_translation_markdown.json
+SHA 2cf0c34853c8fe66851c2aabf57e8e3fa8e8c197b0c6c8305dac589e09900d2b 603 examples/cli/messages/scenario_structured_jsonl.json
+STALE scenario_structured_jsonl 7ef63d6a14d5bd34633388861b210d9af30638a6b5f1c94bf541b6daf6740111
+SHA 94ec27ef5360abe8cc7a7f35320f0efef7f8681c2d9a1b0f991e43fa4c299e23 482 examples/cli/messages/scenario_structured_csv.json
+SHA 28a982ecb3181f8db3b308459f7c25816a3d8cf18c679b31940b211312961275 518 examples/cli/messages/scenario_structured_sql.json
+SHA c5d5a16e3dd26a47c67a5da30b803739404611dafe1e753a9ccb982befb3ac7a 112 examples/cli/messages/text_smoke_zh.json
+BUNDLE 394ae5f1a969e366246367178eaffa8dd6b5e6c82434c8e2ae51506beb522f51 20392
+JOB 0 74 scenario_structured_sql 4939353812939007330 4096 False
+JOB 1 38 scenario_story_en_mystery 9060622443728853932 4096 False
+JOB 2 19 scenario_code_cuda 4939353812939007330 4096 False
+JOB 3 46 scenario_translation_zh_en 7968175640111700217 4096 False
+JOB 4 36 scenario_story_en_mystery 7968175640111700217 4096 False
+JOB 5 60 scenario_structured_jsonl 7632647173703958409 4096 False
+JOB 6 53 scenario_translation_en_zh 9060622443728853932 4096 False
+JOB 7 30 scenario_story_zh_scifi 7632647173703958409 4096 False
+JOB 8 58 scenario_translation_markdown 9060622443728853932 4096 False
+JOB 9 15 scenario_code_cuda 7632647173703958409 4096 False
+JOB 10 21 scenario_code_python 7968175640111700217 4096 False
+JOB 11 8 long_decode_aime26_15 9060622443728853932 65536 True
+JOB 12 65 scenario_structured_csv 7632647173703958409 4096 False
+JOB 13 41 scenario_story_zh_dialogue 7968175640111700217 4096 False
+JOB 14 12 long_decode_aime26_30 912910298659544128 65536 True
+JOB 15 70 scenario_structured_sql 7632647173703958409 4096 False
+JOB 16 49 scenario_translation_zh_en 4939353812939007330 4096 False
+JOB 17 45 scenario_translation_zh_en 7632647173703958409 4096 False
+JOB 18 0 long_decode_aime26_01 7632647173703958409 65536 True
+JOB 19 50 scenario_translation_en_zh 7632647173703958409 4096 False
+JOB 20 63 scenario_structured_jsonl 9060622443728853932 4096 False
+JOB 21 55 scenario_translation_markdown 7632647173703958409 4096 False
+JOB 22 11 long_decode_aime26_30 7968175640111700217 65536 True
+JOB 23 34 scenario_story_zh_scifi 4939353812939007330 4096 False
+JOB 24 61 scenario_structured_jsonl 7968175640111700217 4096 False
+JOB 25 59 scenario_translation_markdown 4939353812939007330 4096 False
+JOB 26 24 scenario_code_python 4939353812939007330 4096 False
+JOB 27 64 scenario_structured_jsonl 4939353812939007330 4096 False
+JOB 28 23 scenario_code_python 9060622443728853932 4096 False
+JOB 29 66 scenario_structured_csv 7968175640111700217 4096 False
+JOB 30 9 long_decode_aime26_15 4939353812939007330 65536 True
+JOB 31 48 scenario_translation_zh_en 9060622443728853932 4096 False
+JOB 32 33 scenario_story_zh_scifi 9060622443728853932 4096 False
+JOB 33 29 scenario_code_typescript 4939353812939007330 4096 False
+JOB 34 51 scenario_translation_en_zh 7968175640111700217 4096 False
+JOB 35 31 scenario_story_zh_scifi 7968175640111700217 4096 False
+JOB 36 68 scenario_structured_csv 9060622443728853932 4096 False
+JOB 37 25 scenario_code_typescript 7632647173703958409 4096 False
+JOB 38 5 long_decode_aime26_15 7632647173703958409 65536 True
+JOB 39 67 scenario_structured_csv 912910298659544128 4096 False
+JOB 40 18 scenario_code_cuda 9060622443728853932 4096 False
+JOB 41 22 scenario_code_python 912910298659544128 4096 False
+JOB 42 54 scenario_translation_en_zh 4939353812939007330 4096 False
+JOB 43 16 scenario_code_cuda 7968175640111700217 4096 False
+JOB 44 2 long_decode_aime26_01 912910298659544128 65536 True
+JOB 45 52 scenario_translation_en_zh 912910298659544128 4096 False
+JOB 46 26 scenario_code_typescript 7968175640111700217 4096 False
+JOB 47 72 scenario_structured_sql 912910298659544128 4096 False
+JOB 48 43 scenario_story_zh_dialogue 9060622443728853932 4096 False
+JOB 49 28 scenario_code_typescript 9060622443728853932 4096 False
+JOB 50 62 scenario_structured_jsonl 912910298659544128 4096 False
+JOB 51 1 long_decode_aime26_01 7968175640111700217 65536 True
+JOB 52 17 scenario_code_cuda 912910298659544128 4096 False
+JOB 53 69 scenario_structured_csv 4939353812939007330 4096 False
+JOB 54 57 scenario_translation_markdown 912910298659544128 4096 False
+JOB 55 7 long_decode_aime26_15 912910298659544128 65536 True
+JOB 56 71 scenario_structured_sql 7968175640111700217 4096 False
+JOB 57 27 scenario_code_typescript 912910298659544128 4096 False
+JOB 58 37 scenario_story_en_mystery 912910298659544128 4096 False
+JOB 59 6 long_decode_aime26_15 7968175640111700217 65536 True
+JOB 60 13 long_decode_aime26_30 9060622443728853932 65536 True
+JOB 61 47 scenario_translation_zh_en 912910298659544128 4096 False
+JOB 62 3 long_decode_aime26_01 9060622443728853932 65536 True
+JOB 63 32 scenario_story_zh_scifi 912910298659544128 4096 False
+JOB 64 40 scenario_story_zh_dialogue 7632647173703958409 4096 False
+JOB 65 73 scenario_structured_sql 9060622443728853932 4096 False
+JOB 66 44 scenario_story_zh_dialogue 4939353812939007330 4096 False
+JOB 67 56 scenario_translation_markdown 7968175640111700217 4096 False
+JOB 68 10 long_decode_aime26_30 7632647173703958409 65536 True
+JOB 69 35 scenario_story_en_mystery 7632647173703958409 4096 False
+JOB 70 39 scenario_story_en_mystery 4939353812939007330 4096 False
+JOB 71 20 scenario_code_python 7632647173703958409 4096 False
+JOB 72 42 scenario_story_zh_dialogue 912910298659544128 4096 False
+JOB 73 14 long_decode_aime26_30 4939353812939007330 65536 True
+JOB 74 4 long_decode_aime26_01 4939353812939007330 65536 True

@@ -175,3 +175,97 @@ Start at M03–M05 in the experiment log. Run the reduction on GB10-012 `05-plai
 ### Technical details
 
 CLI warmups and JSON, seeded sampling and stop probes are excluded from pooled rates. Public input revision pins and SHA-256 values are under `scripts/sources` and `02-fetch.txt`.
+
+## Step 3: Make feature checks sensitive to partial answers
+
+Two new workloads exposed gaps in the existing client. Flint can quote the required digits within a reasoning block and the long public schedule needs different completion caps and timeouts.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+
+**Assistant interpretation** — Carry benchmark controls across new model families.
+
+**Inferred user intent** — Avoid overstating success when a model quotes a value during reasoning.
+
+### What I did
+
+I changed retrieval scoring and allowed the wrapper to launch a ticket-specific Python client while preserving the server lifecycle.
+
+### Why
+
+The lifecycle already contains model inspection, loopback binding, readiness and child cleanup. I reused it for both the public corpus and a higher-budget Flint test.
+
+### What worked
+
+The shell parser and live GB10-022 smoke test succeeded.
+
+### What didn't work
+
+The earlier substring check admitted a partial response. It remains visible as a historical artifact.
+
+### What I learned
+
+The answer contract includes both the final string and the finish reason.
+
+### What was tricky to build
+
+I kept the request timeout as a transport argument so it never becomes an unsupported model setting.
+
+### What warrants a second pair of eyes
+
+Verify the raw first and second responses when comparing older and current versions.
+
+### What should be done in the future
+
+Consolidate the corrected results into the coverage table after the family studies.
+
+### Code review instructions
+
+Inspect the diff to 530b6ee in 07-stream.py and 08-serve.sh. Read M07 and GB10-022 N02.
+
+### Technical details
+
+Both old and new runs retain exact input and response hashes. The public workload uses its own separate reducer.
