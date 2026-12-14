@@ -195,3 +195,105 @@ Compare `02-native.txt`, `03-summary.txt` and GB10-020 V04. Inspect `04-memory.p
 ### Technical details
 
 Service tests use 32,768 admitted positions with one physical slot. The direct executable and the later service binary have distinct hashes.
+
+## Step 3: Rerun both services with process counters
+
+I measured the first long request and its repetition on each fresh process. I kept the original latency outlier in the record.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+
+**Assistant interpretation** — Check whether the original apparent prefill advantage was reproducible.
+
+**Inferred user intent** — Provide rates that distinguish service latency, continuous decode and data access.
+
+### What I did
+
+I used the four-process plain, draft, draft, plain schedule, retrieved the 245-line transcript and compared its 84 responses to Q04. I recorded minor faults, major faults and storage reads.
+
+### Why
+
+A single 16-second result on one mode could distort the assessment of a speculative speedup.
+
+### What worked
+
+All 84 requests matched. Both short timing pairs sustained above 2.21 times the ordinary median. Repeated retrieval showed almost identical time to first event.
+
+### What didn't work
+
+The 16-second event did not recur. The original three-row long-suite reader rejected the two added repeats. I made the existing count explicit for that suite and rechecked both prior reports.
+
+### What I learned
+
+A warm operating-system page can shorten a request with no application-level prefix hit. The highest observed number of major faults coincided with a slower first event.
+
+### What was tricky to build
+
+The extra two cases must point back to the original request rather than being treated as two more unique fixtures. The check preserves exact usage and response identity.
+
+### What warrants a second pair of eyes
+
+Inspect the distinction between major and minor faults. The process-wide read count does not identify a particular tensor or file.
+
+### What should be done in the future
+
+Use matched sources and the full workload from GB10-022 when making external comparisons. Keep process-level controls when measuring first-use tail latency.
+
+### Code review instructions
+
+Recompute 05-summary.txt from 04-io.txt then read the EVENT and EQUAL lines. The Q07 table separates first requests from repeats.
+
+### Technical details
+
+Server SHA-256 e29e9984…d57a1f. The ordered timing pairs gave 124.010219 / 56.090196 and 129.209839 / 57.415449. Each numerator and denominator is a median of nine streaming trials.

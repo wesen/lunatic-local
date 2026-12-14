@@ -13,7 +13,7 @@ def median_field(rows, key):
     return round(median(values), 6) if values else None
 
 
-def read(path):
+def read(path, *, long_count=3):
     raw = path.read_bytes()
     print("FILE", path.name, hashlib.sha256(raw).hexdigest())
     rows = {}
@@ -55,7 +55,7 @@ def read(path):
               "completion", sorted({r["usage"]["completion_tokens"] for r in group}),
               "digests", len({r["digest"] for r in group}), "reasoning_chars", sum(r["reasoning_chars"] for r in group),
               "finish", sorted({r["finish"] for r in group}), "cached", sorted({str(r["cache"]) for r in group}))
-    for suite, expected in {"single":11,"features":5,"long":3,"parallel":5}.items():
+    for suite, expected in {"single":11,"features":5,"long":long_count,"parallel":5}.items():
         if suite in counts:
             print("COUNT", suite, counts[suite], "/", expected)
             assert counts[suite] == expected

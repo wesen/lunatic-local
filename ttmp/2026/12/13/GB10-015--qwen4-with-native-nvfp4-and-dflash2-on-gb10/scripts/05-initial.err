@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-015--qwen4-with-native-nvfp4-and-dflash2-on-gb10/scripts/05-service.py", line 61, in <module>
+    reduce(Path(sys.argv[1]))
+  File "/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-015--qwen4-with-native-nvfp4-and-dflash2-on-gb10/scripts/05-service.py", line 38, in reduce
+    rows=reader(p)
+         ^^^^^^^^^
+  File "/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/09-reduce.py", line 61, in read
+    assert counts[suite] == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
