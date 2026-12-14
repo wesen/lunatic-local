@@ -130,3 +130,118 @@ Run `python3 00-fixture.py` and `python3 03-native.py 01-factors.txt.gz` from sc
 ### Technical details
 
 GB10 at 32,768 capacity, 4,096 chunk, TP 1, 53/54/44 prompt tokens and 160 output tokens per case. Logs preserve four scores and two leading IDs without the overhead of exporting full per-token vocabularies to disk.
+
+## Step 2: Repeat the control with and without the independent drafter
+
+I held the raw IDs and service flags fixed while switching vLLM’s draft configuration. This provides a control for how much its own verifier can change a greedy continuation.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+>
+> what's the current specs?
+>
+> give spencs rundown
+>
+> why do you think ninfer is so much faster?
+>
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> also write a detailed analysis doc as a vault report about the ninfer architecture and how it works and how they are so fast.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> which one is better, it's not necessarily vllm, right
+
+**Assistant interpretation** — Test the premise that a single other engine's output is the reference.
+
+**Inferred user intent** — Distinguish arithmetic compatibility and answer quality before making an optimization decision.
+
+### What I did
+
+I reused the pinned offline container, validated the raw completion prompt and response IDs, ran a matched log-probability control and recorded full prompt scores on both archives. I wrote the contrast program and kept the logs in the ticket.
+
+### Why
+
+The first archived vLLM comparison used an active drafter. Replicating it first makes the change in numerical path observable independently of templates and transport.
+
+### What worked
+
+All 480 raw tokens reproduced the earlier vLLM speculative archive and neither LP control changed the returned IDs. The first code and prose differences moved to later positions on ordinary vLLM.
+
+### What didn't work
+
+At math position four, a last-token evaluation and a one-row-longer prompt evaluation reversed the two leading words. Full prompt scoring favored our choice only eight times among the 47 archived differences.
+
+### What I learned
+
+Calling a result deterministic requires naming an execution mode. A perfect rerun under one setting is insufficient to assume the same IDs under a different verification shape.
+
+### What was tricky to build
+
+One score query can expose a large future suffix. The scorer uses causal masking, but that future length still affects execution. The reducer explicitly separates growing queries from one-shot scoring.
+
+### What warrants a second pair of eyes
+
+Review the raw score distributions where the local preference for a shared argmax is much stronger than the external preference. Expert selection can amplify small changes. That mechanism needs independent arithmetic evidence.
+
+### What should be done in the future
+
+Collect the growing-prefix test, run the independent checkpoint arithmetic in GB10-046 and give verifiable tasks their own scores in GB10-047.
+
+### Code review instructions
+
+Run `04-contrast.py 02-pilot.txt 02-draft.txt` with Python in scripts. Compare each SHARED line with the corresponding zero-based entry in `00-fixed.json`. See I04 for timing and reproduction details.
+
+### Technical details
+
+One selected image, one Spark, fresh separate containers. Reused the CPU-only GB10-036 link interval to run the two pilot arms, serially. Recorded output equivalence separately from performance.
