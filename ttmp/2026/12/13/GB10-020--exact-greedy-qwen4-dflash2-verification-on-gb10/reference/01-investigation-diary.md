@@ -175,3 +175,60 @@ Rebuild using V06 and V07. Search the logs for `WIDTHS`, `STATUS` and `Parity su
 ### Technical details
 
 The default used 901 rounds for the long test and the eight-row control used 1,286. The timer starts after the initial proposal and excludes prefill.
+
+## Step 3: Publish the native Qwen4 verification study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the native Qwen4 verification investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I reconstructed the anchor invariant, compared reference-preserving and reference-changing variants, described the per-token split indexing and checked the rate calculation against the full ID traces.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-020 - Preserving the native Qwen4 target during speculative verification on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `a4fbea6a218fb4440fd1a926787050edb11e6081` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+Measuring every variant against the untouched plain run rejected four misleading paths to apparent equality.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the 32-row exception and avoid extending the conclusion to concurrent slots.
+
+### What should be done in the future
+
+Test sampled draws on the exact same histories and isolate multi-slot behavior.
+
+### Code review instructions
+
+Start with `analysis/01-finding-and-correcting-divergent-qwen4-verification-on-the-native-fp8-and-nvfp4-path.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show a4fbea6a2`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

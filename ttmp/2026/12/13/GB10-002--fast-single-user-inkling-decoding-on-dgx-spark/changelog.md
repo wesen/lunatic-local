@@ -55,3 +55,7 @@ Completed GB10-018. 9243e64 restored single-slot Inkling DFlash2. Paired follow-
 ## 2026-12-13
 
 Completed GB10-019. 90ad14b corrected screened logits under graph replay and forwarded the actual cache hit. Release reproduced all 19 corrected development requests. Greedy 72.298662 tokens/s. Vault report 555cbcb15.
+
+## 2026-12-13
+
+Completed GB10-020. Corrected native Qwen4 verification in c815ce8 and direct dispatch in 5c35f80. All six original answers retained and 8192 IDs matched on JSONL. Vault report a4fbea6a2.

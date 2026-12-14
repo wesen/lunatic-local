@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "66553f361bb2eb8e8e2df031bded262fa6a0d31cb4d333e8e78aaec749d654f4",
+  "request": {
+    "ticket": "GB10-020",
+    "status": "complete",
+    "intent": "",
+    "entry": "Corrected native Qwen4 verification in c815ce8 and direct dispatch in 5c35f80. All six original answers retained and 8192 IDs matched on JSONL. Vault report a4fbea6a2."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-4257a2f34080e1eb807b942f4bd76bf3",
+    "state": "committed",
+    "created_at": "2026-12-14T04:55:46.813332803Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "a1aea77171891f56cc57ad9c85e7ff84fd037b0011446d0b082fe0f10ed11e5f",
+      "index.md": "20d0f4b0cdd2b3f673fb8857568a60c8a7f8d97fff1a2024b442d2d81a0907cd"
+    },
+    "after": {
+      "changelog.md": "661564350bf0c016207ce1e1573b7a7103b4efc910dccb46d4fdca72c7d048b7",
+      "index.md": "ae4b0b959276e5f1ffeab2c0f21bfcbe035e10ff26643d98e0d706714edabd1e"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "a1aea77171891f56cc57ad9c85e7ff84fd037b0011446d0b082fe0f10ed11e5f",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKVjAx4oCTVjA1IGxvY2F0ZWQgZmlyc3QgdW5lcXVhbCBGUDMyIHN1bS4gUm93LXdpc2UgQ1VEQSB2ZXJpZmljYXRpb24gcmV0YWluZWQgb3JpZ2luYWwgdGFyZ2V0IHJlcGxpZXMgb24gc2l4IHByb21wdHMgYW5kIHBhc3NlZCB0ZW4ga2VybmVsIHRlc3RzLgoKIyMgMjAyNi0xMi0xMwoKVjA24oCTVjA3IG1hdGNoZWQgYm90aCA4MTkyLXRva2VuIG91dHB1dHMgYW5kIHJlcGFpcmVkIGVhZ2VyIHZlcmlmaWNhdGlvbi4gSW5zdHJ1bWVudGVkIHNpbmdsZS1zbG90IGdlbmVyYXRpb24gbWVhc3VyZWQgMTc5LjU0NCB2ZXJzdXMgNTcuNDQ2IHRva2Vucy9zLgoKIyMgMjAyNi0xMi0xMwoKQ29ycmVjdGVkIG5hdGl2ZSBRd2VuNCB2ZXJpZmljYXRpb24gaW4gYzgxNWNlOCBhbmQgZGlyZWN0IGRpc3BhdGNoIGluIDVjMzVmODAuIEFsbCBzaXggb3JpZ2luYWwgYW5zd2VycyByZXRhaW5lZCBhbmQgODE5MiBJRHMgbWF0Y2hlZCBvbiBKU09OTC4gVmF1bHQgcmVwb3J0IGE0ZmJlYTZhMi4K"
+    },
+    {
+      "path": "index.md",
+      "before": "20d0f4b0cdd2b3f673fb8857568a60c8a7f8d97fff1a2024b442d2d81a0907cd",
+      "after": "LS0tClRpdGxlOiBFeGFjdCBncmVlZHkgUXdlbjQgREZsYXNoMiB2ZXJpZmljYXRpb24gb24gR0IxMApUaWNrZXQ6IEdCMTAtMDIwClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFBpbiB0aGUgc291cmNlIG9mIHRoZSBkZWZhdWx0IGdyZWVkeSByZXNwb25zZSBkaWZmZXJlbmNlIG1lYXN1cmVkIGluIEdCMTAtMDE1LgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xM1QyMzo1NTo0Ni44MTI5ODU3NjYtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgRXhhY3QgZ3JlZWR5IFF3ZW40IERGbGFzaDIgdmVyaWZpY2F0aW9uIG9uIEdCMTAKClVzZSB0aGUgcHVibGljIFJhZGl4QXJrIHNhZmV0ZW5zb3JzIGNoZWNrcG9pbnRzIGFuZCBvbmUgTlZJRElBIEdCMTAuIFRoZSBvcmlnaW5hbCB0aHJlZS1xdWVzdGlvbiBjb250cm9sIG1hdGNoZWQgMi8zIGluIGRlZmF1bHQgbW9kZSwgMS8zIHdpdGggQkYxNiBLViBhbmQgMy8zIHdpdGggd2VpZ2h0IGNvbnZlcnNpb24gZGlzYWJsZWQuIFJlcHJvZHVjZSBvbiBhZGRpdGlvbmFsIHF1ZXN0aW9ucy4gS2VlcCBudW1lcmljYWwgY2hlY2tzIHNlcGFyYXRlIGZyb20gcGVyZm9ybWFuY2UuIFByZXNlcnZlIGluZGVwZW5kZW50IHBsYWluIGluZmVyZW5jZSBhcyB0aGUgY29tcGFyaXNvbi4K"
+    }
+  ]
+}
