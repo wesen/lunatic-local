@@ -45,3 +45,13 @@ The merge commit `be2a8b830ce60da836114e18a72013eda0c19434` keeps both parent hi
 Replayed `02-stack.sh` with the Vulkan field ordering repair `43ed07de0896ae25f42db94ab35f48ac8664dfef`. [Second run](../scripts/02-green.txt.gz) exited zero. Model check, workspace test compilation and the 22 server tests passed. The latter took 0.69 seconds. This is a complete build of the default-feature test executables, not a run of every hardware-dependent test.
 
 From the Spark experiment parent use [02-device.sh](../scripts/02-device.sh) with `test`, then `release`. The v0.4.7 and first merged binaries use the exact heads recorded in that script. [03-retest.sh](../scripts/03-retest.sh) checks the repaired tests on a separate archive. [04-http.sh](../scripts/04-http.sh) and [client](../scripts/04-client.py) reuse the GB10-051 Chat Completions and GB10-050 Responses requests. Five configurations, two revisions, three prompts, two output modes and two APIs yield 120 requests. Native Qwen4 with and without DFlash2 receives an additional 16 Messages requests and four interrupted-stream and follow-up pairs. The short 64-token generation cap is inherited from GB10-051. The thinking metadata of 1,024 tokens, disconnect after three SSE records, generation limit of 450 and follow-up of three tokens come from the upstream issue 27 fixture. A long enumeration keeps the stream open. Follow-up latency measures service resumption. It does not count discarded GPU work directly.
+
+## A06 · 22:58–23:00 UTC · Check the API reducer against a positive control
+
+Tested [04-compare.py](../scripts/04-compare.py) on the previous two-family comparison. In the scripts directory run the command below. The older branch produced six visible thinking markers on each of the two APIs. The GB10-051 repair produced zero. All 24 buffered and streaming comparisons agreed within their respective branch and API. Graded items rose from 4/8 to 8/8 for chat and from 2/4 to 4/4 for Responses. The reducer also checks prompt and output token counts, finish status and channel content. It reports divergence without treating matching values as proof of semantic correctness.
+
+```sh
+python3 -c 'import sys,runpy; a=runpy.run_path("04-compare.py"); a["reduce"](a["read"](sys.argv[1]), ["merge50","chat51"], ["dense","moe"])' ../../GB10-051--*/scripts/02-trial.txt.gz
+```
+
+See [GB10-002 B11](../../../13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/reference/02-running-benchmark-and-experiment-record.md) for the fast-forward receipts and tree check. The v0.4.8 device controls remain pinned to the pre-fix merge and to the repaired tree as specified in A05.

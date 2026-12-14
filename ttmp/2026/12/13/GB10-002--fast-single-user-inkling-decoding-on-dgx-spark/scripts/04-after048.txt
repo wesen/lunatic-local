@@ -1,0 +1,4 @@
+REVIEW e9fdbafc7916c0c6579daa6a5406cfaf42360bbe {'commit': 183, 'stored_bytes': 79371765, 'examined_bytes': 190338110, 'blob': 2401, 'gzip': 98} findings 0
+To ssh://github.com/wesen/lunatic-local.git
+   883b1e0..e9fdbaf  e9fdbafc7916c0c6579daa6a5406cfaf42360bbe -> gb10-research
+VERIFIED refs/heads/gb10-research e9fdbafc7916c0c6579daa6a5406cfaf42360bbe
