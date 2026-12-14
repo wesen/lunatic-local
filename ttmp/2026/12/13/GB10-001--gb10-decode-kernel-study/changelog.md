@@ -31,3 +31,11 @@ Completed the intern guide and source notes. Retained the existing staged kernel
 ## 2026-12-13
 
 Added E15 comparing public per-prompt Spark measurements with release runs and tracing the 5090 speedup through project history.
+
+## 2026-12-13
+
+E16 compared setup estimates to complete-request counters. Published the illustrated project report in go-go-parc at ddd19a1 and verified origin/main.
+
+### Related Files
+
+- /home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-001--gb10-decode-kernel-study/analysis/02-how-lunatic-local-runs-inkling-on-dgx-spark.md — Complete technical report
