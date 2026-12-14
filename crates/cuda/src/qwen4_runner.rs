@@ -2471,7 +2471,7 @@ impl Qwen4Cuda {
     }
 
     fn ensure_graph_batch_short(&mut self, b_idx: usize) -> Result<()> {
-        if self.graph_batch_short[b_idx].is_some() || env_flag("Q4_NO_GRAPH") {
+        if self.graph_batch_short[b_idx].is_some() {
             return Ok(());
         }
         let b = BATCH_BUCKETS[b_idx];
@@ -2524,7 +2524,8 @@ impl Qwen4Cuda {
 
         let max_p = positions.iter().copied().max().unwrap_or(0);
         let short_ctx = max_p < self.cfg.indexer_budget;
-        let bucket_idx = if short_ctx {
+        // Disabling capture must still run the eager forward pass for a bucket-sized batch.
+        let bucket_idx = if short_ctx && !env_flag("Q4_NO_GRAPH") {
             BATCH_BUCKETS.iter().position(|&bk| bk == b)
         } else {
             None
