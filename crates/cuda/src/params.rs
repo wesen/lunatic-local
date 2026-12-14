@@ -1581,7 +1581,7 @@ pub struct Q4QsaPrepArgs {
     pub kv_scales: DPtr,    // half* [ctx, 2 * nkv] (K scales then V scales; 0 if BF16 KV)
     pub idx_k_tail: DPtr,   // f32* [tail_cap, idx_hd]
     pub idx_k_pool: DPtr,   // u8* [max_pools, idx_hd] (FP8 E4M3)
-    pub idx_k_pscale: DPtr, // half* [max_pools]
+    pub idx_k_pscale: DPtr, // half* [max_pools] directly after idx_k_pool, same byte offset in every slot
     pub q_out: DPtr,        // bf16* [M, nh * hd]
     pub gate_out: DPtr,     // bf16* [M, nh * hd]
     pub idx_q_out: DPtr,    // bf16* [M, idx_nh * idx_hd]
