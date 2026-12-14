@@ -1,0 +1,57 @@
+FILE 03-plain.txt 8ae7d0c97de41ca2d8b097816171c276b279a78876d49fd08277b4dcbbda18c8
+RUN q4 plain 32768 1 single features long
+CASE single canary 0 40 3 0 stop None 323.883 0 '408'
+CANARY True
+CASE single warmup 0 31 32 0 length 102.445 848.394 0 '# Why Fresh Snow Looks White\n\nThe whiteness of fresh snow comes down to how its structure interacts '
+CASE features canary 0 40 3 0 stop None 108.209 0 '408'
+CANARY True
+CASE features json 0 51 13 0 stop 230.799 511.202 0 '{"count": 37, "zone": "eu"}'
+JSON_MATCH True
+CASE features seed 0 33 34 0 stop 111.964 885.772 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features seed 1 33 34 0 stop 55.038 646.662 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features stop 0 39 13 0 stop 144.78 394.555 0 '1, 2, 3, 4, '
+CASE long canary 0 40 3 0 stop None 108.517 0 '408'
+CANARY True
+CASE long long 0 6816 6 0 stop 15961.473 16084.303 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6846 6 0 stop 2022.657 2157.932 0 '712584'
+REVERSE True
+RATES code 3 tps/whole/first_ms 58.41343 57.248267 61.69032 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 58.554004 57.424654 61.562416 prompt [36, 46] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 58.622173 57.589774 56.78314 prompt [36] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 58.554004 57.424654 60.409581 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+FILE 03-df2.txt 1e83b2753c7c7a3c74e53ed0b334d066196350b7598107a4e49b94210852dc7a
+RUN q4 df2 32768 1 single features long
+CASE single canary 0 40 3 0 stop None 119.891 0 '408'
+CANARY True
+CASE single warmup 0 31 32 0 length 60.733 544.171 0 '# Why Fresh Snow Looks White\n\nThe whiteness of fresh snow comes down to how its structure interacts '
+CASE features canary 0 40 3 0 stop None 87.85 0 '408'
+CANARY True
+CASE features json 0 51 13 0 stop 66.825 149.134 0 '{"count": 37, "zone": "eu"}'
+JSON_MATCH True
+CASE features seed 0 33 34 0 stop 55.844 663.251 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features seed 1 33 34 0 stop 56.218 501.679 0 'Here are three common database indexes: B-Tree indexes for general-purpose queries, Hash indexes for'
+CASE features stop 0 39 13 0 stop 58.415 129.098 0 '1, 2, 3, 4, '
+CASE long canary 0 40 3 0 stop None 87.445 0 '408'
+CANARY True
+CASE long long 0 6816 6 0 stop 2126.614 2233.252 0 '485217'
+RETRIEVAL True
+CASE long follow 0 6846 6 0 stop 2009.948 2128.532 0 '712584'
+REVERSE True
+RATES code 3 tps/whole/first_ms 132.206677 125.149514 62.132464 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES pooled 9 tps/whole/first_ms 132.206677 125.149514 61.138798 prompt [36, 46] completion [128] digests 3 reasoning_chars 0 finish ['length'] cached ['0']
+RATES prose 3 tps/whole/first_ms 69.218451 67.639188 57.596485 prompt [36] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+RATES struct 3 tps/whole/first_ms 202.408182 185.95581 61.138798 prompt [46] completion [128] digests 1 reasoning_chars 0 finish ['length'] cached ['0']
+COUNT single 11 / 11
+COUNT features 5 / 5
+COUNT long 3 / 3
+SEED_MATCH True
+STOP_HIDDEN True
+COMPARE features common 5 history 5 prompt_lengths 5 digest 5 finish 5 completion_counts 5 different []
+COMPARE long common 3 history 3 prompt_lengths 3 digest 3 finish 3 completion_counts 3 different []
+COMPARE single common 11 history 11 prompt_lengths 11 digest 11 finish 11 completion_counts 11 different []

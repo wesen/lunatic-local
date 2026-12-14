@@ -72,6 +72,10 @@ if [[ "$1" == --client ]]; then
     client=$2
     shift 2
     sha256sum "$client"
+    if [[ "${1:-}" == --with-server-pid ]]; then
+        shift
+        set -- "$pid" "$@"
+    fi
     python3 -u "$client" "$port" "$@"
 else
     for suite in "$@"; do
