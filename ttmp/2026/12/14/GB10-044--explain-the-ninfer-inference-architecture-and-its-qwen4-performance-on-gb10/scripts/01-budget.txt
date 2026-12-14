@@ -1,0 +1,37 @@
+PASS pinned table schema, row numbers and digest
+WAVE JSONL 1 steady 251.3 wave 250.33618581907092 per_user_wave 250.33618581907092 one_request_yield 7.079515989628349 step_ms 28.19 accept_pct 86.9
+WAVE JSONL 2 steady 361.1 wave 354.512010387362 per_user_wave 177.256005193681 yield_unavailable - step_ms 37.39 accept_pct 82.4
+WAVE JSONL 4 steady 536.6 wave 527.3458876549171 per_user_wave 131.83647191372927 yield_unavailable - step_ms 51.84 accept_pct 85.3
+WAVE JSONL 8 steady 771.3 wave 681.2350556190872 per_user_wave 85.1543819523859 yield_unavailable - step_ms 69.48 accept_pct 80.1
+WAVE JSONL 16 steady 1217.9 wave 1194.2409331146346 per_user_wave 74.64005831966466 yield_unavailable - step_ms 92.2 accept_pct 86.1
+WAVE JSONL 32 steady 1672.1 wave 1559.9119204903886 per_user_wave 48.747247515324645 yield_unavailable - step_ms 133.75 accept_pct 85.4
+WAVE edit 1 steady 168.2 wave 162.20095693779905 per_user_wave 162.20095693779905 one_request_yield 4.780769230769231 step_ms 28.47 accept_pct 55.3
+WAVE edit 2 steady 248.7 wave 237.44030563514804 per_user_wave 118.72015281757402 yield_unavailable - step_ms 38.06 accept_pct 56.1
+WAVE edit 4 steady 385.9 wave 367.2986949027333 per_user_wave 91.82467372568333 yield_unavailable - step_ms 47.92 accept_pct 58.0
+WAVE edit 8 steady 553.3 wave 509.1653865847414 per_user_wave 63.64567332309267 yield_unavailable - step_ms 69.28 accept_pct 55.6
+WAVE edit 16 steady 823.4 wave 738.781575037147 per_user_wave 46.17384843982169 yield_unavailable - step_ms 93.92 accept_pct 55.0
+WAVE edit 32 steady 1096.7 wave 955.0824395709941 per_user_wave 29.846326236593566 yield_unavailable - step_ms 141.15 accept_pct 54.9
+CORPUS 1 tok_s 143.45629836608109 wall_s 5046.15 mean_batch 1.0 steps_at_requested_batch 199278.0
+SINGLE 3.632623771816257 25.28 ms_including_residual 25.322163008460542 step_s 5037.74784 residual_s 8.40215999999964 residual_s_half_rounding 1.00139 attempts_estimate 5.889538639409971
+CORPUS 2 tok_s 213.11578640195157 wall_s 3906.59 mean_batch 1.96 steps_at_requested_batch 115008.0
+CORPUS 4 tok_s 272.2897070874821 wall_s 2757.82 mean_batch 3.72 steps_at_requested_batch 50078.0
+CORPUS 8 tok_s 343.79113915724207 wall_s 2280.37 mean_batch 6.01 steps_at_requested_batch 21466.0
+SCALE8 2.39648689582059 time_ratio 2.2128645789937598
+PHASE AIME26 #1 5 985.0 238.0 25.96 75.7 6.19 ratio_of_means 238.4437596302003
+PHASE AIME26 #15 5 65536.0 139.7 25.95 41.8 3.63 ratio_of_means 139.88439306358381
+PHASE AIME26 #30 5 39223.6 163.8 25.59 48.5 4.19 ratio_of_means 163.73583431027745
+PHASE Code 15 4042.1 177.0 26.32 53.6 4.66 ratio_of_means 177.0516717325228
+PHASE Story 15 3897.7 82.0 21.93 26.1 1.8 ratio_of_means 82.07934336525308
+PHASE Translation 15 981.1 152.2 25.98 47.0 3.97 ratio_of_means 152.80985373364126
+PHASE Structured 15 4096.0 205.0 27.03 65.7 5.57 ratio_of_means 206.0673325934147
+CONTEXT 7691 df2_pp 8573.8 df2_ttft 1.03 mtp0 68.7 df2 92.0 decode_ratio 1.3391557496360988 mean_step_ratio 1.7397260273972601 mean_yield 2.35
+CONTEXT 64523 df2_pp 7885.3 df2_ttft 8.32 mtp0 64.9 df2 156.6 decode_ratio 2.412942989214175 mean_step_ratio 1.87012987012987 mean_yield 4.71
+CONTEXT 130059 df2_pp 7562.6 df2_ttft 17.22 mtp0 61.5 df2 180.2 decode_ratio 2.9300813008130078 mean_step_ratio 1.7423312883435582 mean_yield 5.27
+CONTEXT 260107 df2_pp 7009.8 df2_ttft 37.14 mtp0 55.5 df2 91.1 decode_ratio 1.6414414414414413 mean_step_ratio 1.6 mean_yield 2.7
+Q4 270172160 bytes one_stream_at_235.77_ms 1.1459140687958604 groups 1940 dense_f32_scores_bytes 6952960 partial_u64_bytes 1738240
+LOCAL 776302 7086.893719277 109.54051672715049 factor_needed 1.3096186018860023 seconds_to_save 1675.4756857586517
+ISORATE step_ms 25.28 required_delivered 3.6265752226945303 at_local_rate 2.769184262862365
+ISORATE step_ms 25.95 required_delivered 3.722690942599804 at_local_rate 2.842576409069555
+ISORATE step_ms 25.59 required_delivered 3.671046675188015 at_local_rate 2.803141823047781
+ISORATE step_ms 28.19 required_delivered 4.0440330509398255 at_local_rate 3.0879471665383726
+LAW 4/5 [Fraction(1, 2), Fraction(0, 1), Fraction(1, 2)] argmax_match 3/5 independent_agreement 9/20
