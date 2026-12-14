@@ -1,0 +1,6 @@
+PATCH qwen4_runner.rs 3917ce143d4a0ad83aab16ccaa76ae0debcd55b0e7cf122f18e5422928824ca3
+PATCH qwen4_dflash2.rs 55746109108fb407f2dbcf9e8f3ba8ea17ec4241cd1b2100b7270017d84393e5
+PARSED qwen4_runner.rs
+PARSED qwen4_dflash2.rs
+PARSED 02-build.sh
+PARSED 03-panel.sh

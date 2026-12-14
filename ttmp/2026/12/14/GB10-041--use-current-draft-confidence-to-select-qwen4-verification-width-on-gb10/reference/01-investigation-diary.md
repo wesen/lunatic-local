@@ -117,3 +117,65 @@ Read [D01 and D02](02-experiment-log-and-numerical-results.md) and `git show 3ac
 ### Technical details
 
 CUDA host dispatch at `Qwen4Cuda::generate_stream`, selector `q4_df2_selector_walk`, optional confidence pointer in `Q4Df2SelectArgs`, GB10-034 candidate records, GB10-033 direct CLI instrumentation.
+
+## Step 2: Measure confidence with the same driver as the held-out vocabulary test
+
+Logging the current speculative path preserved every emitted ID in the short D04 check. A separate release experiment now asks whether the fitted rule saves time when it changes the next starting position.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Turn the confidence projection into an isolated trial with observed output, widths and wall time.
+
+**Inferred user intent** — Use a clear acceptance criterion for another change to the Qwen4 verifier.
+
+### What I did
+
+Parsed both Rust files generated from the pinned archive, exercised the reporting code against actual D04 records and deliberately corrupted inputs, and staged four serialized Spark jobs.
+
+### Why
+
+The fitted estimator assumes the same starting points for both policies. Replaying the actual runner lets a short verification affect every later proposal and cache entry.
+
+### What worked
+
+The existing selector exports conditional probabilities and the existing mapped buffer abstraction makes them host-readable after ordinary synchronization. No new GPU operation or transfer is needed.
+
+### What didn't work
+
+A histogram from just one policy cannot quantify the cost of discarding a correct prefix. The fit deliberately omits extensions. The full trial retains them.
+
+### What I learned
+
+Placing the confidence rule after the extension decisions makes the two policies comparable on long structured sequences.
+
+### What was tricky to build
+
+An initial eager proposal and all later captured proposals must use the same fixed address. The graph must keep reading new values for every request.
+
+### What warrants a second pair of eyes
+
+Check the zero-based fourth position and review the histogram and output checks. Repeated runs use the same seed and fresh processes.
+
+### What should be done in the future
+
+Collect the held-out results. Require matched token IDs, stop tokens and seed positions before using throughput to decide the branch.
+
+### Code review instructions
+
+Review [02-candidate.py](../scripts/02-candidate.py), [03-panel.sh](../scripts/03-panel.sh) and [03-compare.py](../scripts/03-compare.py) in that order. D05 gives commands and the exact source reference.
+
+### Technical details
+
+Single GB10, one slot, no tensor parallelism. Product through position j estimates survival. Sum positions 4–7. Use width four below 1.6287029 and eight otherwise. Longer extensions retain priority.

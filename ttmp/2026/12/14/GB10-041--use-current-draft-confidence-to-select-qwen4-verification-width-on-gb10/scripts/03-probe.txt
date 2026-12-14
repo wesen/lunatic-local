@@ -1,0 +1,70 @@
+SUITE cross reference ordinary
+RUN ordinary excluding_warmup 4 n 512 wall_s 11.663382 wall_tps 43.8981 verify_s 10.018775 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+RUN a1 excluding_warmup 4 n 512 wall_s 5.589468 wall_tps 91.6008 verify_s 5.102868 rounds 191 accepted 323 drafted 929 round_ms 26.71659 produced_per_round 2.69110 accepted_pct 34.7686
+RUN b1 excluding_warmup 4 n 512 wall_s 5.589468 wall_tps 91.6008 verify_s 5.102868 rounds 191 accepted 323 drafted 929 round_ms 26.71659 produced_per_round 2.69110 accepted_pct 34.7686
+MISMATCHES 0 comparisons 10 including_warmup
+PAIR a1 b1 pct_wall 0.0 pct_loop 0.0
+UNITS arm name intervals_per_wall_s intervals_per_loop_s delivered_per_round ms_per_round rounds accepted drafted histogram
+POOL a aime 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+POOL a code 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+POOL a long_decode_aime26_01 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+POOL a overall 90.885213 99.551853 2.659686 26.716588 191 323 929 {4: 131, 8: 45, 12: 1, 16: 14}
+POOL a scenario_code_python 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+POOL a scenario_story_zh_dialogue 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+POOL a scenario_structured_jsonl 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+POOL a story 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+POOL a structured 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+POOL b aime 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+DELTA aime pct_wall 0.0 pct_loop 0.0
+POOL b code 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+DELTA code pct_wall 0.0 pct_loop 0.0
+POOL b long_decode_aime26_01 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+DELTA long_decode_aime26_01 pct_wall 0.0 pct_loop 0.0
+POOL b overall 90.885213 99.551853 2.659686 26.716588 191 323 929 {4: 131, 8: 45, 12: 1, 16: 14}
+DELTA overall pct_wall 0.0 pct_loop 0.0
+POOL b scenario_code_python 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+DELTA scenario_code_python pct_wall 0.0 pct_loop 0.0
+POOL b scenario_story_zh_dialogue 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+DELTA scenario_story_zh_dialogue pct_wall 0.0 pct_loop 0.0
+POOL b scenario_structured_jsonl 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+DELTA scenario_structured_jsonl pct_wall 0.0 pct_loop 0.0
+POOL b story 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+DELTA story pct_wall 0.0 pct_loop 0.0
+POOL b structured 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+DELTA structured pct_wall 0.0 pct_loop 0.0
+SUITE cross reference ordinary
+RUN ordinary excluding_warmup 4 n 512 wall_s 11.663382 wall_tps 43.8981 verify_s 10.018775 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+RUN a1 excluding_warmup 4 n 512 wall_s 5.589468 wall_tps 91.6008 verify_s 5.102868 rounds 191 accepted 323 drafted 929 round_ms 26.71659 produced_per_round 2.69110 accepted_pct 34.7686
+DIFF b1 scenario_structured_jsonl 7 respective_n 128 128
+RUN b1 excluding_warmup 4 n 512 wall_s 5.589468 wall_tps 91.6008 verify_s 5.102868 rounds 191 accepted 323 drafted 929 round_ms 26.71659 produced_per_round 2.69110 accepted_pct 34.7686
+MISMATCHES 1 comparisons 10 including_warmup
+PAIR a1 b1 pct_wall 0.0 pct_loop 0.0
+UNITS arm name intervals_per_wall_s intervals_per_loop_s delivered_per_round ms_per_round rounds accepted drafted histogram
+POOL a aime 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+POOL a code 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+POOL a long_decode_aime26_01 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+POOL a overall 90.885213 99.551853 2.659686 26.716588 191 323 929 {4: 131, 8: 45, 12: 1, 16: 14}
+POOL a scenario_code_python 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+POOL a scenario_story_zh_dialogue 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+POOL a scenario_structured_jsonl 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+POOL a story 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+POOL a structured 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+POOL b aime 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+DELTA aime pct_wall 0.0 pct_loop 0.0
+POOL b code 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+DELTA code pct_wall 0.0 pct_loop 0.0
+POOL b long_decode_aime26_01 128.441638 147.917825 4.37931 29.606373 29 100 211 {4: 5, 8: 20, 12: 1, 16: 3}
+DELTA long_decode_aime26_01 pct_wall 0.0 pct_loop 0.0
+POOL b overall 90.885213 99.551853 2.659686 26.716588 191 323 929 {4: 131, 8: 45, 12: 1, 16: 14}
+DELTA overall pct_wall 0.0 pct_loop 0.0
+POOL b scenario_code_python 90.730224 98.897696 2.591837 26.207251 49 81 199 {4: 38, 8: 10, 16: 1}
+DELTA scenario_code_python pct_wall 0.0 pct_loop 0.0
+POOL b scenario_story_zh_dialogue 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+DELTA scenario_story_zh_dialogue pct_wall 0.0 pct_loop 0.0
+POOL b scenario_structured_jsonl 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+DELTA scenario_structured_jsonl pct_wall 0.0 pct_loop 0.0
+POOL b story 54.273506 57.067018 1.380435 24.189713 92 35 292 {4: 88, 8: 4}
+DELTA story pct_wall 0.0 pct_loop 0.0
+POOL b structured 147.513496 172.865634 6.047619 34.984507 21 107 227 {8: 11, 16: 10}
+DELTA structured pct_wall 0.0 pct_loop 0.0
+PASS real logs, injected divergence, incomplete arm, invalid drafted count

@@ -55,3 +55,23 @@ The [development probe](../scripts/01-probe.sh) on the pre-rebase observe41 tree
 | Structured | 128 | 21 | 227 | 107 | 1 | 8×11, 16×10 |
 
 Every histogram reproduced the runner's exact number of rounds and proposals. Extra positions are accepted plus rounds minus sink calls plus one, since prefill supplies the first decision and the sink can stop during a round. [Reduced counts](../scripts/01-summary.txt) exclude neither these end effects nor the warm-up. The release test will time delivered intervals and separate warm-up. Diagnostics did not change the counters in this probe.
+
+## D05 · 22:15–22:19 UTC · Freeze the live rule and the comparison
+
+Use a fresh `git archive c5279e1 Cargo.toml Cargo.lock README.md crates` extracted into `width41`. Its `.probe-root` contains the full SHA. Keep the GB10-022 inputs, GB10-024 builder and GB10-033 driver under `repo` alongside it. The [patch](../scripts/02-candidate.py) changes the initial proposal and the graph-captured proposal. Both receive one mapped array of seven floats. The device already supports writing these values. The CPU reads them after the same synchronization as the tokens. The test changes only the fallback between four and eight rows. History extensions, the context boundary, seeds, target distribution and acceptance code remain unchanged.
+
+```bash
+D=ttmp/2026/12/14/GB10-041--use-current-draft-confidence-to-select-qwen4-verification-width-on-gb10
+d=width41/$D/scripts
+bash "$d/02-build.sh" width41 "$D"
+for s in cross short long
+do
+    bash "$d/03-panel.sh" width41 "$D" "$s"
+done
+```
+
+The [builder](../scripts/02-build.sh) compiles release binaries before and after the patch. The [panel](../scripts/03-panel.sh) runs a warmup in every new process. Cross uses the D04 four examples with seed index 1, in ordinary, control and candidate order. Short uses all 15 public prompts with a 1,024 cap. Long uses the two GB10-033 long prompts with a 16,384 cap. Both timed panels use control → candidate → candidate → control at seed index 1. The same seed index as the earlier short holdout permits a direct check of the projection. Its outcomes played no role in selecting the threshold. The long continuation extends beyond the screen. All runs set the 131,072 context, 4,096 prompt chunk, temperature 0.6, top-k 20, top-p 0.95 and presence penalty 1. Only the 16 draft candidates enter confidence.
+
+A local archive of the CUDA crate passed both Rust parser checks and both shell syntax checks [here](../scripts/02-local.txt). Run `python3 "$D/scripts/03-compare.py"` from the local repository root. The [reducer](../scripts/03-compare.py) recovered the D04 control, detected a changed token at index seven, and rejected incomplete and inconsistent arms in [the test](../scripts/03-probe.txt). It shares the GB10-033 trajectory checks, counters from D04 and the GB10-033 definition of delivered intervals per second. It reports mismatches separately so the first wrong token survives analysis. They disqualify a performance win.
+
+Queued `gb41-build`, `gb41-cross`, `gb41-short` and `gb41-long` after `gb40-pairs`. Save their stdout and stderr under the ticket and supply the three panel paths to the reducer. GB10-034 reuses the same harness for another intervention. No generated weights, binaries or temporary source copies enter the public archive.
