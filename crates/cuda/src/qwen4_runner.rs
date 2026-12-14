@@ -369,6 +369,7 @@ impl Qwen4Cuda {
                     &kernels,
                     dir,
                     &df_dir,
+                    DFlash2Config::load(&df_dir)?,
                     emb_bytes,
                     &weights.lm_head,
                     cfg.vocab_size,
@@ -2563,6 +2564,7 @@ impl Qwen4Cuda {
                 self.scratch.d_anchor.ptr(),
                 self.scratch.b_slot_ids.ptr(),
                 self.scratch.verify_toks_host.ptr(),
+                0,
                 df_mxfp8_sc,
             )?;
         }
@@ -2627,6 +2629,7 @@ impl Qwen4Cuda {
                 self.scratch.d_anchor.ptr(),
                 self.scratch.b_slot_ids.ptr(),
                 self.scratch.verify_toks_host.ptr(),
+                0,
                 df_mxfp8_sc,
             )?;
         }

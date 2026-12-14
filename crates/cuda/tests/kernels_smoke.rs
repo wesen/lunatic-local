@@ -106,6 +106,7 @@ fn embedded_cubins_expose_all_required_elf_entrypoints_without_gpu() -> Result<(
         "ink2_gqa_verify_tc_splitk",
         "ink2_sconv_2d_fwd",
         "ink2_sconv_commit_batched",
+        "ink2_df2_pack_taps",
         "ink2_mtp_mix_rmsnorm",
         "ink2_mtp_rnn_fused_step",
         "ink2_mtp_base_max",
@@ -306,6 +307,7 @@ fn cubins_load_all_ink2_kernels_on_device() -> Result<()> {
         "ink2_gqa_prefill_tc",
         "ink2_gqa_decode_g3_splitk",
         "ink2_sconv_2d_fwd",
+        "ink2_df2_pack_taps",
         "ink2_mtp_mix_rmsnorm",
     ] {
         assert!(kernels.has(req), "missing kernel {req}");
