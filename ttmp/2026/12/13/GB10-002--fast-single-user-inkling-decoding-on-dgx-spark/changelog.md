@@ -75,3 +75,7 @@ Completed GB10-029. Shipped 0caab80, retained 7dfbdec and plotted a 686.714 to 4
 ## 2026-12-14
 
 Completed GB10-027. Fixed single-request boundary selection in b575051, documented all 8191 hidden rows equal in 4096ac0 and checked both 8192-token target outputs. Vault report 52eee4b26.
+
+## 2026-12-14
+
+Completed GB10-030. Implemented d57cf0b and recorded 888fea3 and 461be83. Verified JSONL 225.94 to 323.90 tokens/s, same answer, heterogeneous pooled control +0.28%. Vault report b51c7f1f3.
