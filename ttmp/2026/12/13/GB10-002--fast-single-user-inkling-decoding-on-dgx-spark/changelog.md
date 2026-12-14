@@ -91,3 +91,7 @@ Completed GB10-024. Enabled seeded target-draw verification in e2c5832 and ordin
 ## 2026-12-14
 
 Completed GB10-025. Native Qwen4 positive-temperature presence in f0225f3. Five exact service comparisons and 24.832 to 25.408 microsecond kernel medians. Vault report 90db141b1.
+
+## 2026-12-14
+
+Completed GB10-021. Stable prefill checkpoints in b44b49f recovered 6144 cached tokens, matched the fixed controls and reduced median complete follow-up time 5.43x dense and 5.60x routed. Vault report 53aebfc7c.

@@ -1,7 +1,7 @@
 ---
 Title: Reuse the stable part of multi-turn Qwen prompts on CUDA
 Ticket: GB10-021
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Reclaim shared work when a completed assistant turn no longer includes the fresh generation markers."
-LastUpdated: 2026-12-13T22:49:13.680348737-05:00
+Summary: Reclaim shared work when a completed assistant turn no longer includes the fresh generation markers.
+LastUpdated: 2026-12-14T11:19:14.473642731-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

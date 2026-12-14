@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "052bcf82d930a2bfadaeda929cf783bfdaeeaf9ce6a3039b8c3fc495d2bdbb20",
+  "request": {
+    "ticket": "GB10-021",
+    "status": "complete",
+    "intent": "",
+    "entry": "Stable prefill checkpoints in b44b49f recovered 6144 cached tokens, matched the fixed controls and reduced median complete follow-up time 5.43x dense and 5.60x routed. Vault report 53aebfc7c."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-5d340b4d973e9377aafa5c33ae009218",
+    "state": "committed",
+    "created_at": "2026-12-14T16:19:14.473691391Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "f274c6a1029873ecb38c3d2db6c14ce20d138beb7de927a78adcd2ae3bb6f58f",
+      "index.md": "f4b885f1a3a7c9c0728692685e0c096ea605d1a684f91fd3eecc575a084d385b"
+    },
+    "after": {
+      "changelog.md": "bca9181462d354f9f9cc1d322031f46f927a740bcc48e5ae314906801d1cded0",
+      "index.md": "204224cc1fb96c167357653b0d325067aacfc2a0d2db3713b2ad23d2b2115530"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "f274c6a1029873ecb38c3d2db6c14ce20d138beb7de927a78adcd2ae3bb6f58f",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKUDAx4oCTUDA0IHZlcmlmaWVkIGNvbXBsZXRlLWNodW5rIFF3ZW4gY2FjaGUgcmV1c2UgZm9yIGdyZWVkeSBhbmQgc2FtcGxlZCBoaXN0b3JpZXMuIFJvdXRlZCBzcGxpdCBwYXJpdHkgcmVjb3ZlcmVkIGZyb20gMTAvMTYgdG8gMTYvMTYuCgojIyAyMDI2LTEyLTE0CgpQYWlyZWQgdHdvLXR1cm4gcmVsZWFzZSB0cmlhbHMgcmVkdWNlZCBlbmQtdG8tZW5kIGZvbGxvdy11cCBsYXRlbmN5IDUuNDMyeCBhbmQgNS41OTd4IHdpdGggYWxsIHRyYW5zY3JpcHRzIGVxdWFsLgoKIyMgMjAyNi0xMi0xNAoKU3RhYmxlIHByZWZpbGwgY2hlY2twb2ludHMgaW4gYjQ0YjQ5ZiByZWNvdmVyZWQgNjE0NCBjYWNoZWQgdG9rZW5zLCBtYXRjaGVkIHRoZSBmaXhlZCBjb250cm9scyBhbmQgcmVkdWNlZCBtZWRpYW4gY29tcGxldGUgZm9sbG93LXVwIHRpbWUgNS40M3ggZGVuc2UgYW5kIDUuNjB4IHJvdXRlZC4gVmF1bHQgcmVwb3J0IDUzYWViZmM3Yy4K"
+    },
+    {
+      "path": "index.md",
+      "before": "f4b885f1a3a7c9c0728692685e0c096ea605d1a684f91fd3eecc575a084d385b",
+      "after": "LS0tClRpdGxlOiBSZXVzZSB0aGUgc3RhYmxlIHBhcnQgb2YgbXVsdGktdHVybiBRd2VuIHByb21wdHMgb24gQ1VEQQpUaWNrZXQ6IEdCMTAtMDIxClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFJlY2xhaW0gc2hhcmVkIHdvcmsgd2hlbiBhIGNvbXBsZXRlZCBhc3Npc3RhbnQgdHVybiBubyBsb25nZXIgaW5jbHVkZXMgdGhlIGZyZXNoIGdlbmVyYXRpb24gbWFya2Vycy4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTE6MTk6MTQuNDczNjQyNzMxLTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFJldXNlIHRoZSBzdGFibGUgcGFydCBvZiBtdWx0aS10dXJuIFF3ZW4gcHJvbXB0cyBvbiBDVURBCgpUaGUgR0IxMC0wMTkgUXdlbiBzZXJ2ZXIgcmVwb3J0cyBubyByZXVzZSBvbiB0aGUgdGVzdGVkIDYsODMzLXRva2VuIHR1cm4gZXZlbiBhZnRlciBhY2NvdW50aW5nIGlzIGNvcnJlY3RlZC4gVmVyaWZ5IHRva2VuIElEcywgcmV0YWluIHRoZSBlc3RhYmxpc2hlZCBwcm9tcHQgY29udHJhY3QgYW5kIG1lYXN1cmUgYSBjaHVuay1sZXZlbCByZWN1cnJlbnQgc25hcHNob3QgaW4gdGhlIGV4aXN0aW5nIEdQVSBwcmVmaXggc2xvdHMuCg=="
+    }
+  ]
+}
