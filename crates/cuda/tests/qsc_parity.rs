@@ -1363,9 +1363,9 @@ fn qsc_m1_splitk_and_moe_imma32_bk128_parity() -> Result<()> {
 }
 
 #[test]
-fn qsc_lowbit_dense_cubins_are_embedded_for_both_sm86_and_sm120a() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (_a, tbl) = cubins_for_arch(arch).unwrap_or_else(|| panic!("missing cubins for {arch}"));
+fn qsc_lowbit_dense_cubins_are_embedded_for_each_build_target() -> Result<()> {
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let (_, elf_v) = tbl
             .iter()
             .find(|&&(stem, _)| stem == "qsc_gemv")
@@ -1536,8 +1536,8 @@ fn qsc_lowbit_dense_parity_all_modes() -> Result<()> {
 
 #[test]
 fn qsc_moe_q2k_q3k_q6k_parity_and_cubins() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (_a, tbl) = cubins_for_arch(arch).unwrap_or_else(|| panic!("missing cubins for {arch}"));
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let (_, elf_v) = tbl.iter().find(|&&(s, _)| s == "qsc_gemv").unwrap();
         let syms_v = cuda::runtime::kernel_names_from_elf(elf_v)?;
         let (_, elf_m) = tbl.iter().find(|&&(s, _)| s == "qsc_gemm_imma").unwrap();
@@ -1715,8 +1715,8 @@ fn qsc_moe_q2k_q3k_q6k_parity_and_cubins() -> Result<()> {
 
 #[test]
 fn qsc_nvfp4_sm120_cubins_embedded() -> Result<()> {
-    for arch in ["sm_86", "sm_120a"] {
-        let (_a, tbl) = cubins_for_arch(arch).unwrap_or_else(|| panic!("missing cubins for {arch}"));
+    assert!(!cuda::CUBIN_TABLES.is_empty());
+    for &(arch, tbl) in cuda::CUBIN_TABLES {
         let (_, elf_m) = tbl.iter().find(|&&(s, _)| s == "qsc_gemm_imma").unwrap();
         let syms = cuda::runtime::kernel_names_from_elf(elf_m)?;
         for expected in [
