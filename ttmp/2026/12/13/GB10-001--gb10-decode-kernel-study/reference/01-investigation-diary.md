@@ -335,3 +335,62 @@ Run both offline scripts and compare E16 to the histogram and counters in `23-re
 ### Technical details
 
 The figures use the release medians and the clean synthetic measurements separately. No live hardware benchmark or production edit was needed for this analysis.
+
+## Step 6: Publish the project report and verify the vault revision
+
+I connected the implementation and trace data in a single textbook-style report. The vault copy contains the full explanation, three diagrams and two locally embedded figures. It links back to the experimental record without requiring it for the argument.
+
+### Prompt Context
+
+**User prompt (verbatim):** See Step 5. The user also asked “are we already running lunaroute inference?”, “so it just worked out of the box?” and “ok, and what are we working on now?”
+
+**Assistant interpretation:** Explain the port and live process status while completing publication.
+
+**Inferred user intent:** Distinguish an experimental working build from an installed service and retain a technical account in the project vault.
+
+**Commit (code):** `84a1a77` — research(gb10): compare startup estimates to observed verification times and plot results.
+
+### What I did
+
+- Created `analysis/02-how-lunatic-local-runs-inkling-on-dgx-spark.md` with `docmgr doc add`, related its implementation and evidence, and updated the ticket index.
+- Traced the currently named fused recurrent kernel, the additive shortlist bonus, the difference between two printed means, and the calculation of expert group counts. Reviewed the completed text for unexplained terms and rounding.
+- Ran `ps -C lunatic-local -C perf_inkling -o pid,etime,comm` over SSH. Neither process was running. Left the service stopped.
+- Created `Projects/2026/12/13/PROJECT REPORT - GB10-001 - How lunatic-local runs Inkling on DGX Spark.md` in go-go-parc. Staged only that note and its two charts. Used `git push origin main` and `git ls-remote origin refs/heads/main`.
+
+### Why
+
+The existing November reports are project notes. This report follows their dated Projects layout, includes a worked verification example and keeps the local measurements distinct from published results.
+
+### What worked
+
+The remote returned `ddd19a10a70fe932517319aae9f058b2d8c2c886`. A separate compiler report reached main during writing. The parent of the GB10 commit is `e4bf727` and the one-commit diff has exactly three paths. Both unrelated untracked paths stayed outside this commit.
+
+Pandoc parsed 19 tables, 16 fenced blocks, 15 numbered sections and both embedded figures. Checked two wiki targets, 24 local references, 44 source links and five commit or tree references. Verified the article bodies match after adapting the two image paths. The three Mermaid renders had 11, 10 and 8 nodes.
+
+### What didn't work
+
+The default Playwright Chromium executable was absent. A `p.chromium.launch(executable_path='/opt/google/chrome/chrome')` probe did not produce output and was interrupted (exit 130). A local Chromium headless shell rendered a two-node probe and then every diagram with the Mermaid bundle from md-view. The Obsidian desktop UI was not exercised.
+
+### What I learned
+
+Two superficially conflicting rates reconcile once the final plain step is explicitly included or excluded. A warm-up estimate can also understate total time without proving the estimated width ordering is wrong.
+
+### What was tricky to build
+
+The article distinguishes three different 128-token observations. The profiled run had 27 rounds, the routing run had 26 rounds with 175 proposals and the release run had 26 with 180. The worked example identifies the different IDs consumed and emitted in one round.
+
+### What warrants a second pair of eyes
+
+Source-code links refer to the pinned upstream checkout. Local evidence links need the research checkout at the documented path. The benchmark report makes no greedy equivalence claim.
+
+### What should be done in the future
+
+Start with the first target prediction after prefill on the TLS fixture. Do not infer per-width costs from E16's aggregate totals.
+
+### Code review instructions
+
+Inspect `git show --stat ddd19a1` in go-go-parc and the E16 calculation in this checkout. Run `python3 scripts/26-audit.py` from the ticket and compare the output of `scripts/27-report.py` with `scripts/27-results.txt`.
+
+### Technical details
+
+The vault note is 89,863 bytes. Its file links point to the local evidence. Both PNG charts were compared byte-for-byte to the source files. No service deployment, reMarkable transfer or push to the inference repository was made.
