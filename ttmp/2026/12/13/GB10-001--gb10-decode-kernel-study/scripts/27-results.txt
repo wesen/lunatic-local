@@ -1,0 +1,15 @@
+case rounds draft accepted tail startup_sum_ms v_ms v_ms/round excess_pct
+code 61 249 98 0 2089.998851 2366.3 38.7918 13.2202
+  v_ms [2366.3, 2362.0, 2371.3]
+  rates + TTFT, plain then draft [(48.9, 139.22), (67.14, 138.8)]
+prose 63 210 95 1 2057.406743 2310.3 36.6714 12.2918
+  v_ms [2295.9, 2321.0, 2310.3]
+  rates + TTFT, plain then draft [(48.91, 134.31), (68.76, 136.17)]
+math 49 237 110 0 1774.970194 1873.6 38.2367 5.5567
+  v_ms [1873.6, 1880.5, 1869.6]
+  rates + TTFT, plain then draft [(49.11, 125.84), (84.77, 124.86)]
+CLI 26 180 100 1 999.916638 1287.3 49.5115 28.7407
+  v_ms [1287.3]
+Comparison includes plain tail in v_ms if present. Startup sum excludes tail.
+routing: M=1 groups, pairs per descriptor, descriptor reduction %, second %
+44704 2.090863645719999 23.928507516105945 0.6586879171935189

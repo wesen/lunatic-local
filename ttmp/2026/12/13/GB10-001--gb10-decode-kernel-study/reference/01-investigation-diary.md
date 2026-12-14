@@ -278,3 +278,60 @@ Read E13 and E14 together. Compare 23-results.txt and 25-results.txt. Run the of
 ### Technical details
 
 The pinned reference client was used only as a source of prompt literals. Model weights, build outputs and profiler databases are outside version control. The loopback server was started under tmux and the launch script terminated it on exit. No reMarkable upload was attempted.
+
+## Step 5: Compare observed rounds with startup costs
+
+The new project report needs to explain why the decode rates differ. I used the existing per-request logs to test a prediction of the width policy. Verification time exceeded the sum of the calibration estimates even on both requests without a plain tail.
+
+### Prompt Context
+
+**User prompt (verbatim):**
+
+> ok, this is great information.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation:** Connect the measurements and optimization history in a self-contained article.
+
+**Inferred user intent:** Preserve an explanation that a later engineer can check against code and data.
+
+### What I did
+
+- Reviewed the existing Inkling project reports and textbook in the vault. Verified that local main and remote main agreed at `17d17d2`. Left two unrelated paths under Research untouched.
+- Compared `runner.rs` with `23-results.txt` and `25-results.txt`. Added `27-report.py`, two figures and E16. Rechecked the three public benchmark reports and the NVIDIA hardware specifications.
+
+### Why
+
+The selected width determines the number of targets checked. The cost model can be checked in aggregate using logged histograms without new inference runs.
+
+### What worked
+
+- The YAML and Matplotlib probes succeeded. `python3 scripts/26-audit.py` passed. The four counts reconcile, including the plain tails.
+- Recomputing the figures with `MPLCONFIGDIR=/tmp/gb10-mpl python3 scripts/27-report.py` reproduced `27-results.txt`. The two no-tail totals exceeded the startup estimates by 13.22% and 5.56%.
+
+### What didn't work
+
+The first `MPLCONFIGDIR=/tmp/gb10-mpl python3 "$D/scripts/27-report.py"` raised `AssertionError` on `assert [p[0] for p in points] == [8,16,32,64]`. I had parsed all three sweeps. Matched the clean 32 cells selected in E05 and the existing audit. `docmgr status --summary-only` also resolved a sibling ticket tree. Used an explicit checkout-local `--root` for all ticket edits.
+
+### What I learned
+
+A model can underestimate absolute time while ranking choices correctly. An intervention still needs a policy experiment.
+
+### What was tricky to build
+
+The warm-up also produces a 160-token log line. The client uses a separate request before the nine measurements. Excluding it and checking repeat counts prevents a one-case shift.
+
+### What warrants a second pair of eyes
+
+Check the timer boundary at the fallback branch and the two warm-up launches per synchronization before interpreting the gap.
+
+### What should be done in the future
+
+Record timings by width for a common prefix. Preserve the distinction between observed policy costs and costs under policies that were never run.
+
+### Code review instructions
+
+Run both offline scripts and compare E16 to the histogram and counters in `23-results.txt`. Review both images at native resolution.
+
+### Technical details
+
+The figures use the release medians and the clean synthetic measurements separately. No live hardware benchmark or production edit was needed for this analysis.
