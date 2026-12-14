@@ -187,3 +187,7 @@ Start with `analysis/01-how-ninfer-executes-qwen4-on-a-dgx-spark.md`. Follow the
 ### Technical details
 
 Vault HEAD and the remote main reference agreed at verification. Only the named report and its figures entered the vault commit.
+
+### Post-publication verification
+
+The first ticket doctor report mistook 21 upstream Markdown files for ticket documents. I tested a GNU tar filename transform on the upstream README, used it only for the extracted local copies and rechecked the reproduction commands with `cmp`. All three numerical and source checks remained byte-identical. The second doctor run passed. See N06 for details. The article and GitHub links were unaffected.

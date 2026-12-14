@@ -5,7 +5,7 @@ from fractions import Fraction
 from hashlib import sha256
 import re, math
 here=Path(__file__).resolve().parent
-raw=(here/".source/measurements.md").read_bytes()
+raw=(here/".source/measurements.md.src").read_bytes()
 assert sha256(raw).hexdigest()=="3e5c07360b52dc273bdc2dab51633c048d4bad3883168d648090e73b11a80a95"
 lines=raw.decode().splitlines()
 

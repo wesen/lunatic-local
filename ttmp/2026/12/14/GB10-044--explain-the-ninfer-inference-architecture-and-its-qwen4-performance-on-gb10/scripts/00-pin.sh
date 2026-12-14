@@ -13,8 +13,8 @@ done
 git -C "$repo" diff --stat "$engine" "$paper" -- src include apps CMakePresets.json cmake
 mkdir -p .source
 git -C "$repo" archive "$engine" src include apps cmake CMakeLists.txt CMakePresets.json docs/maintainer \
-    docs/performance/methodology.md tests bench README.md | tar -xf - -C .source
-git -C "$repo" show "$paper:docs/performance/qwen4-35b-a3b.md" >.source/measurements.md
-(cd .source && sha256sum measurements.md docs/maintainer/{engine-architecture,qwen4_exp-model,speculative-decoding}.md)
+    docs/performance/methodology.md tests bench README.md | tar --transform='s/\.md$/.md.src/' -xf - -C .source
+git -C "$repo" show "$paper:docs/performance/qwen4-35b-a3b.md" >.source/measurements.md.src
+(cd .source && sha256sum measurements.md.src docs/maintainer/{engine-architecture,qwen4_exp-model,speculative-decoding}.md.src | sed 's/\.src$//')
 git -C "$repo" log --format='%h %cs %s' -25 "$engine" -- src/models/qwen4 src/ops/sampling \
     src/ops/moe/routed_swiglu/cuda/nvfp4/dgx_spark src/ops/qwen4 |cut -c1-170
