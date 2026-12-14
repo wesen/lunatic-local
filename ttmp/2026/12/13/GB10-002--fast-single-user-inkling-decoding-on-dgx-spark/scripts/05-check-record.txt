@@ -1,0 +1,47 @@
+OK ../../GB10-001--gb10-decode-kernel-study/reference/02-experiment-logbook-and-numerical-results.md
+OK ../scripts/00-inputs.sh
+OK ../scripts/00-inputs.txt
+OK ../../GB10-003--native-cuda-module-selection-for-dgx-spark/scripts/02-native.txt
+OK ../../GB10-004--exact-greedy-verification-for-native-inkling/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-004--exact-greedy-verification-for-native-inkling/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-005--native-inkling-dflash2-drafting-on-gb10/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-006--replaying-public-inkling-single-user-benchmarks-on-dgx-spark/index.md
+OK ../../GB10-005--native-inkling-dflash2-drafting-on-gb10/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-006--replaying-public-inkling-single-user-benchmarks-on-dgx-spark/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-007--cost-and-acceptance-of-gb10-verification-widths/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-008--compact-draft-projections-for-inkling-on-gb10/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-010--target-projection-costs-and-fused-gpu-work-for-inkling-on-gb10/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-009--matched-spark-requests-and-independent-vllm-control/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-012--inkling-prefill-and-long-context-release-checks/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-018--restore-inkling-dflash2-across-reused-prompt-prefixes/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-011--gb10-validation-across-cuda-model-families/reference/02-experiment-log-and-numerical-results.md
+OK ../../GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-029--parallelize-qwen4-dflash2-ring-attention-on-gb10/reference/02-experiment-log-and-numerical-results.md
+OK ../scripts/00-inputs.txt
+OK ../../../14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/reference/02-experiment-log-and-numerical-results.md
+OK ../scripts/02-check-record.py
+OK ../scripts/02-check-record.txt
+OK ../../../14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-048--localize-and-repair-the-inkling-native-cuda-arithmetic-discrepancy/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-048--localize-and-repair-the-inkling-native-cuda-arithmetic-discrepancy/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-048--localize-and-repair-the-inkling-native-cuda-arithmetic-discrepancy/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-046--verify-the-inkling-forward-pass-against-independent-checkpoint-arithmetic/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-047--compare-inkling-answer-correctness-with-independent-task-checks-on-gb10/reference/02-experiment-log-and-numerical-results.md
+OK ../../../14/GB10-050--rebase-the-dgx-spark-implementation-and-preserve-public-research-history/reference/02-experiment-log-and-numerical-results.md
+OK ../scripts/03-indexer.txt
+OK ../scripts/04-indexer.txt
+OK ../../../14/GB10-053--validate-the-integrated-dgx-spark-release-and-deliver-reviewable-benchmark-evidence/reference/02-experiment-log-and-numerical-results.md
+LINKS 37
+direct_DFlash2_plain 124.93 48.05 ratio 2.6 percent 160.0
+short_DFlash2_DS 72.39605352639697 66.03220577751313 ratio 1.0963749078794367 percent 9.637490787943669
+compact_direct_full 128.23 125.01 ratio 1.0257579393648506 percent 2.57579393648506
+compact_short_full 74.988192 72.470184 ratio 1.0347454340670639 percent 3.4745434067063874
+compact_category_full 108.6 105.5375 ratio 1.0290181215207865 percent 2.9018121520786533
+projection_candidate_control 74.60077 74.47003 ratio 1.00175560557717 percent 0.17556055771699164
+matched_category_compact_vllm 106.5125 84.425 ratio 1.2616227420787682 percent 26.162274207876823
+followup_time_off_on 2414.166685 528.17354 ratio 4.57078308958832 percent 357.07830895883205
+matched output delta 500
