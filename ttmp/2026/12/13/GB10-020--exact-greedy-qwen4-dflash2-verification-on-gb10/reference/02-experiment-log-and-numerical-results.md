@@ -54,3 +54,18 @@ With equal normalized input words, the stock eight-way reduction changed 248 of 
 ## V05 · 04:17:07–04:17:15 · Kernel regression
 
 Run [07-kernels.sh](../scripts/07-kernels.sh) with argument `qnative` on the production code. [Ten tests passed](../scripts/07-kernels.txt), including a comparison of each split partial for all tested widths with independent one-row calls. The scratch allocation must hold at least `16 × 8` row planes for non-verification and `MAX_VERIFY_W × 2` for verification, even with a configured chunk of 64. The code uses the maximum of the required counts.
+
+## V06 · 04:27:07–04:34:24 · Long suffix matches
+
+Generate the public inputs using [GB10-022 input extraction](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-022--compare-qwen4-on-a-fixed-public-gb10-workload/scripts/01-inputs.py). Copy the generated `inputs.json` to the same ticket path in the test tree. In `qnative` use the tracked runner and the stock `perf_qwen4_cuda.rs` at `c815ce8`. Run [08-wide.sh](../scripts/08-wide.sh) with `qnative eager baseline w8`. [08-wide.py](../scripts/08-wide.py) inserts the public structured JSONL request, records width counts and prevents reading unwritten host memory if no graph executes. The temporary CLI changes are restored after compilation. [Full input and output IDs](../scripts/08-wide.txt) feed `python3 03-analysis.py 08-wide.txt` to produce [the comparison](../scripts/08-summary.txt). Context 16,384, chunk 4,096, cap 8,192.
+
+| Policy | Rounds at widths 4,8,12,16,32 | Accepted / offered | Seconds | Generated/s | Plain/s | Matched IDs |
+|---|---|---|---:|---:|---:|---:|
+| Default | 0,106,0,795,0 | 7297/12667 | 45.621219892 | 179.544 | 57.446 | 8192/8192 |
+| `Q4_NO_W16=1` | 0,1286,0,0,0 | 6912/9002 | 49.251934325 | 166.308 | 56.837 | 8192/8192 |
+
+Count 8,191 timed intervals. Raw CLI throughput counts the first token and prints 179.6 and 166.3. The offered counts include each final verification block even when the sink hits the cap. The difference is 7.96% relative to eight rows. Both outputs agree with both plain runs. The greedy, dev-profile, instrumented direct measurement ran alongside a CPU release build. The public ninfer number instead uses its stochastic profile, a different quantization and full one-second steady intervals.
+
+## V07 · 04:35:19–04:35:46 · No-graph verification
+
+V06 first ran a 128-token control with `Q4_NO_GRAPH=1`. The diagnostic stopped at `PROBE: no verify graph or eager work submitted`. `ensure_graph_df2_round` returned early, the launch branch was absent, and the normal loop would have consumed a host result without submitting the round. The plain path already executes an eager fallback. Extract the round from capture into `launch_df2_round` and invoke that exact routine if no graph exists. The command `08-wide.sh qnative eager` in [the fixed run](../scripts/09-eager.txt) matched 128/128 with ordinary decode in 21 rounds (12 at width 8 and 9 at width 16). The graph and direct paths now share verification, select, GDN/PLE commit and proposal.
