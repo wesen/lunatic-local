@@ -1,0 +1,30 @@
+Mon Dec 14 04:07:44 AM UTC 2026
+2f15ea228f7b4972c7b41c657a463fc4bd638b99a3231af83254dbb81794b23e  moe/target/debug/perf_qwen35
+c12bdeaf60e606ada2dc464241e829d5fa64d4f76f96f38f1627985409f3e858  moe/target/debug/lunatic-local
+649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3  weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+lunatic-local 0.4.5
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2405 MHz, 10.96 W
+building sidecar weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.qsc ...
+built sidecar: 733 tensors in 61.5s
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=24.26 GiB in 73.79s
+Qwen35 CUDA (TP=1 (NVIDIA GB10)): prompt=19 tok -> pf=321.0 t/s (59.2 ms) | tg16=75.55 t/s (13.24 ms/tok) | VRAM=24.20 GiB
+out_ids (16): [760, 6511, 314, 9338, 369, 2972, 57590, 159034, 248046, 198, 248044, 248045, 248045, 248045, 248045, 248045]
+text: "The capital of France is **Paris**.<|im_end|>\n<|endoftext|><|im_start|><|im_start|><|im_start|><|im_start|><|im_start|>"
+Mon Dec 14 04:09:10 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=19.96 GiB in 8.65s
+prefix-cache test (len 1063 -> hit 1043 [98.1%]): cold pf 320.2 ms | cached pf 62.5 ms (5.1x faster TTFT) | turn1 pf 305.3 ms | parity 10/16
+Mon Dec 14 04:09:20 AM UTC 2026
+loaded qwen35 CUDA (cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=f16) | ctx=8192 chunk=1024 | max_rank_VRAM=19.59 GiB in 7.54s
+NIAH CUDA (3961 toks, TP=1 (NVIDIA GB10)): pass=true | pf 1.02s (3875.5 tok/s) | dec 66.90 t/s | VRAM=19.57 GiB | ans="AMBER-QUARTZ-94812<|im_end|>"
+Mon Dec 14 04:09:29 AM UTC 2026
+17720000512 weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.qsc
