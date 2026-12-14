@@ -145,3 +145,58 @@ Start at `scripts/01-types.py` and `03-summary.py`, inspect a single C1 row, the
 ### Technical details
 
 The full-head release is 1d37473. The public table and prompt set use 2fe0eb57429013c0ccb1c6535339ae61a9e44d9a. The second recipe uses 8a4ed98b6b6d8e493adb569640194b4a36c5c4a2.
+
+## Step 3: Recompute the clocks and publish the benchmark study
+
+Before publishing I changed only the timestamp rule and aggregation, holding all native responses fixed. That quantified how much the definition alone could move the reported rate.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Write a technically inspectable study with a reproducible calculation.
+
+**Inferred user intent** — Preserve both the simple headline and the information needed to challenge it.
+
+### What I did
+
+Added `06-clock.py` and its output. I wrote a report on the two protocols, linked the source snapshots and controls, rendered the timing diagram and checked the article against the ticket. I staged one note and pushed go-go-parc.
+
+### Why
+
+Clock and weighting effects are easy to conflate when different experiments use both different clients and different prompt sets.
+
+### What worked
+
+Same launch, 106.0875 tokens/s by category, 90.726560 by summed decode intervals and 84.793134 over complete requests. Pandoc parsed the article, the diagram rendered and all linked local files and wiki targets resolved.
+
+### What didn't work
+
+Changing only the last timestamp increased the score by 0.125 tokens/s. It could not explain the larger spread between protocols.
+
+### What I learned
+
+The 40 native requests saved 9.35 seconds overall moving from DSpark to DFlash2. A user with that queue benefits from the difference in duration.
+
+### What was tricky to build
+
+Some final deltas are followed by an additional stop pass. Keeping the original nanosecond timestamps exposed it without rerunning the server.
+
+### What warrants a second pair of eyes
+
+Check the treatment of the first token, stop token and reasoning channel in the rate calculation. The cross-engine control used a disposable build.
+
+### What should be done in the future
+
+Use the GB10-009 trajectory study to separate output choice and proposal accuracy.
+
+### Code review instructions
+
+Open `${load('vp6')}` in the vault and follow the links to the calculator and original logs. Compare its article body with `${load('a6')}` here.
+
+### Technical details
+
+Timing evidence b01efbe. Vault commit `a036bf10c22fc8079657b495bab325c7f0c03ca3` matched remote main on verification. No unrelated vault files were staged.

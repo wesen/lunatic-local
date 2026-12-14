@@ -19,3 +19,7 @@ Completed GB10-004. Preserve the original greedy reference and all 24 continuati
 ## 2026-12-13
 
 Completed GB10-005. Engine 1d37473. Native DFlash2 reached 124.93 tok/s on tg128 and 72.3961 over the live HTTP mix. All 36 outputs matched. Report pushed at go-go-parc 5547764.
+
+## 2026-12-13
+
+Completed GB10-006. Verified 120 streams and recalculated five throughput measures in b01efbe. Published the full study to go-go-parc a036bf10.

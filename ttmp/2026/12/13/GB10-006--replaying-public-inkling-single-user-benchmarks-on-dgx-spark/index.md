@@ -1,7 +1,7 @@
 ---
 Title: Replaying public Inkling single user benchmarks on DGX Spark
 Ticket: GB10-006
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Reproduce the single-user medians used in public GB10 reports and compare exact native output, including per-category variation."
-LastUpdated: 2026-12-13T20:18:16.915660085-05:00
+Summary: Reproduce the single-user medians used in public GB10 reports and compare exact native output, including per-category variation.
+LastUpdated: 2026-12-13T21:32:24.034783011-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
