@@ -2,7 +2,8 @@
 # Prepare a reviewable branch without touching the research branch or its index.
 # Run from the engine repository root. Only update the fork on an explicit "push".
 set -euo pipefail
-base=2f366c82afd8957118ec0a5f4e38f74fd9995d72
+base=9ce565ee775e8e487afc2bd94ff631d555b9a2e9
+previous=2c4b7b6cf90eda04540b6b8c34a2fbb591322d43
 fork=ssh://git@github.com/wesen/lunatic-local.git
 name=gb10-spark
 here=$(realpath "$(dirname "$0")")
@@ -10,7 +11,7 @@ test "$(git rev-parse --show-toplevel)" = "$PWD"
 test "$(git branch --show-current)" = main
 head=$(git rev-parse HEAD)
 git merge-base --is-ancestor "$base" "$head"
-test "$(git rev-list --count --merges "$base..$head")" = 0
+merges=$(git rev-list --count --merges "$base..$head")
 git check-ignore -q "$here/.external/example"
 mkdir -p "$here/.external"
 d=$(mktemp -d "$here/.external/code.XXXXXX")
@@ -19,6 +20,9 @@ test "$(git -C "$d" rev-parse refs/heads/main)" = "$head"
 git -C "$d" filter-repo --quiet --path ttmp/ --invert-paths --refs "$base..refs/heads/main"
 tip=$(git -C "$d" rev-parse refs/heads/main)
 git -C "$d" merge-base --is-ancestor "$base" "$tip"
+# The first public projection must survive subsequent upstream merges unchanged.
+git -C "$d" merge-base --is-ancestor "$previous" "$tip"
+test "$merges" = "$(git -C "$d" rev-list --count --merges "$base..$tip")"
 test "$(git -C "$d" rev-list --count "$base..$tip" -- ttmp)" = 0
 code=$(git rev-list --count "$base..$head" -- . ':!ttmp')
 test "$code" = "$(git -C "$d" rev-list --count "$base..$tip")"

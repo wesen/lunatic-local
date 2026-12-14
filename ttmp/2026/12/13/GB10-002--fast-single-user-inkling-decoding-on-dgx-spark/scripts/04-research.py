@@ -3,7 +3,7 @@ import gzip, os.path, re, subprocess, sys
 from collections import Counter
 
 archive="archive" in sys.argv
-base="3b3fc97b35c64f1d2980006cc24f518d61032932" if archive else "2f366c82afd8957118ec0a5f4e38f74fd9995d72"
+base="3b3fc97b35c64f1d2980006cc24f518d61032932" if archive else "9ce565ee775e8e487afc2bd94ff631d555b9a2e9"
 ref="refs/heads/gb10-research" if "archive" not in sys.argv else "refs/heads/gb10-research-v045"
 url="ssh://git@github.com/wesen/lunatic-local.git"
 def git(*args):
