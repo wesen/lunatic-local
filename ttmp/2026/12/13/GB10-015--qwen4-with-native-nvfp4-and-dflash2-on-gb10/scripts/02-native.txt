@@ -1,0 +1,65 @@
+Mon Dec 14 04:12:53 AM UTC 2026
+916fc251ababc84eca1a98fa5def6f4fc7630a1e9c856d1e28c5d684f421b8f7  inknext/target/release/lunatic-local
+8c50fc93aa6062f92f2e8d6105e9bbb9623357031dd3c9374a67f4d79a26a0ee  inknext/target/release/perf_qwen4_cuda
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  /tmp/lunatic-gb10-dev.lxr1jNC4/weights/q4/config.json
+d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c  /tmp/lunatic-gb10-dev.lxr1jNC4/weights/q4/model.safetensors.index.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  /tmp/lunatic-gb10-dev.lxr1jNC4/weights/draft/config.json
+46909818878	/tmp/lunatic-gb10-dev.lxr1jNC4/weights/q4
+790328424	/tmp/lunatic-gb10-dev.lxr1jNC4/weights/draft
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 16.04 W
+lunatic-local 0.4.5
+Error: No such device (os error 19)
+native info unavailable
+PARITY
+Qwen4Cuda loaded in 45.47s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=118.63 GiB
+[spec]  math  : 3 tok, 45.0 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 55.0 tok/s (acc=42/95, 3.00 tok/rnd)
+[spec]  prose : 64 tok, 38.5 tok/s (acc=30/118, 1.88 tok/rnd)
+[plain] math  : 3 tok, 54.1 tok/s | parity=EXACT
+[plain] code  : 64 tok, 59.5 tok/s | parity=EXACT
+[plain] prose : 64 tok, 60.2 tok/s | parity=EXACT
+Parity summary: 3/3 exact
+Mon Dec 14 04:13:53 AM UTC 2026
+MODE plain
+Qwen4Cuda loaded in 6.69s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=false fp8_dense=true kv_fp8=true | VRAM=117.80 GiB
+code     | n=128 | ttft= 135.6 ms | decode=   47.2 tok/s | acc=  0/0   (0.0%, 1.00 tok/rnd)
+  preview: "# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least"
+struct   | n=128 | ttft= 190.3 ms | decode=   49.2 tok/s | acc=  0/0   (0.0%, 1.00 tok/rnd)
+  preview: "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice.j"
+prose    | n=128 | ttft= 127.1 ms | decode=   44.6 tok/s | acc=  0/0   (0.0%, 1.00 tok/rnd)
+  preview: "# The Quiet Revolution of Local AI Inference\n\nFor years, the promise of artificial intelligence in everyday computing has been delivered through a glass tube—literally and"
+Mon Dec 14 04:14:10 AM UTC 2026
+MODE df2
+Qwen4Cuda loaded in 8.50s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=116.97 GiB
+code     | n=128 | ttft=  62.7 ms | decode=   90.1 tok/s | acc=100/210 (47.6%, 3.94 tok/rnd)
+  preview: "# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least"
+struct   | n=128 | ttft=  61.1 ms | decode=  171.3 tok/s | acc=108/176 (61.4%, 6.40 tok/rnd)
+  preview: "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice.j"
+prose    | n=128 | ttft=  56.4 ms | decode=   45.7 tok/s | acc= 52/233 (22.3%, 1.69 tok/rnd)
+  preview: "# The Quiet Revolution of Local AI Inference\n\nFor years, the promise of artificial intelligence in everyday computing has been delivered through a glass tube—literally and"
+Mon Dec 14 04:14:25 AM UTC 2026
+MODE df2
+Qwen4Cuda loaded in 8.39s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=true fp8_dense=true kv_fp8=true | VRAM=117.48 GiB
+code     | n=128 | ttft=  64.4 ms | decode=  125.3 tok/s | acc=100/210 (47.6%, 3.94 tok/rnd)
+  preview: "# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least"
+struct   | n=128 | ttft=  63.4 ms | decode=  193.5 tok/s | acc=108/176 (61.4%, 6.40 tok/rnd)
+  preview: "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice.j"
+prose    | n=128 | ttft=  58.1 ms | decode=   67.2 tok/s | acc= 52/233 (22.3%, 1.69 tok/rnd)
+  preview: "# The Quiet Revolution of Local AI Inference\n\nFor years, the promise of artificial intelligence in everyday computing has been delivered through a glass tube—literally and"
+Mon Dec 14 04:14:39 AM UTC 2026
+MODE plain
+Qwen4Cuda loaded in 6.31s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=false fp8_dense=true kv_fp8=true | VRAM=117.08 GiB
+code     | n=128 | ttft=  61.3 ms | decode=   59.4 tok/s | acc=  0/0   (0.0%, 1.00 tok/rnd)
+  preview: "# LRU Cache in Python\n\n## Implementation\n\n```python\nfrom collections import OrderedDict\nfrom typing import Optional\n\n\nclass LRUCache:\n    \"\"\"Least"
+struct   | n=128 | ttft=  60.0 ms | decode=   59.3 tok/s | acc=  0/0   (0.0%, 1.00 tok/rnd)
+  preview: "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Alice Johnson\",\n    \"email\": \"alice.j"
+prose    | n=128 | ttft=  57.0 ms | decode=   59.4 tok/s | acc=  0/0   (0.0%, 1.00 tok/rnd)
+  preview: "# The Quiet Revolution of Local AI Inference\n\nFor years, the promise of artificial intelligence in everyday computing has been delivered through a glass tube—literally and"
+Mon Dec 14 04:14:53 AM UTC 2026
+Qwen4Cuda loaded in 6.72s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=false fp8_dense=true kv_fp8=true | VRAM=112.95 GiB
+pp512: 0.39s -> 1326.9 tok/s
+Mon Dec 14 04:15:01 AM UTC 2026
+Qwen4Cuda loaded in 6.62s on NVIDIA GB10 (Sm121a) | ctx=32768 chunk=2048 dflash2=false fp8_dense=true kv_fp8=true | VRAM=114.69 GiB
+pp4096: 1.13s -> 3618.4 tok/s
+Mon Dec 14 04:15:10 AM UTC 2026

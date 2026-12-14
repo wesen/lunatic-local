@@ -38,3 +38,37 @@ Run `bash repo/ttmp/2026/12/13/GB10-015--qwen4-with-native-nvfp4-and-dflash2-on-
 | 03:34:32 | FP8 | FP8 | Yes | Yes | No | 2/3 | 1 |
 
 The repeated default control failed on the same question. The successful BF16-weights, FP8-KV setting printed 29.8 and 30.2 tokens/s for the plain code and prose checks, compared with 59.9 and 59.0 for the default. Preferring BF16 globally on this basis would be premature. Compare projection algorithms individually and include the three longer throughput questions in GB10-020.
+
+## Q03 · 04:12:53–04:15:10 UTC · Recheck greedy parity and direct rates
+
+After the one-row reduction change, run [00-native.sh](../scripts/00-native.sh) with `inknext` from the parent of the Spark trees. This uses the [GB10-020 V04 release](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-020--exact-greedy-qwen4-dflash2-verification-on-gb10/scripts/04-release.txt). [02-native.txt](../scripts/02-native.txt) records the CLI SHA-256 `8c50fc93aa6062f92f2e8d6105e9bbb9623357031dd3c9374a67f4d79a26a0ee`, target 46,909,818,878 directory bytes, draft 790,328,424 directory bytes and the checkpoint configuration digests. All three original greedy cases matched with FP8 dense weights and FP8 KV. The earlier prose failure is preserved in Q01–02. The direct harness uses `--ctx 32768 --chunk 2048` and stops on EOS or an extra stop ID. Its timed runs warm on 24 tokens and generate 128 outputs per prompt. Decode rate uses output count minus one over the worker's decode timer. Times in the parity subsection use a different convention.
+
+| Mode and order | Code | Structured | Prose | Units |
+|---|---:|---:|---:|---|
+| Ordinary 1 | 47.2 | 49.2 | 44.6 | tokens/s |
+| DFlash2 1 | 90.1 | 171.3 | 45.7 | tokens/s |
+| DFlash2 2 | 125.3 | 193.5 | 67.2 | tokens/s |
+| Ordinary 2 | 59.4 | 59.3 | 59.4 | tokens/s |
+| Accepted / proposed in either DFlash2 run | 100 / 210 | 108 / 176 | 52 / 233 | IDs |
+| Mean produced each verification | 3.94 | 6.40 | 1.69 | IDs/round |
+
+Fresh plain processes reported 1,326.9 tokens/s at pp512 and 3,618.4 at pp4096. The initial load took 45.47 seconds. Subsequent loads were about 6–9 seconds. The large combined differences between the first and second timings are preserved. No steady-state ratio is inferred solely from these four launches.
+
+## Q04 · 05:35:44–05:37:39 UTC · Compare identical streaming API histories on a later release
+
+Use the [GB10-027 release at d439739](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-027--preserve-native-qwen4-activations-across-long-speculative-blocks/scripts/04-release.txt). Its service SHA-256 is `e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f`. Run GB10-011 `08-serve.sh sampled/target/release q4 plain 32768 1 single features long`, then substitute `df2`. This release includes sampled verification, the generated-token penalty and the attention-boundary repair. Capture [ordinary](../scripts/03-plain.txt) and [speculative](../scripts/03-df2.txt) and reduce with GB10-011 `09-reduce.py 03-plain.txt 03-df2.txt >03-summary.txt`. The [summary](../scripts/03-summary.txt) matched all 19 response digests, finish reasons, message histories and input and output token counts. Three questions each occurred in three rotation positions, reached 128 outputs with no reported cache hits and gave stable hashes. Both servers passed the arithmetic, JSON, repeated seed, stop and two retrieval checks.
+
+| Mode | Code tokens/s | Structured | Prose | Median of nine | Whole output/s | First event ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 58.413430 | 58.554004 | 58.622173 | 58.554004 | 57.424654 | 61.562416 |
+| DFlash2 | 132.206677 | 202.408182 | 69.218451 | 132.206677 | 125.149514 | 61.138798 |
+
+The long 6,816-token question returned `485217` in 16,084.303 and 2,233.252 ms. The 6,846-token follow-up returned `712584` in 2,157.932 and 2,128.532 ms. All four reported zero cache hits. The first plain launch began with a 96 percent GPU utilization reading while the next showed zero. This is a single prelaunch sample. The 16-second request also occurred on a speculative service in [GB10-023 A04](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-023--size-native-qwen4-context-correctly-on-the-shared-memory-spark/scripts/07-summary.txt). The two graphs have no controlled latency ratio on this long first request.
+
+## Q05 · 16:26–16:28 UTC · Prepare process-level I/O controls
+
+A minimal Python probe read the numerical process counters for its own test process on the Spark. It reported 1,394 minor faults, zero major faults and zero storage read bytes. The same code locally observed 3,995 minor faults, zero major and 344,064 bytes. The counters themselves are process-specific. `bash -n` checked both scripts. The common service wrapper gained an optional `--with-server-pid` after the custom client filename to pass the owned server PID as an argument.
+
+From the Spark experiment parent, run `bash sampled/ttmp/2026/12/13/GB10-015--qwen4-with-native-nvfp4-and-dflash2-on-gb10/scripts/04-service.sh sampled` after staging [04-service.sh](../scripts/04-service.sh), [04-memory.py](../scripts/04-memory.py) and the GB10-011 client and wrapper in their corresponding directories under `sampled`. The wrapper uses the service binary from Q04. The public background still reads the pinned README in `repo`. This job waits in tmux as `gb15-io` behind the active corpus and the slot-state tests.
+
+Run ordinary, DFlash2, DFlash2, ordinary. For each fresh service, perform the original short controls, then repeat the identical first and follow-up prompts twice within that process. Log the differences of its numerical fault and read counters across each call. Minor faults can occur when mapping resident pages. Storage read bytes and major faults provide a separate indication of filesystem involvement. Kernel caches, graph capture and I/O can change simultaneously. This procedure deliberately does not drop the host filesystem cache.
