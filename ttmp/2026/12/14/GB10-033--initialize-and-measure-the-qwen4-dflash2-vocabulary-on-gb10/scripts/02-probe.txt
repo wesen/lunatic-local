@@ -1,0 +1,3 @@
+n 7 wall_s 0.042000 wall_tps 166.6667 verify_s 0.040000 rounds 2 accepted 4 drafted 14 round_ms 20.00000 produced_per_round 3.00000 accepted_pct 28.5714
+COVER example c 6 6 1 4 2
+COVER_ALL example {'n': 6, 'fixed_miss': 6, 'prompt_added': 1, 'miss': 4, 'repeat_bound': 2} miss_pct 66.66667
