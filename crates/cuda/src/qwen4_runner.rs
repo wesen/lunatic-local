@@ -17,9 +17,13 @@ use anyhow::{bail, ensure, Result};
 use std::path::Path;
 
 const MAX_VERIFY_W: usize = 32;
-const SPEC_WIDTHS: [usize; 5] = [4, 8, 12, 16, 32];
+const SAMPLE_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 const BATCH_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
 const MAX_BATCH_SLOTS: usize = 64;
+
+fn sampling_row(cfg: &CudaSampleCfg) -> [f32; 4] {
+    [cfg.temp, cfg.top_p, cfg.min_p, cfg.top_k as f32]
+}
 
 /// 64 KiB O(1) 2-way associative multi-order (`4`-gram + `3`-gram) suffix table for lossless
 /// `w <= 16` speculative continuation on structured JSON, code, unit tests, and edits.
@@ -289,8 +293,7 @@ pub struct Qwen4Cuda {
     persistent_grid: u32,
     graph_m1_short: Option<GraphExec>,
     graph_m1_long: Option<GraphExec>,
-    graph_df2_short: [Option<GraphExec>; 5], // w in [4, 8, 12, 16, 32]
-    graph_df2_long: [Option<GraphExec>; 5],
+    graph_df2: std::collections::HashMap<(usize, bool, bool), GraphExec>, // (width, short_ctx, sampled)
     graph_batch_short: [Option<GraphExec>; 6], // B in [2, 4, 8, 16, 32, 64]
     graph_batch_spec: std::collections::HashMap<(usize, usize, bool), GraphExec>, // (B, W, short_ctx)
     graph_batch_df2: std::collections::HashMap<usize, GraphExec>, // B in {8, 16, 32, 64}
@@ -630,8 +633,7 @@ impl Qwen4Cuda {
             persistent_grid,
             graph_m1_short: None,
             graph_m1_long: None,
-            graph_df2_short: [None, None, None, None, None],
-            graph_df2_long: [None, None, None, None, None],
+            graph_df2: std::collections::HashMap::new(),
             graph_batch_short: [None, None, None, None, None, None],
             graph_batch_spec: std::collections::HashMap::new(),
             graph_batch_df2: std::collections::HashMap::new(),
@@ -1731,15 +1733,9 @@ impl Qwen4Cuda {
         }
     }
 
-    fn sample_logits_gpu(&self, x_ptr: u64, m: usize, cfgs: &[Option<(CudaSampleCfg, u64)>]) -> Result<Vec<u32>> {
-        let any_sampled = cfgs.iter().any(|c| c.is_some_and(|(s, _)| s.temp > 0.0));
-        if !any_sampled {
-            self.launch_lm_head_greedy(x_ptr, m, self.scratch.out_toks.ptr())?;
-            self.stream.synchronize()?;
-            let mut raw = vec![0i32; m];
-            self.scratch.out_toks.read(0, bytemuck::cast_slice_mut(&mut raw))?;
-            return Ok(raw.into_iter().map(|v| v as u32).collect());
-        }
+    // Both ordinary sampling and DFlash2 use the same target projection and RNG.
+    // Parameters and seeds live in the existing buffers and can change between graph launches.
+    fn launch_sampled_head(&self, x_ptr: u64, m: usize) -> Result<()> {
         self.weights.lm_head.as_ref().gemm_f32(
             &self.kernels,
             &self.stream,
@@ -1749,19 +1745,6 @@ impl Qwen4Cuda {
             self.cfg.vocab_size,
             self.cfg.hidden_size,
         )?;
-        let mut params = vec![0.0f32; m * 4];
-        let mut seeds = vec![0u64; m];
-        for (i, c) in cfgs.iter().enumerate() {
-            if let Some((sc, sd)) = c {
-                params[i * 4 + 0] = sc.temp;
-                params[i * 4 + 1] = sc.top_p;
-                params[i * 4 + 2] = sc.min_p;
-                params[i * 4 + 3] = sc.top_k as f32;
-                seeds[i] = *sd;
-            }
-        }
-        self.scratch.sample_temps.write_async(0, bytemuck::cast_slice(&params), &self.stream)?;
-        self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds), &self.stream)?;
         let mut sa = Ink2VocabRedArgs {
             logits: self.scratch.logits_f32.ptr(),
             draft_logits: 0,
@@ -1778,6 +1761,25 @@ impl Qwen4Cuda {
         };
         unsafe {
             self.kernels.launch("ink2_sample_rows_f32", &LaunchConfig::new([m as u32, 1, 1], [256, 1, 1], &self.stream), &mut sa)?;
+        }
+        Ok(())
+    }
+
+    fn sample_logits_gpu(&self, x_ptr: u64, m: usize, cfgs: &[Option<(CudaSampleCfg, u64)>]) -> Result<Vec<u32>> {
+        if cfgs.iter().any(|c| c.is_some_and(|(s, _)| s.temp > 0.0)) {
+            let mut params = [[0.0f32; 4]; MAX_BATCH_SLOTS];
+            let mut seeds = [0u64; MAX_BATCH_SLOTS];
+            for (i, c) in cfgs.iter().enumerate() {
+                if let Some((sc, sd)) = c {
+                    params[i] = sampling_row(sc);
+                    seeds[i] = *sd;
+                }
+            }
+            self.scratch.sample_temps.write_async(0, bytemuck::cast_slice(&params[..m]), &self.stream)?;
+            self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..m]), &self.stream)?;
+            self.launch_sampled_head(x_ptr, m)?;
+        } else {
+            self.launch_lm_head_greedy(x_ptr, m, self.scratch.out_toks.ptr())?;
         }
         self.stream.synchronize()?;
         let mut raw = vec![0i32; m];
@@ -1850,40 +1852,34 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn ensure_graph_df2_round(&mut self, w_idx: usize, short_ctx: bool) -> Result<()> {
-        if self.dflash2.is_none() || env_flag("Q4_NO_GRAPH") {
-            return Ok(());
+    fn run_df2_round(&mut self, w: usize, short_ctx: bool, sampled: bool) -> Result<()> {
+        if env_flag("Q4_NO_GRAPH") {
+            return self.launch_df2_round(w, short_ctx, sampled);
         }
-        let already = if short_ctx {
-            self.graph_df2_short[w_idx].is_some()
-        } else {
-            self.graph_df2_long[w_idx].is_some()
-        };
-        if already {
-            return Ok(());
+        let key = (w, short_ctx, sampled);
+        if !self.graph_df2.contains_key(&key) {
+            let cap = Graph::begin_capture_relaxed(&self.stream)?;
+            self.launch_df2_round(w, short_ctx, sampled)?;
+            let exec = cap.end()?.instantiate(0)?;
+            exec.upload(&self.stream)?;
+            self.stream.synchronize()?;
+            self.graph_df2.insert(key, exec);
         }
-        let cap = Graph::begin_capture_relaxed(&self.stream)?;
-        self.launch_df2_round(SPEC_WIDTHS[w_idx], short_ctx)?;
-        let g = cap.end()?;
-        let exec = g.instantiate(0)?;
-        exec.upload(&self.stream)?;
-        self.stream.synchronize()?;
-        if short_ctx {
-            self.graph_df2_short[w_idx] = Some(exec);
-        } else {
-            self.graph_df2_long[w_idx] = Some(exec);
-        }
-        Ok(())
+        self.graph_df2[&key].launch(&self.stream)
     }
 
-    fn launch_df2_round(&self, w: usize, short_ctx: bool) -> Result<()> {
+    fn launch_df2_round(&self, w: usize, short_ctx: bool, sampled: bool) -> Result<()> {
         let use_pdl = !env_flag("INK_NO_PDL");
         let n_gdn = self.cfg.num_gdn_layers();
         // 1. Target verify(w) without mutating GDN/PLE state, recording GDN & DFlash2 taps!
         self.forward_body(0, self.scratch.verify_toks_host.ptr(), w, 0, self.scratch.d_pos.ptr(), true, false, true, short_ctx)?;
-        self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), w, self.scratch.out_toks.ptr())?;
+        if sampled {
+            self.launch_sampled_head(self.scratch.mixed_bf16.ptr(), w)?;
+        } else {
+            self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), w, self.scratch.out_toks.ptr())?;
+        }
 
-        // 2. Compare target argmax against drafts -> update d_accepted, d_anchor, d_pos, round_out_host!
+        // 2. Compare target choices against deterministic drafts -> update d_accepted, d_anchor, d_pos, round_out_host!
         let mut acc_a = Q4Df2SelectArgs {
             top_ids: self.scratch.out_toks.ptr(),
             d_anchor: self.scratch.d_anchor.ptr(),
@@ -1964,8 +1960,8 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    /// Single-stream generation with automatic 1-sync CUDA-Graphed DFlash2 speculation (greedy)
-    /// or CUDA-Graphed `m = 1` decode (plain / stochastic).
+    /// Single-stream generation. DFlash2 verifies greedy choices, or seeded
+    /// target draws on a single-slot GB10. Other sampled runs use ordinary decode.
     pub fn generate_stream(
         &mut self,
         prompt: &[u32],
@@ -1978,7 +1974,7 @@ impl Qwen4Cuda {
             return Ok(stats);
         }
         let greedy = sample.is_none_or(|(c, _)| c.temp <= 0.0);
-        let use_df2 = greedy && self.dflash2.is_some();
+        let use_df2 = self.dflash2.is_some() && (greedy || (self.sm == Sm::Sm121a && self.n_slots == 1));
 
         let t_pf = std::time::Instant::now();
         let tok0 = self.prefill_slot(0, prompt, sample, use_df2)?;
@@ -2012,6 +2008,12 @@ impl Qwen4Cuda {
             }
             self.stream.synchronize()?;
 
+            let sampling = sample.filter(|(cfg, _)| cfg.temp > 0.0);
+            let mut params = [[0.0f32; 4]; MAX_VERIFY_W];
+            if let Some((cfg, _)) = sampling {
+                params.fill(sampling_row(cfg));
+                self.scratch.sample_temps.write_async(0, bytemuck::cast_slice(&params), &self.stream)?;
+            }
             let mut ema_acc = 3.5f32;
             let t_dec = std::time::Instant::now();
             while emitted < max_new && self.slots[0].pos + MAX_VERIFY_W + 2 < self.slot_ctx_cap {
@@ -2023,22 +2025,20 @@ impl Qwen4Cuda {
                         block[i] = hs[i] as u32;
                     }
                 }
-                // Try O(1) SuffixHashTable extension from w=8 -> w=12, w=16, or w=32!
+                // The suffix table appends four or eight proposals to the initial eight.
                 let ext_w = if allow_w16 && ema_acc >= 2.0 {
                     self.suffix.try_extend(&mut block, 8)
                 } else {
                     8
                 };
-                let (w_idx, w) = if ext_w >= 28 {
-                    (4usize, 32usize)
-                } else if ext_w >= 16 {
-                    (3usize, 16usize)
+                let w = if ext_w >= 16 {
+                    16
                 } else if ext_w >= 12 {
-                    (2usize, 12usize)
+                    12
                 } else if ema_acc < 2.15 {
-                    (0usize, 4usize)
+                    4
                 } else {
-                    (1usize, 8usize)
+                    8
                 };
                 if w > 8 {
                     let hs_mut: &mut [i32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
@@ -2048,20 +2048,17 @@ impl Qwen4Cuda {
                 }
 
                 let short_ctx = self.slots[0].pos + w <= self.cfg.indexer_budget;
-                self.ensure_graph_df2_round(w_idx, short_ctx)?;
                 self.fill_ple_host_seq(0, &block[..w], false);
-
-                // Launch 1-sync graphed `verify(w) -> accept -> commit_all -> draft`!
-                let g_opt = if short_ctx {
-                    &self.graph_df2_short[w_idx]
-                } else {
-                    &self.graph_df2_long[w_idx]
-                };
-                if let Some(g) = g_opt {
-                    g.launch(&self.stream)?;
-                } else {
-                    self.launch_df2_round(w, short_ctx)?;
+                // Only matching proposals survive. A rejected row must not consume
+                // random draws for the uncommitted suffix. Position zero was prefill.
+                let mut seeds = [0u64; MAX_VERIFY_W];
+                if let Some((_, seed)) = sampling {
+                    for (i, s) in seeds[..w].iter_mut().enumerate() {
+                        *s = seed.wrapping_add(SAMPLE_STEP.wrapping_mul((emitted + i) as u64));
+                    }
+                    self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..w]), &self.stream)?;
                 }
+                self.run_df2_round(w, short_ctx, sampling.is_some())?;
                 self.stream.synchronize()?;
 
                 let (produced, out_toks, new_pos) = {
@@ -2134,7 +2131,7 @@ impl Qwen4Cuda {
                 raw[0] as u32
             } else {
                 self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
-                seed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                seed = seed.wrapping_add(SAMPLE_STEP);
                 let sc = sample.map(|(c, _)| (*c, seed));
                 self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), 1, &[sc])?[0]
             };
