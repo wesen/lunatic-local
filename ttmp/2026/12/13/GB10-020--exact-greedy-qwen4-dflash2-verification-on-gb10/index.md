@@ -1,7 +1,7 @@
 ---
 Title: Exact greedy Qwen4 DFlash2 verification on GB10
 Ticket: GB10-020
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Pin the source of the default greedy response difference measured in GB10-015."
-LastUpdated: 2026-12-13T22:38:14.702756317-05:00
+Summary: Pin the source of the default greedy response difference measured in GB10-015.
+LastUpdated: 2026-12-13T23:55:46.812985766-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
