@@ -217,3 +217,65 @@ Read F08–F09, inspect scripts/05-align.rs, compare scripts/06-summary.txt to s
 ### Technical details
 
 The hardware test covered 35 windowed and 14 global layers with 32 query heads and four KV heads, six selected experts from 256. Alignment used 512 prompt tokens plus 16 scoring positions.
+
+## Step 3: Measure Flint with the dense and expert arithmetic varied independently
+
+The same token changed under all four tested full-prompt dispatches. Switching both families of projections to the integer route added an earlier discrepancy. No tuning switch from this experiment was promoted.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Check the earlier matrix selection in isolation before assigning the new Flint discrepancy to the upstream rebase.
+
+**Inferred user intent** — Retain evidence for later model bring-up and describe the remaining numerical limits before handoff.
+
+### What I did
+
+Ran the four combinations in [07-policies.sh](../scripts/07-policies.sh) on a disposable tree, checked the original file hashes and reduced the traces with [08-reduce.py](../scripts/08-reduce.py).
+
+### Why
+
+Forced histories make comparisons meaningful after the first changed choice. Free generations indicate the corresponding user-visible divergence.
+
+### What worked
+
+The baseline reproduced the ninth-index disagreement. All four configurations supplied the full matrix including start and end stepped checks.
+
+### What didn't work
+
+No full-prompt run achieved exact equality. The smallest median error, 0.02247666635, coincided with two changed winners and the slowest prompt evaluation.
+
+### What I learned
+
+Routing choices can reorder a few decisive logits even when aggregate similarity is high. This is separate from the intermittent behavior tracked by GB10-052.
+
+### What was tricky to build
+
+The experiment alters the dispatch in temporary copies. It restores both source files on exit. The generated hashes identify each build and the transcript keeps the prompt partition.
+
+### What warrants a second pair of eyes
+
+Verify that the dense override targets only NVFP4 and that the expert override leaves the rest of the test unchanged. The results cover one checkpoint and one question.
+
+### What should be done in the future
+
+Check the upstream matrix choice under the corrected dependent-launch ordering. Compare the output counts and costs before recommending a precision setting.
+
+### Code review instructions
+
+Read [F09 and F10](02-experiment-log-and-numerical-results.md), review [07-policies.py](../scripts/07-policies.py), and then inspect all partitions in [08-summary.txt](../scripts/08-summary.txt).
+
+### Technical details
+
+Input SHA-256 f4a6e31e25ceb96a9b774d3981242e9fc702cb85003290d355cc917e94ed8529. Development profile with opt-level 1. Full prefill 193.78075, 202.57891, 221.23893, 228.18274 ms. Wall window 22:06:09–22:09:22 UTC.

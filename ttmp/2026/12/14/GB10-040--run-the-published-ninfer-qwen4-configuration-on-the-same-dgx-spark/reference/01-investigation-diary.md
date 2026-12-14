@@ -232,3 +232,65 @@ Read `04-cuda.sh`, `04-build.sh` and the release log in that order. Compare the 
 ### Technical details
 
 **Binary** — 7041f0acaaab5273b7d50ff9f94e95c7e2415fdc07ec7b40a9a0d486fee03598. The compiler and package hashes and entire diagnostics are in N05.
+
+## Step 3: Run the local NInfer comparison and check the generated JSONL
+
+The pinned server reached 213.546653 tokens per wall second on the 8,192-token structured task. The two separate runs of the shared-weight projection candidate averaged 313.555408. This result licenses a claim about one repetitive task. The primary evaluation still requires all 75 requests.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Compare both runtimes on this Spark with the same public client and analyze the outputs before treating speed as useful work.
+
+**Inferred user intent** — Identify which part of NInfer’s published lead is hardware, deployment, or workload dependent.
+
+### What I did
+
+Started NInfer with the archived Spark options and its own weights. Checked the loopback service, timed the full structured response, reused the GB10-022 reducer and counted complete parseable objects. Kept [the initial comparison](../scripts/06-initial.txt) separate from the queued ABBA experiment.
+
+### Why
+
+The published number mixes a particular binary, machine state, inference algorithm and model packaging. Our own same-host number allows a narrower test.
+
+### What worked
+
+Both servers completed 8,192 tokens. NInfer recorded 1,217 rounds, 6,974 accepted proposals and 129 complete objects. Both local runs produced 130. The client recovered TTFT, total duration and usage on both APIs.
+
+### What didn't work
+
+The tail of a response can end inside a record. The generated metric fields vary with the completion. Neither output followed every requested pattern. The timing pair lacks reversed order and uses different weight packages.
+
+### What I learned
+
+Longer steps compensate for the higher per-round cost on this input. NInfer spent 31.421 ms for 6.730 positions per step. The local mean was about 41.244 ms for 13.0 positions.
+
+### What was tricky to build
+
+Server and client clocks cover different intervals. Kept wall time, internal timings, visible output counts, completed rows and status distributions separate.
+
+### What warrants a second pair of eyes
+
+Check [the client and parser](../scripts/06-paired.py) for first-token accounting, field validation and comparison of prompt token counts. Inspect the source and GGUF manifest before drawing claims about equal logits.
+
+### What should be done in the future
+
+Run the full NInfer corpus and the ordered pair. Compare against the final code-only build in GB10-053.
+
+### Code review instructions
+
+Start at [05-run.sh](../scripts/05-run.sh). Follow the invocation to GB10-022. Then compare [the raw reply](../scripts/05-sat.txt) to the summary and inspect the ABBA order in [06-pair.sh](../scripts/06-pair.sh).
+
+### Technical details
+
+2026-12-14 UTC. NInfer c64a4600f, 150 prompt tokens, 8,191 decode intervals in 38.356957967 s. The initial rate ratio was 1.46832275. Details and server options are recorded in N08–N09.

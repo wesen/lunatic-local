@@ -88,3 +88,29 @@ At 19:40 the tmux session for `gb40-fetch` was renamed `gb40-transfer`, retainin
 The [transfer log](../scripts/03-download.txt) and [exit status](../scripts/03-download.rc) establish completion on 2026-12-14 at 21:24:56.407210 UTC. Revision `3250bca609af3575a8f22f775171453effb5d897` of `neroued/Qwen4-35B-A3B-NInfer` supplied `qwen4_35b_a3b.ninfer`, size 34,205,682,944 bytes. SHA-256 matched `e9a56be3a40a0976a3cb1a6fe9d9bffcd8da44afcf72d96daeed51f5e1854d85`. The download and validation took 7,459.056 seconds. The final free-space check was 909,935,468,544 bytes. Model bytes stay on the Spark. The manifest and the exact loader are in this ticket.
 
 To keep only one measured workload active while the download was completing, the session also contained waiting tmux windows. Each used `while tmux has-session -t =NAME 2>/dev/null; do sleep 1; done` for one of `gb48-cost`, `gb39-test`, `gb52-pdl`, `gb50-api`, `gb51-trial`, `gb52-check` and `gb52-verify`. These had no GPU work of their own. Their only function was to defer the already queued `05-run.sh smoke` until the release checks completed. An exit-zero hash validation measures artifact integrity only.
+
+## N08. Exercise the public runtime via the existing local client
+
+2026-12-14, on the Spark. The extra tmux windows `wait-gb38-stripes` and `wait-gb50-resident` extended the exclusive queue described in N07. The GB10-011 host wrapper ran its last internal process at 22:03:07 UTC. At 22:03:08–22:03:20 UTC `bash "$d/05-run.sh" smoke initial` launched the NInfer build at `c64a4600f`. A second tmux window used [05-after-smoke.sh](../scripts/05-after-smoke.sh) to launch `bash "$d/05-run.sh" saturation sat` after the first exit status became zero. It ran from 22:03:21 to 22:04:09 UTC. The wrapper stores raw server data in the ignored isolated build tree. It copies measured result, timing and speculation records into the returned transcript. No server survives the trial.
+
+The [smoke](../scripts/05-smoke.txt) and [structured](../scripts/05-sat.txt) transcripts contain the command line, launcher and client hashes, model length, request IDs, payload digests, answers, usage and service telemetry. Run `python3 ../../../13/GB10-022--*/scripts/07-reduce.py 05-smoke.txt 05-sat.txt >05-summary.txt` in the ticket scripts directory. The [original reducer](../scripts/05-summary.txt) worked without modification. The warmup answer was 42. Over the two 128-token smoke cases we observed 348 prompt tokens, 256 output tokens, 254 decode intervals and 1.600074437 s (158.742615 intervals/s). The math prompt was deliberately truncated. It is a transport test only.
+
+## N09. Compare the full one-request clock and useful records
+
+Same script directory, `python3 06-paired.py 05-sat.txt ../../GB10-038--*/scripts/03-wave.txt.gz >06-initial.txt`. The [reducer](../scripts/06-paired.py) calls the GB10-022 reducer on each arm in a temporary child directory, verifies the exact request and history hashes and checks strict JSON one line at a time. It accepts different output texts from the two implementations. [Initial results](../scripts/06-initial.txt) compare a single NInfer launch with the two `hc38` arms from GB10-038 W06. Each received the same 150-token prompt, seed `7632647173703958409`, 16,384-token capacity and 8,192-token budget. Both reached the budget with no cached prompt usage. We did not interleave these initial trials.
+
+| Quantity | NInfer | lunatic-local hc38 |
+| --- | ---: | ---: |
+| Wave intervals/s | 213.546653 | 313.441069, 313.669748 |
+| Rounds | 1,217 | 630, 630 |
+| Drafted / accepted | 8,514 / 6,974 | 9,339 / 7,569 twice |
+| Visible intervals/round | 6.730485 | 13.001587 |
+| Reported internal ms/round | 31.421190 | 41.251587, 41.236190 |
+| Whole JSON objects | 129 | 130 twice |
+| Valid objects per wall second | 3.363145 | 4.974648, 4.978277 |
+
+The local runtime pair averaged 313.555408, or +46.832275% against the independent process. The NInfer server recorded 0.109257 s to first token, 38.239589 s decode, 38.355274 s total, and the external clock recorded 38.356957967 s. The publication reports 32.72 s entire wave, 1,157 full-batch steps and 251.3 in complete steady intervals. The comparable external reference is 8,191/32.72 = 250.336186. Our local execution of that stack was 14.696051% slower. The test used a bounded server memory policy and a shared machine. The comparison does not isolate a compiler or kernel cause. Internal verification counters use different stop accounting. Use 8,191 visible intervals in both numerators.
+
+Each implementation returned an incomplete final line. The prompt calls for 160 objects. All whole objects had the expected fields, ordinal ID, alternating model and tags. The two status counts were 107/22 and 108/22 for ok/warn, inconsistent with an exact 4:1 pattern. Input counts, output counts and nominal decode fields each followed one constant increment within a response. The synthetic acceptance field used nine distinct increments in the NInfer output and two in the lunatic-local output. The numerical values inside the answers are placeholders.
+
+Queue `bash "$d/05-run.sh" corpus baseline` with the original 75-request schedule, then `bash "$d/06-pair.sh" hc38b control`. The latter uses fresh NInfer, local, local and NInfer servers to check order bias. Its local build restores the unmodified width-one kernel. The new full candidate has separate qualification in GB10-053.

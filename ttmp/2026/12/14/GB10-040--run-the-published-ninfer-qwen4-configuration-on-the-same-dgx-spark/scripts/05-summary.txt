@@ -1,0 +1,14 @@
+FILE 05-smoke.txt 2a1efd553362e86dabb4e1985456ce80158c9bae09f53f979d82bb97f9f00015 smoke penalty
+JSONL 0 complete_objects 2 lines 3 stop length
+AIME 1 long_decode_aime26_01 7632647173703958409 None 277 False length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 128 127 0.766533 165.681055 1 0
+all 2 348 256 254 1.599662 158.783579 2 269
+aime 1 198 128 127 0.833129 152.437448 1 269
+SUMMARY requests 2 totals [348, 256, 254] elapsed 1.600074437 throughput 158.74261479748895
+FILE 05-sat.txt af5a3f80a7e691bb1a35e312ed6f83fd0736a9ce8c3edc383781e7e548f4e553 saturation penalty
+JSONL 0 complete_objects 129 lines 130 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 38.356655 213.548342 1 0
+all 1 150 8192 8191 38.356655 213.548342 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 38.356957967 throughput 213.5466531795102

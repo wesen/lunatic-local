@@ -45,3 +45,7 @@ bash timeline42/"$d"/01-run.sh timeline42 profile late base >gb42-late.log 2>&1
 The first and second full runs were queued as `gb42-base` and `gb42-late` after `gb17-policy`. Use `python3 02-timeline.py 01-base.txt.gz 01-late.txt.gz` in the local scripts directory after compressing the streams via `gzip -n`. The [reducer](../scripts/02-timeline.py) requires exact identity of inputs, outputs and stop tokens. An accepted count excludes the additional decision, so the sum of produced positions is accepted plus rounds. The sum of delivered decode intervals excludes the prefill token, an EOS when present and any unused graph suffix. These values can differ legitimately.
 
 The [probe](../scripts/02-probe.py) creates an irregular two-row dense-end round and an eight-row sparse round in 50 ms. It recorded 5/8 accepted proposals and five delivered intervals at 100/s. Including a stop in the six sink calls preserves those internal counters but yields four visible intervals at 80/s. All five deliberate counter or position mutations were rejected. See [02-probe.txt](../scripts/02-probe.txt).
+
+## R04 · 22:06:04–22:06:08 UTC · Check the CUDA profiler interval
+
+The [profiler probe](../scripts/00-gate.txt.gz) reached exactly the intended launch. Nsight Systems reported one `inside_capture()` instance, 1,248 ns. Neither outside kernel appeared. This verifies the capture boundary and CSV conversion for the installed toolchain. It gives no cost estimate for a Qwen4 operation. The base run started at 22:09:23 UTC after the Flint matrix.

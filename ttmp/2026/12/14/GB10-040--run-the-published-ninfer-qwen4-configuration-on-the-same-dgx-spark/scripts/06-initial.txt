@@ -1,0 +1,24 @@
+SUMMARY ninfer initial SUMMARY requests 1 totals [150, 8192, 8191] elapsed 38.356957967 throughput 213.5466531795102
+JSON 129 of 130 invalid [130] checks {'fields': 129, 'id': 129, 'model': 129, 'tags': 129, 'ok': 107, 'warn': 22}
+DELTA prompt_tokens different 1 common [(6, 128)]
+DELTA completion_tokens different 1 common [(16, 128)]
+DELTA decode_tok_s different 1 common [(Decimal('1.5'), 128)]
+DELTA mtp_acceptance different 9 common [(Decimal('-0.04'), 40), (Decimal('0.07'), 28), (Decimal('-0.02'), 17)]
+INTERNAL {'accepted_per_position': [1204, 1121, 1065, 1001, 958, 863, 762], 'accepted_tokens': 6974, 'attempted_per_position': [1217, 1217, 1217, 1216, 1216, 1216, 1215], 'backend': 'dflash2', 'bypass_steps': 0, 'committed_draft_tokens': 6974, 'draft_window': 7, 'drafted_tokens': 8514, 'fallback_steps': 0, 'proposed_tokens': 8519, 'rounds': 1217} TTFT 0.109256573
+OBS ninfer initial digest 3f22dab9a0486abad05f2c9d743aa7635487ba046f1da7c6cf85a3bbb53055a4 rate 213.5466531795102 rounds 1217 draft 8514 accepted 6974 per_round 6.730484798685292 ms_per_round 31.421190275267055 objects_per_s 3.363144702741645
+SUMMARY hc38 b1 SUMMARY requests 1 totals [150, 8192, 8191] elapsed 26.132504034 throughput 313.4410689975596
+JSON 130 of 131 invalid [131] checks {'fields': 130, 'id': 130, 'model': 130, 'tags': 130, 'ok': 108, 'warn': 22}
+DELTA prompt_tokens different 1 common [(10, 129)]
+DELTA completion_tokens different 1 common [(5, 129)]
+DELTA decode_tok_s different 1 common [(Decimal('1.0'), 129)]
+DELTA mtp_acceptance different 2 common [(Decimal('-0.01'), 128), (Decimal('0.89'), 1)]
+OBS hc38 b1 digest b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e rate 313.4410689975596 rounds 630 draft 9339 accepted 7569 per_round 13.001587301587302 ms_per_round 41.2515873015873 objects_per_s 4.974647658366836
+SUMMARY hc38 b2 SUMMARY requests 1 totals [150, 8192, 8191] elapsed 26.113452309 throughput 313.66974780186274
+JSON 130 of 131 invalid [131] checks {'fields': 130, 'id': 130, 'model': 130, 'tags': 130, 'ok': 108, 'warn': 22}
+DELTA prompt_tokens different 1 common [(10, 129)]
+DELTA completion_tokens different 1 common [(5, 129)]
+DELTA decode_tok_s different 1 common [(Decimal('1.0'), 129)]
+DELTA mtp_acceptance different 2 common [(Decimal('-0.01'), 128), (Decimal('0.89'), 1)]
+OBS hc38 b2 digest b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e rate 313.66974780186274 rounds 630 draft 9339 accepted 7569 per_round 13.001587301587302 ms_per_round 41.23619047619047 objects_per_s 4.9782770375097245
+REQUEST ('3082d77495df72fe575b943e2ba5a6688dbb2178a82dd9d97d8636d854a78f90', 'b93514be5df13181beff8dfb5452b4b7451d0f28aa920a3fd14898fe60f884ef') distinct answers {'ninfer': 1, 'hc38': 1}
+RESULT ninfer hc38 213.5466531795102 313.55540839971115 pct 46.832274695559015 vs_published_ninfer_pct -14.696050640537495

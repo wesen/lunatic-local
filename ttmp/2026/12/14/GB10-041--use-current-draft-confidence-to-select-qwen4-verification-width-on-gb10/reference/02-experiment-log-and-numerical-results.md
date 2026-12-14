@@ -41,3 +41,17 @@ At 18:29 UTC run from the project root `python3 "$D/scripts/00-model.py" ttmp/20
 | beyond | 7,584 | 90.874 | 94.994 | 100.755 | 101.081 | 104.923 | 104.714 | 109.772 |
 
 Use the extra-progress decision selected on fit. The two holdouts project +3.90% and +3.93% over the deployed history estimate. The model has no cost for collecting confidence. It also retains the boundaries of a width-eight run and cannot claim a speedup. A release trial must include the cost of the confidence output, graph replay, revised starting points and any changes to 16-row extensions.
+
+## D04 · 22:04:09–22:05:50 UTC · Reconcile counters with emitted tokens
+
+The [development probe](../scripts/01-probe.sh) on the pre-rebase observe41 tree used the GB10-033 cases and seed index 0. Run `python3 "$D/scripts/01-check.py" "$D/scripts/01-probe.txt" >"$D/scripts/01-summary.txt"` from the repository root. The [three modes](../scripts/01-probe.txt) compare ordinary decode, DFlash2 with diagnostics off and DFlash2 with diagnostics enabled. All five prompts match in token IDs and stop decisions across all three. Only the enabled speculative path logged counters.
+
+| Prompt | Sink calls | Rounds | Drafted | Accepted | Extra positions | Width × rounds |
+|---|---:|---:|---:|---:|---:|---|
+| Warm-up | 3 | 1 | 7 | 3 | 2 | 8×1 |
+| AIME 01 | 128 | 29 | 211 | 100 | 2 | 4×5, 8×20, 12×1, 16×3 |
+| Python | 128 | 49 | 199 | 81 | 3 | 4×38, 8×10, 16×1 |
+| Chinese dialogue | 128 | 92 | 292 | 35 | 0 | 4×88, 8×4 |
+| Structured | 128 | 21 | 227 | 107 | 1 | 8×11, 16×10 |
+
+Every histogram reproduced the runner's exact number of rounds and proposals. Extra positions are accepted plus rounds minus sink calls plus one, since prefill supplies the first decision and the sink can stop during a round. [Reduced counts](../scripts/01-summary.txt) exclude neither these end effects nor the warm-up. The release test will time delivered intervals and separate warm-up. Diagnostics did not change the counters in this probe.

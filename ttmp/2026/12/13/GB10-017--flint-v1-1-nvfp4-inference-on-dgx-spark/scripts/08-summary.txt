@@ -1,0 +1,36 @@
+FREE stock 9 9 16
+PART stock 2 ms 3865.57467 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART stock 4 ms 2439.90668 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART stock 8 ms 1988.99999 flips [1, 9] min_cos 0.9955928474 med_rel 0.03144706385 max_abs 16.06915283 different 2402299
+PART stock 9 ms 2177.34176 flips [9, 10] min_cos 0.993531407 med_rel 0.024454213699999998 max_abs 19.18938446 different 2402298
+PART stock 16 ms 1518.02542 flips [5, 9] min_cos 0.9951957599 med_rel 0.03030886535 max_abs 16.35954857 different 2402298
+PART stock 64 ms 811.48705 flips [9] min_cos 0.9959289209 med_rel 0.03366116645 max_abs 14.42651749 different 2402302
+PART stock 512 ms 193.78075 flips [9] min_cos 0.9959289209 med_rel 0.03366116645 max_abs 14.42651749 different 2402302
+PART stock 0 ms 4618.43182 flips [] min_cos 1.0 med_rel 0.0 max_abs 0.0 different 0
+FREE dense 9 9 16
+PART dense 2 ms 3906.96976 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART dense 4 ms 2445.95889 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART dense 8 ms 2000.47398 flips [1, 9] min_cos 0.9955928474 med_rel 0.03144706385 max_abs 16.06915283 different 2402299
+PART dense 9 ms 2148.41147 flips [9, 10] min_cos 0.993531407 med_rel 0.024454213699999998 max_abs 19.18938446 different 2402298
+PART dense 16 ms 1472.94546 flips [9] min_cos 0.9965730198 med_rel 0.02819732475 max_abs 14.35605431 different 2402301
+PART dense 64 ms 830.35377 flips [9] min_cos 0.9966215582 med_rel 0.03159197525 max_abs 14.22686386 different 2402301
+PART dense 512 ms 202.57891 flips [9] min_cos 0.9966215582 med_rel 0.03159197525 max_abs 14.22686386 different 2402301
+PART dense 0 ms 4656.93762 flips [] min_cos 1.0 med_rel 0.0 max_abs 0.0 different 0
+FREE expert 9 9 16
+PART expert 2 ms 3858.48351 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART expert 4 ms 2424.41638 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART expert 8 ms 1991.69215 flips [1, 9] min_cos 0.9955928474 med_rel 0.03144706385 max_abs 16.06915283 different 2402299
+PART expert 9 ms 2141.91067 flips [9, 10] min_cos 0.993531407 med_rel 0.024454213699999998 max_abs 19.18938446 different 2402298
+PART expert 16 ms 1517.755 flips [5, 9] min_cos 0.9951957599 med_rel 0.03030886535 max_abs 16.35954857 different 2402298
+PART expert 64 ms 783.12584 flips [9] min_cos 0.9956713554 med_rel 0.02547305415 max_abs 18.74472046 different 2402301
+PART expert 512 ms 221.23893 flips [9] min_cos 0.9956713554 med_rel 0.02547305415 max_abs 18.74472046 different 2402301
+PART expert 0 ms 4608.82514 flips [] min_cos 1.0 med_rel 0.0 max_abs 0.0 different 0
+FREE both 5 5 16
+PART both 2 ms 3891.88988 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART both 4 ms 2440.93506 flips [9] min_cos 0.9958465218 med_rel 0.0305726891 max_abs 14.33812714 different 2402300
+PART both 8 ms 1986.04666 flips [1, 9] min_cos 0.9955928474 med_rel 0.03144706385 max_abs 16.06915283 different 2402299
+PART both 9 ms 2148.6077 flips [9, 10] min_cos 0.993531407 med_rel 0.024454213699999998 max_abs 19.18938446 different 2402298
+PART both 16 ms 1480.01615 flips [9] min_cos 0.9965730198 med_rel 0.02819732475 max_abs 14.35605431 different 2402301
+PART both 64 ms 769.74375 flips [5, 9] min_cos 0.9959319606 med_rel 0.02247666635 max_abs 15.16784286 different 2402303
+PART both 512 ms 228.18274 flips [5, 9] min_cos 0.9959319606 med_rel 0.02247666635 max_abs 15.16784286 different 2402303
+PART both 0 ms 4651.68162 flips [] min_cos 1.0 med_rel 0.0 max_abs 0.0 different 0

@@ -92,3 +92,16 @@ At zero-based row 9 the stepped choice is 1688 at −7.7118163, with the second 
 The stock branches in `crates/cuda/src/qsc_cuda.rs` can use BF16 input tensor-core multiplication on grouped NVFP4 layers while the one-token kernels read Q8. [07-policies.py](../scripts/07-policies.py) uses the existing integer tensor-core kernels in `qsc_gemm_imma.cu` in place of the NVFP4 floating-point tensor-core selections. Test the ordinary build, dense projections only, routed experts only and both. Preserve scalar weights and all attention code. The probe checks 2, 4, 8, 9, 16, 64 and 512 rows per chunk. These span the small-row dispatches through 4 and 8, the first general dispatch at 9, the first possible BF16 tile at 16, the 64-row integer tile and the original full prompt. Repeat the single-row reference at the end.
 
 A temporary local tree under this ticket generated the four source pairs. Rustfmt 1.90.0 parsed all eight. `bash -n` passed. [08-reduce.py](../scripts/08-reduce.py) on `05-align.txt` reproduced F08, including the index and maximum error in the [probe](../scripts/08-probe.txt). From the Spark parent, `bash pool32/ttmp/2026/12/13/GB10-017--flint-v1-1-nvfp4-inference-on-dgx-spark/scripts/07-policies.sh pool32` tests each in order, queued in tmux as `gb17-policy`. The original sources are restored by the shell exit handler. Collect `07-policies.txt` and run `python3 08-reduce.py 07-policies.txt >08-summary.txt`. A matching winner on one question is insufficient to select a production quantization rule.
+
+## F10 · 22:06:09–22:09:22 UTC · Run all four prefill dispatches
+
+[Source hashes and raw results](../scripts/07-policies.txt) came from the F09 procedure on the isolated pre-rebase tree. [The full reduction](../scripts/08-summary.txt) holds a stepped token history fixed and also generates freely from each prefill. These are individual development-profile timings, with one 512-token prompt and 16 decisions. The comparison varies which NVFP4 paths leave the half-precision matrix implementation and use the existing integer implementation.
+
+| Integer path | Free common prefix | Fixed history changed rows | Minimum cosine | Median relative difference | Max absolute difference | 512 prefill ms |
+|---|---:|---|---:|---:|---:|---:|
+| None | 9 | 9 | 0.9959289209 | 0.03366116645 | 14.42651749 | 193.78075 |
+| Dense | 9 | 9 | 0.9966215582 | 0.03159197525 | 14.22686386 | 202.57891 |
+| Experts | 9 | 9 | 0.9956713554 | 0.02547305415 | 18.74472046 | 221.23893 |
+| Both | 5 | 5, 9 | 0.9959319606 | 0.02247666635 | 15.16784286 | 228.18274 |
+
+The combined change lowers the median relative error by approximately one third at the cost of an extra winner change and 34.40199 ms of prefill. Keep all four measurements as diagnostic results. None recovers the desired 16/16. Row 9 remains different in all four. This test measures prefill partition sensitivity. GB10-052 separately repeats exactly the same launch configuration on the rebased build and isolates ordering of dependent operations. A deterministic arithmetic difference and an intermittent launch-order bug require distinct tests.

@@ -1,0 +1,5 @@
+EXACT text_smoke_zh 3 1 7 3 past_sink 2 hist {8: 1}
+EXACT long_decode_aime26_01 128 29 211 100 past_sink 2 hist {4: 5, 8: 20, 12: 1, 16: 3}
+EXACT scenario_code_python 128 49 199 81 past_sink 3 hist {4: 38, 8: 10, 16: 1}
+EXACT scenario_story_zh_dialogue 128 92 292 35 past_sink 0 hist {4: 88, 8: 4}
+EXACT scenario_structured_jsonl 128 21 227 107 past_sink 1 hist {8: 11, 16: 10}
