@@ -1,0 +1,23 @@
+Mon Dec 14 04:17:07 AM UTC 2026
+4f22b6e55b4a9a815122b05f2bd39b61b3588221154fd64979f8254660d0e0e8  crates/cuda/cu/qwen4_hc_ple.cu
+5ad3a82d5c4409c6821ea7f81fa0ba128acfa981ca6ce3d0359fc846d04cef5b  crates/cuda/src/qwen4_runner.rs
+5b819030a0d7f4b6415441dce859e55a7396cf65c63b9a113ed0682706dc5c07  crates/cuda/tests/qwen4_kernels.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 6.45s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/d0ef0f0442354f68/out/qwen4_kernels-d0ef0f0442354f68)
+
+running 10 tests
+test qwen4_32gib_chunk_and_qsa_splitk_policies ... ok
+test qwen4_batched_mtp_prefill_matches_serial_m1 ... ok
+test qwen4_hc_ple_gdn_qsa_router_kernels_match_cpu_reference ... ok
+test qwen4_hc_splitk_merged_swiglu_kv_and_multi_cta_combine_parity ... ok
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+test qwen4_host_mmap_ple_matches_pread ... ok
+test qwen4_ops_cubin_is_embedded_for_each_build_target ... ok
+test qwen4_pageable_stage_guarantees_8byte_alignment_and_pdl_pairing ... ok
+test qwen4_qsa_idx_topk_deterministic_ties_and_sorted ... ok
+test qwen4_qsa_sparse_prefill_tc_and_idx_score_tc_parity ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
+
+Mon Dec 14 04:17:15 AM UTC 2026

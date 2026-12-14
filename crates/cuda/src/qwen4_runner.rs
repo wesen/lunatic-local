@@ -176,7 +176,7 @@ struct Qwen4Scratch {
     tok_ids: DeviceBuffer,         // i32 [max_m]
     res_hc: DeviceBuffer,          // bf16 [max_m, hc * H]
     xn_hc: DeviceBuffer,           // bf16 [max_m, hc * H]
-    hc_lo_inj: DeviceBuffer,       // f32 [max_m, lr + hc]
+    hc_lo_inj: DeviceBuffer,       // f32 [split_k, m, lr + hc]
     hc_lo_bf16: DeviceBuffer,      // bf16 [max_m, lr]
     hc_gate_bf16: DeviceBuffer,    // bf16 [max_m, hc * H] (used for prefill M > 16)
     hc_inject: DeviceBuffer,       // f32 [max_m, hc]
@@ -516,7 +516,8 @@ impl Qwen4Cuda {
             tok_ids: DeviceBuffer::alloc(&ctx, max_m * 4)?,
             res_hc: DeviceBuffer::alloc(&ctx, max_m * hc_dim * 2)?,
             xn_hc: DeviceBuffer::alloc(&ctx, max_m * hc_dim * 2)?,
-            hc_lo_inj: DeviceBuffer::alloc(&ctx, max_m * (lr + hc) * 4)?,
+            // Up to 16 rows with 8 partials each, or MAX_VERIFY_W rows with 2 partials.
+            hc_lo_inj: DeviceBuffer::alloc(&ctx, max_m.max(16 * 8).max(MAX_VERIFY_W * 2) * (lr + hc) * 4)?,
             hc_lo_bf16: DeviceBuffer::alloc(&ctx, max_m * lr * 2)?,
             hc_gate_bf16: DeviceBuffer::alloc(&ctx, max_m * hc_dim * 2)?,
             hc_inject: DeviceBuffer::alloc(&ctx, max_m * hc * 4)?,
@@ -711,6 +712,7 @@ impl Qwen4Cuda {
         &self,
         hc_w: &crate::qwen4_weights::Qwen4HcWeights,
         m: usize,
+        verify_rows: bool,
         tap_col_off: Option<usize>,
         mxfp8_sc: Option<(u64, u64)>,
     ) -> Result<()> {
@@ -722,71 +724,34 @@ impl Qwen4Cuda {
         let use_pdl = !env_flag("INK_NO_PDL");
 
         // 1. `lo_inj_f32 = W_down_inject @ xn_hc`
-        // Split-K=8 Hardware FP8->F16 Tensor-Core `q4_hc_down_splitk_fp8` for `1 <= m <= 16, hc_dim == 8192`:
-        // Launches `17 * 8 = 136` CTAs (vs 17 CTAs in `ink2_rows_gemm_nt128_1`), cutting 81 `hc_down` calls by ~3X!
-        let split_k = if m == 1 && !env_flag("Q4_NO_HC_DOWN_M1") && hc_dim == 8192 && !env_flag("Q4_NO_HC_DOWN_SK") {
-            if let Some((wd_codes, wd_scales)) = hc_w.down_inject.fp8_ptrs() {
-                let mut da = Q4HcMixArgs {
-                    xn_bf16: self.scratch.xn_hc.ptr(),
-                    w_down_codes: wd_codes,
-                    w_down_scales: wd_scales,
-                    part_buf: self.scratch.hc_lo_inj.ptr(),
-                    m: 1,
-                    hidden: h as i32,
-                    hc: hc as i32,
-                    lr: lr as i32,
-                    has_inject: i32::from(hc_w.has_inject),
-                    ..Default::default()
-                };
-                let mut lcfg_d = LaunchConfig::new([(down_rows as u32).div_ceil(4), 2, 1], [128, 1, 1], &self.stream);
-                lcfg_d.pdl = use_pdl;
-                unsafe { self.kernels.launch("q4_hc_down_m1_fp8", &lcfg_d, &mut da)? };
-                2
+        // Single-slot verification must reduce each token like ordinary decode. The
+        // eight-way tensor-core sum rounds differently from the two-way warp sum.
+        let rowwise = (m == 1 || verify_rows) && !env_flag("Q4_NO_HC_DOWN_M1");
+        let split_enabled = hc_dim == 8192 && !env_flag("Q4_NO_HC_DOWN_SK");
+        let down_fp8 = hc_w.down_inject.fp8_ptrs().filter(|_| split_enabled && (rowwise || m <= 16));
+        let split_k = if let Some((wd_codes, wd_scales)) = down_fp8 {
+            let mut da = Q4HcMixArgs {
+                xn_bf16: self.scratch.xn_hc.ptr(),
+                w_down_codes: wd_codes,
+                w_down_scales: wd_scales,
+                part_buf: self.scratch.hc_lo_inj.ptr(),
+                m: m as i32,
+                hidden: h as i32,
+                hc: hc as i32,
+                lr: lr as i32,
+                has_inject: i32::from(hc_w.has_inject),
+                ..Default::default()
+            };
+            let (kernel, grid) = if rowwise {
+                ("q4_hc_down_m1_fp8", [(down_rows as u32).div_ceil(4), 2, m as u32])
             } else {
-                hc_w.down_inject.as_ref().gemm_f32_ex(
-                    &self.kernels,
-                    &self.stream,
-                    self.scratch.xn_hc.ptr(),
-                    self.scratch.hc_lo_inj.ptr(),
-                    m,
-                    down_rows,
-                    hc_dim,
-                    mxfp8_sc,
-                )?;
-                1
-            }
-        } else if m <= 16 && hc_dim == 8192 && !env_flag("Q4_NO_HC_DOWN_SK") {
-            if let Some((wd_codes, wd_scales)) = hc_w.down_inject.fp8_ptrs() {
-                let mut da = Q4HcMixArgs {
-                    xn_bf16: self.scratch.xn_hc.ptr(),
-                    w_down_codes: wd_codes,
-                    w_down_scales: wd_scales,
-                    part_buf: self.scratch.hc_lo_inj.ptr(),
-                    m: m as i32,
-                    hidden: h as i32,
-                    hc: hc as i32,
-                    lr: lr as i32,
-                    has_inject: i32::from(hc_w.has_inject),
-                    ..Default::default()
-                };
-                let mut lcfg_d = LaunchConfig::new([(down_rows as u32).div_ceil(16), 8, 1], [128, 1, 1], &self.stream);
-                lcfg_d.pdl = use_pdl;
-                unsafe { self.kernels.launch("q4_hc_down_splitk_fp8", &lcfg_d, &mut da)? };
-                8
-            } else {
-                hc_w.down_inject.as_ref().gemm_f32_ex(
-                    &self.kernels,
-                    &self.stream,
-                    self.scratch.xn_hc.ptr(),
-                    self.scratch.hc_lo_inj.ptr(),
-                    m,
-                    down_rows,
-                    hc_dim,
-                    mxfp8_sc,
-                )?;
-                1
-            }
-        } else if m > 16 && m * 4 <= self.chunk && hc_dim == 8192 && !env_flag("Q4_NO_HC_DOWN_SK") {
+                ("q4_hc_down_splitk_fp8", [(down_rows as u32).div_ceil(16), 8, 1])
+            };
+            let mut lcfg_d = LaunchConfig::new(grid, [128, 1, 1], &self.stream);
+            lcfg_d.pdl = use_pdl;
+            unsafe { self.kernels.launch(kernel, &lcfg_d, &mut da)? };
+            grid[1] as i32
+        } else if m > 16 && m * 4 <= self.chunk && split_enabled {
             let sk = if m <= 512 { 4u32 } else { 2u32 };
             if hc_w.down_inject.as_ref().gemm_f32_splitk_ex(
                 &self.kernels,
@@ -1237,7 +1202,7 @@ impl Qwen4Cuda {
             } else {
                 None
             };
-            self.launch_hc_mix(&lw.attn_hc, m, tap_col_off, mxfp8_sc)?;
+            self.launch_hc_mix(&lw.attn_hc, m, spec_verify && !batched, tap_col_off, mxfp8_sc)?;
 
             // Token Mixer: GDN or QSA
             match &lw.mixer {
@@ -1656,7 +1621,7 @@ impl Qwen4Cuda {
             lcfg_mn.pdl = use_pdl;
             unsafe { self.kernels.launch("q4_hc_combine_norm", &lcfg_mn, &mut mna)? };
 
-            self.launch_hc_mix(&lw.mlp_hc, m, None, mxfp8_sc)?;
+            self.launch_hc_mix(&lw.mlp_hc, m, spec_verify && !batched, None, mxfp8_sc)?;
             self.launch_moe_and_shexp(lw, m, mxfp8_sc)?;
 
             // Fused MoE Partials + Shared Expert + MLP Combine + next layer's Attn HC Norm (or final `head_hc.norm`)!
@@ -1685,7 +1650,7 @@ impl Qwen4Cuda {
         }
 
         // Final HC head mixer (`has_inject = false`) -> `mixed_bf16 [m, H]`
-        self.launch_hc_mix(&self.weights.head_hc, m, None, mxfp8_sc)?;
+        self.launch_hc_mix(&self.weights.head_hc, m, spec_verify && !batched, None, mxfp8_sc)?;
         Ok(())
     }
 

@@ -1,0 +1,21 @@
+Mon Dec 14 03:39:00 AM UTC 2026
+184e890645e2b92503a902f387ae96ecab5fffdb8f17f33aa420dbbd9ae19bec  crates/cli/src/bin/perf_qwen4_cuda.rs
+84b624ebb3ecb8794950ad16dc0958b9c22df3f434f6169f41d9343a11be9a10  target/release/perf_qwen4_cuda
+230a00a35fca88e4b1b5f836c70263631403571f0a396a91d9af1b48c04e2e06  crates/cuda/src/qwen4_runner.rs
+1d2b672e8459fa2480d6ecd0f12d0a997afdb33dbd5fbce99ac9d7b38d5eac5f  crates/cuda/src/qwen4_weights.rs
+e0592005cd2b8f98b8059c1cfae867ee37ff94f6b5ad4d1c2eaf2c88f15278fd  crates/cli/src/bin/perf_qwen4_cuda.rs
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/multi/crates/cli)
+    Finished `release` profile [optimized] target(s) in 0.89s
+8f9bfd6a58a60fc2e7ce5311084a0a9cc8c104b572580501391c4c2169f46e1a  /tmp/lunatic-gb10-dev.lxr1jNC4/multi/ttmp/2026/12/13/GB10-020--exact-greedy-qwen4-dflash2-verification-on-gb10/scripts/expanded
+Mon Dec 14 03:39:01 AM UTC 2026

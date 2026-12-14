@@ -1,0 +1,36 @@
+Mon Dec 14 03:59:30 AM UTC 2026
+5ad3a82d5c4409c6821ea7f81fa0ba128acfa981ca6ce3d0359fc846d04cef5b  crates/cuda/src/qwen4_runner.rs
+4f22b6e55b4a9a815122b05f2bd39b61b3588221154fd64979f8254660d0e0e8  crates/cuda/cu/qwen4_hc_ple.cu
+ecd10ff0f33f9b998d701d5bc37fcc0bda54cc4575e54157568210caf477fccd  /tmp/lunatic-gb10-dev.lxr1jNC4/qnative/ttmp/2026/12/13/GB10-020--exact-greedy-qwen4-dflash2-verification-on-gb10/scripts/06-anchor.rs
+            if l==0 {return Ok(());}
+1b2a7102f1aeec8437417066b16e818829bde5df196dd9b918d937592e02df29  crates/cuda/src/qwen4_runner.rs
+   Compiling rustix v1.1.6
+   Compiling getrandom v0.4.3
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/cuda)
+   Compiling syn v3.0.10
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/qnative/crates/model)
+   Compiling serde v1.0.229
+    Finished `test` profile [optimized] target(s) in 15.86s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test qwen4_runner::gb20_anchor ... ANCHOR m=1 verify=false planes=2 norm=0 down=0 first=None low=0 inj_words=0 mix=0
+ANCHOR m=8 verify=false planes=8 norm=0 down=248 first=Some((0, (-18.848196, -18.848198))) low=0 inj_words=4 mix=0
+ANCHOR m=8 verify=true planes=2 norm=0 down=0 first=None low=0 inj_words=0 mix=0
+ANCHOR m=4 verify=true planes=2 norm=0 down=0 first=None low=0 inj_words=0 mix=0
+ANCHOR m=12 verify=true planes=2 norm=0 down=0 first=None low=0 inj_words=0 mix=0
+ANCHOR m=16 verify=true planes=2 norm=0 down=0 first=None low=0 inj_words=0 mix=0
+ANCHOR m=32 verify=true planes=2 norm=0 down=0 first=None low=0 inj_words=0 mix=1670
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 11.95s
+
+Mon Dec 14 03:59:58 AM UTC 2026
