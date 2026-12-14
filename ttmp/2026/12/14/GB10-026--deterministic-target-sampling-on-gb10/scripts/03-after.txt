@@ -1,0 +1,35 @@
+Mon Dec 14 05:15:58 AM UTC 2026
+ab0ded897a1667202d09bf8632f4eb80ac872a76c614ee5d29929d93c23927d2  crates/cuda/cu/inkling2_mtp.cu
+97cd6d7e731e18e0691498ee60ac59324e13362f1e43392f0f1e03322ab9cc68  crates/cuda/tests/qwen4_kernels.rs
+738a5b0158ddcc469c1afa6a60313e738d19f70db9a043ffb9cfee7341aaafc7  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/14/GB10-026--deterministic-target-sampling-on-gb10/scripts/00-draft.f32
+d0f75c280d98c75f63e748aefa80d5b4ac26c30b3bd2e7f1c408991e6d3fce31  /tmp/lunatic-gb10-dev.lxr1jNC4/penalty/ttmp/2026/12/14/GB10-026--deterministic-target-sampling-on-gb10/scripts/00-plain.f32
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 3.84s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1)
+
+running 1 test
+test gb26_score_replay ... SAMPLER plain 1 us 86.043 ids {24} sorted [86.02699, 86.032005, 86.04, 86.041, 86.043, 86.044, 86.045, 86.048996, 86.127]
+SAMPLER plain 4 us 87.84 ids {24} sorted [87.764, 87.769005, 87.778, 87.819, 87.84, 87.84, 87.904, 87.965, 89.947]
+SAMPLER plain 8 us 88.075 ids {24} sorted [87.944, 88.003, 88.029, 88.037994, 88.075, 88.092, 88.092995, 88.134995, 97.354004]
+SAMPLER plain 16 us 88.092995 ids {24} sorted [88.081, 88.081, 88.089, 88.091, 88.092995, 88.092995, 88.098, 92.756004, 95.637]
+SAMPLER draft 1 us 86.083 ids {15} sorted [86.024, 86.032005, 86.046005, 86.08199, 86.083, 86.085, 86.09, 86.12299, 86.215]
+SAMPLER draft 4 us 87.901 ids {15} sorted [87.691, 87.771996, 87.824005, 87.877, 87.901, 87.901, 87.943, 87.972, 88.131004]
+SAMPLER draft 8 us 88.073 ids {15} sorted [88.006, 88.008, 88.01601, 88.034, 88.073, 88.089, 88.092995, 88.097, 88.098]
+SAMPLER draft 16 us 88.086 ids {15} sorted [88.072, 88.076004, 88.081, 88.082, 88.086, 88.088, 88.091, 88.095, 88.343]
+SAMPLER shifted 1 us 86.083 ids {911} sorted [86.020996, 86.048996, 86.048996, 86.056, 86.083, 86.087006, 86.106, 86.116, 88.149]
+SAMPLER shifted 4 us 87.905 ids {911} sorted [87.749, 87.768005, 87.822, 87.88, 87.905, 87.943, 87.944, 87.946, 88.025]
+SAMPLER shifted 8 us 88.073 ids {911} sorted [87.963, 88.028, 88.035, 88.065994, 88.073, 88.075, 88.079994, 88.089, 88.136]
+SAMPLER shifted 16 us 88.088 ids {911} sorted [88.077, 88.079994, 88.08501, 88.087, 88.088, 88.092, 88.092, 88.096, 88.157]
+SAMPLER flat 1 us 86.039 ids {248319} sorted [85.986, 85.998, 86.017, 86.03, 86.039, 86.047005, 86.048996, 86.051, 86.107]
+SAMPLER flat 4 us 87.587 ids {248319} sorted [87.324, 87.495995, 87.558, 87.568, 87.587, 87.59801, 87.618004, 87.623, 87.762]
+SAMPLER flat 8 us 87.941 ids {248319} sorted [87.701004, 87.816, 87.833, 87.881, 87.941, 87.94199, 88.003, 88.02, 88.029]
+SAMPLER flat 16 us 88.078 ids {248319} sorted [88.0, 88.027, 88.064, 88.064995, 88.078, 88.086, 88.088, 88.091, 88.092995]
+SAMPLER unbounded 1 us 722.566 ids {24} sorted [722.27, 722.44696, 722.506, 722.526, 722.566, 722.582, 722.598, 722.63904, 731.785]
+SAMPLER unbounded 4 us 724.486 ids {24} sorted [724.098, 724.385, 724.442, 724.445, 724.486, 724.487, 724.571, 724.676, 724.68195]
+SAMPLER unbounded 8 us 724.625 ids {24} sorted [724.356, 724.48303, 724.556, 724.56995, 724.625, 724.692, 724.69904, 724.833, 725.409]
+SAMPLER unbounded 16 us 724.676 ids {24} sorted [724.572, 724.63, 724.632, 724.638, 724.676, 724.703, 724.815, 725.017, 733.132]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 1.58s
+
+Mon Dec 14 05:16:04 AM UTC 2026

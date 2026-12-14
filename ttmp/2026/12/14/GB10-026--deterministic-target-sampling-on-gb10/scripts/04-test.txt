@@ -1,0 +1,13 @@
+Mon Dec 14 05:25:18 AM UTC 2026
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+15db9e9b6c18cae9fcc8f0434fce434dc2ff7be28db0632e17674bab0fb920e8  crates/cuda/tests/qwen4_kernels.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 14.55s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1)
+
+running 1 test
+test cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.31s
+
+Mon Dec 14 05:25:33 AM UTC 2026
