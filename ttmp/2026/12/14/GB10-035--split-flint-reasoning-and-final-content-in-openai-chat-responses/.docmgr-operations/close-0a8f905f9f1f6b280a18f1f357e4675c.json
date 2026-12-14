@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "06205afef0e87ed6cf199bd2541438bb9d50026317d6cdca7aa038073dbbc22c",
+  "request": {
+    "ticket": "GB10-035",
+    "status": "complete",
+    "intent": "",
+    "entry": "Flint reasoning separation f93ca08 passed 20 CUDA gateway tests and 12 live responses, with offline results a49a30e. Vault report 9d701ff34."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-0a8f905f9f1f6b280a18f1f357e4675c",
+    "state": "committed",
+    "created_at": "2026-12-14T18:42:56.185415465Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "35bd4c710dac857a9fe624957b21466708c3142bebaec3d5c6be79c37a11adfd",
+      "index.md": "dac16e75cf3b8845f21e7a9e84f5521c110b3482e709983bee39041ff598e555"
+    },
+    "after": {
+      "changelog.md": "7bd6476ed86c18885c1458140b450e26368ecf88aef7b63d702225f5196ef846",
+      "index.md": "6710860e7654b3c6acea157175dc012a0c9ba80a11c74c00a2b07a536ef98e1c"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "35bd4c710dac857a9fe624957b21466708c3142bebaec3d5c6be79c37a11adfd",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKSDAx4oCTSDAzIGNvbmZpcm1lZCB0aGUgcmVhbCBGbGludCBjb250cm9sIElEcywgcmVwcm9kdWNlZCB0b29sIHRleHQgbG9zcywgYW5kIHZlcmlmaWVkIGY5M2NhMDggd2l0aCB0aGUgMTktdGVzdCBob3N0IHN1aXRlLgoKIyMgMjAyNi0xMi0xNAoKRmxpbnQgcmVhc29uaW5nIHNlcGFyYXRpb24gZjkzY2EwOCBwYXNzZWQgMjAgQ1VEQSBnYXRld2F5IHRlc3RzIGFuZCAxMiBsaXZlIHJlc3BvbnNlcywgd2l0aCBvZmZsaW5lIHJlc3VsdHMgYTQ5YTMwZS4gVmF1bHQgcmVwb3J0IDlkNzAxZmYzNC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "dac16e75cf3b8845f21e7a9e84f5521c110b3482e709983bee39041ff598e555",
+      "after": "LS0tClRpdGxlOiBTcGxpdCBGbGludCByZWFzb25pbmcgYW5kIGZpbmFsIGNvbnRlbnQgaW4gT3BlbkFJIGNoYXQgcmVzcG9uc2VzClRpY2tldDogR0IxMC0wMzUKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogUmV0dXJuIEZsaW50IGFuc3dlciB0ZXh0IHRocm91Z2ggY29udGVudCBhbmQgb3B0aW9uYWwgbW9kZWwtZ2VuZXJhdGVkIHJlYXNvbmluZyBzZXBhcmF0ZWx5IGluIHN0cmVhbWluZyBhbmQgYnVmZmVyZWQgY2hhdC4KTGFzdFVwZGF0ZWQ6IDIwMjYtMTItMTRUMTM6NDI6NTYuMTg1MzY3NDI2LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIFNwbGl0IEZsaW50IHJlYXNvbmluZyBhbmQgZmluYWwgY29udGVudCBpbiBPcGVuQUkgY2hhdCByZXNwb25zZXMKCkdCMTAtMDE3IG1lYXN1cmVkIGEgY29ycmVjdCBmaW5hbCBhbnN3ZXIgaW5zaWRlIGEgc3RyaW5nIHdpdGggYW4gZXhwbGljaXQgbGVhZGluZyByZWFzb25pbmcgc3Bhbi4gUmV1c2UgdGhlIGV4aXN0aW5nIGRlY29kZXIgZm9yIGJvdGggbW9kZXMgYW5kIHByZXNlcnZlIHN0b3BzIGFuZCBhY2NvdW50aW5nLiBDb25zdHJhaW4gdGhpcyBjaGFuZ2UgdG8gT3BlbkFJIGNoYXQgb24gYSBGbGludCBtb2RlbC4gTGVhdmUgcmF3IGNvbXBsZXRpb25zIGFuZCBnZW5lcmF0aW9uIGFsb25lLgo="
+    }
+  ]
+}

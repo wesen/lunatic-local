@@ -219,3 +219,60 @@ Inspect `git show f93ca08 -- crates/serve`. Run `python3 03-replay.py` from the 
 ### Technical details
 
 Single-rank Flint-v1.1-NVFP4, 16,384 positions, one slot, greedy response. The live test used a development build, so it supplies functional evidence.
+
+## Step 3: Publish the Flint chat response study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Flint chat response investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I documented how the token driver, UTF-8 decoders and answer-only matcher produce both response representations, including the truncated retrieval and literal tool regression.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-035 - Separating reasoning and final answers in Flint chat responses.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `9d701ff345d02745b563bc96aee61235b9d886c1` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The generated token count stayed constant in the stop case even though the returned answer was empty.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Inspect each pair's history digest and the two arithmetic cases with equal usage and different visible content.
+
+### What should be done in the future
+
+Keep the response fixtures alongside independent numerical controls when rechecking Flint.
+
+### Code review instructions
+
+Start with `analysis/01-token-level-reasoning-boundaries-for-streamed-and-buffered-flint-replies.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 9d701ff34`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
