@@ -1,7 +1,7 @@
 ---
 Title: Compact draft projections for Inkling on GB10
 Ticket: GB10-008
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Price the proposal head, estimate token retention, validate the compact projection and confirm the complete target verifier."
-LastUpdated: 2026-12-13T20:55:15.01396501-05:00
+Summary: Price the proposal head, estimate token retention, validate the compact projection and confirm the complete target verifier.
+LastUpdated: 2026-12-13T22:10:46.37181456-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

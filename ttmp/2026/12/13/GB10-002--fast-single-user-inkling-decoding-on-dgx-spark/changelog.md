@@ -27,3 +27,7 @@ Completed GB10-006. Verified 120 streams and recalculated five throughput measur
 ## 2026-12-13
 
 Completed GB10-007. Measured 86106 nodes in 113 graphs and traced 1081 proposal positions per precision in ce5e840. Retained the adaptive policy and published go-go-parc f10a4660.
+
+## 2026-12-13
+
+Completed GB10-008. Validated the compact head from 08d119c on the 36 stream release control and 40 questions per mode at cfc2380. Vault report 13edb0664.

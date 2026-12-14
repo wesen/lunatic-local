@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "9fe1b331ce1f90270e7e6ca62522bb9050442b6d024a16c43210a45516f1cab3",
+  "request": {
+    "ticket": "GB10-008",
+    "status": "complete",
+    "intent": "",
+    "entry": "Validated the compact head from 08d119c on the 36 stream release control and 40 questions per mode at cfc2380. Vault report 13edb0664."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-117f63c231b3991a8885adbb941670fd",
+    "state": "committed",
+    "created_at": "2026-12-14T03:10:46.371899468Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "ed06c18ce31d0b681ee455a0c4bf97f19fda5d187d9510dc47f81296cbf58730",
+      "index.md": "cdf514346b70264701c7486cf3f9fc670c7c97a17ca95c08987d2d7c0726b22c"
+    },
+    "after": {
+      "changelog.md": "53bc9e8fccdf6ad49aee03f194733fae58428be46389e3c7e0be503b6c69ee6b",
+      "index.md": "0ca7dcd6a768c7dd5b2ba3325ec8266ff1fac49daa99615a582104f270f5bf19"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "ed06c18ce31d0b681ee455a0c4bf97f19fda5d187d9510dc47f81296cbf58730",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKTWVhc3VyZWQgc2V2ZW4gdGVhY2hlci1mb3JjZWQgc2VxdWVuY2VzIGFuZCA3MiBzdHJlYW1zLiBTZWxlY3RlZCB0aGUgNjE0NDAtcm93IHN0YXRpYyBkcmFmdCB0YWJsZSBmb3IgcmVsZWFzZSBjaGVja3MuCgojIyAyMDI2LTEyLTEzCgpDb25maXJtIDA4ZDExOWMgd2l0aCByZWxlYXNlIHBhcml0eSwgc2FuaXRpemVyLCBjb250aW51YXRpb24gYW5kIHR3byBIVFRQIHByb3RvY29scy4gUHJlc2VydmUgYm90aCByYXRlcyBhbmQgY29zdHMgaW4gUDA04oCTUDA2LgoKIyMgMjAyNi0xMi0xMwoKVmFsaWRhdGVkIHRoZSBjb21wYWN0IGhlYWQgZnJvbSAwOGQxMTljIG9uIHRoZSAzNiBzdHJlYW0gcmVsZWFzZSBjb250cm9sIGFuZCA0MCBxdWVzdGlvbnMgcGVyIG1vZGUgYXQgY2ZjMjM4MC4gVmF1bHQgcmVwb3J0IDEzZWRiMDY2NC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "cdf514346b70264701c7486cf3f9fc670c7c97a17ca95c08987d2d7c0726b22c",
+      "after": "LS0tClRpdGxlOiBDb21wYWN0IGRyYWZ0IHByb2plY3Rpb25zIGZvciBJbmtsaW5nIG9uIEdCMTAKVGlja2V0OiBHQjEwLTAwOApTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBQcmljZSB0aGUgcHJvcG9zYWwgaGVhZCwgZXN0aW1hdGUgdG9rZW4gcmV0ZW50aW9uLCB2YWxpZGF0ZSB0aGUgY29tcGFjdCBwcm9qZWN0aW9uIGFuZCBjb25maXJtIHRoZSBjb21wbGV0ZSB0YXJnZXQgdmVyaWZpZXIuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTEzVDIyOjEwOjQ2LjM3MTgxNDU2LTA1OjAwCldoYXRGb3I6ICIiCldoZW5Ub1VzZTogIiIKLS0tCgojIENvbXBhY3QgZHJhZnQgcHJvamVjdGlvbnMgZm9yIElua2xpbmcgb24gR0IxMAoKVGhlIHN0YXJ0aW5nIHBvaW50IGlzIHRoZSBmdWxsIEluY28gaGVhZCBmcm9tIEdCMTAtMDA1LiBHQjEwLTAwNyBwcm92aWRlcyBwZXItcm91bmQgQ1VEQSB0aW1lc3RhbXBzIGFuZCBzZXZlbiB0ZWFjaGVyLWZvcmNlZCBjYXNlcy4gQ29tcGFyZSB0aGUgcGVyZm9ybWFuY2UgYW5kIG91dHB1dCBpZGVudGl0eSB1c2luZyB0aGUgc2FtZSB0YXJnZXQgYW5kIHdvcmtsb2Fkcy4K"
+    }
+  ]
+}
