@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "d9397ac7ec130da88d09b7fdabf0a36dcaa22f56b5b10bf1538bb66a68be8b4d",
+  "request": {
+    "ticket": "GB10-006",
+    "status": "complete",
+    "intent": "",
+    "entry": "Verified 120 streams and recalculated five throughput measures in b01efbe. Published the full study to go-go-parc a036bf10."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-7b4c98ecddce336929813bbaa2e21685",
+    "state": "committed",
+    "created_at": "2026-12-14T02:32:24.034966625Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "c10ae848a7ca19dc56f2d59547a9cc02917b61923408ebbdbb4bf77fe575aefb",
+      "index.md": "06beaa473cd2aac4ebd5af71786650f5c74fdaf9747c558a1a06c515f503ed4b"
+    },
+    "after": {
+      "changelog.md": "3bd7f0f2e31eebe60c33d13b42c6183ff5a27c2c48cf477818afa9c21d285a0a",
+      "index.md": "c9d3d18649eb476a092771b5e2659406b32e4a620bebd094e00e14637bbaa89d"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "c10ae848a7ca19dc56f2d59547a9cc02917b61923408ebbdbb4bf77fe575aefb",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKUmVjb21wdXRlZCB0aGUgcHVibGljIGF2ZXJhZ2VzIGFuZCByZWNvcmRlZCBwbGFpbiBhbmQgRFNwYXJrIHJlc3VsdHMgb24gYWxsIDQwIG5hdGl2ZSByZXF1ZXN0cyBpbiBDMDHigJNDMDIuCgojIyAyMDI2LTEyLTEzCgpBZGRlZCB0aGUgZnVsbC1oZWFkIERGbGFzaDIgYXJtIGFuZCBjaGVja2VkIGFsbCBmb3J0eSByZXNwb25zZXMuIERvY3VtZW50ZWQgdGhlIHJlbmRlcmVyIGFuZCBzdG9wLWNvbmRpdGlvbiBkaWZmZXJlbmNlcy4KCiMjIDIwMjYtMTItMTMKClZlcmlmaWVkIDEyMCBzdHJlYW1zIGFuZCByZWNhbGN1bGF0ZWQgZml2ZSB0aHJvdWdocHV0IG1lYXN1cmVzIGluIGIwMWVmYmUuIFB1Ymxpc2hlZCB0aGUgZnVsbCBzdHVkeSB0byBnby1nby1wYXJjIGEwMzZiZjEwLgo="
+    },
+    {
+      "path": "index.md",
+      "before": "06beaa473cd2aac4ebd5af71786650f5c74fdaf9747c558a1a06c515f503ed4b",
+      "after": "LS0tClRpdGxlOiBSZXBsYXlpbmcgcHVibGljIElua2xpbmcgc2luZ2xlIHVzZXIgYmVuY2htYXJrcyBvbiBER1ggU3BhcmsKVGlja2V0OiBHQjEwLTAwNgpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBSZXByb2R1Y2UgdGhlIHNpbmdsZS11c2VyIG1lZGlhbnMgdXNlZCBpbiBwdWJsaWMgR0IxMCByZXBvcnRzIGFuZCBjb21wYXJlIGV4YWN0IG5hdGl2ZSBvdXRwdXQsIGluY2x1ZGluZyBwZXItY2F0ZWdvcnkgdmFyaWF0aW9uLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xM1QyMTozMjoyNC4wMzQ3ODMwMTEtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgUmVwbGF5aW5nIHB1YmxpYyBJbmtsaW5nIHNpbmdsZSB1c2VyIGJlbmNobWFya3Mgb24gREdYIFNwYXJrCgojIFJlcGxheWluZyBwdWJsaWMgSW5rbGluZyBzaW5nbGUgdXNlciBiZW5jaG1hcmtzIG9uIERHWCBTcGFyawoKVGhpcyBpcyB0aGUgY29tcGFyaXNvbiB0aWNrZXQgZm9yIEdCMTAtMDAyLiBHQjEwLTAwNCBvd25zIHRoZSBpbml0aWFsIHBsYWluIGFuZCBEU3BhcmsgcmVsZWFzZSBwYWlyLiBHQjEwLTAwNSBzdXBwbGllcyB0aGUgc2Vjb25kIGRyYWZ0ZXIuIFN1YnNlcXVlbnQgdGlja2V0cyBjYW4gdXNlIHRoaXMgZGF0YXNldCB3aXRob3V0IGNoYW5naW5nIHRoZSBlbmRwb2ludCBwcm90b2NvbC4KCi0gW01ldGhvZHMgYW5kIGZpbmRpbmdzXShhbmFseXNpcy8wMS1jb21wYXJpbmctb25lLXNwYXJrLWFjcm9zcy10d28tcHVibGljLXRlc3RzLm1kKQotIFtJbnZlc3RpZ2F0aW9uIGRpYXJ5XShyZWZlcmVuY2UvMDEtaW52ZXN0aWdhdGlvbi1kaWFyeS5tZCkKLSBbRXhwZXJpbWVudCBsb2ddKHJlZmVyZW5jZS8wMi1leHBlcmltZW50LWxvZy1hbmQtbnVtZXJpY2FsLXJlc3VsdHMubWQpCi0gW1JlcHJvZHVjdGlvbiBzY3JpcHRzIGFuZCByYXcgcmVzdWx0c10oc2NyaXB0cy8pCg=="
+    }
+  ]
+}
