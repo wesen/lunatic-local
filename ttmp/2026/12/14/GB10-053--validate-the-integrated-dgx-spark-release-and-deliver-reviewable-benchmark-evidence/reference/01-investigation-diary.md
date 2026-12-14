@@ -77,3 +77,68 @@ Read V01, the GB10-022 input and reduction scripts and the GB10-050 build script
 ### Technical details
 
 The first code checkpoint is `119906e`, and the paired research checkpoint is `59583e5`. The reviewed input SHA-256 is `394ae5f1a969e366246367178eaffa8dd6b5e6c82434c8e2ae51506beb522f51`.
+
+## Step 2: Run the complete host suite from two code-only commits
+
+The first release clone passed the portable tests and the focused server suite. Two default-backend integration tests failed, so I isolated each in its own ticket before repeating the same clean build.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Require a release built from published code to pass the complete applicable host tests before accepting the performance comparisons.
+
+**Inferred user intent** — Keep the large record of experiments independent of the source a reviewer will actually build.
+
+### What I did
+
+- Staged a single-branch clone with no ticket directory, pinned the exact source archive and ran the Rust 1.90.0 phases.
+- Traced the Qwen4 partial-prompt miss in GB10-056 and the Inkling Q8 batch discrepancy in GB10-057 back to the upstream release.
+- Pushed the repaired code and qualified a new clone. Added `05-host.py` to compute per-phase results.
+- Excluded generated, untracked dependency trees from the document index after the workspace matcher probe.
+
+### Why
+
+An API-only check would have missed both problems. A source-only clone also verifies that untracked experiments are unnecessary to compile and run the project.
+
+### What worked
+
+Portable 105/105 enabled, server 22/22, full default workspace 134/134. Exit 0 on `b940090`. The ignored counts were unchanged.
+
+### What didn't work
+
+On `f208b4c` the default workspace failed two out of 133 executed tests. A standalone ignore flag did not keep the upstream README out of the index. The workspace rule did.
+
+### What I learned
+
+The server can start correctly even if an infrequently selected inference path computes a different result. Test all supported entry points that are already exercised in the workspace.
+
+### What was tricky to build
+
+Comparing two source archives while retaining warm Cargo outputs required checking each archived file's bytes independently. Tar ownership was unrelated to source identity.
+
+### What warrants a second pair of eyes
+
+Check the `git diff` exclusion for `ttmp`, the list of staged source paths, and the separate result groups. These suites overlap.
+
+### What should be done in the future
+
+Repeat the exact-revision check after the final CUDA decision. Obtain hardware results on the Spark before closing this ticket.
+
+### Code review instructions
+
+Read V03–V05. Reproduce `05-host.txt` and inspect either failed target by searching the first compressed run for `test result: FAILED`.
+
+### Technical details
+
+Tested `f208b4c7c213278c2b93d44ab7a14eed83ced3b0` and `b9400908278560c352a0470f38b26450b6fc4c0e`. Both derive from the pinned v0.4.8 base. The subsequent display-label correction passed the targeted suite separately.

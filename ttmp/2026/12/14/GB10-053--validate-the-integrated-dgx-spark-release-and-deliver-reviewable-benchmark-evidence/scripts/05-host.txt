@@ -1,0 +1,18 @@
+TRACE 01-host.txt.gz ee9a40b21fae8d7086c1ef1ab44ca2212a4e957995da6f6a6458d8bef2f069ed
+SOURCE f208b4c7c213278c2b93d44ab7a14eed83ced3b0 ca6880c1819487fff31c1de4d0cf4b3f33fce7a1
+EXIT 101
+SUITE portable passed 105 failed 0 ignored 7
+SUITE model passed 0 failed 0 ignored 0
+SUITE default passed 0 failed 0 ignored 0
+SUITE api passed 22 failed 0 ignored 0
+SUITE default-tests passed 131 failed 2 ignored 33
+FAILED_TARGETS ['`-p model --test all_models_23_quants`', '`-p model --test qwen4_q4km`']
+TRACE 01-recheck.txt.gz 566dd48e33ee80b67296d599979731ee153e5beba9e571c4da7a3d938402c5b4
+SOURCE b9400908278560c352a0470f38b26450b6fc4c0e 47ab9fcf9572918eeb2899e99b924cb549a6a5f0
+EXIT 0
+SUITE portable passed 105 failed 0 ignored 7
+SUITE model passed 0 failed 0 ignored 0
+SUITE default passed 0 failed 0 ignored 0
+SUITE api passed 22 failed 0 ignored 0
+SUITE default-tests passed 134 failed 0 ignored 33
+FAILED_TARGETS []

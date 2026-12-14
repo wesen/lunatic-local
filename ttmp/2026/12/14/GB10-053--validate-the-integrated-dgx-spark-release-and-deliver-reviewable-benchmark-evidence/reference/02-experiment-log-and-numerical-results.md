@@ -48,3 +48,19 @@ The first [complete host run](../scripts/01-host.txt.gz) exited 101. On Rust 1.9
 [04-model.sh](../scripts/04-model.sh) is the common test driver, called by the individual ticket wrappers. It uses the exact Rust toolchain and shader compiler from GB10-054. The `upstream` arm checks all 292 selected file payloads against `git archive 9ce565ee`. A first probe with `tar -df` compared archive ownership too, which is immaterial to the source comparison. The byte checks permit warm build outputs in the disposable checkout. The `trace` and `stages` arms inject diagnostic code into isolated copies of `f208b4c`. The `stagesfixed` arm replaces only `crates/vk/src/pipe.rs` from `ce1b6c3`. The `tracefixed` arm uses `b940090`. The `suite` arm uses the source checkout. Every intervention records file hashes. The two failures reproduced on upstream and have separate mechanisms, [periodic checkpoint cadence](../../GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/reference/02-experiment-log-and-numerical-results.md) and [specialization data offsets](../../GB10-057--explain-the-inkling-vulkan-all-quantization-parity-failure-during-release-validation/reference/02-experiment-log-and-numerical-results.md). Neither required changing an accuracy tolerance.
 
 The code-only publication verified at 23:25 UTC was `b9400908278560c352a0470f38b26450b6fc4c0e`, comprising 51 changes relative to v0.4.8. At 23:26:06 UTC a fresh single-branch clone started the same procedure with `crates` tree `47ab9fcf9572918eeb2899e99b924cb549a6a5f0` and source archive SHA-256 `1dc076c48faed1ca4cb9e67b16ddb7f5ba982dee5a321a1d95844d71a21e476e`. This commit predates the purely descriptive change to the dispatch limit label. The final Spark qualification must identify its own exact revision.
+
+## V04 · 23:26:06–23:32:08 UTC · Repeat from the public branch with all three host fixes
+
+[Clean run](../scripts/01-recheck.txt.gz), `bash "$D/scripts/01-host.sh" b9400908278560c352a0470f38b26450b6fc4c0e` from the repository root. The clone returned 0 and the integrated host suite passed. In the ticket's scripts directory run `python3 05-host.py 01-host.txt.gz 01-recheck.txt.gz`. The [checked reducer](../scripts/05-host.py) emits a digest of each uncompressed stream, the exact revision and distinct phase counts. Its [output](../scripts/05-host.txt) gives the following numbers.
+
+| Suite | f208b4c pass / fail / ignored | b940090 pass / fail / ignored |
+|---|---:|---:|
+| Portable | 105 / 0 / 7 | 105 / 0 / 7 |
+| API | 22 / 0 / 0 | 22 / 0 / 0 |
+| Default workspace | 131 / 2 / 33 | 134 / 0 / 33 |
+
+The extra executed test is the memory and dispatch diagnostic probe, added in the course of GB10-056. The two build-only phases emit no test counts. The default workspace test set includes GPU fixtures on Intel Vulkan. Do not report their durations as performance measurements. The machine was simultaneously running two instrumented GPU traces.
+
+## V05 · 23:34 UTC · Prevent dependency trees from entering the document index
+
+The first GB10-056 doctor run treated an upstream README in `scripts/.external/trace` as a ticket article. A direct `--ignore-glob .external` option did not remove the earlier parse error. The docmgr workspace matcher supports pruning at index time. Installed a single pattern `**/scripts/.external/` in `ttmp/.docmgrignore`. The three `docmgr ignore explain --root "$PWD/ttmp" PATH` probes reported true for the copied README and false for both this record and `05-host.txt`. No tracked research files fall within the excluded directory. A second `docmgr doctor --root "$PWD/ttmp" --ticket GB10-056 --stale-after 30` returned all checks passed. The new pattern changes only local document discovery, with no change to Git history selection.

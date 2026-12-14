@@ -1,0 +1,2 @@
+# Isolated upstream checkouts, compiler packages and local build output.
+**/scripts/.external/
