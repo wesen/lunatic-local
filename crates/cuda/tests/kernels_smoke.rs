@@ -68,16 +68,32 @@ fn safetensors_rejects_truncated_and_oob_offsets() -> Result<()> {
 
 #[cfg(feature = "cuda")]
 #[test]
-fn embedded_sm120a_cubins_expose_all_required_elf_entrypoints_without_gpu() -> Result<()> {
-    assert_eq!(cuda::BUILD_SM, "sm_120a");
-    assert!(cuda::CUBINS.len() >= 9, "expected >= 9 compiled sm_120a cubin modules");
-    let mut all_names = std::collections::HashSet::new();
-    for &(stem, bytes) in cuda::CUBINS {
-        let names = cuda::runtime::cubin_kernel_names(bytes)?;
-        assert!(!names.is_empty(), "cubin {stem} had no .text.* kernels");
-        all_names.extend(names);
+fn embedded_cubins_match_the_build_targets() {
+    use cuda::runtime::cubins_for_arch;
+
+    let archs: Vec<_> = cuda::CUBIN_TABLES.iter().map(|&(name, _)| name).collect();
+    if let Some(list) = option_env!("CUDA_ARCHS").filter(|s| s.split(',').any(|v| !v.trim().is_empty())) {
+        assert_eq!(archs, list.split(',').map(str::trim).filter(|s| !s.is_empty()).collect::<Vec<_>>());
+    } else if option_env!("CUDA_SM").is_none() && option_env!("CUDA_EXTRA_ARCH").is_none() {
+        if cfg!(all(target_arch = "aarch64", target_os = "linux")) {
+            assert_eq!(archs, ["sm_121a"]);
+        } else {
+            assert_eq!(archs, ["sm_120a", "sm_86"]);
+        }
     }
-    for req in [
+    assert_eq!(cuda::BUILD_SM, archs[0]);
+    for (arch, table) in cuda::CUBIN_TABLES {
+        assert_eq!(cubins_for_arch(arch).unwrap().0, *arch);
+        assert_eq!(table.len(), cuda::CUBINS.len());
+    }
+}
+
+#[cfg(feature = "cuda")]
+#[test]
+fn embedded_cubins_expose_all_required_elf_entrypoints_without_gpu() -> Result<()> {
+    assert!(cuda::CUBINS.len() >= 9, "expected >= 9 compiled cubin modules");
+    let mut all_names = std::collections::HashSet::new();
+    let required = [
         "ink2_rms_norm_bf16",
         "ink2_ctrl_fused_cluster8",
         "ink2_moe_prep_fused",
@@ -115,16 +131,25 @@ fn embedded_sm120a_cubins_expose_all_required_elf_entrypoints_without_gpu() -> R
         "ink2_gather_rows_bf16",
         "ink2_sconv_commit_ragged",
         "ink2_sample_rows_f32",
-    ] {
-        assert!(all_names.contains(req), "sm_120a ELF cubins missing {req}");
+    ];
+    for &(arch, table) in cuda::CUBIN_TABLES {
+        all_names.clear();
+        for &(stem, bytes) in table {
+            let names = cuda::runtime::cubin_kernel_names(bytes)?;
+            assert!(!names.is_empty(), "{arch} cubin {stem} had no .text.* kernels");
+            all_names.extend(names);
+        }
+        for req in required {
+            assert!(all_names.contains(req), "{arch} ELF cubins missing {req}");
+        }
     }
     Ok(())
 }
 
 #[cfg(feature = "cuda")]
 #[test]
-fn embedded_sm86_cubins_compile_by_default_and_match_capability_matrix() -> Result<()> {
-    use cuda::runtime::{cubins_for_arch, Sm};
+fn capability_matrix_matches_ampere_and_blackwell() {
+    use cuda::runtime::Sm;
 
     let sm86 = Sm::from_cc((8, 6));
     assert_eq!(sm86, Sm::Sm86);
@@ -139,31 +164,11 @@ fn embedded_sm86_cubins_compile_by_default_and_match_capability_matrix() -> Resu
     let sm120 = Sm::from_cc((12, 0));
     assert!(sm120.has_fp8_hw() && sm120.has_pdl() && sm120.has_clusters() && sm120.has_nvfp4_hw());
 
-    let (matched, sm86_tbl) = cubins_for_arch("sm_86").expect("sm_86 cubin table must be embedded by default");
-    assert_eq!(matched, "sm_86");
-    assert_eq!(sm86_tbl.len(), cuda::CUBINS.len());
-    let mut all_names = std::collections::HashSet::new();
-    for &(stem, bytes) in sm86_tbl {
-        let names = cuda::runtime::cubin_kernel_names(bytes)?;
-        assert!(!names.is_empty(), "sm_86 cubin {stem} had no .text.* kernels");
-        all_names.extend(names);
-    }
-    for req in [
-        "ink2_rms_norm_bf16",
-        "ink2_moe_prep_fused",
-        "ink2_nvfp4_w13_swiglu",
-        "ink2_nvfp4_w2",
-        "ink2_mxfp8_w13_swiglu",
-        "ink2_mxfp8_w2",
-        "ink2_gqa_prefill_tc",
-        "ink2_gqa_verify_tc_splitk",
-        "ink2_sconv_2d_fwd",
-        "ink2_bf16_tc_gemm_64x64",
-        "ink2_sample_rows_f32",
-    ] {
-        assert!(all_names.contains(req), "sm_86 ELF cubins missing {req}");
-    }
-    Ok(())
+    let gb10 = Sm::from_cc((12, 1));
+    assert_eq!(gb10, Sm::Sm121a);
+    assert_eq!(gb10.cc_num(), 121);
+    assert_eq!(gb10.arch_name(), "sm_121a");
+    assert!(gb10.has_fp8_hw() && gb10.has_pdl() && gb10.has_clusters() && gb10.has_nvfp4_hw());
 }
 
 #[test]
@@ -273,13 +278,12 @@ fn sm86_simd_e4m3x2_and_e2m1x4_bit_formulas_are_exhaustive_exact() {
 
 #[cfg(feature = "cuda")]
 #[test]
-fn cubins_compile_for_sm120a_and_load_all_ink2_kernels_on_device() -> Result<()> {
+fn cubins_load_all_ink2_kernels_on_device() -> Result<()> {
     use cuda::params::{Ink2MoeMxfp8Args, Ink2MoeNvfp4Args, Ink2MoePrepFusedArgs, Ink2RmsNormArgs};
     use cuda::runtime::{Context, Device, DeviceBuffer, Graph, Kernels, LaunchConfig, Sm, Stream};
     use half::bf16;
 
-    assert_eq!(cuda::BUILD_SM, "sm_120a");
-    assert!(!cuda::CUBINS.is_empty(), "sm_120a cubins must be embedded");
+    assert!(!cuda::CUBINS.is_empty(), "primary cubins must be embedded");
     if !cuda::runtime::has_cuda_gpu() {
         eprintln!("skipping CUDA device launch in kernels_smoke: no CUDA GPU");
         return Ok(());
@@ -497,7 +501,7 @@ fn w8a16_gemv_m16_and_fp8_tc_128x128_match_cpu_reference() -> Result<()> {
         "ink2_fp8_tc_gemm_128x128",
         "ink2_gqa_prefill_fp8_tc",
     ] {
-        assert!(all_names.contains(req), "sm_120a cubins missing {req}");
+        assert!(all_names.contains(req), "{} cubins missing {req}", cuda::BUILD_SM);
     }
     if !cuda::runtime::has_cuda_gpu() {
         return Ok(());
