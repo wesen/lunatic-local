@@ -11,3 +11,7 @@ Rechecked request hashes and staged a deterministic worker and slot-permutation 
 ## 2026-12-14
 
 M03 repaired the bucket selection that skipped eager forward work in 6e08dfd. Added paired graph and eager controls.
+
+## 2026-12-14
+
+Record 174 direct API rows, including stable fixed-shape permutations and effects of changing the HC reduction and recurrent precision.

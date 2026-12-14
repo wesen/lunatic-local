@@ -1,0 +1,317 @@
+TRIAL base primary
+RATE batch solo0 1 127 2.165114 58.6574 same_as_native 1
+RATE batch solo1 1 127 2.162758 58.7213 same_as_native 1
+RATE batch pair 2 254 2.715197 93.5475 same_as_native 0
+PERMUTE batch swapped True
+RATE batch swapped 2 254 2.616347 97.0819 same_as_native 0
+PERMUTE batch order True
+RATE batch order 2 254 2.630448 96.5615 same_as_native 0
+DUPLICATE batch clone code 2 1
+RATE batch clone 2 254 2.276297 111.5847 same_as_native 0
+RATE verify solo0 1 127 2.178183 58.3055 same_as_native no_ref
+RATE verify solo1 1 127 2.121607 59.8603 same_as_native no_ref
+RATE verify pair 2 254 2.628068 96.6489 same_as_native no_ref
+PERMUTE verify swapped True
+RATE verify swapped 2 254 2.602162 97.6111 same_as_native no_ref
+PERMUTE verify order True
+RATE verify order 2 254 2.606133 97.4624 same_as_native no_ref
+DUPLICATE verify clone code 2 1
+RATE verify clone 2 254 2.274938 111.6514 same_as_native no_ref
+RATE verify spec 2 254 2.184284 116.2853 same_as_native no_ref
+PERMUTE verify specorder True
+RATE verify specorder 2 254 1.952539 130.0871 same_as_native no_ref
+DUPLICATE verify specclone code 2 1
+RATE verify specclone 2 254 1.352837 187.7536 same_as_native no_ref
+TRIAL base graph
+RATE eager solo0 1 15 0.253139 59.256 same_as_native 1
+RATE eager solo1 1 15 0.259109 57.8907 same_as_native 1
+RATE eager pair 2 30 0.054192 553.5886 same_as_native 0
+TRIAL base mixed
+RATE mixed solo0 1 63 1.070246 58.865 same_as_native 1
+RATE mixed solo1 1 63 1.070611 58.8449 same_as_native 1
+RATE mixed pair 2 126 1.361975 92.5127 same_as_native 1
+TRIAL base sample
+RATE sample2 solo0 1 127 2.163238 58.7083 same_as_native 1
+RATE sample2 solo1 1 127 2.152035 59.0139 same_as_native 1
+RATE sample2 pair 2 254 2.858783 88.849 same_as_native 1
+PERMUTE sample2 swapped True
+RATE sample2 swapped 2 254 2.62949 96.5967 same_as_native 1
+PERMUTE sample2 order True
+RATE sample2 order 2 254 2.638356 96.2721 same_as_native 1
+DUPLICATE sample2 clone code 2 1
+RATE sample2 clone 2 254 2.282534 111.2798 same_as_native 0
+TRIAL hc ablate
+RATE batch solo0 1 127 2.149466 59.0844 same_as_native 1
+RATE batch solo1 1 127 2.13301 59.5403 same_as_native 1
+RATE batch pair 2 254 2.55814 99.2909 same_as_native 2
+RATE verify pair 2 254 2.601714 97.628 same_as_native no_ref
+RATE verify spec 2 254 1.451147 175.034 same_as_native no_ref
+TRIAL f32 ablate
+RATE batch solo0 1 127 2.216394 57.3003 same_as_native 1
+RATE batch solo1 1 127 2.238548 56.7332 same_as_native 1
+RATE batch pair 2 254 2.759816 92.0351 same_as_native 0
+RATE verify pair 2 254 2.731315 92.9955 same_as_native no_ref
+RATE verify spec 2 254 2.120686 119.7726 same_as_native no_ref
+TRIAL both primary
+RATE batch solo0 1 127 2.226526 57.0395 same_as_native 1
+RATE batch solo1 1 127 2.213778 57.368 same_as_native 1
+RATE batch pair 2 254 2.640785 96.1835 same_as_native 2
+PERMUTE batch swapped True
+RATE batch swapped 2 254 2.660397 95.4745 same_as_native 2
+PERMUTE batch order True
+RATE batch order 2 254 2.650777 95.8209 same_as_native 2
+DUPLICATE batch clone code 2 1
+RATE batch clone 2 254 2.310106 109.9517 same_as_native 2
+RATE verify solo0 1 127 2.19154 57.9501 same_as_native no_ref
+RATE verify solo1 1 127 2.198386 57.7697 same_as_native no_ref
+RATE verify pair 2 254 2.640053 96.2102 same_as_native no_ref
+PERMUTE verify swapped True
+RATE verify swapped 2 254 2.63127 96.5313 same_as_native no_ref
+PERMUTE verify order True
+RATE verify order 2 254 2.618996 96.9837 same_as_native no_ref
+DUPLICATE verify clone code 2 1
+RATE verify clone 2 254 2.291659 110.8367 same_as_native no_ref
+RATE verify spec 2 254 1.895146 134.0266 same_as_native no_ref
+PERMUTE verify specorder True
+RATE verify specorder 2 254 1.809113 140.4003 same_as_native no_ref
+DUPLICATE verify specclone code 2 1
+RATE verify specclone 2 254 1.29793 195.6962 same_as_native no_ref
+TRIAL both mixed
+RATE mixed solo0 1 63 1.085322 58.0473 same_as_native 1
+RATE mixed solo1 1 63 1.092881 57.6458 same_as_native 1
+RATE mixed pair 2 126 1.360458 92.6159 same_as_native 0
+TRIAL both sample
+RATE sample2 solo0 1 127 2.210028 57.4653 same_as_native 1
+RATE sample2 solo1 1 127 2.194721 57.8661 same_as_native 1
+RATE sample2 pair 2 254 2.621303 96.8984 same_as_native 2
+PERMUTE sample2 swapped True
+RATE sample2 swapped 2 254 2.651516 95.7942 same_as_native 2
+PERMUTE sample2 order True
+RATE sample2 order 2 254 2.64288 96.1073 same_as_native 2
+DUPLICATE sample2 clone code 2 1
+RATE sample2 clone 2 254 2.305842 110.155 same_as_native 2
+TRIAL both sweep
+RATE sweep solo0 1 63 1.131842 55.6615 same_as_native no_ref
+RATE sweep solo1 1 63 1.172812 53.7171 same_as_native no_ref
+RATE sweep pair 2 126 1.358711 92.735 same_as_native no_ref
+PERMUTE sweep swapped True
+RATE sweep swapped 2 126 1.291493 97.5615 same_as_native no_ref
+PERMUTE sweep order True
+RATE sweep order 2 126 1.294681 97.3213 same_as_native no_ref
+DUPLICATE sweep clone code 2 1
+RATE sweep clone 2 126 1.162366 108.3996 same_as_native no_ref
+RATE sweep spec 2 126 0.969135 130.0129 same_as_native no_ref
+PERMUTE sweep specorder True
+RATE sweep specorder 2 126 0.956891 131.6765 same_as_native no_ref
+DUPLICATE sweep specclone code 2 1
+RATE sweep specclone 2 126 0.729421 172.7398 same_as_native no_ref
+DUPLICATE sweep b3 code 2 1
+RATE sweep b3 3 189 1.423655 132.7569 same_as_native no_ref
+DUPLICATE sweep df3 code 2 1
+RATE sweep df3 3 189 0.857996 220.2807 same_as_native no_ref
+DUPLICATE sweep b4 code 2 1
+DUPLICATE sweep b4 struct 2 1
+RATE sweep b4 4 252 1.398112 180.2431 same_as_native no_ref
+DUPLICATE sweep df4 code 2 1
+DUPLICATE sweep df4 struct 2 1
+RATE sweep df4 4 252 0.79221 318.0975 same_as_native no_ref
+DUPLICATE sweep b8 code 4 1
+DUPLICATE sweep b8 struct 4 1
+RATE sweep b8 8 504 1.6116 312.7327 same_as_native no_ref
+DUPLICATE sweep df8 code 4 1
+DUPLICATE sweep df8 struct 4 1
+RATE sweep df8 8 504 0.968747 520.2594 same_as_native no_ref
+FILE base-primary.txt b29f2e10ead775379b8805303093ce4f38265996e8e5bd85e9e7cb4f085b585f
+CASE ordinary native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.174119775 prefill_s 0.063863665
+CASE ordinary native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.211516098 prefill_s 0.07586704
+CASE batch native code slot 0 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.253996404 prefill_s 0.078485578
+CASE batch native struct slot 0 ordinary_prefix 51 local_prefix 128 size 128 mismatch [16] [19] spec_rounds 0 step_s 2.178731195 prefill_s 0.059699415
+CASE batch solo0 code slot 0 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.165113652 prefill_s 0.060059177
+CASE batch solo1 code slot 1 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.162757735 prefill_s 0.060655292
+CASE batch pair code slot 0 ordinary_prefix 7 local_prefix 7 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.715196904 prefill_s 0.118702136
+CASE batch pair struct slot 1 ordinary_prefix 128 local_prefix 51 size 128 mismatch [] [] spec_rounds 0 step_s 2.715196904 prefill_s 0.118702136
+CASE batch swapped code slot 1 ordinary_prefix 7 local_prefix 7 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.616347375 prefill_s 0.118629927
+CASE batch swapped struct slot 0 ordinary_prefix 128 local_prefix 51 size 128 mismatch [] [] spec_rounds 0 step_s 2.616347375 prefill_s 0.118629927
+CASE batch order struct slot 1 ordinary_prefix 128 local_prefix 51 size 128 mismatch [] [] spec_rounds 0 step_s 2.630447648 prefill_s 0.11899804
+CASE batch order code slot 0 ordinary_prefix 7 local_prefix 7 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.630447648 prefill_s 0.11899804
+CASE batch clone code slot 0 ordinary_prefix 7 local_prefix 7 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.276297111 prefill_s 0.061481357
+CASE batch clone code slot 1 ordinary_prefix 7 local_prefix 7 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.276297111 prefill_s 0.061481357
+CASE verify solo0 code slot 0 ordinary_prefix 31 local_prefix 31 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.178182561 prefill_s 0.064832523
+CASE verify solo1 code slot 1 ordinary_prefix 31 local_prefix 31 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.121607026 prefill_s 0.059688128
+CASE verify pair code slot 0 ordinary_prefix 7 local_prefix 128 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.628068371 prefill_s 0.120369238
+CASE verify pair struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.628068371 prefill_s 0.120369238
+CASE verify swapped code slot 1 ordinary_prefix 7 local_prefix 128 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.602162201 prefill_s 0.118635228
+CASE verify swapped struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.602162201 prefill_s 0.118635228
+CASE verify order struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.606132888 prefill_s 0.118159912
+CASE verify order code slot 0 ordinary_prefix 7 local_prefix 128 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.606132888 prefill_s 0.118159912
+CASE verify clone code slot 0 ordinary_prefix 7 local_prefix 128 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.274937765 prefill_s 0.060581331
+CASE verify clone code slot 1 ordinary_prefix 7 local_prefix 128 size 128 mismatch [550] [71093] spec_rounds 0 step_s 2.274937765 prefill_s 0.060581331
+CASE verify spec code slot 0 ordinary_prefix 31 local_prefix 7 size 128 mismatch [78994] [198] spec_rounds 23 step_s 2.184283787 prefill_s 0.120988628
+CASE verify spec struct slot 1 ordinary_prefix 80 local_prefix 80 size 128 mismatch [8809] [41508] spec_rounds 23 step_s 2.184283787 prefill_s 0.120988628
+CASE verify specorder struct slot 1 ordinary_prefix 80 local_prefix 80 size 128 mismatch [8809] [41508] spec_rounds 23 step_s 1.952538538 prefill_s 0.118345174
+CASE verify specorder code slot 0 ordinary_prefix 31 local_prefix 7 size 128 mismatch [78994] [198] spec_rounds 23 step_s 1.952538538 prefill_s 0.118345174
+CASE verify specclone code slot 0 ordinary_prefix 31 local_prefix 7 size 128 mismatch [78994] [198] spec_rounds 40 step_s 1.35283686 prefill_s 0.060533586
+CASE verify specclone code slot 1 ordinary_prefix 31 local_prefix 7 size 128 mismatch [78994] [198] spec_rounds 40 step_s 1.35283686 prefill_s 0.060533586
+SCORE {'rows': 30, 'ordinary_equal': 8, 'local_equal': 14}
+FILE base-graph.txt 74ff5f42005944a8a527b7aab51b1385634cb45620598d69f7599b7ff511b090
+CASE eager native code slot 0 ordinary_prefix 16 local_prefix 16 size 16 mismatch [] [] spec_rounds 0 step_s 0.255934388 prefill_s 0.062427977
+CASE eager native struct slot 0 ordinary_prefix 16 local_prefix 16 size 16 mismatch [] [] spec_rounds 0 step_s 0.252920309 prefill_s 0.059495562
+CASE eager solo0 code slot 0 ordinary_prefix 16 local_prefix 16 size 16 mismatch [] [] spec_rounds 0 step_s 0.253139014 prefill_s 0.060399727
+CASE eager solo1 code slot 1 ordinary_prefix 16 local_prefix 16 size 16 mismatch [] [] spec_rounds 0 step_s 0.259108963 prefill_s 0.059509466
+CASE eager pair code slot 0 ordinary_prefix 1 local_prefix 1 size 16 mismatch [436] [25] spec_rounds 0 step_s 0.054191872 prefill_s 0.124376335
+CASE eager pair struct slot 1 ordinary_prefix 1 local_prefix 1 size 16 mismatch [2164] [271] spec_rounds 0 step_s 0.054191872 prefill_s 0.124376335
+SCORE {'rows': 6, 'ordinary_equal': 4, 'local_equal': 4}
+FILE base-mixed.txt 8927339976c7206a81b1dea5e143eedc84f69a21e48ef005b79782df0a7db5a8
+CASE mixed native code slot 0 ordinary_prefix 31 local_prefix 64 size 64 mismatch [78994] [198] spec_rounds 0 step_s 1.060591752 prefill_s 0.063012906
+CASE mixed native struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.10737126 prefill_s 0.590937777
+CASE mixed solo0 code slot 0 ordinary_prefix 31 local_prefix 64 size 64 mismatch [78994] [198] spec_rounds 0 step_s 1.070246144 prefill_s 0.059614169
+CASE mixed solo1 code slot 1 ordinary_prefix 31 local_prefix 64 size 64 mismatch [78994] [198] spec_rounds 0 step_s 1.070611103 prefill_s 0.060417852
+CASE mixed pair code slot 0 ordinary_prefix 56 local_prefix 31 size 64 mismatch [271] [198] spec_rounds 0 step_s 1.3619746240000001 prefill_s 0.597966414
+CASE mixed pair struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.3619746240000001 prefill_s 0.597966414
+SCORE {'rows': 6, 'ordinary_equal': 2, 'local_equal': 5}
+FILE base-sample.txt 9d1395811eefbde6894bce043dfb00575553042e4b7796e305741ad7e454a9c8
+CASE sample1 native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.256193341 prefill_s 0.063634299
+CASE sample1 native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.2457819629999998 prefill_s 0.06046337
+CASE sample2 native code slot 0 ordinary_prefix 14 local_prefix 128 size 128 mismatch [1358] [198] spec_rounds 0 step_s 2.269691121 prefill_s 0.064945743
+CASE sample2 native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.149419381 prefill_s 0.059273651
+CASE sample2 solo0 code slot 0 ordinary_prefix 14 local_prefix 128 size 128 mismatch [1358] [198] spec_rounds 0 step_s 2.1632382039999998 prefill_s 0.064815357
+CASE sample2 solo1 code slot 1 ordinary_prefix 14 local_prefix 128 size 128 mismatch [1358] [198] spec_rounds 0 step_s 2.1520346 prefill_s 0.060035429
+CASE sample2 pair code slot 0 ordinary_prefix 7 local_prefix 7 size 128 mismatch [71093] [550] spec_rounds 0 step_s 2.858782531 prefill_s 0.118680628
+CASE sample2 pair struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.858782531 prefill_s 0.118680628
+CASE sample2 swapped code slot 1 ordinary_prefix 7 local_prefix 7 size 128 mismatch [71093] [550] spec_rounds 0 step_s 2.62949048 prefill_s 0.121160015
+CASE sample2 swapped struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.62949048 prefill_s 0.121160015
+CASE sample2 order struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.638356296 prefill_s 0.119561942
+CASE sample2 order code slot 0 ordinary_prefix 7 local_prefix 7 size 128 mismatch [71093] [550] spec_rounds 0 step_s 2.638356296 prefill_s 0.119561942
+CASE sample2 clone code slot 0 ordinary_prefix 7 local_prefix 7 size 128 mismatch [71093] [550] spec_rounds 0 step_s 2.282533764 prefill_s 0.063824071
+CASE sample2 clone code slot 1 ordinary_prefix 7 local_prefix 7 size 128 mismatch [71093] [550] spec_rounds 0 step_s 2.282533764 prefill_s 0.063824071
+SCORE {'rows': 14, 'ordinary_equal': 6, 'local_equal': 9}
+FILE hc-ablate.txt 88ef617c342788831559e693d50482077f28ca39549d660d39ad55e211e87095
+CASE batch native code slot 0 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.15932669 prefill_s 0.062804479
+CASE batch native struct slot 0 ordinary_prefix 51 local_prefix 128 size 128 mismatch [16] [19] spec_rounds 0 step_s 2.126368471 prefill_s 0.059404878
+CASE batch solo0 code slot 0 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.149465898 prefill_s 0.060074193
+CASE batch solo1 code slot 1 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.133009743 prefill_s 0.059523102
+CASE batch pair code slot 0 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.558139786 prefill_s 0.117898087
+CASE batch pair struct slot 1 ordinary_prefix 51 local_prefix 128 size 128 mismatch [16] [19] spec_rounds 0 step_s 2.558139786 prefill_s 0.117898087
+CASE verify pair code slot 0 ordinary_prefix 31 local_prefix 128 size 128 mismatch [78994] [198] spec_rounds 0 step_s 2.601713588 prefill_s 0.127945011
+CASE verify pair struct slot 1 ordinary_prefix 51 local_prefix 128 size 128 mismatch [16] [19] spec_rounds 0 step_s 2.601713588 prefill_s 0.127945011
+CASE verify spec code slot 0 ordinary_prefix 14 local_prefix 14 size 128 mismatch [14856] [18904] spec_rounds 22 step_s 1.451146607 prefill_s 0.119812283
+CASE verify spec struct slot 1 ordinary_prefix 55 local_prefix 51 size 128 mismatch [15] [13] spec_rounds 22 step_s 1.451146607 prefill_s 0.119812283
+SCORE {'rows': 10, 'ordinary_equal': 0, 'local_equal': 8}
+FILE f32-ablate.txt 127dd364283889c9bc70031b0e27cc6f08e76ee393e4ab9336b08ad82827e69b
+CASE batch native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.221133836 prefill_s 0.064089935
+CASE batch native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.184732052 prefill_s 0.066029592
+CASE batch solo0 code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.21639443 prefill_s 0.060069996
+CASE batch solo1 code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.238547658 prefill_s 0.059820698
+CASE batch pair code slot 0 ordinary_prefix 22 local_prefix 22 size 128 mismatch [1358] [11] spec_rounds 0 step_s 2.759816451 prefill_s 0.119329906
+CASE batch pair struct slot 1 ordinary_prefix 55 local_prefix 55 size 128 mismatch [15] [13] spec_rounds 0 step_s 2.759816451 prefill_s 0.119329906
+CASE verify pair code slot 0 ordinary_prefix 22 local_prefix 128 size 128 mismatch [1358] [11] spec_rounds 0 step_s 2.731315322 prefill_s 0.124299398
+CASE verify pair struct slot 1 ordinary_prefix 55 local_prefix 128 size 128 mismatch [15] [13] spec_rounds 0 step_s 2.731315322 prefill_s 0.124299398
+CASE verify spec code slot 0 ordinary_prefix 22 local_prefix 84 size 128 mismatch [1358] [11] spec_rounds 22 step_s 2.120685668 prefill_s 0.119349742
+CASE verify spec struct slot 1 ordinary_prefix 55 local_prefix 128 size 128 mismatch [15] [13] spec_rounds 22 step_s 2.120685668 prefill_s 0.119349742
+SCORE {'rows': 10, 'ordinary_equal': 4, 'local_equal': 7}
+FILE both-primary.txt fcd22bb6013b2a351c5c874fa12e9a9ea58d1218249c40bb24b9831f3c4c4753
+CASE ordinary native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.155814133 prefill_s 0.063134837
+CASE ordinary native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.160206303 prefill_s 0.0594681
+CASE batch native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.194046331 prefill_s 0.063435573
+CASE batch native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.199872282 prefill_s 0.059783668
+CASE batch solo0 code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.226525547 prefill_s 0.06007474
+CASE batch solo1 code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.2137777180000002 prefill_s 0.059670114
+CASE batch pair code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.640784803 prefill_s 0.118725986
+CASE batch pair struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.640784803 prefill_s 0.118725986
+CASE batch swapped code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.660397245 prefill_s 0.118942883
+CASE batch swapped struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.660397245 prefill_s 0.118942883
+CASE batch order struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.650777378 prefill_s 0.118585135
+CASE batch order code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.650777378 prefill_s 0.118585135
+CASE batch clone code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.310105789 prefill_s 0.06113228
+CASE batch clone code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.310105789 prefill_s 0.06113228
+CASE verify solo0 code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.191539828 prefill_s 0.063159487
+CASE verify solo1 code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.19838601 prefill_s 0.061486167
+CASE verify pair code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.640053043 prefill_s 0.120975078
+CASE verify pair struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.640053043 prefill_s 0.120975078
+CASE verify swapped code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.631270206 prefill_s 0.119383373
+CASE verify swapped struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.631270206 prefill_s 0.119383373
+CASE verify order struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.618995607 prefill_s 0.118986571
+CASE verify order code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.618995607 prefill_s 0.118986571
+CASE verify clone code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.291659073 prefill_s 0.066229451
+CASE verify clone code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.291659073 prefill_s 0.066229451
+CASE verify spec code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 22 step_s 1.895146343 prefill_s 0.119002202
+CASE verify spec struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 22 step_s 1.895146343 prefill_s 0.119002202
+CASE verify specorder struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 22 step_s 1.809113098 prefill_s 0.118990266
+CASE verify specorder code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 22 step_s 1.809113098 prefill_s 0.118990266
+CASE verify specclone code slot 0 ordinary_prefix 56 local_prefix 56 size 128 mismatch [271] [198] spec_rounds 35 step_s 1.297929873 prefill_s 0.060743907
+CASE verify specclone code slot 1 ordinary_prefix 56 local_prefix 56 size 128 mismatch [271] [198] spec_rounds 35 step_s 1.297929873 prefill_s 0.060743907
+SCORE {'rows': 30, 'ordinary_equal': 28, 'local_equal': 28}
+FILE both-mixed.txt a4d4d0f77956497396786a35c97cacadbc564a33f91a01e61da9584e08bf0c6d
+CASE mixed native code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.070623211 prefill_s 0.063521534
+CASE mixed native struct slot 0 ordinary_prefix 43 local_prefix 64 size 64 mismatch [33392] [24629] spec_rounds 0 step_s 1.108582739 prefill_s 0.548580688
+CASE mixed solo0 code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.085322072 prefill_s 0.06020099
+CASE mixed solo1 code slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.092880999 prefill_s 0.060050749
+CASE mixed pair code slot 0 ordinary_prefix 31 local_prefix 31 size 64 mismatch [78994] [198] spec_rounds 0 step_s 1.360457667 prefill_s 0.59444449
+CASE mixed pair struct slot 1 ordinary_prefix 64 local_prefix 43 size 64 mismatch [] [] spec_rounds 0 step_s 1.360457667 prefill_s 0.59444449
+SCORE {'rows': 6, 'ordinary_equal': 4, 'local_equal': 4}
+FILE both-sample.txt 318bae035bcdd1f98940776510739c47ace1da3575a190f0ff0fc8fead83d1f7
+CASE sample1 native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.211439232 prefill_s 0.062703016
+CASE sample1 native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.199498129 prefill_s 0.059817563
+CASE sample2 native code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.20778078 prefill_s 0.062894439
+CASE sample2 native struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.204427524 prefill_s 0.059426312
+CASE sample2 solo0 code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.210027667 prefill_s 0.060059866
+CASE sample2 solo1 code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.194721046 prefill_s 0.064081244
+CASE sample2 pair code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.621302732 prefill_s 0.117595849
+CASE sample2 pair struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.621302732 prefill_s 0.117595849
+CASE sample2 swapped code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.65151642 prefill_s 0.119555425
+CASE sample2 swapped struct slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.65151642 prefill_s 0.119555425
+CASE sample2 order struct slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.642879841 prefill_s 0.118069466
+CASE sample2 order code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.642879841 prefill_s 0.118069466
+CASE sample2 clone code slot 0 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.305842488 prefill_s 0.063997626
+CASE sample2 clone code slot 1 ordinary_prefix 128 local_prefix 128 size 128 mismatch [] [] spec_rounds 0 step_s 2.305842488 prefill_s 0.063997626
+SCORE {'rows': 14, 'ordinary_equal': 14, 'local_equal': 14}
+FILE both-sweep.txt 8c8049f1fd26e2523c1c5714bce3b87ee39bc2e1400ef160e07e54ef32bc3e01
+CASE greedy native code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.074841121 prefill_s 0.062917428
+CASE greedy native struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.068581106 prefill_s 0.058885091
+CASE sweep solo0 code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.13184205 prefill_s 0.064414714
+CASE sweep solo1 code slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.172811651 prefill_s 0.062970835
+CASE sweep pair code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.358710604 prefill_s 0.125355812
+CASE sweep pair struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.358710604 prefill_s 0.125355812
+CASE sweep swapped code slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.291493379 prefill_s 0.118917015
+CASE sweep swapped struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.291493379 prefill_s 0.118917015
+CASE sweep order struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.2946808779999999 prefill_s 0.119186376
+CASE sweep order code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.2946808779999999 prefill_s 0.119186376
+CASE sweep clone code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.162365866 prefill_s 0.061495869
+CASE sweep clone code slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.162365866 prefill_s 0.061495869
+CASE sweep spec code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 11 step_s 0.969134718 prefill_s 0.118613285
+CASE sweep spec struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 11 step_s 0.969134718 prefill_s 0.118613285
+CASE sweep specorder struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 11 step_s 0.956890824 prefill_s 0.119143383
+CASE sweep specorder code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 11 step_s 0.956890824 prefill_s 0.119143383
+CASE sweep specclone code slot 0 ordinary_prefix 56 local_prefix 56 size 64 mismatch [271] [198] spec_rounds 21 step_s 0.729420903 prefill_s 0.061972862
+CASE sweep specclone code slot 1 ordinary_prefix 56 local_prefix 56 size 64 mismatch [271] [198] spec_rounds 21 step_s 0.729420903 prefill_s 0.061972862
+CASE sweep b3 code slot 2 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.423654563 prefill_s 0.124723999
+CASE sweep b3 struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.423654563 prefill_s 0.124723999
+CASE sweep b3 code slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.423654563 prefill_s 0.124723999
+CASE sweep df3 code slot 2 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.85799626 prefill_s 0.124342108
+CASE sweep df3 struct slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.85799626 prefill_s 0.124342108
+CASE sweep df3 code slot 0 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.85799626 prefill_s 0.124342108
+CASE sweep b4 code slot 3 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.3981115499999999 prefill_s 0.12047286
+CASE sweep b4 struct slot 2 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.3981115499999999 prefill_s 0.12047286
+CASE sweep b4 code slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.3981115499999999 prefill_s 0.12047286
+CASE sweep b4 struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.3981115499999999 prefill_s 0.12047286
+CASE sweep df4 code slot 3 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.792209938 prefill_s 0.122299396
+CASE sweep df4 struct slot 2 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.792209938 prefill_s 0.122299396
+CASE sweep df4 code slot 1 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.792209938 prefill_s 0.122299396
+CASE sweep df4 struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.792209938 prefill_s 0.122299396
+CASE sweep b8 code slot 7 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 struct slot 6 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 code slot 5 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 struct slot 4 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 code slot 3 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 struct slot 2 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 code slot 1 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep b8 struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 0 step_s 1.611600071 prefill_s 0.127247369
+CASE sweep df8 code slot 7 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 struct slot 6 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 code slot 5 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 struct slot 4 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 code slot 3 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 struct slot 2 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 code slot 1 ordinary_prefix 14 local_prefix 14 size 64 mismatch [14856] [18904] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+CASE sweep df8 struct slot 0 ordinary_prefix 64 local_prefix 64 size 64 mismatch [] [] spec_rounds 17 step_s 0.968747421 prefill_s 0.125532641
+SCORE {'rows': 48, 'ordinary_equal': 38, 'local_equal': 38}
