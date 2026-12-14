@@ -1,0 +1,93 @@
+Mon Dec 14 07:28:52 PM UTC 2026
+3aa8bd644ad19f833520493276fda1abe6d0583f3dcc1b5359c5d21c6278ccfe  crates/cli/src/bin/perf_inkling.rs
+06017079b5a84f60d6d758cdb17a1ed12e373024cc889811ede811b4efe1033a  crates/cuda/src/runner.rs
+1abb9795c043f9bf0ba4c00dea420ea9e1c7e534c4e058fcb54c4863b812fa8a  crates/cuda/src/runtime.rs
+b53f058877dedd921229f021d1c3d0efdcfe29296df458fc7a698ca21fb86fbb  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48/ttmp/2026/12/14/GB10-048--localize-and-repair-the-inkling-native-cuda-arithmetic-discrepancy/scripts/00-instrument.py
+20664b8f08e19da11b3e7342e05edfda31f1218f53e5b4df7685b3f417b52a1d  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48/ttmp/2026/12/14/GB10-048--localize-and-repair-the-inkling-native-cuda-arithmetic-discrepancy/scripts/00-trace.sh
+967b3afd4beb6185a94ad79933961a9563c0595da05065d009e02cf78960782e  crates/cli/src/bin/perf_inkling.rs
+bf1c20d33e6850647cbf2595c46227fa1ac48a078e2f13e60508321c3448d212  crates/cuda/src/runner.rs
+efdd3065c83b13c369106b0b24ce3ff613e4b08eae7dd9a4383d0c1e5bde586e  crates/cuda/src/runtime.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling cudarc v0.19.10
+   Compiling serde v1.0.229
+   Compiling libloading v0.9.1
+   Compiling bit-set v0.8.0
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/cuda)
+   Compiling smallvec v1.16.6
+   Compiling http v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling syn v2.0.119
+   Compiling regex-automata v0.4.19
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/quant)
+   Compiling hyper v1.13.0
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/model)
+   Compiling hyper-util v0.1.21
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 21.82s
+3d555fb7308ca19645fb81d161c5bf620a4b8244482b67af14696a8422074d4b  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48/target/debug/perf_inkling
+CudaEngine loaded in 8.93s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=false kv_fp8=false | max_rank_VRAM=109.42 GiB
+ARM 0 CudaOpts { load_mtp: false, fp8_dense_in: false, mxfp8_wo: false, fp8_unembed: false, fp8_mtp: true, kv_fp8: false, fp8_prefill_attn_auto: false, adaptive_spec: true }
+PROMPT 44 200001
+NEXT 0 200008 -16.376509 -21.909616
+NEXT 1 371 -9.692828 -9.475023
+NEXT 2 150409 -8.263819 -4.825757
+NEXT 3 159306 27.800045 27.89553
+4320
+294M	.
+a34e712884ce0c57e0a136a46746fb8995819fef1e0e660f5c10e1ff58e1fce4  -
+CudaEngine loaded in 9.59s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=false fp8_in=true kv_fp8=true | max_rank_VRAM=107.15 GiB
+ARM 15 CudaOpts { load_mtp: false, fp8_dense_in: true, mxfp8_wo: true, fp8_unembed: true, fp8_mtp: true, kv_fp8: true, fp8_prefill_attn_auto: true, adaptive_spec: true }
+PROMPT 44 200001
+NEXT 0 200008 -17.112326 -22.367027
+NEXT 1 371 -8.24446 -8.609891
+NEXT 2 150409 -5.603129 -1.4705547
+NEXT 3 159306 27.840757 27.968637
+4320
+294M	.
+57e55aaead6c4d062f3d2ac0462cf99afd7b6fde11e126b66ffaaefc90bde0d8  -
+Mon Dec 14 07:29:37 PM UTC 2026
