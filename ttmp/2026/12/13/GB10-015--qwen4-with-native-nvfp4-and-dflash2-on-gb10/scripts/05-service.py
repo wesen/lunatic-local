@@ -35,7 +35,7 @@ def reduce(path):
             label,mode=header.split()
             p=Path(td)/(label+".txt")
             p.write_text(body)
-            rows=reader(p)
+            rows=reader(p,long_count=5)
             check(rows,refs)
             measures=[s.split() for s in body.splitlines() if s.startswith("MEASURE ")]
             assert [(s[1],s[2]) for s in measures]==[

@@ -76,3 +76,16 @@ Run ordinary, DFlash2, DFlash2, ordinary. For each fresh service, perform the or
 ## Q06 · 2026-12-14 17:38 UTC · Verify the I/O comparison against the original requests
 
 Run `python3 05-service.py` in this ticket's scripts directory for a [dry comparison](../scripts/05-probe.txt). It reused GB10-011 `09-reduce.py` and matched all 19 ordinary and DFlash2 requests in Q04 on serialized request SHA-256, response digest, token accounting and finish reason. To add new observations use `python3 05-service.py 04-io.txt`. The [script](../scripts/05-service.py) requires each of four trial headers in the recorded order. Each trial includes the original 19 requests and two in-process repeats. Require exact matches with the original first and follow-up answers for both repeats. Print first event, overall response time, minor faults, major faults and read bytes. Counters cover one process for the interval around a request. They cannot attribute an individual fault to a specific mapping.
+
+## Q07 · 17:57:30–18:01:14 UTC · Compare faults, transferred bytes and response times
+
+The four fresh servers finished at 18:00:00 UTC with exit status 0. [Full trace](../scripts/04-io.txt) SHA-256 `391a935f50f475f3196d0060ac830ee678acb5d331a42d62278439c53e4ccb7c`. The first reduction correctly rejected five long-suite records against the original three-record contract. Keep the [partial output](../scripts/05-initial.txt) and [exception](../scripts/05-initial.err). The existing GB10-011 reader now accepts `long_count` with its original default three. Only this trial requests five. The old 03-summary and 05-probe reproduced exactly via `diff -q`. Recompute the [four-run summary](../scripts/05-summary.txt) in this ticket's scripts directory with `python3 05-service.py 04-io.txt >05-summary.txt`. It checks all 21 records in each run against the corresponding 19 requests in Q04, mapping the second long pair to the original first pair. All 84 passed, including request bytes, response digest, finish reason and the complete usage object.
+
+| Process | Nine short median intervals/s | Long first event ms | On repeat ms | Minor faults first | Major faults first | Read bytes first |
+|---|---:|---:|---:|---:|---:|---:|
+| a1 plain | 56.090196 | 2874.284618 | 2064.735012 | 46,619 | 2,332 | 268,267,520 |
+| b1 df2 | 124.010219 | 2134.745308 | 2055.250286 | 47,889 | 9 | 897,024 |
+| b2 df2 | 129.209839 | 2137.968460 | 2025.840750 | 47,901 | 0 | 0 |
+| a2 plain | 57.415449 | 2175.665868 | 2023.565106 | 48,677 | 0 | 0 |
+
+Short median ratios in the first and reverse-order pairs are 2.210907 and 2.250437. They do not measure concurrent traffic. The initial long input contains 6,816 tokens. Every repeated first question reported zero read bytes, zero major faults and zero prefix tokens served from the application cache. The medians of the two repeats by mode are 2,044.150059 ms plain and 2,040.545518 ms with DFlash2. Both follow-up medians are also within 21 ms on repeat. The launch with 268,267,520 read bytes took 809.550 ms longer to the first event than its own repeat. This establishes an association on a single request. It cannot identify an individual mapping or diagnose the earlier 16-second response. Deliberately clearing the shared machine's page cache was unnecessary.
