@@ -1,0 +1,80 @@
+Mon Dec 14 02:42:26 AM UTC 2026
+1d43b3e26fdf02fb249615095a6083da5c5b056a15ea545f7b6a511e4d707df6  slim/target/release/perf_inkling
+78d442c5d1ddadbc99ff3e11eda3e59bb3e2b58fa4216024a438897ad1a23608  slim/target/release/lunatic-local
+PARITY compact
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.51s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=80.84 GiB
+[spec] out=34 rounds=8 drafted=42 accepted=27 (4.12 tok/rnd) v_ms=346.8 w_hist=[0, 0, 1, 0, 3, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.986877, 28.946411, 33.144096, 40.295006, 38.603817, 42.901936, 51.69372, 49.520336, 53.34385, 57.167366, 60.066475, 62.96558, 62.822853, 62.680122, 62.537395, 62.39467]
+[spec] out=96 rounds=13 drafted=102 accepted=82 (7.31 tok/rnd) v_ms=699.6 w_hist=[0, 0, 0, 0, 0, 2, 0, 9, 0, 0, 0, 0, 0, 0, 1, 1] costs=[23.986877, 28.946411, 33.144096, 40.295006, 38.603817, 42.901936, 51.69372, 49.520336, 53.34385, 57.167366, 60.066475, 62.96558, 62.822853, 62.680122, 62.537395, 62.39467]
+[spec] out=77 rounds=35 drafted=104 accepted=41 (2.17 tok/rnd) v_ms=1344.2 w_hist=[1, 7, 8, 0, 16, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.986877, 28.946411, 33.144096, 40.295006, 38.603817, 42.901936, 51.69372, 49.520336, 53.34385, 57.167366, 60.066475, 62.96558, 62.822853, 62.680122, 62.537395, 62.39467]
+[spec] out=96 rounds=15 drafted=94 accepted=80 (6.33 tok/rnd) v_ms=728.4 w_hist=[0, 0, 1, 0, 2, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.986877, 28.946411, 33.144096, 40.295006, 38.603817, 42.901936, 51.69372, 49.520336, 53.34385, 57.167366, 60.066475, 62.96558, 62.822853, 62.680122, 62.537395, 62.39467]
+[spec] out=96 rounds=42 drafted=110 accepted=52 (2.26 tok/rnd) v_ms=1520.8 w_hist=[1, 12, 12, 0, 15, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[23.986877, 28.946411, 33.144096, 40.295006, 38.603817, 42.901936, 51.69372, 49.520336, 53.34385, 57.167366, 60.066475, 62.96558, 62.822853, 62.680122, 62.537395, 62.39467]
+prompt #0: exact=true common=34/34 accept=27/42 (64.3%)
+prompt #1: exact=true common=96/96 accept=82/102 (80.4%)
+prompt #2: exact=true common=77/77 accept=41/104 (39.4%)
+prompt #3: exact=true common=96/96 accept=80/94 (85.1%)
+prompt #4: exact=true common=96/96 accept=52/110 (47.3%)
+5-prompt plain vs DFlash2 greedy summary: 5/5 exact
+PARITY full
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 12.68s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=81.11 GiB
+[spec] out=34 rounds=8 drafted=40 accepted=27 (4.12 tok/rnd) v_ms=354.0 w_hist=[0, 0, 1, 0, 3, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.642649, 30.709436, 34.45838, 37.85726, 40.03365, 44.20263, 47.341614, 51.105503, 53.059837, 55.01417, 56.94915, 58.884125, 60.282112, 61.6801, 63.078087, 64.476074]
+[spec] out=96 rounds=13 drafted=102 accepted=82 (7.31 tok/rnd) v_ms=733.4 w_hist=[0, 0, 0, 0, 0, 2, 0, 9, 0, 0, 0, 0, 0, 0, 1, 1] costs=[25.642649, 30.709436, 34.45838, 37.85726, 40.03365, 44.20263, 47.341614, 51.105503, 53.059837, 55.01417, 56.94915, 58.884125, 60.282112, 61.6801, 63.078087, 64.476074]
+[spec] out=77 rounds=35 drafted=105 accepted=41 (2.17 tok/rnd) v_ms=1403.8 w_hist=[0, 7, 6, 6, 13, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.642649, 30.709436, 34.45838, 37.85726, 40.03365, 44.20263, 47.341614, 51.105503, 53.059837, 55.01417, 56.94915, 58.884125, 60.282112, 61.6801, 63.078087, 64.476074]
+[spec] out=96 rounds=15 drafted=93 accepted=80 (6.33 tok/rnd) v_ms=741.1 w_hist=[0, 0, 1, 0, 2, 0, 1, 11, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.642649, 30.709436, 34.45838, 37.85726, 40.03365, 44.20263, 47.341614, 51.105503, 53.059837, 55.01417, 56.94915, 58.884125, 60.282112, 61.6801, 63.078087, 64.476074]
+[spec] out=96 rounds=42 drafted=112 accepted=52 (2.26 tok/rnd) v_ms=1618.5 w_hist=[0, 11, 12, 4, 13, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0] costs=[25.642649, 30.709436, 34.45838, 37.85726, 40.03365, 44.20263, 47.341614, 51.105503, 53.059837, 55.01417, 56.94915, 58.884125, 60.282112, 61.6801, 63.078087, 64.476074]
+prompt #0: exact=true common=34/34 accept=27/40 (67.5%)
+prompt #1: exact=true common=96/96 accept=82/102 (80.4%)
+prompt #2: exact=true common=77/77 accept=41/105 (39.0%)
+prompt #3: exact=true common=96/96 accept=80/93 (86.0%)
+prompt #4: exact=true common=96/96 accept=52/112 (46.4%)
+5-prompt plain vs DFlash2 greedy summary: 5/5 exact
+TG 1 full
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 11.88s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=83.21 GiB
+[spec] out=24 rounds=4 drafted=33 accepted=19 (5.75 tok/rnd) v_ms=216.3 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1] costs=[25.578041, 30.238165, 34.502003, 37.276924, 39.34504, 43.9953, 47.370045, 50.532097, 53.303, 56.073902, 59.239063, 62.404224, 62.763657, 63.123085, 63.482513, 63.841946]
+[spec] out=128 rounds=19 drafted=139 accepted=108 (6.68 tok/rnd) v_ms=1014.6 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[25.578041, 30.238165, 34.502003, 37.276924, 39.34504, 43.9953, 47.370045, 50.532097, 53.303, 56.073902, 59.239063, 62.404224, 62.763657, 63.123085, 63.482513, 63.841946]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 125.56 tok/s (7.96 ms/tok) | total = 111.61 tok/s | VRAM = 83.21 GiB
+  accept = 108/139 (77.7%, mean 6.68 tok/round, 19 rounds) | verify=1014.6ms draft=4.5ms prefill=127.5ms
+MEDIANS {"pooled": 73.65910605466024, "code": 73.65910605466024, "prose": 69.77968784356827, "math": 102.75272269317766}
+93eaf8101de6924ac94efe107ffdc0e2cf43a777be5c4abf6c643c6704353326  confirm8-1-full.txt
+TG 2 compact
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 12.08s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=81.78 GiB
+[spec] out=24 rounds=4 drafted=33 accepted=19 (5.75 tok/rnd) v_ms=212.5 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1] costs=[24.1539, 28.954967, 32.9202, 35.892776, 37.84761, 42.18331, 45.841003, 49.19332, 51.092598, 52.991875, 54.90515, 56.818428, 58.109047, 59.39967, 60.690292, 61.98091]
+[spec] out=128 rounds=19 drafted=135 accepted=108 (6.68 tok/rnd) v_ms=993.3 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 1, 0, 0, 0, 1] costs=[24.1539, 28.954967, 32.9202, 35.892776, 37.84761, 42.18331, 45.841003, 49.19332, 51.092598, 52.991875, 54.90515, 56.818428, 58.109047, 59.39967, 60.690292, 61.98091]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 128.45 tok/s (7.79 ms/tok) | total = 113.67 tok/s | VRAM = 81.98 GiB
+  accept = 108/135 (80.0%, mean 6.68 tok/round, 19 rounds) | verify=993.3ms draft=3.0ms prefill=129.6ms
+Inkling DFlash2 draft vocabulary: 61440 rows
+MEDIANS {"pooled": 75.2726906605037, "code": 75.2726906605037, "prose": 72.52792753307256, "math": 105.02073756326872}
+f4e115ef7fb74c2f06a7fcae311518bbe74cc7382e97761e8c3b406f5d8bd1fc  confirm8-2-compact.txt
+TG 3 compact
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+CudaEngine loaded in 11.72s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=86.21 GiB
+[spec] out=24 rounds=4 drafted=33 accepted=19 (5.75 tok/rnd) v_ms=215.2 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1] costs=[25.00487, 29.152273, 33.744614, 36.08377, 39.04722, 43.35681, 46.602524, 50.252388, 52.63658, 55.020775, 56.68455, 58.348328, 59.654118, 60.959908, 62.2657, 63.57149]
+[spec] out=128 rounds=19 drafted=135 accepted=108 (6.68 tok/rnd) v_ms=996.7 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 1, 0, 0, 0, 1] costs=[25.00487, 29.152273, 33.744614, 36.08377, 39.04722, 43.35681, 46.602524, 50.252388, 52.63658, 55.020775, 56.68455, 58.348328, 59.654118, 60.959908, 62.2657, 63.57149]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 128.01 tok/s (7.81 ms/tok) | total = 113.17 tok/s | VRAM = 86.15 GiB
+  accept = 108/135 (80.0%, mean 6.68 tok/round, 19 rounds) | verify=996.7ms draft=3.0ms prefill=131.1ms
+Inkling DFlash2 draft vocabulary: 61440 rows
+MEDIANS {"pooled": 74.79202289376106, "code": 74.79202289376106, "prose": 69.64586145600732, "math": 106.13380231853603}
+a46b3e90d2d2d9e427aa3ed64df70c32cb50912638a271d46f626d43ab57b862  confirm8-3-compact.txt
+TG 4 full
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+CudaEngine loaded in 11.62s on TP=1 (NVIDIA GB10) (Sm121a) | ctx=32768 chunk=4096 mtp=true fp8_in=true kv_fp8=true | max_rank_VRAM=85.03 GiB
+[spec] out=24 rounds=4 drafted=33 accepted=19 (5.75 tok/rnd) v_ms=218.8 w_hist=[0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1] costs=[25.570208, 30.433979, 34.45281, 37.389206, 40.466835, 44.469143, 47.961502, 51.472958, 53.548767, 55.624573, 59.14489, 62.66521, 63.094124, 63.52304, 63.951954, 64.38087]
+[spec] out=128 rounds=19 drafted=139 accepted=108 (6.68 tok/rnd) v_ms=1023.7 w_hist=[0, 0, 0, 1, 1, 1, 1, 13, 0, 0, 0, 0, 0, 0, 0, 2] costs=[25.570208, 30.433979, 34.45281, 37.389206, 40.466835, 44.469143, 47.961502, 51.472958, 53.548767, 55.624573, 59.14489, 62.66521, 63.094124, 63.52304, 63.951954, 64.38087]
+lunatic-local CUDA DFlash2 (bs=8, 128 tok, prompt=39 tok): decode = 124.46 tok/s (8.03 ms/tok) | total = 110.64 tok/s | VRAM = 85.24 GiB
+  accept = 108/139 (77.7%, mean 6.68 tok/round, 19 rounds) | verify=1023.7ms draft=4.5ms prefill=128.4ms
+MEDIANS {"pooled": 70.90688222903525, "code": 70.90688222903525, "prose": 69.93879713045779, "math": 101.19939930506092}
+f53d3e876b2345b857d5dd37d68691c85910553a1f5c7103fdb71c3443926c55  confirm8-4-full.txt
+TYPES full
+C1_MEAN 105.5375
+cfdd3fb5707c1f9293e3ead90e59472e2bad0f0898a3fce88819d9b38bc4a947  confirm8-types-full.txt
+TYPES compact
+Inkling DFlash2 draft vocabulary: 61440 rows
+C1_MEAN 108.6
+dd8284ed539ef7d757745511ade0b90118ebc6d7840960b4cc8ae63b2dae421b  confirm8-types-compact.txt
+Mon Dec 14 02:50:32 AM UTC 2026
