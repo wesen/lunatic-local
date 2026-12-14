@@ -1,0 +1,28 @@
+CASE 03-mixed.txt baseline
+prime n 32 prefix 32 orig_plain True tg 39.741 56.699 rounds 16 accepted 15 guesses 56
+structured n 512 prefix 512 orig_plain True tg 179.169 56.677 rounds 67 accepted 444 guesses 837
+greedy n 128 prefix 128 orig_plain True tg 65.39 58.337 rounds 34 accepted 100 guesses 210
+prose n 128 prefix 128 orig_plain True tg 44.088 57.038 rounds 70 accepted 59 guesses 218
+stop n 5 prefix 5 orig_plain True tg 48.898 52.816 rounds 3 accepted 2 guesses 17
+code n 128 prefix 128 orig_plain True tg 105.044 57.167 rounds 37 accepted 95 guesses 203
+wrap n 128 prefix 128 orig_plain True tg 43.548 57.247 rounds 68 accepted 59 guesses 212
+repeat n 128 prefix 128 orig_plain True tg 76.102 57.013 rounds 70 accepted 59 guesses 218
+SCORE 03-mixed.txt baseline 8 / 8 original plain 8
+CASE 05-mixed.txt baseline
+prime n 32 prefix 32 orig_plain True tg 55.928 56.97 rounds 16 accepted 15 guesses 56
+structured n 512 prefix 512 orig_plain True tg 172.582 56.693 rounds 66 accepted 445 guesses 838
+greedy n 128 prefix 128 orig_plain True tg 131.23 56.622 rounds 34 accepted 100 guesses 210
+prose n 128 prefix 128 orig_plain True tg 52.18 53.541 rounds 70 accepted 59 guesses 218
+stop n 5 prefix 5 orig_plain True tg 46.329 55.193 rounds 3 accepted 2 guesses 17
+code n 128 prefix 128 orig_plain True tg 109.751 55.571 rounds 37 accepted 95 guesses 203
+wrap n 128 prefix 128 orig_plain True tg 54.722 53.666 rounds 68 accepted 59 guesses 212
+repeat n 128 prefix 128 orig_plain True tg 74.693 55.677 rounds 70 accepted 59 guesses 218
+SCORE 05-mixed.txt baseline 8 / 8 original plain 8
+CASE 03-public.txt baseline
+prime n 32 prefix 32 orig_plain True tg 50.411 56.387 rounds 16 accepted 15 guesses 56
+structured n 8192 prefix 8192 orig_plain True tg 180.308 54.936 rounds 940 accepted 7258 guesses 12928
+SCORE 03-public.txt baseline 2 / 2 original plain 2
+CASE 05-long.txt baseline
+prime n 32 prefix 32 orig_plain True tg 62.323 57.155 rounds 16 accepted 15 guesses 56
+structured n 8192 prefix 8192 orig_plain True tg 206.883 55.755 rounds 939 accepted 7259 guesses 12929
+SCORE 05-long.txt baseline 2 / 2 original plain 2

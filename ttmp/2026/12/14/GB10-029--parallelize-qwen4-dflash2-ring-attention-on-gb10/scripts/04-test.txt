@@ -1,0 +1,51 @@
+Mon Dec 14 05:42:11 AM UTC 2026
+1bc762d3219adfa3391364621c704123356abe4242f1227bda4e04810c24cd51  crates/cuda/cu/qwen4_dflash2.cu
+fa2fe23d83d60d8a4df82917edb8c7c60e09fe1b13927c9049ac59c73ef9bedf  crates/cuda/src/qwen4_dflash2.rs
+8ebd7d7bb301942978ebffe2984c7673a1e317a61051edabc80017271c6e30df  crates/cuda/tests/qwen4_kernels.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 4.37s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1)
+
+running 13 tests
+test cuda_row_sampling_handles_global_maxima_dense_bins_and_cutoff_ties ... ok
+test qwen4_32gib_chunk_and_qsa_splitk_policies ... ok
+test qwen4_batched_mtp_prefill_matches_serial_m1 ... ok
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+test qwen4_hc_ple_gdn_qsa_router_kernels_match_cpu_reference ... ok
+test qwen4_hc_splitk_merged_swiglu_kv_and_multi_cta_combine_parity ... ok
+test qwen4_hc_verification_preserves_each_decode_partial ... ok
+test qwen4_host_mmap_ple_matches_pread ... ok
+test qwen4_ops_cubin_is_embedded_for_each_build_target ... ok
+test qwen4_pageable_stage_guarantees_8byte_alignment_and_pdl_pairing ... ok
+test qwen4_presence_is_causal_and_follows_slot_ids ... ok
+test qwen4_qsa_idx_topk_deterministic_ties_and_sorted ... ok
+test qwen4_qsa_sparse_prefill_tc_and_idx_score_tc_parity ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+
+629b1772f2051fa76077dff5fcb8f574d72898fc8b6c1bdd5687314f7baf2360  target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.83s
+
+========= ERROR SUMMARY: 0 errors
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 1.00s
+
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= COMPUTE-SANITIZER
+
+running 1 test
+test qwen4_draft_ring_respects_causal_window_and_physical_slots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.68s
+
+========= ERROR SUMMARY: 0 errors
+Mon Dec 14 05:42:21 AM UTC 2026

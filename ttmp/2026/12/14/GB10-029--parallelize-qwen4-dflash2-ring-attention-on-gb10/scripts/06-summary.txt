@@ -1,0 +1,31 @@
+TRACE 06-abba.txt 8ed7653260655bfc7499e227001b02397452d47862559b3c643c8d5adb8d1dfa
+FILE a1.txt ceda5f2b2a0aad59fe7b5528cc72ae9d25e680fc0458a072f72cf3162cfc35c2 saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 41.622009 196.794921 1 0
+all 1 150 8192 8191 41.622009 196.794921 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 41.622297245 throughput 196.79355879339332
+RUN a1 sampled e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f tps 196.79355879339332 cpu_busy 5.511
+FILE b1.txt 7a9d1d1501e703947a625e16a6bfe7ea8b0345dc0322bf7fdf3a78d498576cb2 saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 36.247828 225.972158 1 0
+all 1 150 8192 8191 36.247828 225.972158 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 36.248106161 throughput 225.9704262512022
+RUN b1 flash29 fab7f2a4a48baa5a4e55d57eeaf08379f5a43539d86a9c8aae3c3d375ffa9f8a tps 225.9704262512022 cpu_busy 5.248
+FILE b2.txt e4b13c49552e2efa6a7ac774ca1cd8491b4bbd9afcabe94ab591cd284775c44b saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 36.190468 226.330313 1 0
+all 1 150 8192 8191 36.190468 226.330313 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 36.190727816 throughput 226.32868953739973
+RUN b2 flash29 fab7f2a4a48baa5a4e55d57eeaf08379f5a43539d86a9c8aae3c3d375ffa9f8a tps 226.32868953739973 cpu_busy 5.452
+FILE a2.txt c760f28de53fe223ac490e22d58f926354de46b207eacd794e368d8fb9a393ca saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 40.968097 199.936062 1 0
+all 1 150 8192 8191 40.968097 199.936062 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 40.968345195 throughput 199.93485118846525
+RUN a2 sampled e29e9984c77533e2f5868d7a6780a8af76a47e6b4af1235b90c022a959d57a1f tps 199.93485118846525 cpu_busy 6.673
+REQUEST_AND_ANSWER ('3082d77495df72fe575b943e2ba5a6688dbb2178a82dd9d97d8636d854a78f90', 'b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e')
+RESULT 198.3642049909293 226.14955789430098 gain_pct 14.007241328969734 paired_ratios [1.148261292883273, 1.1320121939323864] vs_published_wave_pct -9.661658719307443
