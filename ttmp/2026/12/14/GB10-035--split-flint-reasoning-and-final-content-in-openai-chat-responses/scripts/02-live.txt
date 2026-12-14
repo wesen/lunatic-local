@@ -1,0 +1,173 @@
+Mon Dec 14 06:27:35 PM UTC 2026
+91024b1de9264f4f4da38f036ca8ebb64afbc7eb282b0842df3ba3aa34b3dc3d  api35/crates/serve/src/http.rs
+9808486e2beee7b83e9ab180c450d9d8bba4a0c0abc37f466fce4cc584e6b3ea  api35/crates/serve/tests/pure.rs
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  api35/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  api35/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+c666ddd7c7b219bf26b9b1ea14d5b03267e663ec4541b46276653f578b316cc9  /tmp/lunatic-gb10-dev.lxr1jNC4/api35/ttmp/2026/12/14/GB10-035--split-flint-reasoning-and-final-content-in-openai-chat-responses/scripts/02-expected.json
+SUITE default flint_channels
+INPUT arithmetic 4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c
+INPUT answer_stop 4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c
+INPUT json 9f34e067c6960aa6043070bba57151aa82a925cf5d475d4341b958573ea5d685
+INPUT long ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04
+INPUT key ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04
+INPUT reverse 5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling serde v1.0.229
+   Compiling bit-vec v0.8.0
+   Compiling cudarc v0.19.10
+   Compiling futures-core v0.3.34
+   Compiling regex-syntax v0.8.12
+   Compiling libloading v0.9.1
+   Compiling atomic-waker v1.1.2
+   Compiling bit-set v0.8.0
+   Compiling smallvec v1.16.6
+   Compiling rustix v1.1.6
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/cuda)
+   Compiling httpdate v1.0.3
+   Compiling getrandom v0.4.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling http v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling tempfile v3.27.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling regex-automata v0.4.19
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio-macros v2.7.2
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/quant)
+   Compiling hyper v1.13.0
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/model)
+   Compiling hyper-util v0.1.21
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/serve)
+    Finished `test` profile [optimized] target(s) in 21.89s
+     Running tests/pure.rs (target/debug/build/serve/ef33e2b786edfebe/out/pure-ef33e2b786edfebe)
+
+running 20 tests
+test boundary_empty_and_ascii ... ok
+test chat_render_shape ... ok
+test cuda_engine_supports_kv_fp8_and_chunk_opts ... ok
+test cuda_toy_engine_serves_greedy_and_sampled_tokens_without_vulkan ... ok
+test decision_math_and_confidence ... ok
+test drive_text_stream_returns_matched_stop_sequence ... ok
+test flint_chat_routes_only_a_leading_reasoning_span ... ok
+test inkling_chat_render_shape ... ok
+test models_list_includes_standard_fields_and_preserves_existing ... ok
+test openai_decisions_parse_validate_and_format ... ok
+test parse_anthropic_system_handles_string_and_block_array ... ok
+test parse_completion_prompt_validates_supported_shapes ... ok
+test prepare_prompt_matches_system_block_array_token_count ... ok
+test qwen4_sse_stream_parses_single_and_parallel_tool_calls ... ok
+test qwen4_sse_stream_separates_reasoning_content_and_applies_stops ... ok
+test resolve_model_name_falls_back_on_generic_model_or_missing ... ok
+test sample_of_honors_seed_min_p_and_presence_penalty ... ok
+test stop_matcher_handles_multi_token_and_utf8_boundaries ... ok
+test systemone_json_multipart_and_image_validation ... ok
+test utf8_boundary_holds_partial_tails ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/api35/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 0.74s
+Mon Dec 14 06:27:59 PM UTC 2026
+RUN flint plain 16384 1 --client /tmp/lunatic-gb10-dev.lxr1jNC4/api35/ttmp/2026/12/14/GB10-035--split-flint-reasoning-and-final-content-in-openai-chat-responses/scripts/02-client.py api35/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+name, driver_version, utilization.gpu [%], clocks.current.sm [MHz], power.draw [W]
+NVIDIA GB10, 580.178.04, 0 %, 2411 MHz, 12.43 W
+34335cce9c33eaee87722dd2fd5878ed33af1cddf7ffb720688f181f0373b0b9  api35/target/debug/lunatic-local
+76838e601257a5fac6d4e72db15c30920467ba22d2b696dbeff97aa197a3d149  /tmp/lunatic-gb10-dev.lxr1jNC4/api35/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/07-stream.py
+84482e36d3e0bc2c25c24f44654244b422cc5f3643a66f0e50d4c33662bd4bf8  /tmp/lunatic-gb10-dev.lxr1jNC4/api35/ttmp/2026/12/13/GB10-011--gb10-validation-across-cuda-model-families/scripts/08-serve.sh
+lunatic-local 0.4.5
+  --host <IP>                     Bind address [default: 127.0.0.1] (use 0.0.0.0 for LAN access)
+  --port <PORT>                   TCP port [default: 8080]
+  --slots <N>                     Concurrent KV slots for continuous batching [default: 1]
+  --reasoning-effort <LEVEL>      Default reasoning effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`)
+  --draft <PATH>                  Draft GGUF or native Inkling Inco DFlash2 directory (CUDA, TP=1, one slot)
+weights/flint/Flint-v1.1-NVFP4.gguf: 49 blocks (49 full-attention, 0 linear), hidden 2048, arch flint
+
+  ctx 16384 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  21.33 GiB
+  kv        0.26 GiB
+  state     0.03 GiB
+  fixed     0.29 GiB
+  ------------------
+  total    21.91 GiB / card   (GPU heap 121.69 GiB / card)
+22624090944 weights/flint/Flint-v1.1-NVFP4.gguf
+BOUND 2922353774647994
+COMMAND api35/target/debug/lunatic-local serve weights/flint/Flint-v1.1-NVFP4.gguf --tp 1 --slots 1 --ctx 16384 --reasoning-effort none --no-draft --host 127.0.0.1 --port 18671
+serving on 127.0.0.1:18671 (ctx 16384, cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0; /v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18671 (/v1/completions, /v1/chat/completions, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+{"data":[{"created":1797272917,"id":"Flint-v1.1-NVFP4","max_model_len":16384,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+READY 2922391011701855
+7cfc6dc5e8c86877d3741629250b4d11ba1509e68a05cb738fa15d0ac98c0f9e  /tmp/lunatic-gb10-dev.lxr1jNC4/api35/ttmp/2026/12/14/GB10-035--split-flint-reasoning-and-final-content-in-openai-chat-responses/scripts/02-client.py
+SUITE Flint-v1.1-NVFP4 flint_channels
+INPUT arithmetic 4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c
+REPLY {"name":"arithmetic","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"18059c5f55e3b889f9b16e7c43970550fa9c85ce34dc3bce819a1d3923080420","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":20,"prompt_tokens":17,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"6d73fee2f4017544025442338d12d931c91962330385d9dfbcbf968610467b46","text":"408","reasoning_chars":57,"event_ns":[59413378,71395363,80124503,88850572,97411569,105982550,114632651,123334351,132084436,140718953,149315022,157976722,166579063,175125084,183901585,193150789,201763417,219507458],"first_ms":59.413377999999994,"wall_ms":228.71463,"tps":118.68021603297261,"wall_tps":87.44521502625346,"timings":null}
+MATCH arithmetic True 20 57 stop
+REPLY {"name":"arithmetic","rep":0,"model":"Flint-v1.1-NVFP4","stream":false,"limit":1024,"request_sha256":"284decce208f59bc51662518af2c12b13c0ab31105145da5f6d362099cd7743d","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":20,"prompt_tokens":17,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"6d73fee2f4017544025442338d12d931c91962330385d9dfbcbf968610467b46","text":"408","reasoning_chars":57,"event_ns":[],"first_ms":null,"wall_ms":241.699334,"tps":null,"wall_tps":82.74743529082293,"timings":null}
+MATCH arithmetic False 20 57 stop
+INPUT answer_stop 4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c
+REPLY {"name":"answer_stop","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"ae4bace14d1b7ee06355bc56dcc2a58a07a998a1bf8a530fe9595407b0a18dcf","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":20,"prompt_tokens":17,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"6a853f3b946d1b121624f1556cfd7fffe210082f7cf02ee8a61825af7a82de2c","text":"","reasoning_chars":57,"event_ns":[57763637,66383881,74955342,83471667,91978040,100572941,109311602,117884390,127176506,135749647,144360244,153141017,161637886,169926531,178589127,187713708,196421520],"first_ms":57.763636999999996,"wall_ms":213.601274,"tps":137.0279106309448,"wall_tps":93.632400338586,"timings":null}
+MATCH answer_stop True 20 57 stop
+REPLY {"name":"answer_stop","rep":0,"model":"Flint-v1.1-NVFP4","stream":false,"limit":1024,"request_sha256":"c6c602413a2507eb59429e623ff4bff4c2ad573b3ce233544f7401564b148f33","history_sha256":"4894dc98b8f819fccbfffa440ffa91a7202337bf70fdcf42844a16c693fa622c","usage":{"completion_tokens":20,"prompt_tokens":17,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":37},"finish":"stop","digest":"6a853f3b946d1b121624f1556cfd7fffe210082f7cf02ee8a61825af7a82de2c","text":"","reasoning_chars":57,"event_ns":[],"first_ms":null,"wall_ms":222.46718299999998,"tps":null,"wall_tps":89.90090012512093,"timings":null}
+MATCH answer_stop False 20 57 stop
+INPUT json 9f34e067c6960aa6043070bba57151aa82a925cf5d475d4341b958573ea5d685
+REPLY {"name":"json","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":64,"request_sha256":"7961532db9cc0a49da0fb6809e083fab13deaced862cf345e41592e2901a2934","history_sha256":"9f34e067c6960aa6043070bba57151aa82a925cf5d475d4341b958573ea5d685","usage":{"completion_tokens":53,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":82},"finish":"stop","digest":"60d42c6b007c73dbe83dd3fcbffa6d2f3163df9edf9d3cc4001e11b6101f57da","text":"{\"count\":37,\"zone\":\"eu\"}","reasoning_chars":161,"event_ns":[104238665,112946525,121621362,130251143,138818396,148135440,156744404,165793241,174768445,183409378,192118294,200758155,209279616,217843461,226417850,235018895,243547300,252025785,260609790,269252387,277856679,286999132,295651888,304223557,312660122,321266095,329900884,338449673,346967118,355564803,364228951,372759900,381637073,390389845,398933226,407430751,415989556,424540713,433158062,441706147,450332488,459026124,476049126,484642619,493110928,501714709,510277002,519196238,527809811,536526824,545122285],"first_ms":104.238665,"wall_ms":554.6615039999999,"tps":117.94495790068136,"wall_tps":95.55377400051185,"timings":null}
+MATCH json True 53 161 stop
+REPLY {"name":"json","rep":0,"model":"Flint-v1.1-NVFP4","stream":false,"limit":64,"request_sha256":"a02578b9146361b86d655d3171a7e849abfea7d87a1aecae525a6f1c8faf785a","history_sha256":"9f34e067c6960aa6043070bba57151aa82a925cf5d475d4341b958573ea5d685","usage":{"completion_tokens":53,"prompt_tokens":29,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":82},"finish":"stop","digest":"60d42c6b007c73dbe83dd3fcbffa6d2f3163df9edf9d3cc4001e11b6101f57da","text":"{\"count\":37,\"zone\":\"eu\"}","reasoning_chars":161,"event_ns":[],"first_ms":null,"wall_ms":548.418938,"tps":null,"wall_tps":96.64144749137019,"timings":null}
+MATCH json False 53 161 stop
+INPUT long ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04
+REPLY {"name":"long","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":32,"request_sha256":"87f64bf75d950f43d6e22f7c368a468b8dfbf3e2b195acc8b77165991501b5cc","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":32,"prompt_tokens":5962,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":5994},"finish":"length","digest":"69c9843d21dcce789ea7105c5fdc01211cac5ec8acb32a5cfd4937d3c86fd363","text":"","reasoning_chars":125,"event_ns":[1455456216,1465975835,1475876670,1486326944,1496151620,1507298197,1517095449,1527567035,1537423982,1548039441,1557835972,1567782423,1577611803,1587203054,1596700226,1606675685,1616664472,1626279292,1636481151,1646247394,1656120757,1665881737,1675713596,1686632366,1696559233,1706412084,1716404840,1726124827,1735844718,1746243681,1756418820],"first_ms":1455.456216,"wall_ms":1756.5669639999999,"tps":103.00283021208841,"wall_tps":18.21735274306343,"timings":null}
+MATCH long True 32 125 length
+REPLY {"name":"long","rep":0,"model":"Flint-v1.1-NVFP4","stream":false,"limit":32,"request_sha256":"04ef20c5205980de33e9b2fb5c9ec78dbc89716a15849f084f304bab2ba4bc38","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":32,"prompt_tokens":5962,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":5994},"finish":"length","digest":"69c9843d21dcce789ea7105c5fdc01211cac5ec8acb32a5cfd4937d3c86fd363","text":"","reasoning_chars":125,"event_ns":[],"first_ms":null,"wall_ms":1759.1802989999999,"tps":null,"wall_tps":18.190290113065892,"timings":null}
+MATCH long False 32 125 length
+INPUT key ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04
+REPLY {"name":"key","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"893d304745a57cd3d950711e4e08b4c5867bcf687bef7da601a028c52a53b08e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":44,"prompt_tokens":5962,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6006},"finish":"stop","digest":"6cb1c7e6d4b110cb9474e665d10ece92f221245d1540197ac2cabf613458154a","text":"485217","reasoning_chars":161,"event_ns":[1459901763,1469743895,1479691738,1490357085,1500130848,1509817412,1519374600,1530432265,1540250253,1550722128,1560463555,1571364709,1581220393,1591130268,1600940304,1610722195,1620700502,1630544122,1640424861,1650185329,1660030932,1670339655,1680177210,1690711917,1700572880,1710426932,1720189783,1729967083,1739728638,1749457490,1759287365,1768969545,1778733613,1788461504,1798152372,1807966487,1817770363,1827545358,1837174754,1847224741,1867027692,1876600224],"first_ms":1459.9017629999998,"wall_ms":1887.1137299999998,"tps":103.19212578037336,"wall_tps":23.31602981872216,"timings":null}
+MATCH key True 44 161 stop
+REPLY {"name":"key","rep":0,"model":"Flint-v1.1-NVFP4","stream":false,"limit":1024,"request_sha256":"50c0d243968cf2cede56145dc6ddad6fdfd81f784e6b6d0e03d4c704b2b1f81e","history_sha256":"ca8a9cc7d5b3a14931165099ce833cb21108e015f0d8fa2b8ad8688ea7079a04","usage":{"completion_tokens":44,"prompt_tokens":5962,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":6006},"finish":"stop","digest":"6cb1c7e6d4b110cb9474e665d10ece92f221245d1540197ac2cabf613458154a","text":"485217","reasoning_chars":161,"event_ns":[],"first_ms":null,"wall_ms":1886.718703,"tps":null,"wall_tps":23.320911554031486,"timings":null}
+MATCH key False 44 161 stop
+INPUT reverse 5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96
+REPLY {"name":"reverse","rep":0,"model":"Flint-v1.1-NVFP4","stream":true,"limit":1024,"request_sha256":"bc96e2c5e57f312db579b1e1f1b053af57ff5af977c8f48beaaaddcd6b112d63","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":47,"prompt_tokens":5978,"prompt_tokens_details":{"cached_tokens":5962},"total_tokens":6025},"finish":"stop","digest":"2177f0111dc3cd88a98df874d7ee4ad0def7b330560c37eddf2ab52d44e29fa8","text":"712584","reasoning_chars":174,"event_ns":[97909715,107689015,117474987,127231806,136941522,146707637,156675081,166453932,176318416,186212931,196009527,206005546,215763694,225563297,235261989,244997881,254660988,264496896,274404739,284329575,294034586,303794974,313486834,323358837,333066249,342825148,352789632,362641491,372370087,382326234,392460701,402668816,412422644,421985832,431823819,441876319,451563714,461322374,471178234,481378493,491146848,500951924,510844151,530253583,539962962],"first_ms":97.90971499999999,"wall_ms":550.298853,"tps":104.05986227265512,"wall_tps":85.40813731261765,"timings":null}
+MATCH reverse True 47 174 stop
+REPLY {"name":"reverse","rep":0,"model":"Flint-v1.1-NVFP4","stream":false,"limit":1024,"request_sha256":"934ba393ea13b0530094f5efe824237bd01e1def41fa50bf88bf719a245406a3","history_sha256":"5ab5c88a95779e14398f20ca33b3cb3eec66aa19b48e15b31b95bf96f11c0a96","usage":{"completion_tokens":47,"prompt_tokens":5978,"prompt_tokens_details":{"cached_tokens":5962},"total_tokens":6025},"finish":"stop","digest":"2177f0111dc3cd88a98df874d7ee4ad0def7b330560c37eddf2ab52d44e29fa8","text":"712584","reasoning_chars":174,"event_ns":[],"first_ms":null,"wall_ms":553.644531,"tps":null,"wall_tps":84.8920153064783,"timings":null}
+MATCH reverse False 47 174 stop
+Mon Dec 14 06:28:47 PM UTC 2026
+Mon Dec 14 06:28:48 PM UTC 2026
+Mon Dec 14 06:28:48 PM UTC 2026
