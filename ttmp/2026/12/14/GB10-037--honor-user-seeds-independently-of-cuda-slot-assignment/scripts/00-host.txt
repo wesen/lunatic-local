@@ -1,0 +1,28 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+05a7d51fca8b71a2f769a4f0c5cf9d216703df49011d49b72065767f04ff9237  crates/serve/src/lib.rs
+06017079b5a84f60d6d758cdb17a1ed12e373024cc889811ede811b4efe1033a  crates/cuda/src/runner.rs
+199b17a4573bc6ce9c60ce14cca1ef8323d01e8a661f44c2ca0335719271789f  crates/model/src/sample.rs
+
+running 2 tests
+test admission_matrix ... SEED 0 order [0, 1] index 0 slot 0 old 13787848793156543929 new 0
+SEED 0 order [0, 1] index 1 slot 1 old 3424207214817525539 new 0
+SEED 0 order [1, 0] index 0 slot 1 old 9128953512603536242 new 0
+SEED 0 order [1, 0] index 1 slot 0 old 17400893056476548600 new 0
+SEED 0 order [0] index 0 slot 0 old 13787848793156543929 new 0
+SEED 0 order [1] index 0 slot 1 old 9128953512603536242 new 0
+SEED 37 order [0, 1] index 0 slot 0 old 13787848793156543966 new 37
+SEED 37 order [0, 1] index 1 slot 1 old 3424207214817525576 new 37
+SEED 37 order [1, 0] index 0 slot 1 old 9128953512603536279 new 37
+SEED 37 order [1, 0] index 1 slot 0 old 17400893056476548637 new 37
+SEED 37 order [0] index 0 slot 0 old 13787848793156543966 new 37
+SEED 37 order [1] index 0 slot 1 old 9128953512603536279 new 37
+SEED 18446744073709551615 order [0, 1] index 0 slot 0 old 13787848793156543928 new 18446744073709551615
+SEED 18446744073709551615 order [0, 1] index 1 slot 1 old 3424207214817525538 new 18446744073709551615
+SEED 18446744073709551615 order [1, 0] index 0 slot 1 old 9128953512603536241 new 18446744073709551615
+SEED 18446744073709551615 order [1, 0] index 1 slot 0 old 17400893056476548599 new 18446744073709551615
+SEED 18446744073709551615 order [0] index 0 slot 0 old 13787848793156543928 new 18446744073709551615
+SEED 18446744073709551615 order [1] index 0 slot 1 old 9128953512603536241 new 18446744073709551615
+ok
+test cuda_request_keeps_sampling_parameters_and_seed ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
