@@ -20,6 +20,29 @@ const MAX_VERIFY_W: usize = 32;
 const SAMPLE_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 const BATCH_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
 const MAX_BATCH_SLOTS: usize = 64;
+// The batched history extension can double the eight-row draft.
+const MAX_BATCH_VERIFY_W: usize = 16;
+
+fn verification_rows(slots: usize, has_draft: bool) -> usize {
+    let batch = if has_draft { slots * MAX_BATCH_VERIFY_W } else { slots };
+    // Single-sequence taps use a fixed layer stride. Ordinary sampling
+    // shares the output and position buffers with batched verification.
+    batch.max(MAX_VERIFY_W).max(MAX_BATCH_SLOTS)
+}
+
+#[test]
+fn native_qwen4_verification_covers_active_slots() {
+    for slots in 1..=MAX_BATCH_SLOTS {
+        assert_eq!(verification_rows(slots, false), MAX_BATCH_SLOTS);
+        let capacity = verification_rows(slots, true);
+        assert_eq!(capacity, MAX_BATCH_SLOTS.max(slots * 16));
+        for active in 1..=slots {
+            for width in [8, 16] {
+                assert!(active * width <= capacity);
+            }
+        }
+    }
+}
 
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
 enum VerifyHead {
@@ -397,8 +420,8 @@ struct Qwen4Scratch {
     mxfp8_xs: DeviceBuffer,        // u8 [max_m, max_k / 32]
     // LM head + sampling
     argmax_scratch: DeviceBuffer,  // vals + idxs for `launch_greedy_argmax`
-    out_toks: DeviceBuffer,        // i32 [MAX_BATCH_SLOTS]
-    logits_f32: DeviceBuffer,      // f32 [MAX_BATCH_SLOTS, vocab] (only for stochastic sampling!)
+    out_toks: DeviceBuffer,        // i32 [max_spec_m]
+    logits_f32: DeviceBuffer,      // f32 [logits_cap, vocab] for sampling or tiled greedy
     sample_temps: DeviceBuffer,    // f32 [MAX_BATCH_SLOTS * 4]
     sample_seeds: DeviceBuffer,    // u64 [MAX_BATCH_SLOTS]
     presence_first: HostMappedBuffer, // u8 [slots, vocabulary]
@@ -408,11 +431,11 @@ struct Qwen4Scratch {
     d_pos: DeviceBuffer,           // i32 [1]
     d_anchor: DeviceBuffer,        // i32 [1]
     d_accepted: DeviceBuffer,      // i32 [1]
-    verify_toks_host: HostMappedBuffer, // i32 [256] ([anchor, d1..d7] x up to 32 slots, or 1 x w<=32)
-    round_out_host: HostMappedBuffer,   // i32 [512] (single-slot [64] or batched [32 x 16])
+    verify_toks_host: HostMappedBuffer, // i32 [max_spec_m], including batched history extensions
+    round_out_host: HostMappedBuffer,   // i32 [MAX_BATCH_SLOTS, 64]
     // Multi-slot batched step buffers
     b_slot_ids: DeviceBuffer,      // i32 [MAX_BATCH_SLOTS]
-    b_slot_pos: DeviceBuffer,      // i32 [MAX_BATCH_SLOTS]
+    b_slot_pos: DeviceBuffer,      // i32 [max_spec_m]
     b_table_ple: DeviceBuffer,     // u64 [max_slots]
     b_table_gdn_s: DeviceBuffer,   // u64 [n_gdn * max_slots]
     b_table_gdn_c: DeviceBuffer,   // u64 [n_gdn * max_slots]
@@ -420,7 +443,7 @@ struct Qwen4Scratch {
     b_out_ple: DeviceBuffer,       // u64 [MAX_BATCH_SLOTS]
     b_out_gdn_s: DeviceBuffer,     // u64 [n_gdn * MAX_BATCH_SLOTS]
     b_out_gdn_c: DeviceBuffer,     // u64 [n_gdn * MAX_BATCH_SLOTS]
-    b_out_qsa: DeviceBuffer,       // u64 [n_qsa * MAX_BATCH_SLOTS * 5]
+    b_out_qsa: DeviceBuffer,       // u64 [n_qsa * max_spec_m * 5]
     max_pools: usize,
     qsa_scores_rows: usize,
     logits_cap: usize,
@@ -528,8 +551,8 @@ impl Qwen4Cuda {
                     emb_bytes,
                     &weights.lm_head,
                     cfg.vocab_size,
-                    eff_chunk,
-                    n_slots.min(64),
+                    eff_chunk.max(verification_rows(n_slots, true)),
+                    n_slots,
                     opts.fp8_mtp,
                     None,
                 )?)
@@ -641,7 +664,12 @@ impl Qwen4Cuda {
         let s0_gdn_s: Vec<u64> = (0..n_gdn).map(|l| slots[0].gdn[l].ssm_state.ptr()).collect();
         let s0_gdn_c: Vec<u64> = (0..n_gdn).map(|l| slots[0].gdn[l].conv_state.ptr()).collect();
 
-        let max_m = eff_chunk.max(MAX_BATCH_SLOTS);
+        // B * W can exceed the prefill chunk. The target trunk and the
+        // DFlash2 commit both consume all verified rows before rejection.
+        let max_spec_m = verification_rows(n_slots, dflash2.is_some());
+        let max_m = eff_chunk.max(max_spec_m);
+        // Keep the existing 256-row greedy tile limit when the batch can reach it.
+        let logits_cap = max_spec_m.min(256);
         let h = cfg.hidden_size;
         let hc = cfg.hc_count;
         let hc_dim = cfg.hc_dim();
@@ -657,11 +685,6 @@ impl Qwen4Cuda {
         let max_splits = 16usize;
         let qsa_scores_rows = MAX_BATCH_SLOTS.max(256); // sub-batch QSA indexer/attn in tiles of 256 during prefill!
         let split_rows = MAX_BATCH_SLOTS.max(64); // split-K buffers only used when m < 128 (num_splits > 1)
-        let max_spec_m = if n_slots > 1 && dflash2.is_some() {
-            (n_slots.min(64) * 16).max(1024).max(MAX_VERIFY_W).max(MAX_BATCH_SLOTS)
-        } else {
-            MAX_VERIFY_W.max(MAX_BATCH_SLOTS)
-        };
 
         let num_vocab_tiles = cfg.vocab_size.div_ceil(16);
         let argmax_vals_b = align256(max_spec_m * num_vocab_tiles * 4);
@@ -737,7 +760,7 @@ impl Qwen4Cuda {
             mxfp8_xs: DeviceBuffer::alloc(&ctx, max_m * (hc_dim.max(5 * h).max(cfg.qsa_q_dim()).max(vd) / 32))?,
             argmax_scratch: DeviceBuffer::alloc(&ctx, argmax_vals_b + argmax_idxs_b)?,
             out_toks: DeviceBuffer::alloc(&ctx, max_spec_m * 4)?,
-            logits_f32: DeviceBuffer::alloc(&ctx, (if n_slots > 1 { 256 } else { MAX_BATCH_SLOTS }) * cfg.vocab_size * 4)?,
+            logits_f32: DeviceBuffer::alloc(&ctx, logits_cap * cfg.vocab_size * 4)?,
             sample_temps: DeviceBuffer::alloc(&ctx, MAX_BATCH_SLOTS * 4 * 4)?,
             sample_seeds: DeviceBuffer::alloc(&ctx, MAX_BATCH_SLOTS * 8)?,
             presence_first: HostMappedBuffer::alloc_zeroed(&ctx, n_slots * cfg.vocab_size)?,
@@ -760,7 +783,7 @@ impl Qwen4Cuda {
             b_out_qsa: DeviceBuffer::alloc(&ctx, n_qsa * max_spec_m * 5 * 8)?,
             max_pools,
             qsa_scores_rows,
-            logits_cap: if n_slots > 1 { 256 } else { MAX_BATCH_SLOTS },
+            logits_cap,
         };
 
         let persistent_grid = kernels.persistent_cta_grid("ink2_nvfp4_mlp_persistent", 128, 2).unwrap_or(170);
@@ -2607,7 +2630,7 @@ impl Qwen4Cuda {
         b >= 2
             && b <= df2.max_slots
             && slot_ids.iter().all(|&s| s < df2.max_slots)
-            && positions.iter().all(|&p| p + 18 <= max_p)
+            && positions.iter().all(|&p| p + MAX_BATCH_VERIFY_W + 2 <= max_p)
     }
 
     fn launch_batch_spec_verify_commit(&self, b: usize, w: usize, short_ctx: bool) -> Result<()> {
@@ -2837,16 +2860,16 @@ impl Qwen4Cuda {
         }
         let max_p = positions.iter().copied().max().unwrap_or(0);
         let mut ext16_hits = 0usize;
-        if b <= 64 && max_p + 16 <= self.cfg.indexer_budget && !env_flag("Q4_NO_W16") {
+        if b <= MAX_BATCH_SLOTS && max_p + MAX_BATCH_VERIFY_W <= self.cfg.indexer_budget && !env_flag("Q4_NO_W16") {
             for bi in 0..b {
                 let ext = self.slots[slot_ids[bi]].suffix.try_extend(&mut blocks[bi], 8);
-                if ext >= 16 {
+                if ext >= MAX_BATCH_VERIFY_W {
                     ext16_hits += 1;
                 }
             }
         }
-        let w = if b <= 64 && ext16_hits * 4 >= b * 3 {
-            16usize
+        let w = if b <= MAX_BATCH_SLOTS && ext16_hits * 4 >= b * 3 {
+            MAX_BATCH_VERIFY_W
         } else {
             8usize
         };
