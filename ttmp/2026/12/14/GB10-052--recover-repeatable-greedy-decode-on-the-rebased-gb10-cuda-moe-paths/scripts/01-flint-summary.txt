@@ -1,0 +1,90 @@
+INPUT 05-compare.txt.gz 836a4931e1f2243b472b97ac442767a87981989bc9159df79a46159f7c5ed201
+SERVER dense 1 old50 arithmetic '408' reasoning 0 prompt 29 completion 3
+REPEAT dense 1 old50 code unique 1 channels [(0, 532, 0), (0, 532, 0), (0, 532, 0)] digests 8a60de68d8a8 8a60de68d8a8 8a60de68d8a8
+REPEAT dense 1 old50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests ac339e457ea0 ac339e457ea0 ac339e457ea0
+REPEAT dense 1 old50 prose unique 1 channels [(0, 676, 0), (0, 676, 0), (0, 676, 0)] digests aa835a6789ba aa835a6789ba aa835a6789ba
+SERVER dense 2 merge50 arithmetic '408' reasoning 0 prompt 29 completion 3
+REPEAT dense 2 merge50 code unique 1 channels [(0, 532, 0), (0, 532, 0), (0, 532, 0)] digests 8a60de68d8a8 8a60de68d8a8 8a60de68d8a8
+REPEAT dense 2 merge50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests ac339e457ea0 ac339e457ea0 ac339e457ea0
+REPEAT dense 2 merge50 prose unique 1 channels [(0, 676, 0), (0, 676, 0), (0, 676, 0)] digests aa835a6789ba aa835a6789ba aa835a6789ba
+SERVER dense 3 merge50 arithmetic '408' reasoning 0 prompt 29 completion 3
+REPEAT dense 3 merge50 code unique 1 channels [(0, 532, 0), (0, 532, 0), (0, 532, 0)] digests 8a60de68d8a8 8a60de68d8a8 8a60de68d8a8
+REPEAT dense 3 merge50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests ac339e457ea0 ac339e457ea0 ac339e457ea0
+REPEAT dense 3 merge50 prose unique 1 channels [(0, 676, 0), (0, 676, 0), (0, 676, 0)] digests aa835a6789ba aa835a6789ba aa835a6789ba
+SERVER dense 4 old50 arithmetic '408' reasoning 0 prompt 29 completion 3
+REPEAT dense 4 old50 code unique 1 channels [(0, 532, 0), (0, 532, 0), (0, 532, 0)] digests 8a60de68d8a8 8a60de68d8a8 8a60de68d8a8
+REPEAT dense 4 old50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests ac339e457ea0 ac339e457ea0 ac339e457ea0
+REPEAT dense 4 old50 prose unique 1 channels [(0, 676, 0), (0, 676, 0), (0, 676, 0)] digests aa835a6789ba aa835a6789ba aa835a6789ba
+SERVER moe 1 old50 arithmetic '408\n</think>\n\n408' reasoning 0 prompt 29 completion 9
+REPEAT moe 1 old50 code unique 1 channels [(0, 483, 0), (0, 483, 0), (0, 483, 0)] digests 93403be31733 93403be31733 93403be31733
+REPEAT moe 1 old50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests 0522b41f125c 0522b41f125c 0522b41f125c
+REPEAT moe 1 old50 prose unique 1 channels [(0, 673, 0), (0, 673, 0), (0, 673, 0)] digests daecc6725f89 daecc6725f89 daecc6725f89
+SERVER moe 2 merge50 arithmetic '408\n</think>\n\n408' reasoning 0 prompt 29 completion 9
+REPEAT moe 2 merge50 code unique 2 channels [(0, 483, 0), (0, 483, 0), (0, 483, 0)] digests 93403be31733 3dbbb42096c6 3dbbb42096c6
+REPEAT moe 2 merge50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests 0522b41f125c 0522b41f125c 0522b41f125c
+REPEAT moe 2 merge50 prose unique 3 channels [(0, 669, 0), (0, 696, 0), (0, 699, 0)] digests 69e0d66dec2b e3a3fd06729c 68da031d3716
+SERVER moe 3 merge50 arithmetic '408\n</think>\n\n408' reasoning 0 prompt 29 completion 9
+REPEAT moe 3 merge50 code unique 1 channels [(0, 483, 0), (0, 483, 0), (0, 483, 0)] digests 3dbbb42096c6 3dbbb42096c6 3dbbb42096c6
+REPEAT moe 3 merge50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests 0522b41f125c 0522b41f125c 0522b41f125c
+REPEAT moe 3 merge50 prose unique 2 channels [(0, 696, 0), (0, 696, 0), (0, 669, 0)] digests e3a3fd06729c e3a3fd06729c 5b81034ff00c
+SERVER moe 4 old50 arithmetic '408\n</think>\n\n408' reasoning 0 prompt 29 completion 9
+REPEAT moe 4 old50 code unique 1 channels [(0, 483, 0), (0, 483, 0), (0, 483, 0)] digests 93403be31733 93403be31733 93403be31733
+REPEAT moe 4 old50 struct unique 1 channels [(0, 292, 0), (0, 292, 0), (0, 292, 0)] digests 0522b41f125c 0522b41f125c 0522b41f125c
+REPEAT moe 4 old50 prose unique 1 channels [(0, 673, 0), (0, 673, 0), (0, 673, 0)] digests daecc6725f89 daecc6725f89 daecc6725f89
+SERVER flint 1 old50 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 1 old50 code unique 1 channels [(644, 0, 0), (644, 0, 0), (644, 0, 0)] digests e6385eda0117 e6385eda0117 e6385eda0117
+REPEAT flint 1 old50 struct unique 1 channels [(562, 0, 0), (562, 0, 0), (562, 0, 0)] digests fc76c66ba78f fc76c66ba78f fc76c66ba78f
+REPEAT flint 1 old50 prose unique 1 channels [(597, 0, 0), (597, 0, 0), (597, 0, 0)] digests a52dad637267 a52dad637267 a52dad637267
+SERVER flint 2 merge50 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 2 merge50 code unique 2 channels [(599, 0, 0), (599, 0, 0), (598, 0, 0)] digests 89a97dfa1ca7 89a97dfa1ca7 b2fa39c95262
+REPEAT flint 2 merge50 struct unique 3 channels [(562, 0, 0), (559, 0, 0), (558, 0, 0)] digests 1bfe4fdd5383 f25cdb44e41e 8d3dcd3f9539
+REPEAT flint 2 merge50 prose unique 3 channels [(628, 0, 0), (616, 0, 0), (628, 0, 0)] digests 2137f1ea83aa a54598ecccc0 acb92f11fc7e
+SERVER flint 3 merge50 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 3 merge50 code unique 2 channels [(599, 0, 0), (599, 0, 0), (648, 0, 0)] digests 89a97dfa1ca7 89a97dfa1ca7 1fd0e0672086
+REPEAT flint 3 merge50 struct unique 3 channels [(559, 0, 0), (562, 0, 0), (556, 0, 0)] digests f25cdb44e41e 1bfe4fdd5383 1cf01ec09f1a
+REPEAT flint 3 merge50 prose unique 2 channels [(628, 0, 0), (628, 0, 0), (598, 0, 0)] digests acb92f11fc7e acb92f11fc7e 700e6faea208
+SERVER flint 4 old50 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 4 old50 code unique 1 channels [(644, 0, 0), (644, 0, 0), (644, 0, 0)] digests e6385eda0117 e6385eda0117 e6385eda0117
+REPEAT flint 4 old50 struct unique 1 channels [(562, 0, 0), (562, 0, 0), (562, 0, 0)] digests fc76c66ba78f fc76c66ba78f fc76c66ba78f
+REPEAT flint 4 old50 prose unique 1 channels [(597, 0, 0), (597, 0, 0), (597, 0, 0)] digests a52dad637267 a52dad637267 a52dad637267
+CHECK dense old50-repeat same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+CHECK dense merge50-repeat same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+CHECK dense pair1-2 same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+CHECK dense pair4-3 same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+RATE dense old50 71.88812164614399 merge50 72.14985448409254 delta_pct 0.3640835675702947 runs 71.8793911268609 71.77370745151907 72.52600151666603 71.89685216542706
+CHECK moe old50-repeat same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+CHECK moe merge50-repeat same 8 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('code', 0, 203, 0, 0), ('prose', 0, 417, 0, 0), ('prose', 2, 396, 0, 0)]
+CHECK moe pair1-2 same 6 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('prose', 0, 417, 0, 0), ('prose', 1, 468, 0, 0), ('code', 1, 203, 0, 0), ('prose', 2, 417, 0, 0), ('code', 2, 203, 0, 0)]
+CHECK moe pair4-3 same 5 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('code', 0, 203, 0, 0), ('prose', 0, 468, 0, 0), ('prose', 1, 468, 0, 0), ('code', 1, 203, 0, 0), ('prose', 2, 396, 0, 0), ('code', 2, 203, 0, 0)]
+RATE moe old50 72.39926474142655 merge50 71.01323767124373 delta_pct -1.9144214725563935 runs 73.6529457756928 71.17711892046832 70.84935642201913 71.14558370716028
+CHECK flint old50-repeat same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+CHECK flint merge50-repeat same 3 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 155, 149), ('struct', 0, None, 562, 559), ('prose', 0, None, 628, 628), ('struct', 1, None, 559, 562), ('prose', 1, None, 616, 628), ('prose', 2, None, 628, 598), ('code', 2, None, 598, 648), ('struct', 2, None, 558, 556)]
+CHECK flint pair1-2 same 1 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 150, 155), ('code', 0, None, 644, 599), ('struct', 0, None, 562, 562), ('prose', 0, None, 597, 628), ('struct', 1, None, 562, 559), ('prose', 1, None, 597, 616), ('code', 1, None, 644, 599), ('prose', 2, None, 597, 628), ('code', 2, None, 644, 598), ('struct', 2, None, 562, 558)]
+CHECK flint pair4-3 same 1 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 150, 149), ('code', 0, None, 644, 599), ('struct', 0, None, 562, 559), ('prose', 0, None, 597, 628), ('struct', 1, None, 562, 562), ('prose', 1, None, 597, 628), ('code', 1, None, 644, 599), ('prose', 2, None, 597, 598), ('code', 2, None, 644, 648), ('struct', 2, None, 562, 556)]
+RATE flint old50 111.29958516621366 merge50 112.93617566985031 delta_pct 1.470437199916419 runs 109.98474502060327 111.86386281344939 114.00848852625124 112.61442531182405
+INPUT 01-flint.txt 76b6a6c16e44eb674227a57d10c65b0c8715fbe1948501186feb3c5554a5d2f7
+SERVER flint 1 0 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 1 0 code unique 2 channels [(612, 0, 0), (592, 0, 0), (592, 0, 0)] digests 472f038ca030 6a42d895d52d 6a42d895d52d
+REPEAT flint 1 0 struct unique 2 channels [(552, 0, 0), (552, 0, 0), (556, 0, 0)] digests d01e9573b950 d01e9573b950 1cf01ec09f1a
+REPEAT flint 1 0 prose unique 1 channels [(628, 0, 0), (628, 0, 0), (628, 0, 0)] digests acb92f11fc7e acb92f11fc7e acb92f11fc7e
+SERVER flint 2 1 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 2 1 code unique 1 channels [(599, 0, 0), (599, 0, 0), (599, 0, 0)] digests 89a97dfa1ca7 89a97dfa1ca7 89a97dfa1ca7
+REPEAT flint 2 1 struct unique 1 channels [(559, 0, 0), (559, 0, 0), (559, 0, 0)] digests f25cdb44e41e f25cdb44e41e f25cdb44e41e
+REPEAT flint 2 1 prose unique 1 channels [(628, 0, 0), (628, 0, 0), (628, 0, 0)] digests acb92f11fc7e acb92f11fc7e acb92f11fc7e
+SERVER flint 3 1 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 3 1 code unique 1 channels [(599, 0, 0), (599, 0, 0), (599, 0, 0)] digests 89a97dfa1ca7 89a97dfa1ca7 89a97dfa1ca7
+REPEAT flint 3 1 struct unique 1 channels [(559, 0, 0), (559, 0, 0), (559, 0, 0)] digests f25cdb44e41e f25cdb44e41e f25cdb44e41e
+REPEAT flint 3 1 prose unique 1 channels [(628, 0, 0), (628, 0, 0), (628, 0, 0)] digests acb92f11fc7e acb92f11fc7e acb92f11fc7e
+SERVER flint 4 0 arithmetic '408' reasoning 57 prompt 17 completion 20
+REPEAT flint 4 0 code unique 3 channels [(599, 0, 0), (615, 0, 0), (639, 0, 0)] digests 89a97dfa1ca7 3e5e6af50d1c d2eaa151dd5d
+REPEAT flint 4 0 struct unique 2 channels [(559, 0, 0), (559, 0, 0), (562, 0, 0)] digests f25cdb44e41e f25cdb44e41e 1bfe4fdd5383
+REPEAT flint 4 0 prose unique 3 channels [(616, 0, 0), (597, 0, 0), (628, 0, 0)] digests a54598ecccc0 a52dad637267 acb92f11fc7e
+CHECK flint 0-repeat same 2 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 173, 157), ('code', 0, None, 612, 599), ('struct', 0, None, 552, 559), ('prose', 0, None, 628, 616), ('struct', 1, None, 552, 559), ('prose', 1, None, 628, 597), ('code', 1, None, 592, 615), ('code', 2, None, 592, 639), ('struct', 2, None, 556, 562)]
+CHECK flint 1-repeat same 11 of 11 differences(name,rep,visible_index,reason_a,reason_b) []
+CHECK flint pair1-2 same 5 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('code', 0, None, 612, 599), ('struct', 0, None, 552, 559), ('struct', 1, None, 552, 559), ('code', 1, None, 592, 599), ('code', 2, None, 592, 599), ('struct', 2, None, 556, 559)]
+CHECK flint pair4-3 same 5 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 157, 173), ('prose', 0, None, 616, 628), ('prose', 1, None, 597, 628), ('code', 1, None, 615, 599), ('code', 2, None, 639, 599), ('struct', 2, None, 562, 559)]
+RATE flint 0 118.18251557049588 1 111.64493279476815 delta_pct -5.531768167371642 runs 118.54731780719423 112.13133140799776 111.15853418153854 117.81771333379753
+CHECK flint old50-vs-0-1 same 1 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 150, 173), ('code', 0, None, 644, 612), ('struct', 0, None, 562, 552), ('prose', 0, None, 597, 628), ('struct', 1, None, 562, 552), ('prose', 1, None, 597, 628), ('code', 1, None, 644, 592), ('prose', 2, None, 597, 628), ('code', 2, None, 644, 592), ('struct', 2, None, 562, 556)]
+CHECK flint old50-vs-1-2 same 1 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 150, 173), ('code', 0, None, 644, 599), ('struct', 0, None, 562, 559), ('prose', 0, None, 597, 628), ('struct', 1, None, 562, 559), ('prose', 1, None, 597, 628), ('code', 1, None, 644, 599), ('prose', 2, None, 597, 628), ('code', 2, None, 644, 599), ('struct', 2, None, 562, 559)]
+CHECK flint old50-vs-1-3 same 1 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 150, 173), ('code', 0, None, 644, 599), ('struct', 0, None, 562, 559), ('prose', 0, None, 597, 628), ('struct', 1, None, 562, 559), ('prose', 1, None, 597, 628), ('code', 1, None, 644, 599), ('prose', 2, None, 597, 628), ('code', 2, None, 644, 599), ('struct', 2, None, 562, 559)]
+CHECK flint old50-vs-0-4 same 2 of 11 differences(name,rep,visible_index,reason_a,reason_b) [('warmup', 0, None, 150, 157), ('code', 0, None, 644, 599), ('struct', 0, None, 562, 559), ('prose', 0, None, 597, 616), ('struct', 1, None, 562, 559), ('code', 1, None, 644, 615), ('prose', 2, None, 597, 628), ('code', 2, None, 644, 639), ('struct', 2, None, 562, 562)]

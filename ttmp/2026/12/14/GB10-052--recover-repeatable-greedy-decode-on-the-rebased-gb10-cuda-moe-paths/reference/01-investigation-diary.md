@@ -75,3 +75,65 @@ Run 00-repeat.py and follow D01 through D03. Read runtime::Kernels::launch and t
 ### Technical details
 
 Qwen3.6 changed visible characters at indices 203, 417 and 396. Flint had three of eleven repeated responses equal. The expected dot product for each of the six consumer implementations is exactly 2048.
+
+## Step 2: Reproduce the dependency race and recover matching output with four waits
+
+The unchanged release became repeatable on both families with programmatic overlap disabled. Four explicit waits eliminated incorrect dot products in the graph probe and restored both models to the serialized evidence on all 88 responses.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Turn the new release's repeatability failure into a small arithmetic test and retain the performance benefit where possible.
+
+**Inferred user intent** — Avoid reporting high throughput for wrong work.
+
+### What I did
+
+Compared eight servers with PDL on and off. Ran the captured writer control on both source versions, integrated the same waits as the already ordered paths, added a graph regression with the real normalization kernel and repeated the full server comparison.
+
+### Why
+
+A launch signal is insufficient to establish a dependency on the previous grid's memory writes. The inference discrepancy appeared when upstream introduced more such signals.
+
+### What worked
+
+All 17 Rust tests passed. The graph probe went from 5,947 erroneous results to zero. Every post-change HTTP response matched its corresponding serialized control. Flint improved 5.19% with overlap restored.
+
+### What didn't work
+
+Serializing all QSC work cost Flint 5.53% on the initial pair and did not make either model identical to the earlier release. The synthetic reducer's first assertion relied on a consumed newline. I changed it to compare complete lines.
+
+### What I learned
+
+An exact unit-input dot product detects partial writes without a tolerance. Even without the artificial delay 827 wrong results were measured on the original.
+
+### What was tricky to build
+
+The one-row functions selected for narrow routing matrices had different dependency coverage than the four-row functions. All six are needed in the test, including the two negative controls.
+
+### What warrants a second pair of eyes
+
+Read the first activation load in each consumer and the actual producer in `flint_ops.cu`. Check whether the evidence allows any claims about prefill. This study isolates only the overlap defect.
+
+### What should be done in the future
+
+Check the older dense NVFP4 arithmetic switch and the repeated prefill results. Use integrated tests for releases that also change prompting.
+
+### Code review instructions
+
+Review `7459eb3` alongside D04–D06 and the minimal `02-depend.cu`. Verify the recorded hashes using the files at that commit.
+
+### Technical details
+
+One Spark, one stream, 2,048 input columns and 256 outputs. Synthetic M=1,4 and all M=1..4 in the Rust regression. Per condition, two fresh server launches contain eleven queries each.

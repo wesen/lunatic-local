@@ -43,3 +43,49 @@ At 21:22:35 and 21:23 UTC build [02-probe.cu](../scripts/02-probe.cu) and [02-gr
 Stage `order52` from `git archive 0e1fd35 Cargo.toml Cargo.lock README.md crates` with the full commit in `.probe-root`. Overlay only `crates/cuda/cu/qsc_gemv.cu` and `crates/cuda/tests/qsc_parity.rs`. Build [02-depend.cu](../scripts/02-depend.cu) once against the original `merge50` source and once against the repair using [02-compile.sh](../scripts/02-compile.sh). Reuse the same generated lookup header in each compilation. From the Spark parent run `bash order52/$D/scripts/02-check.sh`. Its input is a captured graph which fills each activation vector with ones after signaling the consumer, then launches one of the six scalar GEMVs. All weights equal one. The previous input was zero. The exact answer at every row is 2,048 in FP32 because all products and partial sums are small exactly representable integers. A zero indicates a stale full input and an intermediate result can detect a partial write.
 
 Check both endpoints M=1,4 of the permitted launch range, both launch attributes and both an immediate and deliberately delayed producer. The delay repeats the repository's `__nanosleep(64)` instruction once per input column, magnifying the window for overlap. Its duration is not a timing metric. The serialized arm must always be exact. An unsafe consumer may still get lucky with a particular schedule. The [release check](../scripts/03-verify.sh) uses the real CUDA producer and all M from 1 through 4 in the Rust test, then reuses D02 against the corrected binary. This ordering separates a synthetic demonstration from a production regression.
+
+## D04. Test serialization with identical binaries
+
+On 2026-12-14 at 21:49:08–21:53:12 UTC, Spark parent, run `bash repo/$D/scripts/01-isolate.sh flint moe` using [the command wrapper](../scripts/01-isolate.sh). The factors held fixed include 8,192-token context, one slot, disabled speculation and the same 11-request sequence. Only `INK_NO_PDL` changes, in order 0, 1, 1, 0. Before completion I copied a [partial capture](../scripts/01-inflight.txt.gz) and used `sed '/^TRIAL moe 1/,$d'` to derive the [completed Flint trials](../scripts/01-flint.txt) and the [preliminary result](../scripts/01-flint-summary.txt). Use the [finished capture](../scripts/01-isolate.txt.gz) for all comparisons. In this ticket's scripts directory run `python3 00-repeat.py ../../GB10-050--*/scripts/05-compare.txt.gz 01-isolate.txt.gz >01-summary.txt`. The [combined analysis](../scripts/01-summary.txt) checks all 88 responses against both release controls.
+
+| Family | Default repeats | Serialized repeats | Default | Serialized | Serialized vs old50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flint | 2/11 | 11/11 | 118.182516 | 111.644933 | 1/11 |
+| Qwen3.6 | 7/11 | 11/11 | 74.452016 | 74.423514 | 8/11 |
+
+Rates are the mean of two medians of nine 128-token streams. Serialization cost 5.531768% and 0.038283% respectively in this run. The unstable arm can execute different work, so these values are diagnostic only. All four Flint processes produced an arithmetic answer of 408 with 57 characters of reasoning and 20 completion tokens. That fixture alone missed the problem. The Qwen3.6 differences from the old version under serialization occur on the three prose requests. Output repeatability within one build and numerical equivalence to the earlier release are separate properties. We need to check the new waits against the serialized path first, then test precision and scheduling choices to explain any repeatable differences across versions.
+
+The [build log](../scripts/02-compile.txt.gz) from 21:43:52–21:45:21 UTC contains both versions of the delayed-write graph probe and the `order52` release server. Build with `bash order52/$D/scripts/02-compile.sh` using the isolated tree plus the four waits. Compare M=1 and M=4, immediate and delayed writes, serialized and overlapping launches, one and four rows per block, F16/BF16/F32 weights. The K dimension is 2,048, so a deterministic all-ones input has exact dot product 2,048. The artificial 2,048-iteration delay is a stress control for scheduling. The zero-delay run checks sensitivity to this choice. No rate is inferred from that delay.
+
+## D05. Measure the dependency defect with an exact dot product
+
+On 2026-12-14 at 21:55:54 UTC run `bash order52/$D/scripts/02-check.sh` on the Spark. The [result](../scripts/02-check.txt) covers 48 combinations per build and 30,720 FP32 output words per build. Run `python3 02-summarize.py 02-check.txt >02-summary.txt` in the ticket scripts directory. The first reducer expected a final newline in the old-arm substring, but splitting at `\nCORRECTED\n` consumed that separator. I changed it to check an exact line in `splitlines()`. [The summary](../scripts/02-summary.txt) checks all case dimensions, raw totals and serialized-mode correctness.
+
+| Launch | Producer delay | Words per build | Old wrong | Corrected wrong |
+| --- | ---: | ---: | ---: | ---: |
+| Serial | 0 | 7,680 | 0 | 0 |
+| Serial | 2,048 iterations | 7,680 | 0 | 0 |
+| PDL | 0 | 7,680 | 827 | 0 |
+| PDL | 2,048 iterations | 7,680 | 5,120 | 0 |
+
+Without delay the one-row paths returned 158 incorrect F32, 245 BF16 and 424 F16 words. Example F32 result 1,792 in place of 2,048. Every erroneous delayed word was zero. The failing paths were the three one-row symbols and the regular F16 symbol, each 1,280/1,280 wrong with the delay. The existing wait in the other two symbols protected them. Total 5,947 wrong before, zero after. All-ones inputs permit an exact equality test. These are conditional stress counts. They do not estimate the probability of a real router error. In the real model the normalization producer signals at the end of its computation. The synthetic producer deliberately signals early to force the overlap allowed by the mechanism.
+
+## D06. Correct the actual readers and compare against the serialized reference
+
+Commit `7459eb31bb8d1874dcb0c3b69ad54fc042259e00` inserts `lf_pdl_wait()` in `qsc_gemv_f32_1r_m4`, `qsc_gemv_bf16_1r_m4`, `qsc_gemv_f16_1r_m4` and `qsc_gemv_f16_m4`. The upstream kernels already use the same helper in `qsc_gemv_f32_m4` and `qsc_gemv_bf16_m4`. A new Rust test captures the real `fl_res_add_rmsnorm_q8` and six consumer symbols in pairs, for every M from one through four. With epsilon zero and unit input, scales and weights, the RMSNorm output is exactly one. Check all 15,360 results (6 × 256 × (1+2+3+4)) against 2,048. `DeviceBuffer::zero` in `runtime.rs` explicitly synchronizes its default stream before graph capture. The new waits compile to `griddepcontrol.wait` on the supported hardware. No independent synchronization policy was added.
+
+At 21:55:55–21:59:59 UTC from the Spark experiment parent run `bash order52/$D/scripts/03-verify.sh`. [All 17 tests](../scripts/03-verify.txt.gz) in `qsc_parity` passed. The same log contains eight new servers using [the original ordering](../scripts/01-isolate.sh). The binary includes `0e1fd35` and just the two changed files in `7459eb3`, verified by SHA-256. This isolates launch behavior from the Qwen3 prompt change. Locally from the ticket scripts directory run
+
+```sh
+python3 00-repeat.py ../../GB10-050--*/scripts/05-compare.txt.gz 01-isolate.txt.gz 03-verify.txt.gz >03-report.txt
+python3 03-compare.py 01-isolate.txt.gz 03-verify.txt.gz >03-summary.txt
+```
+
+[Every repeat and within-pair check](../scripts/03-report.txt) on the corrected binary passed. [The cross-check](../scripts/03-summary.txt) requires an identical input hash for each comparison. Against the original serialized run, 88 of 88 corrected responses matched on digest, completion count, reasoning character count and finish reason. The parser was first checked by supplying the original file twice. It measured identical serial rates in both inputs. Timing below is the arithmetic mean of the two within-server median rates across the nine timed records in each server.
+
+| Model | Old serial | New serial | New PDL | PDL vs new serial | First and last pair |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Flint | 111.644933 | 111.633121 | 117.431598 | +5.194226% | +4.910573%, +5.483845% |
+| Qwen3.6 | 74.423514 | 73.477300 | 73.958467 | +0.654851% | +0.707508%, +0.602151% |
+
+Qwen3.6 showed −0.624866% relative to the earlier serial run, so the small speed difference is sensitive to the reference. The correctness observation replicated on all four processes per model. This warrants retaining PDL with the explicit waits. It does not establish agreement with the older release. To test the latter, [05-arithmetic.sh](../scripts/05-arithmetic.sh) restores the previous NVFP4 dense arithmetic through the new `LUNATIC_NVFP4_HMMA` switch, in both orders. [04-precision.sh](../scripts/04-precision.sh) repeats the older prefill tests with the new waits.

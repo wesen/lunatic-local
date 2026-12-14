@@ -2,7 +2,7 @@
 from pathlib import Path
 import runpy,sys
 s=Path(__file__).parent
-data=(s/"03-test.txt").read_text()
+data=(s/(sys.argv[1] if len(sys.argv)>1 else "03-test.txt")).read_text()
 rows=runpy.run_path(str(s/"02-rank.py"))["parse"](data.splitlines())
 assert len(rows)==16
 assert "test result: ok. 15 passed; 0 failed;" in data

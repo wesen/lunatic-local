@@ -1,0 +1,59 @@
+SHA256 29da1cdfa3c9686aa6c49b113164cb94007cce145446edca38be57f02459ed8d
+GROUP before serial 1 spin 0 total bad stale 7680 0 0
+KERNEL before serial 1 spin 0 qsc_gemv_bf16_1r_m4 1280 0 0
+KERNEL before serial 1 spin 0 qsc_gemv_bf16_m4 1280 0 0
+KERNEL before serial 1 spin 0 qsc_gemv_f16_1r_m4 1280 0 0
+KERNEL before serial 1 spin 0 qsc_gemv_f16_m4 1280 0 0
+KERNEL before serial 1 spin 0 qsc_gemv_f32_1r_m4 1280 0 0
+KERNEL before serial 1 spin 0 qsc_gemv_f32_m4 1280 0 0
+GROUP before serial 1 spin 2048 total bad stale 7680 0 0
+KERNEL before serial 1 spin 2048 qsc_gemv_bf16_1r_m4 1280 0 0
+KERNEL before serial 1 spin 2048 qsc_gemv_bf16_m4 1280 0 0
+KERNEL before serial 1 spin 2048 qsc_gemv_f16_1r_m4 1280 0 0
+KERNEL before serial 1 spin 2048 qsc_gemv_f16_m4 1280 0 0
+KERNEL before serial 1 spin 2048 qsc_gemv_f32_1r_m4 1280 0 0
+KERNEL before serial 1 spin 2048 qsc_gemv_f32_m4 1280 0 0
+GROUP before serial 0 spin 0 total bad stale 7680 827 0
+KERNEL before serial 0 spin 0 qsc_gemv_bf16_1r_m4 1280 245 0
+KERNEL before serial 0 spin 0 qsc_gemv_bf16_m4 1280 0 0
+KERNEL before serial 0 spin 0 qsc_gemv_f16_1r_m4 1280 424 0
+KERNEL before serial 0 spin 0 qsc_gemv_f16_m4 1280 0 0
+KERNEL before serial 0 spin 0 qsc_gemv_f32_1r_m4 1280 158 0
+KERNEL before serial 0 spin 0 qsc_gemv_f32_m4 1280 0 0
+GROUP before serial 0 spin 2048 total bad stale 7680 5120 5120
+KERNEL before serial 0 spin 2048 qsc_gemv_bf16_1r_m4 1280 1280 1280
+KERNEL before serial 0 spin 2048 qsc_gemv_bf16_m4 1280 0 0
+KERNEL before serial 0 spin 2048 qsc_gemv_f16_1r_m4 1280 1280 1280
+KERNEL before serial 0 spin 2048 qsc_gemv_f16_m4 1280 1280 1280
+KERNEL before serial 0 spin 2048 qsc_gemv_f32_1r_m4 1280 1280 1280
+KERNEL before serial 0 spin 2048 qsc_gemv_f32_m4 1280 0 0
+OVERALL before 30720 5947
+GROUP after serial 1 spin 0 total bad stale 7680 0 0
+KERNEL after serial 1 spin 0 qsc_gemv_bf16_1r_m4 1280 0 0
+KERNEL after serial 1 spin 0 qsc_gemv_bf16_m4 1280 0 0
+KERNEL after serial 1 spin 0 qsc_gemv_f16_1r_m4 1280 0 0
+KERNEL after serial 1 spin 0 qsc_gemv_f16_m4 1280 0 0
+KERNEL after serial 1 spin 0 qsc_gemv_f32_1r_m4 1280 0 0
+KERNEL after serial 1 spin 0 qsc_gemv_f32_m4 1280 0 0
+GROUP after serial 1 spin 2048 total bad stale 7680 0 0
+KERNEL after serial 1 spin 2048 qsc_gemv_bf16_1r_m4 1280 0 0
+KERNEL after serial 1 spin 2048 qsc_gemv_bf16_m4 1280 0 0
+KERNEL after serial 1 spin 2048 qsc_gemv_f16_1r_m4 1280 0 0
+KERNEL after serial 1 spin 2048 qsc_gemv_f16_m4 1280 0 0
+KERNEL after serial 1 spin 2048 qsc_gemv_f32_1r_m4 1280 0 0
+KERNEL after serial 1 spin 2048 qsc_gemv_f32_m4 1280 0 0
+GROUP after serial 0 spin 0 total bad stale 7680 0 0
+KERNEL after serial 0 spin 0 qsc_gemv_bf16_1r_m4 1280 0 0
+KERNEL after serial 0 spin 0 qsc_gemv_bf16_m4 1280 0 0
+KERNEL after serial 0 spin 0 qsc_gemv_f16_1r_m4 1280 0 0
+KERNEL after serial 0 spin 0 qsc_gemv_f16_m4 1280 0 0
+KERNEL after serial 0 spin 0 qsc_gemv_f32_1r_m4 1280 0 0
+KERNEL after serial 0 spin 0 qsc_gemv_f32_m4 1280 0 0
+GROUP after serial 0 spin 2048 total bad stale 7680 0 0
+KERNEL after serial 0 spin 2048 qsc_gemv_bf16_1r_m4 1280 0 0
+KERNEL after serial 0 spin 2048 qsc_gemv_bf16_m4 1280 0 0
+KERNEL after serial 0 spin 2048 qsc_gemv_f16_1r_m4 1280 0 0
+KERNEL after serial 0 spin 2048 qsc_gemv_f16_m4 1280 0 0
+KERNEL after serial 0 spin 2048 qsc_gemv_f32_1r_m4 1280 0 0
+KERNEL after serial 0 spin 2048 qsc_gemv_f32_m4 1280 0 0
+OVERALL after 30720 0

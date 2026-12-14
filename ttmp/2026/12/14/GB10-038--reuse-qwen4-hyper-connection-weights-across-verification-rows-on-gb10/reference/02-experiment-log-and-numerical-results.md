@@ -79,3 +79,19 @@ The original and new FMA loops now share the templated `q4_hc_down_rows<T,R>` bo
 ## W06. Test end-to-end structured generation
 
 On 2026-12-14 21:40:47–21:43:20 UTC run GB10-050 `07-wave.sh merge50 hc38` from the Spark parent, which calls the GB10-029 ABBA harness. On the uncompressed [transcript](../scripts/03-wave.txt.gz), GB10-029 `06-analyze.py` yields [the reduction](../scripts/03-wave-summary.txt). Both request and answer digests equal the old50 and merge50 digests from GB10-050 U10. The four 8,192-token completions on the 150-token input gave 306.129020, 313.441069, 313.669748 and 303.467726 steps per second. The control mean was 304.798373 and tiled mean 313.555408 (+2.873058%). Both orders improved (+2.388551% and +3.361814%). This is an HTTP result on one structured input. Only the tiled projection changes within this A/B pair. The isolated width-one regression still needs to be addressed.
+
+## W07. Reject the single-row specialization and preserve the original loop
+
+2026-12-14 22:00:00–22:00:06 UTC, Spark parent, `bash hc38/$D/scripts/04-trial.sh`. The [two processes](../scripts/04-stripes.txt) each ran both orders, producing four medians per width and layout. In the ticket scripts directory run `python3 04-rank.py 04-stripes.txt >04-rank.txt`. The [reducer output](../scripts/04-rank.txt) uses the same exact word check as W03. The table reports the mean of the four medians in microseconds for 81 launches.
+
+| Scalar source | Registers | Reused width 1 | Streaming width 1 | Streaming width 4 |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 40 | 487.392 | 1019.736 | 1110.024 |
+| Unroll 1 | 27 | 489.320 | 1082.888 | 1128.840 |
+| Unroll 2 | 38 | 489.208 | 1084.432 | 1108.408 |
+| Unroll 4 | 40 | 497.688 | 1076.000 | 1153.080 |
+| Unroll 8 | 44 | 431.440 | 1047.904 | 1158.488 |
+
+No specialization beat the width-one original in streaming time. Even the best option here, full unrolling, lost in three of the four streaming comparisons despite a favorable repeated-weight result. The original kernel has two independent four-pair loops for a row. Keep that entire function unaltered for the generic path. Retain a dedicated kernel for the four-token, two-output calculation. This duplicates the arithmetic order because the common loop changed actual decode cost. It removes the now unused template parameters. Removing just the added `3d` section recovers the exact file from `a0dbbdd`. Its new SHA-256 is `0dcc89229766ef9f17a7218d618e77c010e67c8215583bbe522ca1df8f618272`.
+
+Prepare `hc38b` from `0e1fd35` with this single CUDA file overlaid. Rerun `03-build.sh hc38b`, `03-test.sh hc38b gb38-compileb` and [05-wave.sh](../scripts/05-wave.sh). The updated `03-summary.py` takes an optional filename. Its output on the W05 fixture remains byte-for-byte identical. Keep this isolated pair separate from the subsequent indexer and dependency changes.
