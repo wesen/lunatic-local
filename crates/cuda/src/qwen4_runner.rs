@@ -46,6 +46,30 @@ fn commit_presence(first: &mut [u8], inputs: &[u32], consumed: usize) {
     }
 }
 
+// QSA uses different split counts on the two sides of the indexer budget.
+// Keep the same reduction as ordinary decode for every row of a round.
+fn verify_span(pos: usize, width: usize, budget: usize) -> (usize, bool) {
+    if pos < budget {
+        (width.min(budget - pos), true)
+    } else {
+        (width, false)
+    }
+}
+
+#[test]
+fn verification_never_crosses_the_dense_attention_boundary() {
+    let budget = 2048;
+    for width in [4, 8, 12, 16] {
+        for left in 0..=width {
+            let pos = budget - left;
+            let (w, dense) = verify_span(pos, width, budget);
+            assert!((1..=width).contains(&w));
+            assert!((pos..pos + w).all(|row| (row < budget) == dense));
+            assert!(w == width || pos + w == budget);
+        }
+    }
+}
+
 fn sample_seed(seed: u64, position: usize) -> u64 {
     seed.wrapping_add(SAMPLE_STEP.wrapping_mul(position as u64))
 }
@@ -1920,7 +1944,9 @@ impl Qwen4Cuda {
     }
 
     fn run_df2_round(&mut self, w: usize, short_ctx: bool, head: VerifyHead) -> Result<()> {
-        if env_flag("Q4_NO_GRAPH") {
+        // An irregular width occurs only at the transition. Avoid capturing a
+        // separate graph for every possible remainder.
+        if !matches!(w, 4 | 8 | 12 | 16) || env_flag("Q4_NO_GRAPH") {
             return self.launch_df2_round(w, short_ctx, head);
         }
         let key = (w, short_ctx, head);
@@ -2118,6 +2144,7 @@ impl Qwen4Cuda {
                 } else {
                     8
                 };
+                let (w, short_ctx) = verify_span(self.slots[0].pos, w, self.cfg.indexer_budget);
                 if w > 8 {
                     let hs_mut: &mut [i32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
                     for i in 8..w {
@@ -2125,7 +2152,6 @@ impl Qwen4Cuda {
                     }
                 }
 
-                let short_ctx = self.slots[0].pos + w <= self.cfg.indexer_budget;
                 self.fill_ple_host_seq(0, &block[..w], false);
                 // Only matching proposals survive. A rejected row must not consume
                 // random draws for the uncommitted suffix. Position zero was prefill.
