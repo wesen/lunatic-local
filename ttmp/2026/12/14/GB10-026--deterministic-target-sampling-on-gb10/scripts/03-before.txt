@@ -1,0 +1,35 @@
+Mon Dec 14 05:15:50 AM UTC 2026
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+256f1932c80175e1be18a4cfa527dfb3a792bc13162a8497ea2e46d25cd186bc  crates/cuda/tests/qwen4_kernels.rs
+738a5b0158ddcc469c1afa6a60313e738d19f70db9a043ffb9cfee7341aaafc7  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/14/GB10-026--deterministic-target-sampling-on-gb10/scripts/00-draft.f32
+d0f75c280d98c75f63e748aefa80d5b4ac26c30b3bd2e7f1c408991e6d3fce31  /tmp/lunatic-gb10-dev.lxr1jNC4/budget/ttmp/2026/12/14/GB10-026--deterministic-target-sampling-on-gb10/scripts/00-plain.f32
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 6.21s
+     Running tests/qwen4_kernels.rs (target/debug/build/cuda/1cdfa318a51e6ac1/out/qwen4_kernels-1cdfa318a51e6ac1)
+
+running 1 test
+test gb26_score_replay ... SAMPLER plain 1 us 156.257 ids {24} sorted [155.953, 156.13399, 156.15, 156.226, 156.257, 156.295, 156.339, 156.478, 158.462]
+SAMPLER plain 4 us 155.75 ids {24} sorted [155.699, 155.7, 155.71301, 155.747, 155.75, 155.751, 155.838, 155.905, 155.938]
+SAMPLER plain 8 us 155.75 ids {24} sorted [155.70601, 155.71199, 155.716, 155.717, 155.75, 155.75699, 155.76399, 156.903, 166.548]
+SAMPLER plain 16 us 155.974 ids {24} sorted [155.773, 155.835, 155.962, 155.967, 155.974, 156.08899, 156.835, 156.902, 166.31099]
+SAMPLER draft 1 us 155.714 ids {15} sorted [155.709, 155.70999, 155.71199, 155.71301, 155.714, 155.78499, 156.119, 157.426, 165.085]
+SAMPLER draft 4 us 155.71301 ids {15} sorted [155.68199, 155.697, 155.70999, 155.71199, 155.71301, 155.744, 155.746, 155.748, 155.812]
+SAMPLER draft 8 us 155.714 ids {15} sorted [155.653, 155.69, 155.7, 155.711, 155.714, 155.74101, 155.751, 155.77, 168.075]
+SAMPLER draft 16 us 155.708 ids {15} sorted [155.7, 155.70299, 155.705, 155.70601, 155.708, 155.711, 155.743, 155.818, 166.391]
+SAMPLER shifted 1 us 159.15399 ids {911} sorted [158.8, 158.85399, 159.089, 159.14, 159.15399, 159.157, 159.20401, 159.221, 169.897]
+SAMPLER shifted 4 us 159.17801 ids {911} sorted [158.77899, 158.821, 159.143, 159.149, 159.17801, 159.214, 159.231, 159.28801, 160.489]
+SAMPLER shifted 8 us 159.273 ids {911} sorted [158.947, 159.01799, 159.207, 159.23799, 159.273, 159.274, 159.357, 159.365, 159.399]
+SAMPLER shifted 16 us 159.61101 ids {911} sorted [159.544, 159.549, 159.607, 159.607, 159.61101, 159.61101, 159.61499, 160.337, 169.832]
+SAMPLER flat 1 us 155.715 ids {1} sorted [155.685, 155.69, 155.711, 155.714, 155.715, 155.716, 155.748, 155.773, 166.164]
+SAMPLER flat 4 us 155.694 ids {1} sorted [155.623, 155.62599, 155.649, 155.689, 155.694, 155.708, 155.709, 155.715, 157.76799]
+SAMPLER flat 8 us 155.64699 ids {1} sorted [155.62, 155.623, 155.627, 155.645, 155.64699, 155.685, 155.691, 155.7, 155.716]
+SAMPLER flat 16 us 155.70601 ids {1} sorted [155.651, 155.698, 155.699, 155.70299, 155.70601, 155.708, 155.70999, 155.825, 167.221]
+SAMPLER unbounded 1 us 159.56401 ids {24} sorted [159.441, 159.464, 159.484, 159.528, 159.56401, 159.58899, 160.18701, 161.04, 167.977]
+SAMPLER unbounded 4 us 158.75401 ids {24} sorted [158.49701, 158.526, 158.622, 158.627, 158.75401, 158.766, 158.892, 159.008, 160.641]
+SAMPLER unbounded 8 us 159.041 ids {24} sorted [158.727, 158.909, 158.949, 158.97401, 159.041, 159.15901, 159.15901, 167.687, 170.175]
+SAMPLER unbounded 16 us 159.329 ids {24} sorted [159.224, 159.296, 159.301, 159.318, 159.329, 159.346, 159.418, 159.419, 159.547]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.25s
+
+Mon Dec 14 05:15:58 AM UTC 2026
