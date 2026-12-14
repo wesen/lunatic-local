@@ -1,0 +1,99 @@
+Mon Dec 14 07:46:21 PM UTC 2026
+7fdf278edca5fbd30ce6e5e230d6c1fa3c53418492b24a42541fd658c8d127d9  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/00-ids.json
+7a65f8938f0c185d8a27a5c30db16b3bcf58924f14920ac44c1067d07eaa65a6  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/02-write.rs
+4469c23af8d3332c104e7c69842b54cf17fc90a1d350472cbad0d0e4b445f58c  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-045--diagnose-inkling-target-disagreements-on-identical-histories/scripts/01-build.sh
+BUILD original
+18c7f6166d64e13df074d3b39cf59ad5a6c57e53977615ec6cf5d1dbbbcdc720  crates/cuda/cu/inkling2_attn.cu
+7ab13c71ba6c0bb2dd50f709a05d6ff7cdc3fd004a1caf254adffa5e9bc4635e  crates/cuda/cu/inkling2_norm_res.cu
+b2a06f2acd0d6c636733ab23cc1213aa1108b91869e41bfec3dd181633795a51  crates/cuda/cu/inkling2_common.cuh
+Mon Dec 14 07:46:21 PM UTC 2026
+3aa8bd644ad19f833520493276fda1abe6d0583f3dcc1b5359c5d21c6278ccfe  crates/cli/src/bin/perf_inkling.rs
+06017079b5a84f60d6d758cdb17a1ed12e373024cc889811ede811b4efe1033a  crates/cuda/src/runner.rs
+d66909198b337fda49759eefa22763f95967b9187faa3bffa1538da95cedbdec  crates/cuda/src/engine.rs
+f9efe64dc37726182aef463f4bf2966e6b3866592f5afc8384822403d0c51e80  crates/cuda/src/weights.rs
+8002563844682b807b7e1f5095a45aec7f1b8742cfe40c5a14effab1440fe377  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/.external/00-ids.rs
+7a65f8938f0c185d8a27a5c30db16b3bcf58924f14920ac44c1067d07eaa65a6  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/.external/01-forced.rs
+2e74834dc3e13f304e847b66eff639d655fdb713cd108fc9258a55b209c2e0a3  crates/cli/src/bin/perf_inkling.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling cudarc v0.19.10
+   Compiling serde v1.0.229
+   Compiling libloading v0.9.1
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling http v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling bit-set v0.8.0
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/cuda)
+   Compiling smallvec v1.16.6
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling regex-automata v0.4.19
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling sha2 v0.10.9
+   Compiling socket2 v0.6.5
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokio-macros v2.7.2
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 39.71s
+b6359e2c04136de61bd2076e0bfb3407f4f9b1a6737dcbeefc00000c3525bdca  target/debug/perf_inkling
+Mon Dec 14 07:47:01 PM UTC 2026
+BUILD clipped
+8ed278f32290d3a1e5e01ab8d3048334e1f8c2d854b95d253220d4f0ab6f1c10  crates/cuda/cu/inkling2_attn.cu
+5bdb87bbc817977b5c1cf53d26bb19c3d50198d10f43c119a3285b139c4c75dc  crates/cuda/cu/inkling2_norm_res.cu
+397a1d2d37fa769eee9dee1be7a9d9fb68a2f905071a46fe5a2f495eb4895e6b  crates/cuda/cu/inkling2_common.cuh
+Mon Dec 14 07:47:01 PM UTC 2026
+3aa8bd644ad19f833520493276fda1abe6d0583f3dcc1b5359c5d21c6278ccfe  crates/cli/src/bin/perf_inkling.rs
+06017079b5a84f60d6d758cdb17a1ed12e373024cc889811ede811b4efe1033a  crates/cuda/src/runner.rs
+d66909198b337fda49759eefa22763f95967b9187faa3bffa1538da95cedbdec  crates/cuda/src/engine.rs
+f9efe64dc37726182aef463f4bf2966e6b3866592f5afc8384822403d0c51e80  crates/cuda/src/weights.rs
+8002563844682b807b7e1f5095a45aec7f1b8742cfe40c5a14effab1440fe377  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/.external/00-ids.rs
+7a65f8938f0c185d8a27a5c30db16b3bcf58924f14920ac44c1067d07eaa65a6  /tmp/lunatic-gb10-dev.lxr1jNC4/prob49/ttmp/2026/12/14/GB10-049--measure-full-vocabulary-inkling-fidelity-and-throughput-on-held-out-text/scripts/.external/01-forced.rs
+2e74834dc3e13f304e847b66eff639d655fdb713cd108fc9258a55b209c2e0a3  crates/cli/src/bin/perf_inkling.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/prob49/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 22.34s
+78b7a5ac65b4dd110e8c5f89f1ca81c74f0eca7c0069ee5fb5968ee40b14e40a  target/debug/perf_inkling
+Mon Dec 14 07:47:24 PM UTC 2026
+Mon Dec 14 07:47:24 PM UTC 2026
