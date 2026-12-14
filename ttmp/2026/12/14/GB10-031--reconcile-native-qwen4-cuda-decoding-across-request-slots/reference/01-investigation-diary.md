@@ -217,3 +217,105 @@ Inspect `git show 6e08dfd`, `02-graph.sh` and `02-graph.py`.
 ### Technical details
 
 The new probe shares the isolated `slots37` tree with the seed study. It runs before the HTTP overlay. Only the diagnostic server build logs admissions.
+
+## Step 3: Measure the separate effects of recurrent precision and row arithmetic
+
+The direct worker matrix distinguishes a reproducible change in arithmetic from a permutation bug. None of the repeated or permuted fixed-shape inputs diverged in this experiment.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+
+**Assistant interpretation** — Check that broad service support on the Spark includes multiple slots and useful invariants.
+
+**Inferred user intent** — Find correctness issues before treating any concurrency speed as a publishable comparison.
+
+### What I did
+
+I ran four temporary builds, checked the complete acquisition order and reduced 174 output rows across ten sections using scripts/03-reduce.py.
+
+### Why
+
+The same prompt may have arrived alone or in a pair. A different graph shape, state representation or precision threshold can change numerics before any cross-slot overwrite occurs.
+
+### What worked
+
+The combined intervention changes exact primary matches from 8/30 to 28/30, and sampled matches from 6/14 to 14/14. All 17 permutations and 20 clone groups agreed internally.
+
+### What didn't work
+
+The duplicate speculative code pair still diverged after 56 tokens. The mixed comparison had no long standalone FP32 control. Eager execution in the old binary failed after the first token.
+
+### What I learned
+
+Matching just the HC reduction left 0/10 equal to the single-slot reference. Matching recurrent precision alone gave 4/10. Both sources of numerical variation matter.
+
+### What was tricky to build
+
+The first long prompt in the input map came from a two-slot native decode. Do not interpret the local 64-token mixed cases as exact serial equivalence.
+
+### What warrants a second pair of eyes
+
+Verify that the second experiment checks the 16-row arithmetic boundary as well as storing 30 MiB more per slot. Recheck the mixed case with corrected indexer storage.
+
+### What should be done in the future
+
+Measure a limited single-Spark path preserving ordinary small batches and controlling the extension shape. Keep the explicit BF16 control and the measured cost of larger batches.
+
+### Code review instructions
+
+Inspect M05 in the experiment log, then compare the CASE and PERMUTE entries of scripts/03-summary.txt. Scripts/01-build.sh records both interventions.
+
+### Technical details
+
+Raw trace SHA-256 begins 1ceb1206. All rates use committed decode intervals after prefill. The 520.26 intervals/s eight-slot diagnostic uses short repeated prompts.

@@ -50,3 +50,28 @@ The final patch removes the redundant inner flag test and uses the same branch d
 ## M04 · 2026-12-14 17:38–17:39 UTC · Separate equal inputs and equal physical shapes
 
 Run `python3 03-probe.py` in the scripts directory. A [stand-in matrix](../scripts/03-probe.py) with swapped rows and exact duplicate IDs [produced](../scripts/03-probe.txt) one interval/s from two one-interval completions sharing the same two-second timer. The swapped pair was equal and the duplicate check found one distinct row. `python3 03-reduce.py 01-matrix.txt` checks all ten sections before invoking the original `01-analyze.py` once in acquisition order. Temporary split files stay inside this ticket. That keeps the same reference map across variant builds and uses the prompt token sequence and sampling regime as the key. [03-reduce.py](../scripts/03-reduce.py) reports permutations and duplicates separately from matches to the isolated single-sequence reference. The empirical intervals/s include paired step overhead and CUDA graph setup. They exclude prefill and have a different time boundary than client rates.
+
+## M05 · 17:48:37–17:55:29 UTC · Direct multi-slot matrix
+
+Tmux `gb31-matrix` returned 0. [Raw data](../scripts/01-matrix.txt), SHA-256 `1ceb12067c2c886a6a66dbcb495534c19ba353a4c5a2ca254d736ae7bd059637`. Run `cd scripts && python3 03-reduce.py 01-matrix.txt >03-summary.txt` from this ticket. The [comparison](../scripts/03-summary.txt) found 17/17 permutations and 20/20 repeated-row groups stable within a fixed physical layout. The latter include two or four instances per group. Equal outputs in this sample only cover the exercised placements and prompts.
+
+| Build and case | Total rows | Same as reference | Same as local control |
+|---|---:|---:|---:|
+| Stock primary | 30 | 8 | 14 |
+| Stock eager | 6 | 4 | 4 |
+| Stock short and long | 6 | 2 | 5 |
+| Stock sampled | 14 | 6 | 9 |
+| Rowwise HC only | 10 | 0 | 8 |
+| FP32 state only | 10 | 4 | 7 |
+| Both primary | 30 | 28 | 28 |
+| Both short and long | 6 | 4 | 4 |
+| Both sampled | 14 | 14 | 14 |
+| Both through eight | 48 | 38 | 38 |
+
+Control rows count in the totals. These rows are dependent comparisons, not an accuracy sample. The ordinary reference is indexed by full input token list and greedy or sampled mode. The 2,049-token input has no dedicated single-slot run in this version. Its reference is the first two-slot native sequential result at BF16, so the mixed comparison must be rerun. In the draft-enabled case without native controls, the local control for a pair is its own ordinary batch. The `RATE same_as_native` field only compares within a single process. The `CASE ordinary_prefix` field follows the reference across builds.
+
+With both changes, the two primary mismatches come from two identical code inputs with DFlash2, at generated index 56. The eight-slot experiment finds the same two mismatches plus duplicated code rows for three, four and eight active slots. At three slots even the default width eight exceeds the sixteen-row precision boundary. At two slots the history extension can select sixteen and pass 32 rows. Test that explanation by preventing a wider dispatch at two active slots. On the original forced-eager two-row test both requests disagreed immediately after prefill, at generated index one, consistent with M03.
+
+One sampled pair took 254 intervals / 2.858783 s = 88.8490 intervals/s originally and 254 / 2.621303 s = 96.8984 with both changes. At eight slots, ordinary and draft runs took 1.611600 s and 0.968747 s for 504 intervals each. Their 312.7327 and 520.2594 aggregate rates are short, unreplicated development diagnostics on repeated direct API input. They include the CPU batch loop and omit prefill. They should not be compared with a published service wave.
+
+The extra recurrent state for the native 40-layer checkpoint is 30 GDN layers × 32 heads × 128 × 128 elements × two extra bytes = 31,457,280 bytes per slot. An unguarded blanket change would charge 1,920 MiB across 64 slots. Verify allocation and arithmetic together. GB10-032 changes the layout of the long input, so recheck both with the corrected indexer.
