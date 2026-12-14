@@ -139,3 +139,7 @@ Completed GB10-047. GB10-047 verified 240 answers. Both vLLM modes passed all fo
 ## 2026-12-14
 
 Completed GB10-046. Measured 752 to 816 corrected FP32 top choices out of 860. Last-row vLLM scored 823 and optional conversions disabled scored 828. Vault report 3be36138d.
+
+## 2026-12-14
+
+Completed GB10-036. Retain paired Inco on GB10. Corrected 8K and 31,744-token follow-up rates improved 8.05 and 5.59 percent. All 196 HTTP checks passed. Vault report 90aa45f9d.

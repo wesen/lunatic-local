@@ -1,7 +1,7 @@
 ---
 Title: Transfer the GB10 draft attention optimization to Inkling Inco
 Ticket: GB10-036
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Test if the GB10-029 paired-query attention reduction also helps the noncausal five-layer Inco drafter used by Inkling-2-Mini."
-LastUpdated: 2026-12-14T11:57:55.808744328-05:00
+Summary: Test if the GB10-029 paired-query attention reduction also helps the noncausal five-layer Inco drafter used by Inkling-2-Mini.
+LastUpdated: 2026-12-14T16:05:06.378525124-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

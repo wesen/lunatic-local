@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "b3a460942d12eb893e18dc55dbbb03041277a59a268edb82ec871d7e3aa1c519",
+  "request": {
+    "ticket": "GB10-036",
+    "status": "complete",
+    "intent": "",
+    "entry": "Retain paired Inco on GB10. Corrected 8K and 31,744-token follow-up rates improved 8.05 and 5.59 percent. All 196 HTTP checks passed. Vault report 90aa45f9d."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-34be6226c36a90ba7cddb385ff3fc4ee",
+    "state": "committed",
+    "created_at": "2026-12-14T21:05:06.378574601Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "03911cb34effc0caddd52e6971ff58bf67cf1b98e93930d5942eb6ee56a650fb",
+      "index.md": "f6a7bcd348ec7cda4e982117cedb17d9f2ec347672dd99f424076c7792aff0c3"
+    },
+    "after": {
+      "changelog.md": "ebc3bfae24553c61bda6a0190289fdd6714af00f51e0065cf0120dd925a583de",
+      "index.md": "06552e94cec6e1854f064d478b0f6a30ebb079b5fc1f3267ca780a7d1f54885a"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "03911cb34effc0caddd52e6971ff58bf67cf1b98e93930d5942eb6ee56a650fb",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUmVnaXN0ZXJlZCBJbmNvIGNyb3NzLW1vZGVsIHRyYW5zZmVyIGluIGNkOThkMGIuIE1hdGNoZWQgMzY4IHJvdyBtYXNrcyBhbmQgcXVhbnRpZmllZCB0aGUgZWFybGllciBzaG9ydC1pbnB1dCB0aW1lIGJvdW5kLgoKIyMgMjAyNi0xMi0xNAoKQ29uZmlybSBleGFjdCBnZW5lcmF0ZWQgSURzLCA4Mi4wOTAgdXMgZnVsbCBhdHRlbnRpb24sIDMuNDEgcGVyY2VudCBwb29sZWQgZ2FpbiBhbmQgYSBjb25mbGljdGluZyBkaXJlY3Qgc2hvcnQgdGVzdCB0byByZXBlYXQuCgojIyAyMDI2LTEyLTE0CgpSZXRhaW4gcGFpcmVkIEluY28gb24gR0IxMC4gQ29ycmVjdGVkIDhLIGFuZCAzMSw3NDQtdG9rZW4gZm9sbG93LXVwIHJhdGVzIGltcHJvdmVkIDguMDUgYW5kIDUuNTkgcGVyY2VudC4gQWxsIDE5NiBIVFRQIGNoZWNrcyBwYXNzZWQuIFZhdWx0IHJlcG9ydCA5MGFhNDVmOWQuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "f6a7bcd348ec7cda4e982117cedb17d9f2ec347672dd99f424076c7792aff0c3",
+      "after": "LS0tClRpdGxlOiBUcmFuc2ZlciB0aGUgR0IxMCBkcmFmdCBhdHRlbnRpb24gb3B0aW1pemF0aW9uIHRvIElua2xpbmcgSW5jbwpUaWNrZXQ6IEdCMTAtMDM2ClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFRlc3QgaWYgdGhlIEdCMTAtMDI5IHBhaXJlZC1xdWVyeSBhdHRlbnRpb24gcmVkdWN0aW9uIGFsc28gaGVscHMgdGhlIG5vbmNhdXNhbCBmaXZlLWxheWVyIEluY28gZHJhZnRlciB1c2VkIGJ5IElua2xpbmctMi1NaW5pLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxNjowNTowNi4zNzg1MjUxMjQtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgVHJhbnNmZXIgdGhlIEdCMTAgZHJhZnQgYXR0ZW50aW9uIG9wdGltaXphdGlvbiB0byBJbmtsaW5nIEluY28KCkEgZGlyZWN0IHRyYW5zZmVyIHRlc3QgYWZ0ZXIgd29ya2luZyBvbiBRd2VuNC4gSW5jbyBzaGFyZXMgdGhlIGhlYWQgd2lkdGgsIHJlcXVlc3QgYmxvY2sgc2l6ZSBhbmQgcmluZyBjYXBhY2l0eS4gSXRzIGdyb3VwZWQtcXVlcnkgcmF0aW8gaXMgZm91ciBhbmQgZXZlcnkgcXVlcnkgc2VlcyBhbGwgZWlnaHQgbm9pc2UgdG9rZW5zLiBLZWVwIGl0cyBtYXNrcyBleGFjdCwgc2hhcmUgdGhlIGNvbXBpbGVkIGltcGxlbWVudGF0aW9uIGFuZCBjb21wYXJlIGNvbXBsZXRlIHJlcXVlc3QgY29zdHMgaW5jbHVkaW5nIGZpcnN0LXRva2VuIGxhdGVuY3kuCg=="
+    }
+  ]
+}

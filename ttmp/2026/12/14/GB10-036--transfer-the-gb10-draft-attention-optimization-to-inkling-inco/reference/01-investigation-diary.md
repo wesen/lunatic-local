@@ -357,3 +357,60 @@ Run the two commands in A09 from the project root. Check all RATE and HISTORICAL
 ### Technical details
 
 Clock times are in UTC. The comparison used the GB10-048 source before the GB10-050 rebase, CUDA 13 and ctx=32768. A06 and A09 measure different target semantics.
+
+## Step 4: Publish the paired Inco draft attention study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the paired Inco draft attention investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I documented the combined attention interval, exact changed slots and resources. I tied the four timed HTTP runs to their own corrected ordinary replies and the earlier ten-pair noise check.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-036 - How paired draft attention changes Inkling inference on a DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `90aa45f9d5ceaf94d7392d6e6c982effafa58c49` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+Internal draft reductions can differ in low bits. Committed generation was checked directly. The four-query kernel had higher resource cost and remains experimental.
+
+### What I learned
+
+Reducing one call from 679 to 82 microseconds affects long responses and has little effect on the original short trace.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review the causal upper bound, the physical slot selection and the weighted merge. Inspect the 40-reply totals before interpreting any aggregate.
+
+### What should be done in the future
+
+If another attention shape becomes important, profile its graph fraction before reusing the geometry.
+
+### Code review instructions
+
+Start with `analysis/01-noncausal-ring-attention-for-the-inkling-dflash2-proposal-model.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 90aa45f9d`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
