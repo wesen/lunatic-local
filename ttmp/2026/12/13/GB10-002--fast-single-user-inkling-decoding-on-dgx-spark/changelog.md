@@ -175,3 +175,7 @@ Completed GB10-033. Both release comparisons preserved complete output IDs. The 
 ## 2026-12-14
 
 Completed GB10-056. Verified the 64-token branch on Iris Xe after 6b04f76. Nine Qwen4 tests and the corrected Vulkan information test passed. Vault report a886f2fb1.
+
+## 2026-12-14
+
+Completed GB10-057. The packed-offset repair ce1b6c3 restored all 140 intermediate comparisons and 10 paired decisions. Both the kernel and the four-model tests passed. Vault report 33c87bb2f.

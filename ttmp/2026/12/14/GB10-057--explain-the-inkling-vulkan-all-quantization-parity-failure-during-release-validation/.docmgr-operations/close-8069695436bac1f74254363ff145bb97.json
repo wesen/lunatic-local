@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "c93f2de9c0c8dcc326a9e6cb770833c4da081f1c5214b2281b299c4ff8b488aa",
+  "request": {
+    "ticket": "GB10-057",
+    "status": "complete",
+    "intent": "",
+    "entry": "The packed-offset repair ce1b6c3 restored all 140 intermediate comparisons and 10 paired decisions. Both the kernel and the four-model tests passed. Vault report 33c87bb2f."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-8069695436bac1f74254363ff145bb97",
+    "state": "committed",
+    "created_at": "2026-12-14T23:38:46.10432841Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "ff992c5d2f77bbe9d0ffeb386721994e1e17fcccdb8670107a19ba89ef105d2a",
+      "index.md": "ac39523c02c19b0c790fdb2df35b29d571a627abffe02afa3470a712398853a6"
+    },
+    "after": {
+      "changelog.md": "0ba27b85c9396720b8d6cf971c96b94ede590762e727cffa084bf377764ca26b",
+      "index.md": "2166132b9d7ba28b079cfd77b86e0288c7db6312c356713aeae2153a5b735c82"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "ff992c5d2f77bbe9d0ffeb386721994e1e17fcccdb8670107a19ba89ef105d2a",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKSzAx4oCTSzA1LiBDb3JyZWN0ZWQgdGhlIFZ1bGthbiBtYXBwaW5nIGluIGNlMWI2YzMuIFRoZSBzYW1lIDE0MCBjb21wYXJpc29ucyBhbmQgdGVuIHBhaXJlZCBwcmVkaWN0aW9ucyBhbGwgbWF0Y2guCgojIyAyMDI2LTEyLTE0CgpUaGUgcGFja2VkLW9mZnNldCByZXBhaXIgY2UxYjZjMyByZXN0b3JlZCBhbGwgMTQwIGludGVybWVkaWF0ZSBjb21wYXJpc29ucyBhbmQgMTAgcGFpcmVkIGRlY2lzaW9ucy4gQm90aCB0aGUga2VybmVsIGFuZCB0aGUgZm91ci1tb2RlbCB0ZXN0cyBwYXNzZWQuIFZhdWx0IHJlcG9ydCAzM2M4N2JiMmYuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "ac39523c02c19b0c790fdb2df35b29d571a627abffe02afa3470a712398853a6",
+      "after": "LS0tClRpdGxlOiBFeHBsYWluIHRoZSBJbmtsaW5nIFZ1bGthbiBhbGwtcXVhbnRpemF0aW9uIHBhcml0eSBmYWlsdXJlIGR1cmluZyByZWxlYXNlIHZhbGlkYXRpb24KVGlja2V0OiBHQjEwLTA1NwpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBBdWRpdCBJbmtsaW5nJ3MgQ1BVLCBzZXF1ZW50aWFsLCBiYXRjaGVkIGFuZCBwcmVmaWxsIGFyaXRobWV0aWMgYWZ0ZXIgdGhlIGNsZWFuIHdvcmtzcGFjZSB0ZXN0IGV4cG9zZWQgbG93IGNvc2luZSBhZ3JlZW1lbnQuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTE0VDE4OjM4OjQ2LjEwNDI2NTY4Ny0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBFeHBsYWluIHRoZSBJbmtsaW5nIFZ1bGthbiBhbGwtcXVhbnRpemF0aW9uIHBhcml0eSBmYWlsdXJlIGR1cmluZyByZWxlYXNlIHZhbGlkYXRpb24KClRoZSBpbnRlZ3JhdGVkIHg4Ni02NCBWdWxrYW4gdGVzdCByZXR1cm5lZCBjb3NpbmUgMC41MTY5NzUuIElkZW50aWZ5IHByZWNpc2VseSB3aGljaCBzdGFnZSBhbmQgaW5wdXQgZGlzdGluZ3Vpc2ggdGhlIHJlc3VsdHMgYW5kIHZlcmlmeSB0aGUgZml4IGFnYWluc3QgdGhlIHVuYWZmZWN0ZWQgZXhlY3V0aW9uIHBhdGhzLiBUaGlzIGRvZXMgbm90IG1lYXN1cmUgU3BhcmsgQ1VEQSBxdWFsaXR5Lgo="
+    }
+  ]
+}

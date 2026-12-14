@@ -1,7 +1,7 @@
 ---
 Title: Explain the Inkling Vulkan all-quantization parity failure during release validation
 Ticket: GB10-057
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Audit Inkling's CPU, sequential, batched and prefill arithmetic after the clean workspace test exposed low cosine agreement."
-LastUpdated: 2026-12-14T18:08:40.083566727-05:00
+Summary: Audit Inkling's CPU, sequential, batched and prefill arithmetic after the clean workspace test exposed low cosine agreement.
+LastUpdated: 2026-12-14T18:38:46.104265687-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
