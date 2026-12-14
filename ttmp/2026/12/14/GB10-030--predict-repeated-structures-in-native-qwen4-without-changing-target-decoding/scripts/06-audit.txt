@@ -1,0 +1,12 @@
+OUTPUT b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e n 8192 finish length complete 130 lines 131 invalid [131]
+fields mismatches 0 first []
+id mismatches 0 first []
+model mismatches 0 first []
+tags mismatches 0 first []
+status mismatches 40 first [4, 5, 9, 10, 20, 21, 25, 27]
+status_histogram {'ok': 108, 'warn': 22}
+prompt_tokens differences Counter({'10': 129}) deviations_from_initial_step []
+completion_tokens differences Counter({'5': 129}) deviations_from_initial_step []
+decode_tok_s differences Counter({'1.0': 129}) deviations_from_initial_step []
+mtp_acceptance differences Counter({'-0.01': 128, '0.89': 1}) deviations_from_initial_step [91]
+counts {'b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e': 4}

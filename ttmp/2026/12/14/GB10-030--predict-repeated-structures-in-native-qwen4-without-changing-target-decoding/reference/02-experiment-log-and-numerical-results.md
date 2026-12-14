@@ -83,3 +83,22 @@ Run [05-paired.sh](../scripts/05-paired.sh) with `base slope`. See the [raw four
 For the last line, the two pair deltas are +0.610% and −0.046%. The claim of a general speedup would be unsupported. Both JSONL pairs exceed +36%. Each event pair exceeds +4%. These results include no HTTP service overhead.
 
 Run [05-unit.sh](../scripts/05-unit.sh) with `penalty`. [Two unit tests](../scripts/05-unit.txt) pass, covering partial history, anchor, stable fields, both directions of arithmetic, two-cycle, vocabulary limits, clear and nonmatching history. The initial remote staging call for `05-check.sh` preceded copying the reused GB10-024 script locally. Tar reported `Cannot stat: No such file or directory` and the first session exited 127. After copying the unchanged script, [05-check.sh](../scripts/05-check.sh) with `penalty` rebuilt the real production client. Both `--verify-sampled` and `--verify-parity` [passed 3/3](../scripts/05-verify.txt) with ordinary target outputs and exit status zero.
+
+## C06 · 15:31:32–15:47:31 and 15:47:31–15:50:18 · Validate the released path
+
+Use a clean archive with the tracked code from the [pre-test diff](../scripts/04-slope.diff.gz) applied to `0caab80`. The GB10-027 script `04-release.sh stride30` records [the 15m58s build](../scripts/06-release.txt). Run `python3 06-release.py` in scripts. [The checker](../scripts/06-release.py) hashes source reconstructed by removing only two test definitions from `d57cf0b` and checks its Git blob against the saved diff. [The paired manifests](../scripts/06-release-summary.txt) agree on 42 of 43 source and configuration files. Only `crates/cuda/src/qwen4_runner.rs` changed. SHA-256 of that file is `b05297efc1736f2d22386d236b59e4b34da96648d041a7b2e27ded8cda1c36b4`. The release binary SHA-256 is `d529510e4a101d07b06d633d7a8a8b72235d975d3c93f00d7adc3a713fc94ba8`.
+
+Run the [GB10-029 comparison script](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-029--parallelize-qwen4-dflash2-ring-attention-on-gb10/scripts/06-abba.sh) with `flash29 stride30` in the Spark experiment parent. Each request uses the same server wrapper as K05 in that ticket. The login, initialization and warm-up times are excluded by the timed loop. [Raw trials](../scripts/06-abba.txt), [analysis](../scripts/06-summary.txt). Run `python3 ../../GB10-029*/scripts/06-analyze.py 06-abba.txt` locally from this ticket's scripts directory.
+
+| Trial | Build | Busy CPU | Client interval seconds | Decode tokens/s |
+|---|---|---:|---:|---:|
+| A1 | flash29 | 5.440% | 36.298822887 | 225.654700 |
+| B1 | stride30 | 5.451% | 25.292014959 | 323.857155 |
+| B2 | stride30 | 5.480% | 25.284706597 | 323.950763 |
+| A2 | flash29 | 5.460% | 36.206977155 | 226.227115 |
+
+All four 150-token prompts produced 8,192 completion tokens with zero reasoning characters. The request digest is `3082d77495df72fe575b943e2ba5a6688dbb2178a82dd9d97d8636d854a78f90` and response digest `b5c9e22257e02fd5907b07fff4047ebafa82abdcad2678d9999dd98061f2245e`. Median 225.94090786465745 to 323.90395893739475, +43.3578195%. Both ordered pairs favor the change by factors 1.43519 and 1.43197. [NInfer's published GB10 wave](https://github.com/Neroued/ninfer/blob/master/docs/performance/qwen4-35b-a3b.md) reports 8,191 in 32.72 seconds, 250.3361858 tokens/s by this clock. The local median is 29.3876% above that value. The 251.3 published steady-interval statistic uses a different timing boundary. The model formats, draft heads, drivers and CUDA versions also differ. Two observations per build support the paired result on this fixture. There is no estimate here of population variance across prompts.
+
+## C07 · 15:51 UTC · Check the actual fixture constraints
+
+Run `python3 06-audit.py 06-abba.txt`. [Strict line checks](../scripts/06-audit.py), [results](../scripts/06-audit.txt). The first 130 lines are objects with exactly the expected keys, sequential IDs, alternating model labels and correct tags. Line 131 is truncated. Integer progressions advance by 10 and 5 throughout and the synthetic throughput value by 1. The synthetic acceptance field jumps once by +0.89 at record 91 instead of decreasing by 0.01. The observed statuses are 108 ok and 22 warn. A four-to-one distribution on 130 records would give 104 and 26. With the fourth ok followed by a warn, 40 positions differ. The two executables reproduce the same defects. This is a throughput workload. It gives neither a complete 160-record task nor evidence that speculative decoding improved target quality.
