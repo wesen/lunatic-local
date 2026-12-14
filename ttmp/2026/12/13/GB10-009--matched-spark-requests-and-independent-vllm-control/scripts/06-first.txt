@@ -1,0 +1,11 @@
+PUBLISHED ab/stock.json 48133e516a8fd4734e6e46bf6f2eae4fe9fea21b28730e233965a887e72cbc70 n 9 median 60.51443651269527 metadata matched_hashes None
+PUBLISHED dflash2/bench.json ad973708aebc01d1642a648773c27123eb41a00d9865fc9e0eb50261aa7a44ec n 9 median 83.34324471476256 metadata matched_hashes 6
+PUBLISHED dflash2/clean-copy/bench-warm.json 68e24372ee67f95304cc3990a7b11dd3689f99ff937efeb86ce8677ae3b77109 n 9 median 83.56096566655367 metadata matched_hashes 9
+PUBLISHED dflash2/clean-copy/bench-cold.json 4581a84c3418c4dce02c24759167c277cf62f23873f3cfb47613020352934a37 n 9 median 83.6141812734855 metadata matched_hashes 9
+STREAM 03-vllm.txt matched_published 9 median 81.45735211367389 ttft_ms 169.594111
+CATEGORY code n 3 prompt 53 median 81.45735211367389 digest b851c385d7192709754de72e8aa3620792fc34d2ff85cfe43f47ffc0fc938c5a events [37, 37, 37]
+spec {'num_drafts_total': 37, 'num_draft_tokens_total': 259, 'num_accepted_tokens_total': 126} repeats_equal True
+CATEGORY prose n 3 prompt 54 median 58.67758694300313 digest ff6342481893ec5e3dcf4afdaf43481da890bb2b95eac5d0ce1d931ccefaa81d events [49, 49, 49]
+spec {'num_drafts_total': 50, 'num_draft_tokens_total': 350, 'num_accepted_tokens_total': 109} repeats_equal True
+CATEGORY math n 3 prompt 44 median 81.85806219555178 digest e6ec672993d5b734278cc4ff6e4258cc38942f564f5dad84bfe1c048d4f79313 events [39, 39, 39]
+spec {'num_drafts_total': 39, 'num_draft_tokens_total': 273, 'num_accepted_tokens_total': 122} repeats_equal True

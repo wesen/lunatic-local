@@ -1,0 +1,13 @@
+Mon Dec 14 01:59:11 AM UTC 2026
+git version 2.43.0
+repo=sxuff/inkling-2-mini-spark revision=8a4ed98b6b6d8e493adb569640194b4a36c5c4a2 path=/home/manuel/code/others/llms/inkling-2-mini-spark
+8a4ed98b6b6d8e493adb569640194b4a36c5c4a2 Merge pull request #1 from sxuff/dflash2-recipe
+8a4ed98b6b6d8e493adb569640194b4a36c5c4a2 Merge pull request #1 from sxuff/dflash2-recipe
+repo=tonyd2wild/Inkling-2-Mini-NVFP4-DGX-Spark revision=2fe0eb57429013c0ccb1c6535339ae61a9e44d9a path=/home/manuel/code/others/llms/Inkling-2-Mini-NVFP4-DGX-Spark
+2fe0eb57429013c0ccb1c6535339ae61a9e44d9a Add DFlash2 drafter for TensorFold Inkling 2 Mini CUDA engine (patch 0018), recipe patch, tools and results
+2fe0eb57429013c0ccb1c6535339ae61a9e44d9a Add DFlash2 drafter for TensorFold Inkling 2 Mini CUDA engine (patch 0018), recipe patch, tools and results
+repo=z-lab/dflash revision=1a3834c3bcadca24a3b996ef102ec8dd957514a0 path=/home/manuel/code/others/llms/dflash
+1a3834c3bcadca24a3b996ef102ec8dd957514a0 Upgrade dependencies and fix hybrid-target rollback (#183)
+1a3834c3bcadca24a3b996ef102ec8dd957514a0 Upgrade dependencies and fix hybrid-target rollback (#183)
+Mon Dec 14 01:59:15 AM UTC 2026
+exit=0

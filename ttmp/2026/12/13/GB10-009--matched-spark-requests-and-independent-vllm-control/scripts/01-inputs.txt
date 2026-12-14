@@ -1,0 +1,21 @@
+Mon Dec 14 02:05:21 AM UTC 2026
+arm64 manifest sha256:ecdf0ccc663d86332459f5a50a38c30861a5079bc3924aa08fdc657ef10dd648
+arm64 sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e
+{'vllm': '0.1.dev25855+g7cb5dae22.cu130', 'torch': '2.14.0', 'triton': '3.8.0'}
+https://huggingface.co/api/models/thinkingmachines/Inkling-2-Mini/revision/ed40e7da625f594fc9c4990f5f66be24873c22d7?blobs=true
+README.md 54831 02f4cd9085aebde693ba95bfefca487eb6c098fccce6fe826fd8e90dfac56034 equal True
+chat_template.jinja 6868 53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc equal True
+config.json 2722 a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2 equal True
+generation_config.json 98 a08737c07a65a8fdf69f7cf086576210e5aad4b241437090b26d7b0c4f7905f7 equal True
+hf_quant_config.json 67924 7c656207d3ce37879c7be209a036b0dde43bf01f78159bff06880b868ed57143 equal True
+model-00001-of-00001.safetensors 19526019168 65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1 equal True
+model.safetensors.index.json 109300 c1631065b7b00787993522dddc66a68b3abee869192977fb3dcb796e63bc5838 equal True
+mtp.safetensors 635801416 7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2 equal True
+processor_config.json 461 d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d equal True
+special_tokens_map.json 529 c16f44b3594563d82743ddb0417a2be1bfe3e2000dfad2da4b8f32554593e1a0 equal True
+tiktoken/tokenizer.model 3386494 f170372dd655728909228220d77cf6b8104a59f38a91262a7d2c4027906ec0d8 equal True
+tokenizer.json 26178678 7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6 equal True
+tokenizer_config.json 13235 bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636 equal True
+d094e435eb939e01fca6297f637c5af35e3da4b552f8e1ab0a181cd278a1cefa  df2/config.json
+217980ab00d116693fa5946df7bbfd967caf5fac1f529afd541fbd470ddb54ee  df2/model.safetensors
+Mon Dec 14 02:05:34 AM UTC 2026
