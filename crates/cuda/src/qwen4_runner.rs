@@ -2233,10 +2233,8 @@ impl Qwen4Cuda {
         if cfgs.iter().any(|c| c.is_some_and(|(s, _)| s.temp > 0.0)) {
             if let Some(ep) = &self.tp_ep {
                 ensure!(m == 1, "TP=2 HF Qwen4 stochastic sampling currently supports m=1, got {m}");
-                let (sc, sd) = cfgs[0].unwrap_or((
-                    CudaSampleCfg { temp: 1.0, top_p: 1.0, min_p: 0.0, top_k: 0 },
-                    1,
-                ));
+                // This branch has exactly one sampled row.
+                let (sc, sd) = cfgs[0].expect("sampled TP=2 row");
                 self.weights.lm_head.as_ref().gemm_f32(
                     &self.kernels,
                     &self.stream,
@@ -2514,7 +2512,8 @@ impl Qwen4Cuda {
             return Ok(stats);
         }
         let greedy = sample.is_none_or(|(c, _)| c.temp <= 0.0);
-        let use_df2 = self.dflash2.is_some() && (greedy || (self.sm == Sm::Sm121a && self.n_slots == 1));
+        let single_spark = self.sm == Sm::Sm121a && self.n_slots == 1 && self.tp_ep.is_none();
+        let use_df2 = self.dflash2.is_some() && (greedy || single_spark);
 
         let t_pf = std::time::Instant::now();
         let tok0 = self.prefill_slot(0, prompt, sample, use_df2)?;
@@ -2539,7 +2538,7 @@ impl Qwen4Cuda {
         if use_df2 && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
             self.suffix.push_tokens(prompt);
             self.suffix.push_tokens(&[tok0]);
-            let update_prior = self.sm == Sm::Sm121a && self.n_slots == 1;
+            let update_prior = single_spark;
             if let Some(df2) = self.dflash2.as_mut().filter(|_| update_prior) {
                 df2.note_tokens_async(&self.stream, &self.kernels, &self.weights.lm_head, &[tok0])?;
             }

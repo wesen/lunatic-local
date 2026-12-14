@@ -1211,6 +1211,35 @@ async fn completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<
 
 // ---- OpenAI /v1/chat/completions ----
 
+// Buffered chat and Responses share the same token boundaries as SSE.
+// Qwen4 tool parsing stays in the Qwen4 branches of both handlers.
+async fn collect_chat_text(
+    job: &Job,
+    stop_seqs: Vec<String>,
+    rx: mpsc::UnboundedReceiver<u32>,
+) -> (usize, &'static str, String, String) {
+    let mut text = String::new();
+    let mut reasoning = String::new();
+    let (n, finish) = drive_openai_chat_stream(
+        &job.tok,
+        job.split_reasoning,
+        false,
+        job.max_new,
+        stop_seqs,
+        rx,
+        &mut |delta| {
+            match delta {
+                OpenAiDelta::Content(s) => text.push_str(&s),
+                OpenAiDelta::Reasoning(s) => reasoning.push_str(&s),
+                OpenAiDelta::ToolCall { .. } => unreachable!("Qwen4 tools handled separately"),
+            }
+            true
+        },
+    )
+    .await;
+    (n, finish, reasoning, text)
+}
+
 async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<Body>> {
     let v: Value = match serde_json::from_slice(body) {
         Ok(v) => v,
@@ -1342,25 +1371,7 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
                       "prompt_tokens_details": {"cached_tokens": cached}}
         })))
     } else {
-        let mut text = String::new();
-        let mut reasoning = String::new();
-        let (n, finish) = drive_openai_chat_stream(
-            &job.tok,
-            job.split_reasoning,
-            false,
-            job.max_new,
-            stop_seqs,
-            rx,
-            &mut |delta| {
-                match delta {
-                    OpenAiDelta::Content(s) => text.push_str(&s),
-                    OpenAiDelta::Reasoning(s) => reasoning.push_str(&s),
-                    OpenAiDelta::ToolCall { .. } => unreachable!("Qwen4 tools handled above"),
-                }
-                true
-            },
-        )
-        .await;
+        let (n, finish, reasoning, text) = collect_chat_text(&job, stop_seqs, rx).await;
         let mut msg = json!({"role": "assistant", "content": text});
         if !reasoning.is_empty() {
             msg["reasoning_content"] = Value::String(reasoning);
@@ -1523,6 +1534,7 @@ async fn responses_openai(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
+    let is_qwen4 = ctx.is_qwen4;
     let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample);
     let id = format!("resp_{}", rand_id());
     let model = job.model.clone();
@@ -1536,12 +1548,12 @@ async fn responses_openai(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         });
         Ok(sse_resp(event_rx))
     } else {
-        let mut ids: Vec<u32> = Vec::new();
-        while let Some(t) = rx.recv().await {
-            ids.push(t);
-        }
-        let finish = if ids.len() >= job.max_new { "length" } else { "stop" };
-        let (reasoning, content, tool_calls) = if job.is_qwen4 {
+        let (n, finish, mut output) = if is_qwen4 {
+            let mut ids = Vec::new();
+            while let Some(t) = rx.recv().await {
+                ids.push(t);
+            }
+            let finish = if ids.len() >= job.max_new { "length" } else { "stop" };
             let parsed = crate::qwen4_chat::parse_qwen4_generated_ids(&job.tok, &ids, job.qwen4_thinking_open);
             let calls: Vec<(usize, String, Value)> = parsed
                 .tool_calls
@@ -1549,15 +1561,15 @@ async fn responses_openai(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
                 .enumerate()
                 .map(|(i, (n, a))| (i, n, Value::Object(a)))
                 .collect();
-            (parsed.reasoning_content, parsed.content, calls)
+            let items = crate::responses::build_output_items(parsed.reasoning_content.as_deref(), parsed.content.as_deref(), &calls);
+            (ids.len(), finish, items)
         } else {
-            (None, Some(job.tok.decode(&ids).unwrap_or_default()), Vec::new())
+            let (n, finish, reasoning, text) = collect_chat_text(&job, Vec::new(), rx).await;
+            (n, finish, crate::responses::build_output_items(Some(&reasoning), Some(&text), &[]))
         };
-        let mut output = crate::responses::build_output_items(reasoning.as_deref(), content.as_deref(), &tool_calls);
         stamp_output_ids(&mut output);
         let incomplete = finish == "length";
         let cached = job.cached_tokens.load(Ordering::Acquire);
-        let n = ids.len();
         Ok(full_json(json!({
             "id": id,
             "object": "response",
@@ -1652,7 +1664,7 @@ async fn sse_responses(
 
     let (n, finish) = drive_openai_chat_stream(
         &job.tok,
-        job.is_qwen4,
+        job.split_reasoning,
         job.qwen4_thinking_open,
         job.max_new,
         Vec::new(),
