@@ -725,7 +725,7 @@ impl Tp2Qwen35 {
                         Q35Rank1Cmd::RestorePrefixOrReset { prompt, need_mtp } => {
                             rank1.restore_prefix_or_reset(&prompt, need_mtp).map(|_| Q35Rank1Ack::Ok)
                         }
-                        Q35Rank1Cmd::SavePrefixCkpt => rank1.save_prefix_ckpt().map(|()| Q35Rank1Ack::Ok),
+                        Q35Rank1Cmd::SavePrefixCkpt => rank1.save_generation_prefix().map(|()| Q35Rank1Ack::Ok),
                         Q35Rank1Cmd::ReadLocalLogits => rank1.read_local_logits().map(Q35Rank1Ack::Logits),
                         Q35Rank1Cmd::GenerateGreedy { ids, max_new, gate } => {
                             let mut seq = 0u64;
@@ -809,7 +809,7 @@ impl Tp2Qwen35 {
         let logits0 = self.read_full_logits()?;
         let mut next_tok = sample_host_logits(&logits0, cfg, &mut rng);
         self.cmd_tx.send(Q35Rank1Cmd::SavePrefixCkpt)?;
-        let _ = self.rank0.save_prefix_ckpt();
+        let _ = self.rank0.save_generation_prefix();
         let _ = self.wait_ok();
         stats.prefill_secs = t0.elapsed().as_secs_f64();
 
@@ -829,7 +829,7 @@ impl Tp2Qwen35 {
             pos += 1;
         }
         self.cmd_tx.send(Q35Rank1Cmd::SavePrefixCkpt)?;
-        let _ = self.rank0.save_prefix_ckpt();
+        let _ = self.rank0.save_generation_prefix();
         let _ = self.wait_ok();
         Ok(stats)
     }

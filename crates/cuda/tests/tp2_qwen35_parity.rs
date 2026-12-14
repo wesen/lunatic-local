@@ -394,5 +394,46 @@ fn check_qwen35(head: Head) -> Result<Vec<f32>> {
     let (follow, _) = eng_tp2.chat_stream(&prompt, 6, None, &mut |_| true)?;
     assert_eq!(&follow[..6], &out_plain[..6]);
 
+    // 5. A completed assistant turn replaces the prompt tail. Reuse the last
+    // complete prefill chunk, including when the next token is sampled.
+    let chunk = eng_tp1_plain.chunk();
+    let history: Vec<u32> = prompt.iter().copied().cycle().take(2 * chunk + 3).collect();
+    let sample = cuda::CudaSampleCfg { temp: 0.7, top_k: 8, top_p: 0.95, min_p: 0.0 };
+    let mut changed = history.clone();
+    changed[2 * chunk] += 1;
+    changed.extend_from_slice(&turn2);
+    // Dense devices with only two slots already need both for the two end states.
+    let total = Device::get(0)?.total_mem()?;
+    if matches!(head, Head::Routed { .. }) || total >= 40 * (1usize << 30) {
+        for sampling in [None, Some((&sample, 37))] {
+            eng_tp1_plain.reset()?;
+            eng_tp1_plain.chat_stream(&history, 2, None, &mut |_| true)?;
+            let (reused, stats) = eng_tp1_plain.chat_stream(&changed, 8, sampling, &mut |_| true)?;
+            assert_eq!(stats.cached_tokens, 2 * chunk);
+            eng_tp1_plain.reset()?;
+            let (fresh, _) = eng_tp1_plain.generate_stream(&changed, 8, sampling, &mut |_| true)?;
+            assert_eq!(reused, fresh);
+            let mut edit = changed.clone();
+            edit[chunk - 1] += 1;
+            let (_, miss) = eng_tp1_plain.chat_stream(&edit, 1, sampling, &mut |_| true)?;
+            assert_eq!(miss.cached_tokens, 0);
+        }
+    }
+    if matches!(head, Head::Routed { .. }) {
+        eng_tp1_plain.reset()?;
+        eng_tp1_plain.chat_stream(&history, 2, None, &mut |_| true)?;
+        let mut extended = history.clone();
+        extended.extend_from_slice(&turn2);
+        let (reused, stats) = eng_tp1_plain.chat_stream(&extended, 8, None, &mut |_| true)?;
+        assert_eq!(stats.cached_tokens, 2 * chunk);
+        eng_tp1_plain.reset()?;
+        let (fresh, _) = eng_tp1_plain.generate_stream(&extended, 8, None, &mut |_| true)?;
+        assert_eq!(reused, fresh);
+        eng_tp1_plain.reset()?;
+        eng_tp1_plain.prime_prefix(&history)?;
+        let (_, hit) = eng_tp1_plain.eval_logits(&extended)?;
+        assert_eq!(hit, history.len());
+    }
+
     Ok(l1)
 }
