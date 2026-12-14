@@ -95,3 +95,83 @@ Check `crates/cuda/tests/{flint_kernels,qsc_parity,tp_comm}.rs` against `04-pre.
 ### Technical details
 
 Rust development mode used optimization level one and no debug info. Existing CUDA device compiler flags are unchanged. The next checks run with no filter and with the original desktop targets.
+
+## Step 2: Retain endpoint timing, input identity and desktop build evidence
+
+The four additional model configurations now have pinned local inputs, and every server can be exercised by the same small client. The first HTTP control already exposed a meaningful follow-up latency difference that the direct throughput figure cannot describe.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Keep the model-independent checks reusable while testing each CUDA family on real inputs.
+
+**Inferred user intent** — Preserve the evidence needed to distinguish a genuine optimization from a changed workload or a different cache hit.
+
+### What I did
+
+I repeated the CUDA package tests, cross-compiled the two desktop tables and ran the no-device packages locally. I kept the official file manifests and checked the completed downloads. I built a loopback replay client and a separate log reducer using the same requests across engines.
+
+### Why
+
+A model-specific decoder test covers only part of server behavior. Repeatable controls must include arithmetic, stop conditions, multiple turns, real messages and timing at the client.
+
+### What worked
+
+The host test recorded 18 passed and two ignored. The native test suite reported 79 passed. The additional symbol tests reported nine passed. Six first HTTP records were readable and the two responses to each history matched.
+
+### What didn't work
+
+The offline host build did not have cudarc in the local registry. The locked online run succeeded. The native HF directories are incompatible with the GGUF-only memory estimator.
+
+### What I learned
+
+A successful multi-turn response can still recompute a prompt. The cached-token fields require a backend check before using them to explain timing.
+
+### What was tricky to build
+
+The stream may divide tokens into arbitrary numbers of events. I kept the ordered event timestamps and response metadata together and measured complete wall time independently.
+
+### What warrants a second pair of eyes
+
+Review `08-serve.sh` for backend and slot selection. Check the actual model tag in each run. Inspect the raw sampled replies before inferring sampler support.
+
+### What should be done in the future
+
+Repeat native tests with device requirements enabled after the model changes. Report per-family coverage and share the method with new investigations.
+
+### Code review instructions
+
+Start at M03–M05 in the experiment log. Run the reduction on GB10-012 `05-plain.txt` and `05-df2.txt`. Inspect the per-answer first-event and whole-response clocks.
+
+### Technical details
+
+CLI warmups and JSON, seeded sampling and stop probes are excluded from pooled rates. Public input revision pins and SHA-256 values are under `scripts/sources` and `02-fetch.txt`.
