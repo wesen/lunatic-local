@@ -1,0 +1,165 @@
+Mon Dec 14 06:35:54 PM UTC 2026
+arm64 sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e
+0.1.dev25855+g7cb5dae22.cu130
+entrypoints/openai/completion/protocol.py 9c833f920bd2527f92cd7efb1224c1612d546b847784ea8cc7f9bb81e34d9658
+101 prompt_logprobs: int | None = None
+120 add_special_tokens: bool = Field(
+166 return_tokens_as_token_ids: bool | None = Field(
+170 " as strings of the form 'token_id:{token_id}' so that tokens "
+174 return_token_ids: bool | None = Field(
+310 add_special_tokens=self.add_special_tokens,
+311 needs_detokenization=bool(self.echo and not self.return_token_ids),
+394 prompt_logprobs = self.prompt_logprobs
+395 if prompt_logprobs is None and self.echo:
+396 prompt_logprobs = self.logprobs
+423 prompt_logprobs=prompt_logprobs,
+570 for field_name in ("prompt_logprobs", "logprobs"):
+578 if (prompt_logprobs := data.get("prompt_logprobs")) is not None:
+579 if data.get("stream") and (prompt_logprobs > 0 or prompt_logprobs == -1):
+581 "`prompt_logprobs` are not available when `stream=True`.",
+582 parameter="prompt_logprobs",
+585 if prompt_logprobs < 0 and prompt_logprobs != -1:
+587 "`prompt_logprobs` must be a positive value or -1.",
+588 parameter="prompt_logprobs",
+589 value=prompt_logprobs,
+677 top_logprobs: list[dict[str, float] | None] = Field(default_factory=list)
+694 prompt_logprobs: list[dict[int, Logprob] | None] | None = None
+695 prompt_token_ids: list[int] | None = None  # For prompt
+745 prompt_token_ids: list[int] | None = None
+entrypoints/openai/completion/serving.py c9e951b5745131cc31198f0507424618eee7aeb8ec504229661a94fdad67e3ee
+23 clamp_prompt_logprobs,
+24 completion_top_logprobs_limit,
+111 return_tokens_as_token_ids: bool = False,
+122 return_tokens_as_token_ids=return_tokens_as_token_ids,
+379 and not request.return_token_ids
+390 prompt_logprobs = res.prompt_logprobs
+408 # Useful when request.return_token_ids is True
+416 prompt_text = "" if request.return_token_ids else res.prompt
+425 out_logprobs = prompt_logprobs
+434 *(prompt_logprobs or []),
+447 if not has_echoed[i] and request.return_token_ids:
+464 top_logprobs=out_logprobs,
+465 num_output_top_logprobs=request.logprobs,
+469 return_as_token_id=request.return_tokens_as_token_ids,
+520 if request.return_token_ids
+647 prompt_logprobs = clamp_prompt_logprobs(final_res.prompt_logprobs)
+658 if request.return_token_ids:
+663 out_logprobs = prompt_logprobs
+671 assert prompt_logprobs is not None
+674 *prompt_logprobs,
+688 top_logprobs=out_logprobs,
+690 num_output_top_logprobs=request.logprobs,
+692 return_as_token_id=request.return_tokens_as_token_ids,
+709 prompt_logprobs=final_res.prompt_logprobs,
+711 prompt_token_ids if request.return_token_ids else None
+714 as_list(output.token_ids) if request.return_token_ids else None
+784 top_logprobs: GenericSequence[dict[int, Logprob] | None],
+785 num_output_top_logprobs: int,
+789 return_as_token_id: bool | None = None,
+795 out_top_logprobs: list[dict[str, float] | None] = []
+802 else self.return_tokens_as_token_ids
+805 step_top_logprobs = top_logprobs[i]
+806 if step_top_logprobs is None:
+807 if should_return_as_token_id:
+822 out_top_logprobs.append(None)
+824 step_token = step_top_logprobs[token_id]
+837 # makes sure to add the top num_output_top_logprobs + 1
+841 out_top_logprobs.append(
+852 step_top_logprobs.items(),
+853 completion_top_logprobs_limit(
+854 num_output_top_logprobs, bool(logprob_token_ids)
+870 top_logprobs=out_top_logprobs,
+CONFIG a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2
+quantization {'quant_method': 'modelopt', 'quant_algo': 'NVFP4'}
+MODEL inkling2_loop
+{'model_type': 'inkling2_loop_text', 'model_max_length': 1048576, 'torch_dtype': 'bfloat16', 'hidden_size': 2304, 'num_hidden_layers': 24, 'vocab_size': 201024, 'num_attention_heads': 24, 'num_key_value_heads': 8, 'head_dim': 128, 'd_rel': 16, 'rel_extent': 1024, 'q_bias': False, 'o_bias': False, 'log_scaling_n_floor': 8192, 'log_scaling_alpha': 0.1, 'rms_norm_eps': 1e-06, 'use_value_norm_no_gamma': True, 'qk_l2_clip_threshold': 22.627416997969522, 'rel_l2_clip_threshold': 8.0, 'sconv_kernel_size': 4, 'unpadded_vocab_size': 200058, 'final_logit_softcapping': 30.0, 'swa_head_dim': 128, 'swa_num_attention_heads': 24, 'swa_num_key_value_heads': 8, 'sliding_window_size': 1024, 'n_layers_per_attn_res_block': 6, 'attn_res_normalize_values': True, 'n_routed_experts': 128, 'num_experts_per_tok': 8, 'n_shared_experts': 0, 'intermediate_size': 1152, 'mlp_gate_softcap': 4.0, 'mlp_up_softcap': 25.0, 'route_scale': 8.0, 'use_gate_bias': True}
+DTYPES Counter({'BF16': 994, 'F32': 154, 'F8_E4M3': 48, 'U8': 48})
+model.llm.layers.0.mlp.experts.w13_weight_amax F32 [128]
+model.llm.layers.0.mlp.experts.w13_weight_outer_scale_denominator F32 [1]
+model.llm.layers.0.mlp.experts.w2_weight_amax F32 [128]
+model.llm.layers.0.mlp.experts.w2_weight_outer_scale_denominator F32 [1]
+model.llm.layers.0.mlp.gate.bias F32 [128]
+model.llm.layers.1.mlp.experts.w13_weight_amax F32 [128]
+model.llm.layers.1.mlp.experts.w13_weight_outer_scale_denominator F32 [1]
+model.llm.layers.1.mlp.experts.w2_weight_amax F32 [128]
+model.llm.layers.1.mlp.experts.w2_weight_outer_scale_denominator F32 [1]
+model.llm.layers.1.mlp.gate.bias F32 [128]
+model.llm.layers.0.attn.attn_sink_proj.weight BF16 [24, 2304]
+model.llm.layers.0.attn.gate_attn.weight BF16 [3072, 2304]
+model.llm.layers.0.attn.k_sconv.weight BF16 [1024, 1, 4]
+model.llm.layers.0.attn.q_l2_clip.scale BF16 [24, 128]
+model.llm.layers.0.attn.rel_l2_clip.scale BF16 [24, 16]
+model.llm.layers.0.attn.rel_logits_proj.proj BF16 [16, 1024]
+model.llm.layers.0.attn.v_sconv.weight BF16 [1024, 1, 4]
+model.llm.layers.0.attn.wk_dv.weight BF16 [1024, 2304]
+model.llm.layers.0.attn.wo_ud.weight BF16 [2304, 3072]
+model.llm.layers.0.attn.wq_du.weight BF16 [3072, 2304]
+model.llm.layers.0.attn.wr_du.weight BF16 [384, 2304]
+model.llm.layers.0.attn.wv_dv.weight BF16 [1024, 2304]
+model.llm.layers.0.attn_norm.weight BF16 [2304]
+model.llm.layers.0.attn_sconv.weight BF16 [2304, 1, 4]
+model.llm.layers.0.mlp.gate.weight BF16 [128, 2304]
+model.llm.layers.0.mlp_norm.weight BF16 [2304]
+model.llm.layers.0.mlp_sconv.weight BF16 [2304, 1, 4]
+model.llm.layers.1.attn.attn_sink_proj.weight BF16 [24, 2304]
+model.llm.layers.1.attn.gate_attn.weight BF16 [3072, 2304]
+model.llm.layers.1.attn.k_sconv.weight BF16 [1024, 1, 4]
+model.llm.layers.1.attn.q_l2_clip.scale BF16 [24, 128]
+model.llm.layers.1.attn.rel_l2_clip.scale BF16 [24, 16]
+model.llm.layers.1.attn.rel_logits_proj.proj BF16 [16, 1024]
+model.llm.layers.1.attn.v_sconv.weight BF16 [1024, 1, 4]
+model.llm.layers.1.attn.wk_dv.weight BF16 [1024, 2304]
+model.llm.layers.1.attn.wo_ud.weight BF16 [2304, 3072]
+model.llm.layers.1.attn.wq_du.weight BF16 [3072, 2304]
+model.llm.layers.1.attn.wr_du.weight BF16 [384, 2304]
+model.llm.layers.1.attn.wv_dv.weight BF16 [1024, 2304]
+model.llm.layers.1.attn_norm.weight BF16 [2304]
+model.llm.layers.1.attn_sconv.weight BF16 [2304, 1, 4]
+model.llm.layers.1.mlp.gate.weight BF16 [128, 2304]
+model.llm.layers.1.mlp_norm.weight BF16 [2304]
+model.llm.layers.1.mlp_sconv.weight BF16 [2304, 1, 4]
+model.visual.backbone.layers.0.ln_1.bias BF16 [1024]
+model.visual.backbone.layers.0.ln_1.weight BF16 [1024]
+model.visual.backbone.layers.0.ln_2.bias BF16 [1024]
+model.visual.backbone.layers.0.ln_2.weight BF16 [1024]
+model.visual.backbone.layers.0.ls_1.gamma BF16 [1024]
+model.visual.backbone.layers.0.ls_2.gamma BF16 [1024]
+model.visual.backbone.layers.0.mlp.c_fc.bias BF16 [4096]
+model.visual.backbone.layers.0.mlp.c_fc.weight BF16 [4096, 1024]
+model.visual.backbone.layers.0.mlp.c_proj.bias BF16 [1024]
+model.visual.backbone.layers.0.mlp.c_proj.weight BF16 [1024, 4096]
+model.visual.backbone.layers.0.self_attn.k_proj.bias BF16 [1024]
+model.visual.backbone.layers.0.self_attn.k_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.0.self_attn.out_proj.bias BF16 [1024]
+model.visual.backbone.layers.0.self_attn.out_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.0.self_attn.q_proj.bias BF16 [1024]
+model.visual.backbone.layers.0.self_attn.q_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.0.self_attn.v_proj.bias BF16 [1024]
+model.visual.backbone.layers.0.self_attn.v_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.1.ln_1.bias BF16 [1024]
+model.visual.backbone.layers.1.ln_1.weight BF16 [1024]
+model.visual.backbone.layers.1.ln_2.bias BF16 [1024]
+model.visual.backbone.layers.1.ln_2.weight BF16 [1024]
+model.visual.backbone.layers.1.ls_1.gamma BF16 [1024]
+model.visual.backbone.layers.1.ls_2.gamma BF16 [1024]
+model.visual.backbone.layers.1.mlp.c_fc.bias BF16 [4096]
+model.visual.backbone.layers.1.mlp.c_fc.weight BF16 [4096, 1024]
+model.visual.backbone.layers.1.mlp.c_proj.bias BF16 [1024]
+model.visual.backbone.layers.1.mlp.c_proj.weight BF16 [1024, 4096]
+model.visual.backbone.layers.1.self_attn.k_proj.bias BF16 [1024]
+model.visual.backbone.layers.1.self_attn.k_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.1.self_attn.out_proj.bias BF16 [1024]
+model.visual.backbone.layers.1.self_attn.out_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.1.self_attn.q_proj.bias BF16 [1024]
+model.visual.backbone.layers.1.self_attn.q_proj.weight BF16 [1024, 1024]
+model.visual.backbone.layers.1.self_attn.v_proj.bias BF16 [1024]
+model.visual.backbone.layers.1.self_attn.v_proj.weight BF16 [1024, 1024]
+model.llm.layers.0.mlp.experts.w13_weight_scale F8_E4M3 [128, 2304, 144]
+model.llm.layers.0.mlp.experts.w2_weight_scale F8_E4M3 [128, 2304, 72]
+model.llm.layers.1.mlp.experts.w13_weight_scale F8_E4M3 [128, 2304, 144]
+model.llm.layers.1.mlp.experts.w2_weight_scale F8_E4M3 [128, 2304, 72]
+model.llm.layers.0.mlp.experts.w13_weight U8 [128, 2304, 1152]
+model.llm.layers.0.mlp.experts.w2_weight U8 [128, 2304, 576]
+model.llm.layers.1.mlp.experts.w13_weight U8 [128, 2304, 1152]
+model.llm.layers.1.mlp.experts.w2_weight U8 [128, 2304, 576]
+Mon Dec 14 06:35:55 PM UTC 2026
