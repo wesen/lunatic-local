@@ -1,0 +1,24 @@
+n 113 controller grids [((2, 1), 432), ((2, 3), 432), ((3, 1), 408), ((3, 3), 408), ((4, 1), 360), ((4, 3), 360), ((5, 1), 672), ((5, 3), 672), ((6, 1), 120), ((6, 3), 120), ((7, 1), 72), ((7, 3), 72), ((8, 1), 600), ((8, 3), 600), ((12, 1), 24), ((12, 3), 24), ((16, 1), 24), ((16, 3), 24)]
+scope kernel x ms
+target ink2_nvfp4_w13_m8 0 13.330454938053098
+target ink2_nvfp4_w2_m8 0 6.564589309734513
+target ink2_rows_gemm_nt128_1 538 3.4846133805309734
+target ink2_mxfp8_w13_m8 0 2.229568
+draft ink2_rows_gemm_nt1 12564 2.0444978407079644
+target ink2_rows_gemm_nt1 12564 2.004436389380531
+target ink2_rows_gemm_nt128_1 144 1.8635324601769911
+target ink2_mxfp8_w2_m8 0 1.1064690973451328
+target ink2_ctrl_up_rows8_fp8 0 1.0818962123893805
+target ink2_moe_prep_fused 0 1.0277646725663718
+target ink2_gqa_verify_tc_splitk 0 0.7746026725663717
+draft ink2_rows_gemm_nt128_1 144 0.7305849203539823
+draft ink2_rows_gemm_nt128_1 864 0.7278595398230088
+target ink2_rows_gemm_nt128_1 542 0.6775059823008849
+target ink2_attn_res_dual_2304 0 0.5819590796460178
+target ink2_attn_res_rmsnorm_2304 0 0.4902142300884956
+controller distinct visit bytes 30081024 issued weights incl reuse 150671323.75221238 stream time ms 0.1275863086906731 observed ms 1.0818962123893805 fraction 0.02613585299880264
+speedup if free 1.0268372678871918 if stream only 1.0235977075127263
+full head bytes 463963392 stream time ms 1.9678644102303091
+input projections byte model: 40 local and 8 global, 16 output lanes per CTA, FP8 without scale bytes
+x 538 max bytes including tail tiles 793313280 time ms 3.551001769911504 GB/s at max bytes 223.40548707182717
+x 542 max bytes including tail tiles 159842304 time ms 0.6905973805309734 GB/s at max bytes 231.4551263966618

@@ -1,0 +1,85 @@
+Mon Dec 14 03:04:42 AM UTC 2026
+7ab13c71ba6c0bb2dd50f709a05d6ff7cdc3fd004a1caf254adffa5e9bc4635e  crates/cuda/cu/inkling2_norm_res.cu
+eafa0deb2e0ff87519d276a873d6751d1053180f0de0427a39ea3833afef8eee  crates/cuda/src/runner.rs
+4e7b168d057261f21dd956ded242f400884d1a28033792e4bf842211a369dddc  crates/cuda/cu/inkling2_norm_res.cu
+54f2d66a5c4b058725796e3e5d6b9772a961f48a949d615baf5da854f278cda7  crates/cuda/src/runner.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling libloading v0.9.1
+   Compiling httpdate v1.0.3
+   Compiling bit-set v0.8.0
+   Compiling atomic-waker v1.1.2
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/cuda)
+   Compiling smallvec v1.16.6
+   Compiling aho-corasick v1.1.5
+   Compiling http v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling regex-automata v0.4.19
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/tokenizer)
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/serve)
+warning: variable does not need to be mutable
+    --> crates/serve/src/lib.rs:1214:13
+     |
+1214 |         let mut cached = 0usize;
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ctrl/crates/cli)
+warning: `serve` (lib) generated 1 warning (run `cargo fix --lib -p serve` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 25.07s
+
+real	0m25.090s
+user	4m11.716s
+sys	0m20.294s
+81505db7dbf01cbdc4ffc43b4b6367b6ac7e9b6ad4a77aafb8efa77dc4e562ef  target/debug/perf_inkling
+e5389accd3765bd534f78329414361eaaee2285dc5b28f10694e8c9fc9a765b5  target/debug/lunatic-local
+Mon Dec 14 03:05:07 AM UTC 2026
