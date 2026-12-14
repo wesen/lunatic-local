@@ -359,7 +359,7 @@ impl Gpu {
         s += &format!("subgroup: size={} min={} max={} required={:?} full={} coop_mat_f16={} coop_mat_i8_rdna3={}\n",
             self.subgroup.0, self.subgroup.1, self.subgroup.2,
             self.required_subgroup_size, self.compute_full_subgroups, self.coop_mat_f16, self.coop_mat_i8_rdna3);
-        s += &format!("compute units / mp: {}\n", self.props.limits.max_compute_work_group_count[0]);
+        s += &format!("max workgroup count: {:?}\n", self.props.limits.max_compute_work_group_count);
         s += &format!("max workgroup: {:?} invocations={}\n",
             self.props.limits.max_compute_work_group_size, self.props.limits.max_compute_work_group_invocations);
         s += &format!("max storage range: {} MiB, max mem alloc: {:.2} GiB, shared: {} KiB\n",
