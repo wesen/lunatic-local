@@ -7,3 +7,7 @@
 ## 2026-12-14
 
 Published and verified both original-history archives. Fetched upstream 2f366c8 with 11 new commits and measured 23 overlapping files.
+
+## 2026-12-14
+
+Replayed all 148 commits. Verified both archive branches, rebased Spark and research branches, host tests and native test builds.

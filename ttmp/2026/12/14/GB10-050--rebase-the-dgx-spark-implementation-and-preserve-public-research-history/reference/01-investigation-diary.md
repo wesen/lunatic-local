@@ -138,3 +138,126 @@ Start with scripts/00-overlap.txt. Check the two U01 branch digests, and confirm
 ### Technical details
 
 I used the existing GB10-002 publication scripts in disposable bare clones. A literal comparison of mode, object ID and file name covers every root directory outside ttmp.
+
+## Step 2: Reconcile the two CUDA implementations and publish the result
+
+I replayed 148 commits, verified the entire ticket tree and published the two rebased histories. The useful integration work continued after Git accepted the last conflict. Code that compiled against one set of feature flags failed when the other set was active.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+>
+> what's the current specs?
+>
+> give spencs rundown
+>
+> why do you think ninfer is so much faster?
+>
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> also write a detailed analysis doc as a vault report about the ninfer architecture and how it works and how they are so fast.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> which one is better, it's not necessarily vllm, right
+>
+> fork and push btw, so we don't lose our work
+>
+> Include the complete ticket history on the public fork too
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+
+**Assistant interpretation** — Rebase, preserve both versions, analyze the upstream choices and test what applies on GB10.
+
+**Inferred user intent** — Keep an inspectable public copy and learn from the other CUDA targets without losing the measured behavior.
+
+### What I did
+
+Recorded every conflicting range in `00-conflicts.tsv`, saved the 148 pairs of hashes and checked the before and after trees. Reviewed the new prefill, draft, sampling and stream paths. Fixed the Responses collector, feature-only tests and sampler API in `25b4d54`. Updated the new QSC symbol checks after a native test build failed.
+
+### Why
+
+The new code chooses among GPU types, memory sizes and parallel decompositions. Syntactically independent changes can still refer to removed fields or assume a fixed list of compilations.
+
+### What worked
+
+All 103 enabled host tests passed. The six CUDA programs and the entire native CUDA and serving test set built on the Spark. The archival code ref, archival research ref, new code ref and new research ref all have independent remote verification.
+
+### What didn't work
+
+Two host builds failed on missing fields or Vulkan-only modules. Three upstream CUDA tests still referred to a function whose import disappeared when the target list became dynamic. One invocation built a malformed empty shell guard. U04 records the retry.
+
+### What I learned
+
+Most paths with edits from both sides had no conflict markers. In particular `qsc_parity.rs` and `http.rs` each needed manual work after the rebase. The split projection intended for larger GPUs has an independent row-count rule.
+
+### What was tricky to build
+
+The rank-local head copies selected rows in a CPU loop. Every valid and padded row needs a device-side ID for sampling even on the branch which skipped the original gather kernel.
+
+### What warrants a second pair of eyes
+
+Check rank-local versus global vocabulary sizes, how each path observes stream ordering, and whether the reasoning delimiter can cross event boundaries. The single-device TP test cannot establish physical link bandwidth.
+
+### What should be done in the future
+
+Exercise both binaries on identical requests and inputs. Measure the L2 option on the 24 MiB GPU and classify which of the other conditional changes can actually execute.
+
+### Code review instructions
+
+Compare GB10-050 `scripts/00-impact.tsv` to `00-conflicts.tsv`. Read U03–U05, inspect `25b4d54` and the QSC loops, then repeat the Cargo scripts. Use `00-map.tsv` when looking up older diary SHAs.
+
+### Technical details
+
+Rebase `3b3fc97..b154a01` onto `2f366c8` yielded `9c58a24`. Tree `73fd873beab056accba51ddc8b36fc459472c675` matches. The lease applied solely to `gb10-spark` at `85c2c4e` and moved it to `a23c8ac`.

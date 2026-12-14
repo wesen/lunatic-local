@@ -2,7 +2,7 @@
 # Prepare a reviewable branch without touching the research branch or its index.
 # Run from the engine repository root. Only update the fork on an explicit "push".
 set -euo pipefail
-base=3b3fc97b35c64f1d2980006cc24f518d61032932
+base=2f366c82afd8957118ec0a5f4e38f74fd9995d72
 fork=ssh://git@github.com/wesen/lunatic-local.git
 name=gb10-spark
 here=$(realpath "$(dirname "$0")")
@@ -27,6 +27,7 @@ git ls-tree "$head" |grep -v $'\tttmp$' >"$d/expected-root"
 git -C "$d" ls-tree "$tip" |cmp "$d/expected-root" -
 git -C "$d" diff --check "$base" "$tip"
 git -C "$d" log --format='%h %s' --reverse "$base..$tip"
+echo "WORK $d"
 echo "RESEARCH $head"
 echo "PUBLISH $tip commits $code"
 if test "${1:-check}" = push;then

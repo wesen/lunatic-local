@@ -1,0 +1,44 @@
+New history written in 0.09 seconds...
+Completely finished after 0.10 seconds.
+594faa9 feat(cuda): build and select native sm_121a cubins for DGX Spark
+115d58b fix(cuda): preserve GB10 greedy global attention across speculative rows
+6f52573 fix(cuda): preserve per-query split boundaries when verifying GB10 sliding attention
+7e938bd fix(cuda): skip unused dynamic shared memory opt-in and verify GB10 release parity
+c569de2 feat(cuda): support Inco attention and selection in the shared DFlash2 kernels
+4c57de8 Integrate Inco DFlash2 with native Inkling decoding and commit the final target step
+986122b GB10-008 Rank Inkling DFlash2 proposal rows from the bundled Markov head on SM 12.1
+6fe3449 GB10-011 Verify quantization, Flint and communication symbols for each compiled CUDA target
+dc5e62e fix(cuda): load tied Qwen3.5 vocabulary rows for full and sharded heads
+8ff0f9b GB10-012 measure uncached Inkling prefill and compare the same visible follow-up
+d44a3c7 GB10-012 normalize benchmark turn endings and record native Qwen4 precision controls
+a83cb75 GB10-019 select current Qwen35 logits on graph replay and report CUDA chat prefix hits
+c0d17bc GB10-018 restore Inkling DFlash2 rings with the target prefix and account for reused tokens
+d269712 GB10-016 share QSC routed expert execution and add the optional gated shared contribution
+5506df5 Run Qwen3.6 routed GGUF layers on CUDA with shared and selected experts
+c677e09 Match Qwen4 greedy CUDA verification to the single-token FP8 reduction
+0a150eb Restore stable Qwen35 prefill chunks for long CUDA conversations
+9fbc08f Execute the Qwen4 DFlash2 round when CUDA graphs are disabled
+4fa4414 Use available unified memory for GB10 context sizing without changing CUDA telemetry
+e361e53 cuda: verify seeded Qwen4 target draws with single-slot DFlash2 on GB10
+f0d9ed4 cuda: finish Qwen4 context tails with ordinary draws and add sampled parity mode
+4901b05 cuda: apply per-request generated-token presence penalties to native Qwen4 sampling
+f25b833 cuda: end Qwen4 verification blocks at the QSA reduction boundary
+db2ce88 cuda: use the row maximum and resolve exact ties in GPU candidate sampling
+438bc7f cuda: refine dense sampling boundaries from a compact list of candidate IDs
+03d4737 cuda: parallelize causal Qwen4 draft ring attention on SM121a
+0120d82 cuda: propose stable periodic continuations for native Qwen4 on GB10
+c4584ec test(cuda): compare native indexer pools across partial and speculative chunks
+9377ef5 fix(cuda): preserve unpooled Qwen4 keys until every multi-slot row is consumed
+b3d3f10 fix(cuda): populate every Qwen4 DFlash2 projection row before top-k
+ca6c9f2 fix(serve): separate leading Flint reasoning in buffered and streamed OpenAI chat
+dfdfe7d cuda: share paired draft attention across causal Qwen4 and noncausal Inkling on GB10
+19339d8 fix(cuda): run eager Qwen4 batches when graph capture is disabled
+626b00b fix(serve): honor the request seed regardless of CUDA slot or queue order
+16e4564 feat(cuda): report native Qwen4 speculative round counts under INK_LOG_SPEC
+ffee74d fix(cuda): size Qwen4 scratch for the maximum reachable verification batch
+41b3329 perf(cuda): cover repeated Qwen4 outputs with a larger single-slot GB10 draft vocabulary
+2be62ae fix(cuda): clip Inkling Q and relative vectors after applying the learned scales
+a23c8ac fix: reconcile the Responses parser, CUDA sampling and feature gates with v0.4.7
+WORK /home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/scripts/.external/code.xoPdOz
+RESEARCH 25b4d54ea963374bacfab718f59bcb21829f900f
+PUBLISH a23c8acd03e54ace33567a3880b059e7a0d41c3f commits 39

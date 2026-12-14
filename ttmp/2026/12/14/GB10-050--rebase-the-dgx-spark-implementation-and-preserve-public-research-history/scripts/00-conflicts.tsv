@@ -1,0 +1,14 @@
+original	path	regions	resolution
+8648477	crates/cuda/src/qwen4_dflash2.rs	1	Keep the padded-vocabulary bound around upstream sharded and local FP8 eligibility.
+08d119c	crates/cuda/src/qwen4_dflash2.rs	4	Retain fixed valid Inkling IDs, load static_len rows on both shard paths and preserve upstream CPU gathering for the TP head. Carry cfg and fixed_ids through load_ex.
+08d119c	crates/cuda/src/qwen4_runner.rs	1	Pass no fixed Inkling IDs for Qwen4 and retain the TP head flag.
+90ad14b	crates/serve/src/lib.rs	1	Use returned CudaGraph stats for the unified prefix count. Upstream last_prefix_hit returns zero for restored Inkling sessions.
+84a2c47	crates/cuda/cu/flint_ops.cu	1	Compute the gate before combining experts. Upstream PDL wait and final launch already surround the kernel, including the early out-of-range exit.
+84a2c47	crates/cuda/src/flint.rs	2	Keep the shared QSC route helper for Flint and Qwen3.6 and apply upstream's M≤4 PDL setting there.
+7774301	crates/cuda/src/qwen35.rs	2	Combine upstream memory policies and dependent launches with the routed configuration and shared scratch.
+c815ce8	crates/cuda/src/qwen4_runner.rs	1	Keep row-wise FP8 for single-slot verification. Apply upstream's 128-SM threshold to the distinct eight-way small-M path, with the generic projection below it.
+e2c5832	crates/cuda/src/qwen4_runner.rs	1	Use the shared graph-compatible launch for single-device targets and dispatch to upstream's rank-local sampling and vocabulary exchange for TP=2.
+71ef538	crates/cli/src/bin/perf_qwen4_cuda.rs	2	Forward optional sampling through the new CLI runner enum for both TP modes. All unrelated commands stay greedy.
+71ef538	crates/cuda/src/qwen4_runner.rs	1	Keep the TP exchange, with sampling parameter and seed arrays live until stream completion.
+5fc77bc	crates/cuda/src/qwen4_dflash2.rs	2	Initialize all static and dynamic IDs and every projected row in both sharded BF16 and unsharded FP8 paths. TP needs an explicit ID upload because its row copies bypass the gather kernel.
+3a33c26	crates/cuda/src/qwen4_runner.rs	2	Pass the complete vocabulary to DFlash2 but allocate logits by per-rank vocabulary width and the reachable verification tile height.

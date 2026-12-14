@@ -2,7 +2,8 @@
 import gzip, os.path, re, subprocess, sys
 from collections import Counter
 
-base="3b3fc97b35c64f1d2980006cc24f518d61032932"
+archive="archive" in sys.argv
+base="3b3fc97b35c64f1d2980006cc24f518d61032932" if archive else "2f366c82afd8957118ec0a5f4e38f74fd9995d72"
 ref="refs/heads/gb10-research" if "archive" not in sys.argv else "refs/heads/gb10-research-v045"
 url="ssh://git@github.com/wesen/lunatic-local.git"
 def git(*args):
@@ -55,7 +56,7 @@ def verify(head):
 
 if __name__=="__main__":
     assert sys.argv[1:] in ([],["push"],["push","archive"])
-    head=git("rev-parse","HEAD")
+    head=git("rev-parse","gb10-research-v045" if archive else "HEAD")
     assert git("branch","--show-current")=="main"
     git("merge-base","--is-ancestor",base,head)
     verify(head)

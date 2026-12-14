@@ -1,0 +1,8 @@
+From ttmp/2026/12/13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/scripts/.external/code.xoPdOz
+ * branch            main       -> FETCH_HEAD
+To ssh://github.com/wesen/lunatic-local.git
+ + 85c2c4e...a23c8ac gb10-spark -> gb10-spark (forced update)
+b154a019fab30860fb948369104423c4e611c0a9	refs/heads/gb10-research-v045
+a23c8acd03e54ace33567a3880b059e7a0d41c3f	refs/heads/gb10-spark
+85c2c4e33d49a0a7427c116814ba77a618a1e5fb	refs/heads/gb10-spark-v045
+VERIFIED refs/heads/gb10-spark a23c8acd03e54ace33567a3880b059e7a0d41c3f

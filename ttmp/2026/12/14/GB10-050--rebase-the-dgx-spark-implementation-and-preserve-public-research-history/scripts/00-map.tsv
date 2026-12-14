@@ -1,0 +1,149 @@
+v045	v047	subject
+a2ff22df8bebef19782e6af23f782da1066e572e	6b11dfa409214682cfa286f2f64a5b16c6b87e27	research(gb10): prove native SM121a module loading and record the Spark port
+f4447f4c3b86954a49aa1cb54ba463217c83c0fd	adacb1a49b984b425d1cb7ad6782eb7e5c1cdfa1	bench(gb10): measure expert kernels, graph timing, stream rates and greedy divergence
+cd41ae0b70444cf49d70d524a9a68c74c0303213	fbf4961ad76de813775b3b6bda2aff9449006e36	bench(gb10): test paired W2 against real routing counts and validate device builds
+a4d6e86c11f0e7a92376072c354f537a1946b477	8578cb8902273b052fc18e17243c0745e0ad3023	research(gb10): reconstruct experiments and audit matched release streaming controls
+f0dac86ce0b838f1963946075aa048e7a25d2736	e1d3722ebc91626ba8323dc2a7af9ebac2a43712	docs(gb10): explain the Spark inference path and evidence for kernel decisions
+1ff6208a1c6b9b1a2187fb268614ef790ea5b87b	c82b911537207d0826c8e7ec1f5d75ff895109b7	research(gb10): compare public prompt rates and trace the 5090 speedup
+84a1a772aa30eb353e9bd9b98095d10cce038bba	762c20aaef8ba574862a7aafd8251878babde407	research(gb10): compare startup estimates to observed verification times and plot results
+3674a592d738169ccdeaa76f00b7e8973c97d605	739cb577758bc1a798be931220196982161ca7fb	docs(gb10): publish illustrated Inkling analysis and record verified go-go-parc revision
+7b4fff75f5602d6fdf390d81109784f7e513be87	d648dacf8fa55d7832bff965fb3208584a35f644	docs(gb10): deliver Inkling implementation guide and pin the experiment inputs
+327d51a01f4ba1b2deeb266ba6dd36969f6b5712	91bd42e6f8760f8eca020609faf07a2ee5fdd16e	feat(cuda): build and select native sm_121a cubins for DGX Spark
+98eb5b47733dac2ab2261316e4c8a013b66f79a5	5d4c87c2c75a35121f8d659353145bdf1891e192	fix(cuda): preserve GB10 greedy global attention across speculative rows
+8feac555fc23f91882055abc886af04247157a81	5c15d7e3eab4fd217bec3c9e968fc84c732fc792	docs(gb10): close GB10-003 with Spark validation, public sources and published report
+1017fb0cd3bfd913e1ffdef5c8ed3ffda8c98916	5df48a10411f1727abdf1953cbde2c196f645897	fix(cuda): preserve per-query split boundaries when verifying GB10 sliding attention
+5d30d2ee5e0d92e638c0f3aa455bb307ada551f6	6d889d2593e41571f8ae79f60ca68729e09e4b49	GB10-005 pin the Inkling DFlash2 checkpoint and identify its inference contract
+5f0628aaa9ae3b91558ac7f0c2d764b2646d97bb	f7b8a7550e3a602c280eaf35ba33cfca6a2ae3b7	fix(cuda): skip unused dynamic shared memory opt-in and verify GB10 release parity
+7c712c88e762fbcd900f0e4e93735f47b5e2cae4	070a7afd3cc6fc94acbc3585b9fd25ff59baf779	GB10-004 document the numerical investigation and pin the single-user release control
+864847720e426e6d6462dadb37c3f00c85d973d6	7e158da5716b9144e88333925eff313bd03136ed	feat(cuda): support Inco attention and selection in the shared DFlash2 kernels
+1d37473a9f3b20218b07df6ec9ec270a845068fb	c39d90adf5434fd95575b92ae333b6581dda59db	Integrate Inco DFlash2 with native Inkling decoding and commit the final target step
+49d4555e5870ffe03436e8ae4a58f9de2d653d85	1ba48d8d7ef15384ecf62af65d07562f613045b0	Record the forty-prompt Spark controls, timing audit and template differences
+0e18c41a6146f0b8500d5491826d221b84a82f8f	b0ff458e4d033e65590a0902a0ef84ad85bbf85a	Document and verify the native DFlash2 release crossover on GB10
+ce5e8406eb32871ce40531807fbe9489f48aecda	8a2ae85e5bda4d443383c9f645cae1d1ac4fd95d	Measure GB10 graph costs and test width policies against complete DFlash2 traces
+08d119ca39dde44d49924c2c2d02dce4a0c5df2d	56a860d5cc581af94eb6376fd15ec0a88e64a830	GB10-008 Rank Inkling DFlash2 proposal rows from the bundled Markov head on SM 12.1
+b01efbe79edb2e14116eb49ab5b2f5357f3b2d11	0dd665e5fbd63c672bd217cc2bd9697b00621827	GB10-006 Verify forty native completions and measure the effect of the benchmark clock
+88349763406127649534ff0e382b91283b66a6a7	95fc4e34371837f06d3d938d33de89c7270d87fd	GB10-006 Publish the public benchmark methodology and close the ticket
+ae3744fe7e945a7c61f43fa6d020e1a2a29f7d3c	df45d95817b0eb886e43814be07cb20fbd553a0c	GB10-009 Reproduce the pinned Spark vLLM recipe and isolate the token boundary
+dafc540c82bbd7aaf2f59f25295ec404976bdf2b	cd48a341ff032df3b8b55e138c106c37305b502c	GB10-007 Publish the verification width study with all measured graph spans
+0a595a008328eba9a02aae3389def3ae5b5d8df2	c168d63e03ab11e5ee3ee93075ad25179e03c3b9	GB10-011 Verify quantization, Flint and communication symbols for each compiled CUDA target
+cfc2380db05cb4c93eed358b75f92ec1c6ce7e87	5a0f4a53dd282eba9eaa8a4a727cefdb6f105e44	test(gb10): verify compact Inkling projections in release and preserve controls
+2a7eafb2eeeb65dbd0deb07d86c3dca02c3a5636	02905a6b048dfbdf45a50313f6dfe4e139371809	docs(gb10): publish compact-head retention and release study
+a9b2bddea31c927ffc5ff2e7976e7cd2c91758ce	5b2410101c0d84955bd4302a24f77dfa954fe32b	fix(cuda): load tied Qwen3.5 vocabulary rows for full and sharded heads
+6e0ea30414a5331952d96ba8cf97df67cfb4a28c	b82aeef87b59bebe8b5bfce230b85dcd711221ef	test(gb10): verify matched prompt IDs and replay both histories on the local draft model
+e680e2707f85974bba4086557d9c873981b073ec	8196e70c9398b406e0217b967db2c8c525baba6a	perf(gb10): preserve grouped FP8 controller experiment and end-to-end limits
+4be5ccf7e6dd6036413f0e6e0d93129569114d2a	fceb1031dec80d9fe0acc9d9214a197d1c3a5d98	GB10-009 document matched prompts and forced-answer controls on one Spark
+530b6eed0108bc5e55403dfd269156d8caf4af91	16dfcc01be6e353ce423e9e9b7e1918d51a1e443	GB10-011 pin reference weights and capture cross-model chat, timing and test controls
+057db5fe7cdd7b8d87aec583fbd2eb56fea0b2aa	26cab0eabe175c644dda81bae4f5c858765c3936	GB10-010 publish the controller timing and whole-request decision
+c1e77d64b1f584c697938c418ec5b77f46273e3d	142a59fdc5484d87af4ce40ee171e091ec2fdc01	GB10-012 measure uncached Inkling prefill and compare the same visible follow-up
+d643241b9658e37a1f8e4f03b5c773026829ca10	4a3eda0b713cb2c325ae94c6a70d5a7207f79a6c	GB10-014 document tied Qwen projections and verify the release load
+af84d3dca86491b40e1cce92fcaa4449772d3317	1679026b4a9f15a79c9ac8a8efff39d8cc98b5e2	GB10-011 GB10-013 compare Qwen3.5-4B and llama.cpp on matched Spark requests
+1c9b8e8b5590c85eb576593a5d23ff6a5546345c	d721ce43f684e37e5b9bfc6680c691aaeb23f8c8	GB10-012 normalize benchmark turn endings and record native Qwen4 precision controls
+90ad14b1d230b918697671654ed23b5b8f31799c	5cac2c5dcab5b2d21f157713e5241d26bf14cf4c	GB10-019 select current Qwen35 logits on graph replay and report CUDA chat prefix hits
+0728a76cb5a7536ea40379d05c20faeb3f7d2fc8	6120a81c62c59052cbab2a46cb1c369f592cd7ab	GB10-012 record the corrected long-context protocol and verify publication
+9243e64ec825a14f36ee5c00da626e1b8faeb92a	85e5b2c77fa533dd4679a60a4262541ba0893742	GB10-018 restore Inkling DFlash2 rings with the target prefix and account for reused tokens
+84a2c478ab6220dabe77791a81f1e686203ed191	cbda2b7706f37e44252166d11607114abc95abe3	GB10-016 share QSC routed expert execution and add the optional gated shared contribution
+70ffa455f5d3b9f3f5e94de5ed116e6b3a94f405	e761c8280ae971f4f27bcf8f87f3c096f281b570	Record the cost and benefit of a complete Inkling draft snapshot on GB10
+7774301083134c07f0998cba810cb0db9ad20e6c	5b8a53592e4218871af4fbe9a3205ce3d31781d2	Run Qwen3.6 routed GGUF layers on CUDA with shared and selected experts
+c815ce81ece0b01ef990570bea42effd184d10ed	70f20377fa6069e52f9b5f033a1fba70616b8734	Match Qwen4 greedy CUDA verification to the single-token FP8 reduction
+968faf4ce22b81461d416b020eb9abb4e32acdb6	c31e0f54d21ac057b284f060510813ebaaedc737	Document Qwen sampling regression and confirm the repaired release on GB10
+b44b49f55d4210bb30500e270c13ba6313de18ef	9d51956811829a41711f90d8ea2cacfc90babd53	Restore stable Qwen35 prefill chunks for long CUDA conversations
+5c35f80e7e7bf358a294ed16b1ae8df6bd65d8eb	e78c51e6e4305225796e9390ae05b043ac2b01d2	Execute the Qwen4 DFlash2 round when CUDA graphs are disabled
+db4663158d8638ae6aef4bb1a07644e3eff6d9a3	c71b015fb09b22e7064da7c102dee350b5f2c892	Use available unified memory for GB10 context sizing without changing CUDA telemetry
+d54510f2a0cc3949833640717bbeb3b7ff007fcd	21afff6ce731b28896ae40e423d4bfbf09d60141	Retain release variation and balanced Qwen3.6 versus llama.cpp comparisons
+e2c5832dfa1ddf9cd93ea74381bd27362f7a41ff	0f371b7d35658e2f86bc7882998c3bc8d27a5e74	cuda: verify seeded Qwen4 target draws with single-slot DFlash2 on GB10
+c519ecb14397c44fdf1cd0d0007a62b7c4e1602a	c59a4b192ea6f0ec419ca02608fb236e97158650	docs(GB10-020): explain reference-preserving verification and close the greedy study
+71ef538398fae3f4fd712e9bf5280c5747f54ea7	2bbdc9ac0e3ce5cbf75022d11ee915a183e55e3c	cuda: finish Qwen4 context tails with ordinary draws and add sampled parity mode
+f0225f3dda9a9dc158bd02fcf387e93ca896ff82	ae42d968c464ce94085e455ddc110335cbbeaf53	cuda: apply per-request generated-token presence penalties to native Qwen4 sampling
+c0a15d836e4794eaceef27334af61f22268e97fa	83c9fd8e83471d90d89581dc37b4ae68e0c09323	docs(GB10-024): record the first sampled mismatch and exact context boundary tests
+fe94ac45b50baf060ce5424a946260dcb71db365	62f715c93018bb7d1f0d06627175e2671813118d	docs(GB10-025): trace presence semantics and record the paired server tests
+b575051f1130a55ac5889ce55a23d41bb58801a0	9ebc19ff615543de0fe4ce9d8dcb7c39e07a42ff	cuda: end Qwen4 verification blocks at the QSA reduction boundary
+d439739701c4d42d556d788b01b4679ecd64400a	ebac6d3919032ef2d50cfd3a2f89e4b3f52f002a	cuda: use the row maximum and resolve exact ties in GPU candidate sampling
+c936bf73b290939777bf95f078c2d13bf6645bfa	356629085c3627c50b209032e292d68da0faf3a9	GB10-016 publish the Qwen3.6 CUDA design and measured streaming comparison
+cfc8916e32d30056437a788c59f1e7332de9de47	eade511a45d287ab0ee979d6d330576e86c58de4	GB10-022 pin the public Qwen4 workload and record reproducible controls
+c0c10d9c161e33641896efd13d0454db904a044b	4adbb050c199ed6fabb820860be17b7a95a07c6b	cuda: refine dense sampling boundaries from a compact list of candidate IDs
+4096ac010baafb3af1399b292df3181a27dbd419	44132c32df6058dbbeef64df082a1ad4cfa07d51	GB10-027 preserve the activation trace, layer replay and 8192-token equivalence checks
+06886609c1fa6bfffc6d31ef5433d386ff3213af	8ca09f76ad0a02a82fdd89555176280e868f9fbb	GB10-026 reproduce divergent samples and measure the corrected GPU ranking
+0caab80e76e98a673873946ce5c31f34354eb148	80cde9005f04edd5cbc61bbe44f59fd2e57b7ef1	cuda: parallelize causal Qwen4 draft ring attention on SM121a
+d57cf0b3ed64bc0cc5972845755151e4e30a9219	2e8c661dc5ece2ed712b7df27ef2fe91797ac5c9	cuda: propose stable periodic continuations for native Qwen4 on GB10
+f618999b23c2b2e1442e39dc47ff7df8fcc3443f	817d134095e08af504b085c2e712fd76e4869146	docs(GB10-028): account for CUDA graph spans, routed bytes and delivered tokens
+3f8e188e13640d32a533583090a4cc9887734320	e4fcf33216559a518974c24c742c39e3bb3626d3	GB10-028 publish the Qwen4 verification cost study and close the experiment record
+7dfbdec214cb6721e4a382aece7bd3363ed6117e	3da93ba6d58152a86fc7d13b9bed3944f842f54a	docs(GB10-029): retain draft attention experiments and paired service measurements
+e1b39fd52c8e9189482833de30548bccc24fe5be	60f045e6e13d907b2bef5b5a384d30a1348ff68b	GB10-029 publish the causal draft attention study and close the experiment record
+888fea38380f53fca58ec5d0c3941a487f57eb27	9fb1719565ba6c07398925cb74189749ce5f34e6	docs(GB10-030): preserve periodic proposal ablations and mixed target controls
+badc99213901f9bce1a71fb51497bed947c2d38c	42ce894bd2588e7fa12d4176a3fe5e2e18004107	docs(GB10-022): document sampled controls and 131072-context preflight
+e7b26043af69dd3278343af41fdf3386c642e6b6	b51301a55e595060677a72465be60b66787368bc	GB10-027 publish the Qwen4 attention boundary study and close the experiment record
+461be83cbd6957a19b601f2b68f2d19d4321fe1b	a1d2ac71df5b7d27725e02cdcb7f19ae1865af79	docs(GB10-030): verify a 323.90 token per second release result and audit the answer
+691752a214315203b6a73a206eb03775770f754d	dd41c5fbd58732d5254d6d8a0fbffcb4cb85e02d	GB10-030 publish the periodic proposal study and close the experiment record
+d7f5bae67390e0a86c5f8bc599f1196530780dfe	12f61edc602e09d363a931cf94a68ede97f15827	test(GB10-031): isolate Qwen4 slot order and numerical dispatch in a repeatable worker replay
+a8f2e7334abedd4f6d5a8e43a50bce85a6c4da7b	56583374527fbaeefe07137d0e89ca6bb447471b	test(cuda): compare native indexer pools across partial and speculative chunks
+4c71f2fa0027a38b9fe29a81c6b6be222803c056	4f19ef4266361e69622152e0b7e61014a28ddc19	fix(cuda): preserve unpooled Qwen4 keys until every multi-slot row is consumed
+aecc96de8bf4ac5d8ae9effe5e32b84c54416d49	de7fd8383532792c6182851c2d7e2ad593a2fd1b	docs(GB10-032): record the indexer allocation proof and byte comparison procedure
+ff71339d2fdbe87aed09c90c10cccd541e999138	d2dc1cc6b24bca38bfc264445c86a681c1810781	GB10-026 publish the CUDA sampler study and close the experiment record
+e59c16997313c2bc9570f8d4271dd94eb03a3960	b1396d1f837e1dba4471959cc7d5e2a5f533d035	docs(GB10-022): distinguish service time and output length mix in the public corpus
+5b9db45a6670bd1bcf21aa66c8f1718d29d37cef	96b6c72d0fd1d7f6d6f0a82dce13fa5e99487d10	GB10-024 publish the seeded verification study and close the experiment record
+456a7960fcbe79027feadc74b9a8ef670051fb16	a86c71bbc734028372a3e8e69ee53316e8420da5	GB10-025 publish the presence penalty study and close the experiment record
+5b12495e44440c07ef28a03ce1322bfc6f5a98f0	52e65d843fc28687c9e045d2ea2acd357f1ac0ad	test(GB10-021): retain balanced Qwen conversation streams and independent reductions
+c107852b96126fbd9b90aba194aca454ffe160ab	75a89d3a5d70f5c0d30deb7dfbace7f1b064fe6e	GB10-021 publish the Qwen conversation cache study and close the experiment record
+1613b113869cc0cd8bf1a76638f59f536eda2cbb	96d62538ca430c6a07fca40a9d95bd351ae182eb	test(GB10-023): verify Spark admission controls and advertised contexts across restarts
+03d398877b2b546dcb63ce1f0d522bfe0a76adb0	215b0f3a27c244410b44c17f18f6a4a0bea694e8	GB10-023 publish the shared memory admission study and close the experiment record
+b349bb8c665fb6f8e84b47cf3d690c339548eda0	a6c4b010db77d99ab34969cf69aebfaefa87143f	test(GB10-013): relate dense Q6_K screening time to the omitted weight planes
+66ce2362ac71ca0f2a768dda8939f64c59cd2560	76478a6dc70fae228388aa3da95dafd83654ebb9	GB10-013 publish the dense Qwen3.5 study and close the experiment record
+47a36e662b84d2c85ecd962ff856b61412d58012	83371c5ee3412f1e364ada70692d51cd84d36051	test(GB10-015): pin Qwen4 direct and served results and trace first document cost
+397a5f5fe026fb2c76f4d1668ebb2db0c6d9e87a	128673f0bc44a79c66ed3055bf0fe69252d4cb84	test(GB10-017): distinguish Flint generation speed, complete answers and prefill parity
+5fc77bcf875fa8733fe9944b3f071f088ec72f05	0d07a18846cf92a1868cc32c9732d7b36dcfc999	fix(cuda): populate every Qwen4 DFlash2 projection row before top-k
+e2b47e28bb722d39c5aa5ff9a49e2405b3fc1261	febaed99e32c36e635ad76f5d9191822d08f2c01	test(GB10-033): compare DFlash2 vocabulary coverage with exact FP8 rows and target IDs
+98b23549de474dd7445df86296ad8588d4e4b384	93ae3972d8e81752c22c1948d6be0409cafde240	test(GB10-034): record DFlash2 candidates and reconstruct seeded target decisions
+f93ca08fa4752f2e8e2c335f6e8967b93537aaf8	aae9010043fec6b70b50a093edf9bf606acdbe2d	fix(serve): separate leading Flint reasoning in buffered and streamed OpenAI chat
+f51deb41d78dbd5fad329fa884f5f0a4a302d376	37f43aaeab02173151e3ca467743106b9f0d13b5	test(GB10-035): pin Flint metadata and exact answer, reasoning and stop expectations
+df1065dd71ecc1606598eb005a2c1865558d0534	5516e2b5b4deecf5bd01f7b06f6b1958d18cfc0f	docs(GB10-001): reconcile the initial study with its published vault report
+a27ab7b431876044bdf6637806f2769b0c3b0f4e	2cffb48834a8daf7d850feec8a2590ec865219e6	docs(GB10-002): reconcile Inkling experiment denominators and cross-model follow-up
+cd98d0bd7857264490d690c359b67b59e9317c22	e14919df3bdc4c8676e8719942b381404ca1f1de	cuda: share paired draft attention across causal Qwen4 and noncausal Inkling on GB10
+548bc732b082f05f938f480852cf1b0722b3665c	7fdcdfdb2563300c97ec9060a60e440eb074ea75	test(GB10-036): register Inco ring mask, FP64 and ordered release comparisons
+6e08dfd1d002c51bb56f61b1523aa21d56a101f5	679684781a666e32a8ca35948c5232a418868aa1	fix(cuda): run eager Qwen4 batches when graph capture is disabled
+62c176a6f2dd2f0cc863a34a0ce614d1f1a1aa8c	698dfc2cf9633e606710e9f8a52543f53196d3a0	fix(serve): honor the request seed regardless of CUDA slot or queue order
+17616dc6f4009519be7a63655dca049637e5bd3a	e7b45e96826c956087331a44e4180f596a0f746f	test(GB10-031): compare eager and recorded Qwen4 batch outputs
+e3c590d2c77e76f6c5e71797309be5740400d17c	26172e71be29b4506d08d0db4c76af32ad32691e	test(GB10-037): exercise duplicate and reordered CUDA seed assignment
+1b7711aadde91431663532f19132620d1983e4cb	592934193d015393655d11fce41c551af3843b1e	test(GB10-038): measure exact FP8 projection reuse across Qwen4 verification rows
+1637aa82df044fa5fdd2679c9f8698c996eb784d	8d25bd70dc1d9955379883189b05f06c770a0a8e	test(GB10-033): account for persistent draft vocabulary across prompts
+c9a7424326436f8f5bd701adb494e7aec257c0c7	a6a47e70b0ef35703e1a8336d5ba13f982d2e49d	test(GB10-036): validate long-state and HTTP reducers against fixed Inkling controls
+ceee9a07b047fef4f808809ec9d374d30af938be	1a905e9bd803ac1bfb1fdc182f0a8ff1d777f1d3	test(GB10-039): isolate sparse pool scoring and deterministic selection on GB10
+4de15f7a0785368958497ccbee2c95113c9baeb9	1d349dc18c438ab9433737b61c5ea8e2eabb775a	test(GB10-040): pin NInfer's published Qwen4 control for a local Spark replay
+616fe9b623242b9abf4fe15bb57b8a9d21d1cd40	4199a07a2b66f597d4e13176034b3c105876f80b	test(GB10-015, GB10-031): separate Qwen4 service I/O, batch order and shape checks
+3ac1cd0df526f23b5020886a84bf35251897cfc9	22dbd4c93a759530baabe65c7db8018074bb73e9	feat(cuda): report native Qwen4 speculative round counts under INK_LOG_SPEC
+3b5fa36e00ec2c6790170e8a2865efa6dc90bc88	65034600e78db1a5c2ceaa3b260d9c8c530938a9	test(GB10-041): register the draft confidence experiment and reconcile round counts
+c35cf044c85e8f8fca69e3f0a31f60a94ec966a8	a1769a10ef82539077744ef3ee2c5d3e4bd9d7ab	test(GB10-017, GB10-022): align Flint continuations and quantify the Qwen4 throughput budget
+148533c440303f28d1193bd463a25bc048affe9f	f1dcced373d1d9a0a8971abce3c957737c8a784a	GB10-022 preserve the 75-request Qwen4 run and quantify time to parity
+a40106225e65e6d6239c0a99baffed07e81e118a	7c469da5266e57878153ebc4476215cf7c027896	GB10-022 publish the Qwen4 workload study and close the experiment record
+ee1be2464c62f470e90951873e6a3046f0892501	c024d10565ef40812add2292220db13027c60591	GB10-031 separate precision and permutation effects across 174 Qwen4 streams
+98cf9a37297433ca66b751ca6559b58f341aeb76	c118be17cc2fdf6abb66476a9cf84719b5773d4d	GB10-032 preserve CUDA regression and isolate the split pool at the API boundary
+c61c07d2418a109d827194971b591be819b90f1a	28e9d2495eef7b58b5081b48d2b296e68df723a4	GB10-015 replay Qwen4 services with I/O counters and verify 84 responses
+16d1c5e37180d13ce8d5e51d012c5a96832c714a	e04c7adad87bfd55e414eb56424d26c196ecb145	GB10-015 publish the native Qwen4 service study and close the experiment record
+fe0ebf436a7dd25af47959660729420cda82c301	e793da3ef5f6d86c2d47e21075f5210e08b42bdc	GB10-017 compare Flint on an identical continuation and isolate grouped arithmetic
+8d3b98488bc8dfa4848bd923d3b9792fe32a078b	1a3a344590404e1e2b5ac9f37e9329e5766de2f9	GB10-042 instrument long Qwen4 verification and separate committed work from delivered output
+3a33c2663fe8bfbd9f18a1cf2465488dddf910e2	9f28c21679f7f41daf79d29ab283c68f512b9e32	fix(cuda): size Qwen4 scratch for the maximum reachable verification batch
+dca45bf055332b12b514b1cff49c9eedc56289e4	19fe66b76cf7647265405fe93cc72fb930ec3802	GB10-043 test actual verification allocations across batch and chunk sizes
+738b1c04d06497f1ecb9ff35acbfb67d940ba8ac	e53bba8fee8a19f2f1c94eb0dead2e4f10a636ec	perf(cuda): cover repeated Qwen4 outputs with a larger single-slot GB10 draft vocabulary
+dfd7e0cf0ae3596784cd8feb1667c5ce6974d55b	03840f4b13f7cb60cd2b315c277ccc6aa8ae6395	GB10-033 retain the full vocabulary study and register paired release trials
+a49a30e653af3c1ecff50caccb9b5f7c72abfa4d	18e1e42a3772f315a2f740f91f9c348e4b051d1e	test(GB10-035): verify twelve Flint responses and repeat exact channel checks offline
+ddd069caf567482f19e8fe0a2da67c083a0a9cf2	cc8c7384c2d0c0dc788e5722dfe4b8f6dd2478a8	test(gb10): retain draft scores, evaluate held-out decisions and isolate wider batch arithmetic
+59171d34f0ed2be90a0f0b341b1b7958ee83e3d9	b99647d8adc937a1e74441d6d31b4c717dda923c	GB10-035 publish the Flint chat response study and close the experiment record
+45bec49a09136826f72a7f7e61b9fc6cfcbd74b9	5cb2134d6fe3b2fae39374ddeba1d1d84e740a44	test(GB10-045): quantify Inkling disagreements over fixed histories and sixteen precision combinations
+68a985cbff4c08e67af308ce06e0335272bf5b75	12ceba215b27b1ede845db1c120418c8546747af	study(GB10-044): pin NInfer source and measure the cost model against GB10 expert traces
+476971f8bbfdbda9331346a3291cf5d82504f93f	97b0075591a7a05928e14d79eb241db3f95cc8e3	GB10-044 publish the NInfer architecture study and close the experiment record
+41c9d6fe4d29bc7b2f6acc53a5c1abad5bdd1aba	aa16e4c0341c6438374afb202a4a78d5aff517ea	GB10-045 compare ordinary and speculative Inkling predictions at identical prefixes
+ad75d882c1a2a25dbcc419fa02c9482172ba7ec5	e11fbbd116eb5bccaf1bc289e1aeb0f93132e6ed	GB10-044 keep extracted reference sources out of the ticket document index
+d3d10fa184535a1da60886255f5dded1e7813016	b3f8a456a69e140b6353b85e736de380f6a79faf	GB10-046 evaluate the fixed Inkling histories independently from native tensors
+10a2de22e2e1b06e9158f0c57b93713e6ff629cd	8108428480d7035dab4228b9c6d50165d9a3c9b2	GB10-047 register matched Inkling answer checks and a common channel decoder
+7f5b0c73bc44d49b2af62fdfcb25b38614719d14	b0ae7a54063d3b2833658897460c6b0a68e3a205	GB10-036 record paired attention results and repeat the short regression test
+7b3d29a4b7fd33b40a951dde8f87cb3460dbc02f	7fc041259eb8bdadc89da59b48a600ac4f40df37	Measure Inkling checkpoint agreement over 860 distinct prefixes with four arithmetic profiles
+cd83701eb6d0aeb70597385d4dac1fbb8366ad7d	67712671034a6b9b6fda7fcaef8bdf48c8956e2a	fix(cuda): clip Inkling Q and relative vectors after applying the learned scales
+98ad62e49b53fcb59f62de8af44568d7b87a6eca	42147989216cd6e9957952e049c85982d01144dd	GB10-048 trace clipping errors across 48 visits and measure the restored prediction agreement
+b18263387d4c69143776597f3cf7f63b1bea236c	5b26e4b998307da76de2eb77813e1237fbc00f4c	GB10-040 reproduce the Spark compiler requirement and build NInfer with a private CUDA 13.4 toolkit
+ed36c74a2029f18908d609fef0fd303d4d1581c3	ac7437c1d89913068f71b821a71d81b969049b52	GB10-049 freeze unseen text and instrument matched full vocabulary measurements
+955ecd34db1e66409fdc83a4c1470d01268ca820	69b02bb362602caf15a8e89a5ba1a95832ca3431	GB10-037 verify seed preservation across reversed CUDA admissions and duplicate requests
+b8cddd8273b370e820f6fc52938ac6f226e9b2db	b126b3ab2ce18255d7098cc13760242be1bb26c7	GB10-037 publish the CUDA seed ownership study and close the experiment record
+1f2783daa6ccdb7ae51421936c04ccaa8a3a336a	3684939cd36c50b9b70f7b9445828b68043b2ee8	GB10-047 GB10-048 measure Inkling answers independently of token agreement
+9ec665b20f4f9ccbc762fd0de4b4a5265f00375a	1f7b64dc6cafc6837c94890df24a96712cb9cc89	GB10-047 publish the greedy Inkling answer checks study and close the experiment record
+e1e827c6c0ae2f9de81236b4c5f131ac205df39b	bc7355c9f1178109af3e4df5a2a9ee603ab81a1d	GB10-049 verify held-out full-vocabulary Inkling scores before and after clipping
+9382e4687c0ec7529fd3bd08b7b317453592c138	a41ab1f7902ebbcfc905a3848a59a173b3550b7d	Record Spark graph parity, Inkling repeats and Qwen4 timing sweeps before rebase
+b154a019fab30860fb948369104423c4e611c0a9	9c58a246f85e95060c360514bb46f8bbdbb7964a	GB10-050 preserve v0.4.5 history and scope upstream CUDA integration
