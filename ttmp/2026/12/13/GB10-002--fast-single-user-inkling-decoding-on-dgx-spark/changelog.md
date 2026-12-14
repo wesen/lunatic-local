@@ -71,3 +71,7 @@ Completed GB10-028. Matched 1,133 graphs in two traces, evaluated a narrow-width
 ## 2026-12-14
 
 Completed GB10-029. Shipped 0caab80, retained 7dfbdec and plotted a 686.714 to 48.453 microsecond kernel reduction and the 198.36 to 226.15 service pair. Vault report ce2e81154.
+
+## 2026-12-14
+
+Completed GB10-027. Fixed single-request boundary selection in b575051, documented all 8191 hidden rows equal in 4096ac0 and checked both 8192-token target outputs. Vault report 52eee4b26.

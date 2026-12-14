@@ -109,3 +109,60 @@ Read verify_span, run_df2_round and the generate_stream call site, then compare 
 ### Technical details
 
 Spark GB10. Causal dense budget 2,048. Terminal partial block size 13 at position 2,035. Post-fix rates 187.591 / 54.973 without presence and 180.308 / 54.936 with presence. API comparison uses a separate clock.
+
+## Step 2: Publish the Qwen4 attention boundary study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 attention boundary investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I mapped the output discrepancy to an earlier row and the exact QSA layer. I compared the unmodified, forced-partition and shortened-block results and documented the impact on graph caching.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-027 - Why Qwen4 verification must stop at the attention boundary.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `52eee4b26dff8e4a772a149fb6004a88068a0a44` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+No publication failure occurred. The measurements retain the scope limits described in the report.
+
+### What I learned
+
+The repeatable part of the investigation includes both the measurement method and the evidence against alternatives.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+The activation recorder is tied to this replay. The separate explicit-mode comparator supplies the end-to-end acceptance check.
+
+### What should be done in the future
+
+Investigate the same question with unequal context positions sharing one batched call in GB10-031.
+
+### Code review instructions
+
+Start with `analysis/01-first-divergent-layer-and-causal-state-in-the-gb10-qwen4-verifier.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 52eee4b26`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
