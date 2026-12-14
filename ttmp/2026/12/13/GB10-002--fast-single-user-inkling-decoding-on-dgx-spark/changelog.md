@@ -35,3 +35,7 @@ Completed GB10-008. Validated the compact head from 08d119c on the 36 stream rel
 ## 2026-12-13
 
 Completed GB10-009. Matched all 3870 prompt IDs in forty questions. Local compact and plain agree 49/49. Forcing the alternate coding answer saved 21 passes with the same proposer. Vault report 474bf7750.
+
+## 2026-12-13
+
+Completed GB10-010. Warm controller time fell to 521.03 microseconds from 938.89, with 36/36 stream matches but no repeatable overall gain. Vault report 0726044de.

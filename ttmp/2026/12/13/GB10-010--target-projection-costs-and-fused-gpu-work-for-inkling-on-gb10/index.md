@@ -1,7 +1,7 @@
 ---
 Title: Target projection costs and fused GPU work for Inkling on GB10
 Ticket: GB10-010
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Identify the remaining costs of native target verification and measure a hardware-specific alternative against exact outputs."
-LastUpdated: 2026-12-13T21:39:54.57653557-05:00
+Summary: Identify the remaining costs of native target verification and measure a hardware-specific alternative against exact outputs.
+LastUpdated: 2026-12-13T22:30:38.609229218-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

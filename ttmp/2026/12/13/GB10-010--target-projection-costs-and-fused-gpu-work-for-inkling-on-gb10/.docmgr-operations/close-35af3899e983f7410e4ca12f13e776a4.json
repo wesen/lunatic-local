@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "0234f229953e61fbacdc774c232df42bd708a2bd548c1eda8048ef69f047f69a",
+  "request": {
+    "ticket": "GB10-010",
+    "status": "complete",
+    "intent": "",
+    "entry": "Warm controller time fell to 521.03 microseconds from 938.89, with 36/36 stream matches but no repeatable overall gain. Vault report 0726044de."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-35af3899e983f7410e4ca12f13e776a4",
+    "state": "committed",
+    "created_at": "2026-12-14T03:30:38.609281405Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "716027734cf369a8fdfdd3c323f448f6685b39423cdcafc384bba14e52532b61",
+      "index.md": "cb482a1d7f7707227c8822823d85a3774cf583a1161fba12299b11b7576cacc8"
+    },
+    "after": {
+      "changelog.md": "1e02c1a50a37861c0f16439b07067d165ce74a4a73b257a1b7f85502b07a734c",
+      "index.md": "ed0b39b73af942cea177a68f5d7869035f198f24c2d448c2b7e72ce717f5068b"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "716027734cf369a8fdfdd3c323f448f6685b39423cdcafc384bba14e52532b61",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKTWVhc3VyZSBleGFjdCBncm91cGVkIEZQOCBjb250cm9sbGVyIHRpbGVzIGFuZCB0aGVpciBzbWFsbCBmdWxsLXJlcXVlc3QgZWZmZWN0LiBLZWVwIHJlc2VhcmNoIGFydGlmYWN0cyBvbmx5LgoKIyMgMjAyNi0xMi0xMwoKV2FybSBjb250cm9sbGVyIHRpbWUgZmVsbCB0byA1MjEuMDMgbWljcm9zZWNvbmRzIGZyb20gOTM4Ljg5LCB3aXRoIDM2LzM2IHN0cmVhbSBtYXRjaGVzIGJ1dCBubyByZXBlYXRhYmxlIG92ZXJhbGwgZ2Fpbi4gVmF1bHQgcmVwb3J0IDA3MjYwNDRkZS4K"
+    },
+    {
+      "path": "index.md",
+      "before": "cb482a1d7f7707227c8822823d85a3774cf583a1161fba12299b11b7576cacc8",
+      "after": "LS0tClRpdGxlOiBUYXJnZXQgcHJvamVjdGlvbiBjb3N0cyBhbmQgZnVzZWQgR1BVIHdvcmsgZm9yIElua2xpbmcgb24gR0IxMApUaWNrZXQ6IEdCMTAtMDEwClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IElkZW50aWZ5IHRoZSByZW1haW5pbmcgY29zdHMgb2YgbmF0aXZlIHRhcmdldCB2ZXJpZmljYXRpb24gYW5kIG1lYXN1cmUgYSBoYXJkd2FyZS1zcGVjaWZpYyBhbHRlcm5hdGl2ZSBhZ2FpbnN0IGV4YWN0IG91dHB1dHMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTEzVDIyOjMwOjM4LjYwOTIyOTIxOC0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBUYXJnZXQgcHJvamVjdGlvbiBjb3N0cyBhbmQgZnVzZWQgR1BVIHdvcmsgZm9yIElua2xpbmcgb24gR0IxMAoKVGhpcyB0aWNrZXQgZm9sbG93cyB0aGUgR0IxMC0wMDcgZGV2aWNlIHByb2ZpbGUgYW5kIEdCMTAtMDA4IGNvbXBhY3QgcHJvamVjdGlvbi4gSXRzIHN1YmplY3QgaXMgdGhlIHNpbmdsZS1zbG90IFNNIDEyLjEgQ1VEQSBwYXRoLCBpbmNsdWRpbmcgdGhlIGNvbXBsZXRlIHRhcmdldCBoZWFkLiBLZWVwIHRoZSBzYW1lIGZ1bGwtbW9kZWwgdGFyZ2V0IElEcyBhbmQgdGhlIGVzdGFibGlzaGVkIGVuZC10by1lbmQgY29udHJvbHMuIFByZXNlcnZlIHVuc3VjY2Vzc2Z1bCBleHBlcmltZW50cyB3aXRoIHRoZWlyIHJlcHJvZHVjaWJsZSBzY3JpcHRzLgo="
+    }
+  ]
+}
