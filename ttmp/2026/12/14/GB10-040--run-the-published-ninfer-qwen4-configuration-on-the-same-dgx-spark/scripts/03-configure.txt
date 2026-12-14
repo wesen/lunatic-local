@@ -1,0 +1,55 @@
+Mon Dec 14 05:34:03 PM UTC 2026
+  "dgx-spark-release" - DGX Spark product binaries
+Preset CMake variables:
+
+  BUILD_TESTING="OFF"
+  CMAKE_BUILD_TYPE="Release"
+  NINFER_BUILD_APPS="ON"
+  NINFER_BUILD_BENCHMARKS="OFF"
+  NINFER_BUILD_ENGINE="ON"
+  NINFER_TARGET="dgx_spark"
+
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- The CUDA compiler identification is NVIDIA 13.0.88
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- NInfer target: dgx_spark (aarch64, sm_121a)
+-- Found CUDAToolkit: /usr/local/cuda/targets/sbsa-linux/include (found version "13.0.88")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for module 'hwloc>=2.5'
+--   Found hwloc, version 2.10.0
+-- Checking for module 'liburing>=2.5'
+--   Found liburing, version 2.5
+-- Found JPEG: /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu/libjpeg.so (found version "80")
+-- Checking for modules 'libavformat;libavcodec;libavutil;libswscale'
+--   Found libavformat, version 60.16.100
+--   Found libavcodec, version 60.31.102
+--   Found libavutil, version 58.29.100
+--   Found libswscale, version 7.5.100
+-- Checking for module 'libcurl>=7.85'
+--   Found libcurl, version 8.5.0
+-- Configuring done (2.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/ninfer/build/dgx-spark-release
+[1087/1090] Linking CXX static library src/product/libninfer_product_config.a
+[1088/1090] Linking CXX static library src/runtime/libninfer_engine.a
+[1089/1090] Linking CXX static library src/serve/libninfer_serve.a
+[1090/1090] Linking CXX executable apps/ninfer-serve
+Mon Dec 14 05:34:06 PM UTC 2026

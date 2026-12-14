@@ -1,0 +1,61 @@
+Mon Dec 14 05:33:14 PM UTC 2026
+5254b3e07429a5dbd0ed08ed44d870938e15141cd9bc4c2f4565b58c5f5897f0  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/02-deps.py
+PACKAGE liburing2 2.5-1build1 eb386221b1c7a1480c0abdbc8ddb989297a362e3768e4fb541df06757b37929d 21660 https://ports.ubuntu.com/ubuntu-ports/pool/main/libu/liburing/liburing2_2.5-1build1_arm64.deb
+PROBE ['liburing.so.2.5', 'liburing.so.2', 'liburing-ffi.so.2.5', 'liburing-ffi.so.2']
+PACKAGE liburing2 2.5-1build1 eb386221b1c7a1480c0abdbc8ddb989297a362e3768e4fb541df06757b37929d 21660 https://ports.ubuntu.com/ubuntu-ports/pool/main/libu/liburing/liburing2_2.5-1build1_arm64.deb
+PACKAGE liburing-dev 2.5-1build1 a5fbcb65aefb99ab02ad54b7a3da3b07d8df1df3a19e952bfd5de3b651373ed8 168834 https://ports.ubuntu.com/ubuntu-ports/pool/main/libu/liburing/liburing-dev_2.5-1build1_arm64.deb
+PACKAGE libhwloc15 2.10.0-1build1 ad0c62924b223fe7ba6843103a300aed887c1db25ae325aadda483397aacf84d 159462 https://ports.ubuntu.com/ubuntu-ports/pool/universe/h/hwloc/libhwloc15_2.10.0-1build1_arm64.deb
+PACKAGE libhwloc-dev 2.10.0-1build1 6a4ed49f4a23b48457a0090ad1d211be74aa22a72becf034ddb803f2788580e8 260702 https://ports.ubuntu.com/ubuntu-ports/pool/universe/h/hwloc/libhwloc-dev_2.10.0-1build1_arm64.deb
+PACKAGE libjpeg-turbo8-dev 2.1.5-2ubuntu2 5c54206783086e80d6b1962e8e6ad95666126ddddd532d5dfcca1bfd35c54189 305408 https://ports.ubuntu.com/ubuntu-ports/pool/main/libj/libjpeg-turbo/libjpeg-turbo8-dev_2.1.5-2ubuntu2_arm64.deb
+PACKAGE libavformat-dev 7:6.1.1-3ubuntu5 e66cc237fe46605b6d79f010528a0ad8721adb830d96c84b93229e621933a5c9 1469370 https://ports.ubuntu.com/ubuntu-ports/pool/universe/f/ffmpeg/libavformat-dev_6.1.1-3ubuntu5_arm64.deb
+PACKAGE libavcodec-dev 7:6.1.1-3ubuntu5 3b6a0ef7c9492f368c07e803b8e5e4ec8f83d5cc14a4169ba7420c023b088394 6459628 https://ports.ubuntu.com/ubuntu-ports/pool/universe/f/ffmpeg/libavcodec-dev_6.1.1-3ubuntu5_arm64.deb
+PACKAGE libavutil-dev 7:6.1.1-3ubuntu5 019a9384eb5a7f135a5f632d949d0cdd00fe0cd2d6248503cdb14c31b968f591 536332 https://ports.ubuntu.com/ubuntu-ports/pool/universe/f/ffmpeg/libavutil-dev_6.1.1-3ubuntu5_arm64.deb
+PACKAGE libswscale-dev 7:6.1.1-3ubuntu5 64d5e1e3161c15784d789c325f4b83d1c0bd166340328dd74a09184ac0f6e88d 196740 https://ports.ubuntu.com/ubuntu-ports/pool/universe/f/ffmpeg/libswscale-dev_6.1.1-3ubuntu5_arm64.deb
+PACKAGE libswresample-dev 7:6.1.1-3ubuntu5 8c2b506e7a31bc0fc78418fcefe37073026b0740bc84b78f5b3f67487e502edf 70152 https://ports.ubuntu.com/ubuntu-ports/pool/universe/f/ffmpeg/libswresample-dev_6.1.1-3ubuntu5_arm64.deb
+PACKAGE libcurl4-openssl-dev 8.5.0-2ubuntu10 29e86fd0611d6ebaccb07e1d6fdc226939b9f11ff4a53a8515cc39021acdeeab 454324 https://ports.ubuntu.com/ubuntu-ports/pool/main/c/curl/libcurl4-openssl-dev_8.5.0-2ubuntu10_arm64.deb
+RUNTIME libavcodec.so /usr/lib/aarch64-linux-gnu/libavcodec.so.60.31.102
+RUNTIME libavformat.so /usr/lib/aarch64-linux-gnu/libavformat.so.60.16.100
+RUNTIME libavutil.so /usr/lib/aarch64-linux-gnu/libavutil.so.58.29.100
+RUNTIME libcurl.so /usr/lib/aarch64-linux-gnu/libcurl.so.4.8.0
+RUNTIME libjpeg.so /usr/lib/aarch64-linux-gnu/libjpeg.so.8
+RUNTIME libswresample.so /usr/lib/aarch64-linux-gnu/libswresample.so.4.12.100
+RUNTIME libswscale.so /usr/lib/aarch64-linux-gnu/libswscale.so.7.5.100
+CONFIG hwloc.pc
+CONFIG libavcodec.pc
+CONFIG libavformat.pc
+CONFIG libavutil.pc
+CONFIG libcurl.pc
+CONFIG libjpeg.pc
+CONFIG libswresample.pc
+CONFIG libswscale.pc
+CONFIG liburing-ffi.pc
+CONFIG liburing.pc
+libjpeg 2.1.5
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -ljpeg
+libavformat 60.16.100
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include/aarch64-linux-gnu -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -lavformat
+libavcodec 60.31.102
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include/aarch64-linux-gnu -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -lavcodec
+libavutil 58.29.100
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include/aarch64-linux-gnu -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -lavutil
+libswscale 7.5.100
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include/aarch64-linux-gnu -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -lswscale
+hwloc 2.10.0
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -lhwloc
+liburing 2.5
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -luring
+libcurl 8.5.0
+-I/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/include/aarch64-linux-gnu -L/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/deps/usr/lib/aarch64-linux-gnu -lcurl
+Cloning into '/tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-040--run-the-published-ninfer-qwen4-configuration-on-the-same-dgx-spark/scripts/.external/ninfer'...
+From ssh://github.com/Neroued/ninfer
+ * branch            c64a4600f9603ab41c2455845907d754b33c495b -> FETCH_HEAD
+HEAD is now at c64a460 docs(qwen4): document single-Spark support and align example config
+## HEAD (no branch)
+040000 tree bd7ffa2b1a4c54323cea35f68bfe2dce9081e015	third_party/cpp-httplib
+040000 tree 64870f6c056e0bb3d3958ebd1b929bb69b79ebc4	third_party/llama-jinja
+040000 tree 4cec6d769e1b02ff54ad47bca0b0826a17851703	third_party/nlohmann
+040000 tree e01f632595a78d78ea94ae77edc5a257fa3226c9	third_party/spdlog
+040000 tree 72e68b532f293f8c7bd9b2635c7a2965076bbf31	third_party/tomlplusplus
+040000 tree 2db6a8b46b570980c4472dd0275d54156b5abfcb	third_party/utf8proc
+040000 tree d54839a168208dd366fea30c21d9a6d9b9b6f24d	third_party/xgrammar
+Mon Dec 14 05:33:20 PM UTC 2026
