@@ -1,0 +1,12 @@
+COMPARED c64a4600f9603ab41c2455845907d754b33c495b dc60e8e94c3562386389b3ded024223e7000ffd1
+SHA 08dff152fa0a0c95b81e1e31f431b01b4a273f45a7a6d8d208c64a4d34c71340 6677 src/ops/softmax_attention/sliding_window/plan.cpp
+SHA 0962f7c28363aa0ce6233b5e38183948215a7e1b6df9fd285149c69b7cb672d3 5075 src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.h
+SHA 0d7149e0998f1521fc984720266fc54e5e6007f91dbb6e0239d5d5d39b39bdd4 28828 src/ops/moe/kernels/cuda/block_scaled/nvfp4/dgx_spark/h2048_i512_e256_k8.cu
+published_decode_per_wave 250.33618581907092 output_per_step 7.079515989628349 warm_equivalent 251.1357215192745
+8 committed 6.130988023952096 ms_per_round 33.145 required_for_wave_ms 24.491017964071855 minimum_commit_at_current_ms 8.297392878973108
+16 committed 8.72310969116081 ms_per_round 40.218 required_for_wave_ms 34.84558040468583 minimum_commit_at_current_ms 10.068020721271395
+width 8 dense false n 8 percent_of_stream 87.353 stream_estimate_ms 11.2894 difference_ms 1.6347
+width 8 dense true n 47 percent_of_stream 87.198 stream_estimate_ms 11.029 difference_ms 1.6192
+width 12 dense true n 1 percent_of_stream 86.768 stream_estimate_ms 14.0794 difference_ms 2.1472
+width 16 dense false n 40 percent_of_stream 88.552 stream_estimate_ms 17.5489 difference_ms 2.2687
+width 16 dense true n 172 percent_of_stream 89.397 stream_estimate_ms 17.4327 difference_ms 2.0677

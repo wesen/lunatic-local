@@ -1,0 +1,7 @@
+FILE 05-width.txt a8b996817d1135ef1f5f9b37433cc292c0a99ede8dd1110edeb4f4f159dc3264
+width8 draft prime equal 32 tg 75.3445 vs_baseline_pct 0.352 rounds 16 accepted 15 proposed 56 tokens_per_round 1.938 ms_per_round 25.715
+width8 draft structured equal 8192 tg 184.9764 vs_baseline_pct NA rounds 1336 accepted 6862 proposed 9348 tokens_per_round 6.131 ms_per_round 33.145
+MATCH width8 draft 2 sequences 8224 IDs
+width16 draft prime equal 32 tg 75.8834 vs_baseline_pct 1.07 rounds 16 accepted 15 proposed 56 tokens_per_round 1.938 ms_per_round 25.533
+width16 draft structured equal 8192 tg 216.8976 vs_baseline_pct NA rounds 939 accepted 7259 proposed 12929 tokens_per_round 8.723 ms_per_round 40.218
+MATCH width16 draft 2 sequences 8224 IDs
