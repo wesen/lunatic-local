@@ -45,3 +45,23 @@ At 18:16:45–18:27:34 UTC the Spark capture finished with status zero. The [log
 | beyond | 7,603 | 20,741 | 13,855 | 16,666 | 4,075 | −1,067 |
 
 These positions include matches up to the first rejection and that rejection, when one exists. Later positions with a different prefix are incomparable. The resulting 66.8–67.9% hit fraction must not be compared to all attempted rows in a service acceptance counter. Warmup rows were checked and then excluded. At penalty 1 and temperature 0.6, changing 1,726 test blocks broke 358 previously successful prefixes, lost 728 matching tokens and repaired 225 rejections. Subsequent gains are unknown. The half penalty alone scored −30, −63 and −59. None of the eight variants dominated on this conservative measure. The unchanged option scored zero throughout. A direct test of the full coupling policy can still identify any improvement hidden by the bound. GB10-041 reuses the scores for deciding how many positions to verify without altering proposals.
+
+## P04 · 22:19–22:22 UTC · Use the target variate in a real proposal
+
+Use the [trial generator](../scripts/02-candidate.py) and [shared selection function](../scripts/02-draw.cuh) on a disposable archive of `c5279e1aa0292e0234644699ab6021a340845a64`. The supported experimental domain is a sampled GB10-022 request, one slot, no tensor parallelism, K=16 selector, temperature 0.6, presence penalty 1, top-p 0.95, min-p 0 and top-k 20 on the target. The candidate set can only supply sixteen entries. Normalize on that set after the penalty. Preserve the target's descending score order and ascending ID tie break. Derive the uniform from the 24 high bits of SplitMix using `new_position - initial_position + 1 + draft_step` as the generated token index. The target row sampler applies one further increment. The target's implementation stays untouched.
+
+The draft needs four graph-stable fields. Store the original seed, prompt end, address of the host-mapped first-occurrence rows and address of the device's consumed count. A staged ID counts if its first row is nonzero and no later than the last consumed input. Also include the new anchor and any already selected IDs from this block. Exclude the prompt. At the first proposal the consumed count is zero. This uses the previous commit's device result before CPU cleanup without changing state. A 64-bit pointer grows the temporary selector parameters from 160 to 168 bytes on both sides. Filling the draft with independent categorical draws would lose the shared random number being tested. The simpler existing top-one selector remains the control.
+
+Probes ran with g++ 13.3.0 and NumPy using a one-value binary round trip through `subprocess.run`. A generated C++ process then ran the same selection function on every P03 comparable prefix with fresh packed IDs in tie order. Presence was split between committed positions, current prefix and unused rows. Run `python3 "$D/scripts/02-check.py"`. All 14,626 fit, 14,355 test and 20,741 beyond choices and all 49,722 variates agreed exactly with P03. See [the replay](../scripts/02-replay.txt) and [CPU fixture](../scripts/02-check.cpp). This validates the function against the offline calculation on a host and does not assert that the device uses identical exponentials.
+
+The [local parse](../scripts/02-local.txt) covers both shell entry points and the three generated Rust modules. For reproduction from the Spark parent, copy this ticket and the GB10-041 builder and panel under the `walk34` archive. Keep the common sources and input in `repo` as in GB10-041 D05. The wrappers below select those same test drivers. The queued order is `gb34-build`, `gb34-cross`, `gb34-short` after `gb41-long`.
+
+```bash
+D=ttmp/2026/12/14/GB10-034--couple-qwen4-draft-proposals-to-the-target-sampler-on-gb10
+d=walk34/$D/scripts
+bash "$d/02-build.sh" walk34 "$D"
+bash "$d/03-panel.sh" walk34 "$D" cross
+bash "$d/03-panel.sh" walk34 "$D" short
+```
+
+Run the GB10-041 `03-compare.py` on the cross and short logs from the local repository root. Look first at token equality against the ordinary reference and both directions of the 15-request panel. Keep the shorter release test as a rejection criterion because P03 already favored top one. Investigate longer contexts if this intervention survives its first independent throughput check.

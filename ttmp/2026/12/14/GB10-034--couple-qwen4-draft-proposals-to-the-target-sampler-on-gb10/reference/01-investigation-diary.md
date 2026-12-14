@@ -230,3 +230,65 @@ Run `python3 01-choices.py 00-record.txt` beside the compressed traces. Check th
 ### Technical details
 
 The raw capture includes warmups and UTF-8 data as integer IDs. The committed log removes only trailing blanks at the end of two group headers.
+
+## Step 3: Implement and replay the coupled proposal independently of target sampling
+
+The portable selector reproduces 49,722 offline draws and choices. This gives a checked implementation to evaluate in the live CUDA loop. It does not establish that the change helps throughput.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+
+**Assistant interpretation** — Separate whether an idea is implemented correctly from whether it improves a real workload.
+
+**Inferred user intent** — Close the proposal experiment with a fair direct comparison and reusable negative evidence if it fails.
+
+### What I did
+
+Wrote an isolated source transform, a shared 16-way selector and a CPU test with the P03 trajectories. Parsed the generated sources and scheduled the same release comparison driver as GB10-041.
+
+### Why
+
+P03 counts only until the first changed conditional prediction. A live execution can observe everything that happens afterward.
+
+### What worked
+
+The SplitMix schedule and categorical selection both matched the fit and both holdouts. The same function runs in the temporary CUDA source.
+
+### What didn't work
+
+The offline comparison still favors top one. The trial implements a serial insertion sort for sixteen values, so extra selector time must be measured alongside useful work per round.
+
+### What I learned
+
+The next graph proposal sees staged presence values before CPU commit. It can recover exactly the consumed subset using the device count.
+
+### What was tricky to build
+
+The base position must represent the end of this prefill. Capturing the first request's literal seed would reuse it for subsequent graphs, so the test passes a stable address.
+
+### What warrants a second pair of eyes
+
+Check initial position arithmetic, rejected-suffix masking and tie ordering in [02-draw.cuh](../scripts/02-draw.cuh). Ensure equality is checked on delivered outputs, including stops.
+
+### What should be done in the future
+
+Compare progress per round, elapsed time and ordinary equality on the GB10. Do not change production for a regression.
+
+### Code review instructions
+
+Start with [02-check.py](../scripts/02-check.py) and inspect the transform in [02-candidate.py](../scripts/02-candidate.py). Verify that neither the target sampler nor its acceptance kernel changes.
+
+### Technical details
+
+Reference archive c5279e1, first seed for the offline reference, second seed for the held-out release comparison. CPU replay 14,626 + 14,355 + 20,741 matching choices.

@@ -1,0 +1,10 @@
+PATCH src/params.rs fbc647e11f92766e6c211b86d7f1fda1107a8564b2caf947e9d212d7d258c19a
+PATCH cu/qwen4_common.cuh d75f9409904a4f5e3d438ed05d4b0ae548381006122cc9f5a6f55bd7968d4517
+PATCH src/qwen4_dflash2.rs 9ee14401938e0d83c91fc1ca198d8b02ef30e0e92419c53c8111a765e8ca4fb7
+PATCH src/qwen4_runner.rs 4875854f75ba9dcb2d09456af4632afb4ec3b94c1a9089d2561e1e568feb83d5
+PATCH cu/qwen4_dflash2.cu 7caa5249018a54fcce4b1533edceb5f57a4efd64f2de05451102ec0c5321a6e5
+PARSED qwen4_runner.rs
+PARSED qwen4_dflash2.rs
+PARSED params.rs
+PARSED 02-build.sh
+PARSED 03-panel.sh
