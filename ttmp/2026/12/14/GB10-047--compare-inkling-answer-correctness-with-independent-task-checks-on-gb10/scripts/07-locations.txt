@@ -1,0 +1,27 @@
+INPUT 04-direct.txt.gz e7d06ccbbd944d0d0f0fa36142d33681a8b898c62ea03d85d338d09bb3996b2d
+TOKENS 04-direct thinking 3236 text 357 control 280
+INPUT 04-draft.txt.gz fad709deaf96b6ce27247c3ff425be7245a6f929ddd0f19a8d13b084d0114b61
+TOKENS 04-draft thinking 3236 text 357 control 280
+INPUT 04-ordinary.txt.gz 56aa9c6998141eda06d04ffe7af7015f8125d9b2ca3db40b88968451cdc3442d
+TOKENS 04-ordinary thinking 3446 text 357 control 280
+INPUT 04-spec.txt.gz 49cf642432579d72dd4cd1d6b53f81db8e7571b03bd6aa58d26d11ca94718a32
+TOKENS 04-spec thinking 3611 text 357 control 280
+INPUT 04-fixed-direct.txt.gz c2df80dca5fff05158cdb8856eec4378247b4f30424dc5eb52ad8f18fc9cdabf
+TOKENS 04-fixed-direct thinking 3501 text 357 control 280
+INPUT 04-fixed-draft.txt.gz bb0b0bb98d3a7ab58328d0a6b00a171b67ddb102693f60d36a7a8dc9b1c6cab9
+TOKENS 04-fixed-draft thinking 3501 text 357 control 280
+IDS 04-direct 04-draft {'text_equal': 40, 'thinking_equal': 40} thinking_equal_prefix_range_median ()
+IDS 04-direct 04-ordinary {'text_equal': 40, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 9.0, 58)
+IDS 04-direct 04-spec {'text_equal': 40, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 8.5, 41)
+IDS 04-direct 04-fixed-direct {'text_equal': 39, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 4.0, 40)
+IDS 04-direct 04-fixed-draft {'text_equal': 39, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 4.0, 40)
+IDS 04-draft 04-ordinary {'text_equal': 40, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 9.0, 58)
+IDS 04-draft 04-spec {'text_equal': 40, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 8.5, 41)
+IDS 04-draft 04-fixed-direct {'text_equal': 39, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 4.0, 40)
+IDS 04-draft 04-fixed-draft {'text_equal': 39, 'thinking_equal': 0} thinking_equal_prefix_range_median (0, 4.0, 40)
+IDS 04-ordinary 04-spec {'text_equal': 40, 'thinking_equal': 7} thinking_equal_prefix_range_median (2, 15, 78)
+IDS 04-ordinary 04-fixed-direct {'text_equal': 39, 'thinking_equal': 5} thinking_equal_prefix_range_median (2, 8, 53)
+IDS 04-ordinary 04-fixed-draft {'text_equal': 39, 'thinking_equal': 5} thinking_equal_prefix_range_median (2, 8, 53)
+IDS 04-spec 04-fixed-direct {'text_equal': 39, 'thinking_equal': 3} thinking_equal_prefix_range_median (2, 9, 43)
+IDS 04-spec 04-fixed-draft {'text_equal': 39, 'thinking_equal': 3} thinking_equal_prefix_range_median (2, 9, 43)
+IDS 04-fixed-direct 04-fixed-draft {'text_equal': 40, 'thinking_equal': 40} thinking_equal_prefix_range_median ()

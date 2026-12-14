@@ -3,6 +3,8 @@
 set -euo pipefail
 d=$(realpath "$(dirname "$0")")
 older=$d/../../GB10-045--diagnose-inkling-target-disagreements-on-identical-histories/scripts
+# The answer test is untimed. Exclude the native replay while CPU-only work may continue.
+while tmux has-session -t =gb48-draft 2>/dev/null;do sleep 1;done
 mode=$1
 id=$2
 bash "$older/02-serve.sh" "$mode" "$id" check
