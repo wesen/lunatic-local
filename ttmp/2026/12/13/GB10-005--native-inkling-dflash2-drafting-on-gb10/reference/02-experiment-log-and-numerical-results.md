@@ -85,3 +85,33 @@ For the corrected trace, all 18432 input elements match the independent BF16 emb
 Run [11-tests.sh](../scripts/11-tests.sh) with argument `df`. Compiled test binaries in the CUDA workspace with `LUNATIC_REQUIRE_GPU=1`. [11-tests.txt](../scripts/11-tests.txt) has the exact names and outcomes. CUDA library 3, kernels 15, MTP speculation 11, Qwen4 kernels 9, runner 7 and CLI library 5 passed, 50/50 total. The Qwen4 test inspects every architecture in the actual build table so a native-only Spark image can exercise the same symbol check as x86. The two help surfaces describe the option. The two-slot server rejected the draft with `Inkling DFlash2 requires one slot`, and passing the target itself as the draft failed the config check. Repeating with `--no-draft` loaded plain inference. The three-token call only tests option precedence.
 
 Run [12-safety.sh](../scripts/12-safety.sh) with argument `df`. Compute Sanitizer 2025.3.1.0 memcheck and synccheck with kernel substring `df2` and error exit enabled each reported **0 errors** in [12-safety.txt](../scripts/12-safety.txt). The 24-token warmup exercised four rounds and the 16-token measurement exercised two (widths 8 and 12, including suffix lookup). Synthetic load-time warmup was disabled here. The sanitizer times cannot be used to compare throughput. This is one real-model fixture on one device and targets the new kernels, not the complete runtime.
+
+## D09 · 01:36:10–02:01:01 UTC · Release builds and CLI crossover
+
+The first release tree `native-df` used the pre-tail patch, compiled in 16m 01s ([build record](../scripts/08-pre-tail-build.txt)) and was excluded from timing. For the corrected tree, create an isolated upstream archive as in GB10-002 scripts/01-tree.sh, then overlay all implementation files of 1d37473. Equivalently use a source checkout of 1d37473 named `df-final` with a `.probe-root` marker at its root. From its parent run `bash df-final/ttmp/2026/12/13/GB10-005--native-inkling-dflash2-drafting-on-gb10/scripts/08-release.sh df-final`. The earlier tree used the same script before the extra CLI help hash was added. The builds overlapped on the CPU, finished by 01:58:14 and used no inference GPU timing in D09. [Final build](../scripts/08-final-build.txt), 15m 59s, includes executable hashes 0def3a57…8064f and b5a97694…8d1b.
+
+At 01:58:14 start [13-release-cli.sh](../scripts/13-release-cli.sh) with `df-final`. [Raw results](../scripts/13-release-cli.txt) give 5/5 exact for each drafter, 399 IDs each. The client includes the first prediction from prefill in the 128-token count while subtracting reported prefill time. Default model chunk is 4096. All numbers below are unprofiled. Each timing starts a new process, warms with 24 tokens and resets its state.
+
+| Index | Mode | Decode tok/s | Total tok/s | Prefill ms | Rounds | Kept / checked |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | plain | 48.51 | 46.32 | 125.2 | | |
+| 2 | DSpark | 107.57 | 97.30 | 125.5 | 25 | 102/160 |
+| 3 | DFlash2 | 126.27 | 112.04 | 128.7 | 19 | 108/131 |
+| 4 | DFlash2 | 123.59 | 109.86 | 129.4 | 19 | 108/139 |
+| 5 | DSpark | 105.58 | 95.52 | 127.7 | 25 | 102/160 |
+| 6 | plain | 47.59 | 45.43 | 128.1 | | |
+
+The paired means are 48.05, 106.575 and 124.93 decode tokens/s, respectively. 124.93 / 48.05 = 2.6000 from rounded CLI values. The two DFlash2 runs accepted the same number of guesses although they verified different widths. The latter depend on the per-launch calibration.
+
+## D10 · 02:01–02:03 UTC · Four release server launches
+
+Use [14-release-http.sh](../scripts/14-release-http.sh) with `df-final g5http` in the workspace parent. It starts GB10-004 scripts/15-serve.sh with the common 14-http.py and captures each launch separately. The raw files below have been renamed on retrieval. The four arms use the same final executable, context 32768, one slot and one GPU. The [independent check](../scripts/15-check.txt) is made with GB10-004 scripts/21-verify.py followed by one argument per arm in the form `dspark=/absolute/path/to/14-1-dspark.txt`, with mode `df2` for launches 2–3. It recomputes every rate from integer nanoseconds and checks bytes against the original GB10-004 plain response hashes.
+
+| Order | Mode | Median across nine requests, tokens/s |
+|---:|---|---:|
+| [1](../scripts/14-1-dspark.txt) | DSpark | 66.64863266446444 |
+| [2](../scripts/14-2-df2.txt) | DFlash2 | 72.9295712016832 |
+| [3](../scripts/14-3-df2.txt) | DFlash2 | 71.6753933411477 |
+| [4](../scripts/14-4-dspark.txt) | DSpark | 65.56672500615164 |
+
+36/36 hashes equal, 160 tokens each, finish reason length, no prefix hits. The 18-request medians were 66.03220577751313 and 72.39605352639697 (+9.6375%). Category medians with DSpark were 65.5548505760199, 65.69700964946365 and 81.11587661976131. With DFlash2 they were 72.39605352639697, 70.04436571033109 and 101.13199975540557. Median TTFT was 136.7770685 and 140.865332 ms. DSpark checked 3813 guesses and accepted 1725 in 1137 rounds with 40822.8 ms reported verify time. DFlash2 checked 3720 and accepted 2016 in 846 rounds with 36152.2 ms verify time. The workload is only three distinct prompts. Process repeats estimate stability of this fixture, not uncertainty over a population of questions. GB10-006 and GB10-009 examine broader and cross-engine comparisons.

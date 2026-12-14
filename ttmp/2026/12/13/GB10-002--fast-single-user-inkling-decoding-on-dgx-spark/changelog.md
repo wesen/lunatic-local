@@ -15,3 +15,7 @@ Completed GB10-003. Native support landed in 327d51a. Native and triple tests pa
 ## 2026-12-13
 
 Completed GB10-004. Preserve the original greedy reference and all 24 continuations. Verify 36 release responses and sanitizer checks. Changes 98eb5b4, 1017fb0 and 5f0628a. Vault 7f6a4f5 pushed and verified.
+
+## 2026-12-13
+
+Completed GB10-005. Engine 1d37473. Native DFlash2 reached 124.93 tok/s on tg128 and 72.3961 over the live HTTP mix. All 36 outputs matched. Report pushed at go-go-parc 5547764.

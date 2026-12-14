@@ -1,7 +1,7 @@
 ---
 Title: Native Inkling DFlash2 drafting on GB10
 Ticket: GB10-005
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Add an explicit Inco DFlash2 drafter to native Inkling inference. Measure target agreement and effective progress against DSpark."
-LastUpdated: 2026-12-13T19:54:47.926443935-05:00
+Summary: Add an explicit Inco DFlash2 drafter to native Inkling inference. Measure target agreement and effective progress against DSpark.
+LastUpdated: 2026-12-13T21:10:45.376498725-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
