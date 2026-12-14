@@ -1,0 +1,2 @@
+Mon Dec 14 05:18:37 AM UTC 2026
+penalty/ttmp/2026/12/14/GB10-028--reduce-qwen4-verification-time-on-dgx-spark/scripts/00-build.sh: line 8: arams}.rs: command not found
