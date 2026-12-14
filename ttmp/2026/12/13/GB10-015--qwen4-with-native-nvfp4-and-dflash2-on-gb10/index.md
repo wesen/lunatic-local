@@ -1,7 +1,7 @@
 ---
 Title: Qwen4 with native NVFP4 and DFlash2 on GB10
 Ticket: GB10-015
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Verify the shared DFlash2 implementation against its original CUDA model family. Measure prompt, generation, acceptance and exactness independently."
-LastUpdated: 2026-12-13T22:09:27.736921907-05:00
+Summary: Verify the shared DFlash2 implementation against its original CUDA model family. Measure prompt, generation, acceptance and exactness independently.
+LastUpdated: 2026-12-14T13:04:27.056527423-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

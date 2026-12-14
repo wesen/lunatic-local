@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "49a930e7c29e18033cf9f567f35230274b2566a7912034bcd7e2879d7659e3c0",
+  "request": {
+    "ticket": "GB10-015",
+    "status": "complete",
+    "intent": "",
+    "entry": "Native FP8 projection parity restored with GB10-020. Baseline single-stream medians 58.55 and 132.21. Four additional server runs matched all 84 responses in c61c07d. Vault report 13246135c."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-58b2291651a6db32811345340bb4abe1",
+    "state": "committed",
+    "created_at": "2026-12-14T18:04:27.056640149Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "860b985d0a8450ece9eb5fc827b149ccb967eae26beffa3e8a25835b8a1292f1",
+      "index.md": "c85b2b06eb27aa2233afadb0e1dbfb584a3c37040a8a5eb6389fd7e47963456c"
+    },
+    "after": {
+      "changelog.md": "5528c46ca6db5e9120f547fe116e74245ecc495a010f10787211b9cac9fd9e0a",
+      "index.md": "c3b421e88c16f2a1971b120f56c16366802c8bf3c36b45f653dc955ca570ad35"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "860b985d0a8450ece9eb5fc827b149ccb967eae26beffa3e8a25835b8a1292f1",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKTmF0aXZlIHRhcmdldCBhbmQgZHJhZnQgbG9hZGVkLiBUaGUgZGVmYXVsdCBmYWlsZWQgb24gcHJvc2UgdHdpY2Ugd2hpbGUgZGlzYWJsaW5nIEZQOCB3ZWlnaHRzIGdhdmUgMy8zIHdpdGggYm90aCBLViBmb3JtYXRzLiBPcGVuZWQgR0IxMC0wMjAuCgojIyAyMDI2LTEyLTE0CgpUaHJlZSBncmVlZHkgY29udHJvbHMgYW5kIGFsbCBuaW5ldGVlbiBwYWlyZWQgcmVwbGllcyBtYXRjaGVkLiBSZWNvcmRlZCBwcm9tcHQgYW5kIGdlbmVyYXRpb24gcmF0ZXMuIFF1ZXVlZCBhbiBpbmRlcGVuZGVudCBmaXJzdC1kb2N1bWVudCBJL08gY2hlY2suCgojIyAyMDI2LTEyLTE0CgpOYXRpdmUgRlA4IHByb2plY3Rpb24gcGFyaXR5IHJlc3RvcmVkIHdpdGggR0IxMC0wMjAuIEJhc2VsaW5lIHNpbmdsZS1zdHJlYW0gbWVkaWFucyA1OC41NSBhbmQgMTMyLjIxLiBGb3VyIGFkZGl0aW9uYWwgc2VydmVyIHJ1bnMgbWF0Y2hlZCBhbGwgODQgcmVzcG9uc2VzIGluIGM2MWMwN2QuIFZhdWx0IHJlcG9ydCAxMzI0NjEzNWMuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "c85b2b06eb27aa2233afadb0e1dbfb584a3c37040a8a5eb6389fd7e47963456c",
+      "after": "LS0tClRpdGxlOiBRd2VuNCB3aXRoIG5hdGl2ZSBOVkZQNCBhbmQgREZsYXNoMiBvbiBHQjEwClRpY2tldDogR0IxMC0wMTUKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogVmVyaWZ5IHRoZSBzaGFyZWQgREZsYXNoMiBpbXBsZW1lbnRhdGlvbiBhZ2FpbnN0IGl0cyBvcmlnaW5hbCBDVURBIG1vZGVsIGZhbWlseS4gTWVhc3VyZSBwcm9tcHQsIGdlbmVyYXRpb24sIGFjY2VwdGFuY2UgYW5kIGV4YWN0bmVzcyBpbmRlcGVuZGVudGx5LgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxMzowNDoyNy4wNTY1Mjc0MjMtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgUXdlbjQgd2l0aCBuYXRpdmUgTlZGUDQgYW5kIERGbGFzaDIgb24gR0IxMAoKVXNlIHRoZSBHQjEwLTAxMSBSYWRpeEFyayByZXZpc2lvbnMsIFRQMSwgYW5kIHRoZSBwcm9qZWN0J3MgbmF0aXZlIHNhZmV0ZW5zb3JzIENVREEgcm91dGUuIENvbXBhcmUgcGxhaW4gYW5kIGRyYWZ0IGNvbnRyb2xzIHVuZGVyIGlkZW50aWNhbCByZXF1ZXN0cy4gUmV2aWV3IHRoZSBzaGFyZWQgc2VsZWN0b3IgYW5kIHByb3Bvc2FsIGhlYWQgYWZ0ZXIgdGhlIElua2xpbmcgY2hhbmdlcywgaW5jbHVkaW5nIGEgZGlyZWN0IG91dHB1dC1JRCBjaGVjayBhbmQgdGhlIHNlcnZpY2UncyBjaGFubmVsIGJlaGF2aW9yLiBJbmNsdWRlIGEgc21hbGwgY29uY3VycmVuY3kgY2hlY2sgb24gdGhlIG5hdGl2ZSBzZXJ2ZXIgaWYgdGhlIHNlbGVjdGVkIHJ1bm5lciBzdXBwb3J0cyBpdC4K"
+    }
+  ]
+}
