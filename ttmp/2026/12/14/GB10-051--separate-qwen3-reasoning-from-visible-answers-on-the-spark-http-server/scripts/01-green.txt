@@ -1,0 +1,46 @@
+0e1fd35ade61d0446b2851d993cd7cedf1ee51b6
+dcef6287632715bae2f311792fec18ddd454f4a97ba7e98f9b683232bc6cdce1  crates/serve/src/lib.rs
+e21b7f0a52fb39e5df81ab0da656021ad9e66e9f416cd6b75cfad2e4a3094622  crates/serve/src/http.rs
+4ec51db23b42876b7ad785adaa61d91cbdc5e54a5db641cc1e68da00554231bb  crates/serve/tests/pure.rs
+Mon Dec 14 21:19:56 UTC 2026
+cargo 1.90.0 (840b83a10 2025-07-30)
+e21b7f0a52fb39e5df81ab0da656021ad9e66e9f416cd6b75cfad2e4a3094622  crates/serve/src/http.rs
+4ec51db23b42876b7ad785adaa61d91cbdc5e54a5db641cc1e68da00554231bb  crates/serve/tests/pure.rs
+   Compiling serve v0.4.7 (/home/manuel/code/others/llms/lunatic-local/crates/serve)
+warning: unused variable: `cached`
+    --> crates/serve/src/lib.rs:1340:17
+     |
+1340 |             let cached = match &mut self.backend {
+     |                 ^^^^^^ help: if this is intentional, prefix it with an underscore: `_cached`
+     |
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: `serve` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+     Running tests/pure.rs (target/debug/deps/pure-5ea48c560b271a4b)
+
+running 20 tests
+test boundary_empty_and_ascii ... ok
+test chat_render_shape ... ok
+test decision_math_and_confidence ... ok
+test dir_model_without_cuda_feature_gives_clear_error ... ok
+test drive_text_stream_returns_matched_stop_sequence ... ok
+test inkling_chat_render_shape ... ok
+test models_list_includes_standard_fields_and_preserves_existing ... ok
+test openai_decisions_parse_validate_and_format ... ok
+test parse_anthropic_system_handles_string_and_block_array ... ok
+test parse_completion_prompt_validates_supported_shapes ... ok
+test prepare_prompt_matches_system_block_array_token_count ... ok
+test qwen35_and_flint_chat_route_only_a_leading_reasoning_span ... ok
+test qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint ... ok
+test qwen4_sse_stream_parses_single_and_parallel_tool_calls ... ok
+test qwen4_sse_stream_separates_reasoning_content_and_applies_stops ... ok
+test resolve_model_name_falls_back_on_generic_model_or_missing ... ok
+test sample_of_honors_seed_min_p_and_presence_penalty ... ok
+test stop_matcher_handles_multi_token_and_utf8_boundaries ... ok
+test systemone_json_multipart_and_image_validation ... ok
+test utf8_boundary_holds_partial_tails ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+Mon Dec 14 21:19:57 UTC 2026

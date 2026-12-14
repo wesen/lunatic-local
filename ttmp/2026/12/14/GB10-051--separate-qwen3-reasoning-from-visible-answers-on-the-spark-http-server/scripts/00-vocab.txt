@@ -1,0 +1,42 @@
+05bf9c7e52453b69f5473f9d86f8ff77fad56bbd54ff374149943fafca79a8a1  repo/ttmp/2026/12/14/GB10-035--split-flint-reasoning-and-final-content-in-openai-chat-responses/scripts/00-vocab.py
+Mon Dec 14 21:17:41 UTC 2026
+MODEL weights/dense/Qwen3.5-4B-Q4_K_M.gguf
+SOURCE afe77e18fadc2e673c6a6299495a443e17378ce4
+general.architecture qwen35
+tokenizer.ggml.pre qwen35
+TOKENS 248320
+TOKEN <think> 248068 4
+TOKEN </think> 248069 4
+TOKEN <|user|> None None
+TOKEN <|assistant|> None None
+TOKEN <tool_call> 248058 4
+TOKEN </tool_call> 248059 4
+TEMPLATE 7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67 7816
+THINK {%- if '</think>' in content %}
+THINK {%- set reasoning_content = content.split('</think>')[0].rstrip('\n').split('<think>')[-1].lstrip('\n') %}
+THINK {%- set content = content.split('</think>')[-1].lstrip('\n') %}
+THINK {{- '<|im_start|>' + message.role + '\n<think>\n' + reasoning_content + '\n</think>\n\n' + content }}
+THINK {%- if enable_thinking is defined and enable_thinking is true %}
+THINK {{- '<think>\n' }}
+THINK {{- '<think>\n\n</think>\n\n' }}
+Mon Dec 14 21:17:48 UTC 2026
+MODEL weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+SOURCE afe77e18fadc2e673c6a6299495a443e17378ce4
+general.architecture qwen35moe
+tokenizer.ggml.pre qwen35
+TOKENS 248320
+TOKEN <think> 248068 4
+TOKEN </think> 248069 4
+TOKEN <|user|> None None
+TOKEN <|assistant|> None None
+TOKEN <tool_call> 248058 4
+TOKEN </tool_call> 248059 4
+TEMPLATE 55d4931433fe502b794226ee7f4d206a6bdd436ac9f80eb7d8ebb4c639f9ea0c 8057
+THINK {%- if '</think>' in content %}
+THINK {%- set reasoning_content = content.split('</think>')[0].rstrip('\n').split('<think>')[-1].lstrip('\n') %}
+THINK {%- set content = content.split('</think>')[-1].lstrip('\n') %}
+THINK {%- if (preserve_thinking is defined and preserve_thinking is true) or (loop.index0 > ns.last_query_index) %}
+THINK {{- '<|im_start|>' + message.role + '\n<think>\n' + reasoning_content + '\n</think>\n\n' + content }}
+THINK {%- if enable_thinking is defined and enable_thinking is false %}
+THINK {{- '<think>\n\n</think>\n\n' }}
+THINK {{- '<think>\n' }}

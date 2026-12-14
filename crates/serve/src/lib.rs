@@ -1494,7 +1494,8 @@ impl Engine {
             reasoning_effort.map(str::trim),
             Some("none") | Some("off") | Some("0") | Some("0.0")
         ) {
-            s.push_str("<think>\n</think>\n\n");
+            // Qwen3.5 and Qwen3.6 both delimit empty reasoning with two line breaks.
+            s.push_str("<think>\n\n</think>\n\n");
         }
         s
     }

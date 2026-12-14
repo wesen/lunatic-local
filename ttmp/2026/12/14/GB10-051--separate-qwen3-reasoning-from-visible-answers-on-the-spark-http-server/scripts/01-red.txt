@@ -1,0 +1,43 @@
+0e1fd35ade61d0446b2851d993cd7cedf1ee51b6
+691c2c8344052041b0fb80e07dc2cfe9a1e49294b841fbbab6ffb59603556a94  crates/serve/src/lib.rs
+96a09214226bc907e04272ccb53dca601ec302ff39db89ddd4e063df055b195f  crates/serve/src/http.rs
+09d8aa947972e505db37f65e4b3d51c74d0ad74b8084804a2860e42cf3e2aaaf  crates/serve/tests/pure.rs
+Mon Dec 14 21:19:28 UTC 2026
+cargo 1.90.0 (840b83a10 2025-07-30)
+96a09214226bc907e04272ccb53dca601ec302ff39db89ddd4e063df055b195f  crates/serve/src/http.rs
+09d8aa947972e505db37f65e4b3d51c74d0ad74b8084804a2860e42cf3e2aaaf  crates/serve/tests/pure.rs
+   Compiling tokenizer v0.4.7 (/home/manuel/code/others/llms/lunatic-local/crates/tokenizer)
+   Compiling model v0.4.7 (/home/manuel/code/others/llms/lunatic-local/crates/model)
+   Compiling serve v0.4.7 (/home/manuel/code/others/llms/lunatic-local/crates/serve)
+warning: unused variable: `cached`
+    --> crates/serve/src/lib.rs:1340:17
+     |
+1340 |             let cached = match &mut self.backend {
+     |                 ^^^^^^ help: if this is intentional, prefix it with an underscore: `_cached`
+     |
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: `serve` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.88s
+     Running tests/pure.rs (target/debug/deps/pure-5ea48c560b271a4b)
+
+running 1 test
+test qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint ... FAILED
+
+failures:
+
+---- qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint stdout ----
+
+thread 'qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint' panicked at crates/serve/tests/pure.rs:723:9:
+assertion `left == right` failed
+  left: [256, 117, 115, 101, 114, 10, 104, 105, 257, 10, 256, 97, 115, 115, 105, 115, 116, 97, 110, 116, 10, 259, 10, 260, 10, 10]
+ right: [256, 117, 115, 101, 114, 10, 104, 105, 257, 10, 256, 97, 115, 115, 105, 115, 116, 97, 110, 116, 10, 259, 10, 10, 260, 10, 10]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p serve --test pure`

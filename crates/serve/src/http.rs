@@ -560,7 +560,7 @@ struct ChatPhase {
 
 impl ChatPhase {
     fn new(tok: &tokenizer::Tokenizer, thinking_open: bool) -> Self {
-        // Flint shares the think delimiters but has a different tool grammar.
+        // Qwen3 and Flint share the think delimiters. Tool parsing is specific to Qwen4.
         let (id_tc_o, id_tc_c) = if tok.is_qwen4() {
             (tok.special_id(crate::qwen4_chat::TOOL_CALL_O), tok.special_id(crate::qwen4_chat::TOOL_CALL_C))
         } else {
@@ -707,10 +707,10 @@ pub fn prepare_prompt(
     raw_body: Option<&Value>,
 ) -> Result<PreparedPrompt, (StatusCode, String)> {
     let eff = req.reasoning_effort.as_deref().or(default_effort);
+    let enable_thinking = raw_body
+        .and_then(|v| v.get("enable_thinking").or_else(|| v.get("chat_template_kwargs")?.get("enable_thinking")))
+        .and_then(|b| b.as_bool());
     if is_qwen4 && images.is_empty() {
-        let enable_thinking = raw_body
-            .and_then(|v| v.get("enable_thinking").or_else(|| v.get("chat_template_kwargs")?.get("enable_thinking")))
-            .and_then(|b| b.as_bool());
         let rich = if let Some(v) = raw_body {
             crate::qwen4_chat::parse_rich_messages(req.system.as_deref(), &v["messages"])
         } else {
@@ -761,7 +761,10 @@ pub fn prepare_prompt(
             eff,
         ),
         ModelDialect::Flint => crate::Engine::render_chat_flint(req.system.as_deref(), &req.messages),
-        ModelDialect::Qwen => crate::Engine::render_chat_effort(req.system.as_deref(), &req.messages, eff),
+        ModelDialect::Qwen => {
+            let effort = if enable_thinking == Some(false) { Some("none") } else { eff };
+            crate::Engine::render_chat_effort(req.system.as_deref(), &req.messages, effort)
+        }
     };
     let (ids, mm) = if images.is_empty() {
         let ids = tok
@@ -823,7 +826,7 @@ fn enqueue_prepared(
         cached_tokens: cached_tokens.clone(),
         tok: ctx.tok.clone(),
         model: ctx.model_name.clone(),
-        split_reasoning: ctx.is_qwen4 || ctx.dialect == ModelDialect::Flint,
+        split_reasoning: matches!(ctx.dialect, ModelDialect::Qwen | ModelDialect::Flint),
         qwen4_thinking_open: prepared.qwen4_thinking_open,
     });
     if max_new == 0 {
@@ -951,7 +954,7 @@ pub enum OpenAiDelta {
     },
 }
 
-/// Decode OpenAI chat deltas with content-only stops. Qwen4 and Flint can
+/// Decode OpenAI chat deltas with content-only stops. Qwen and Flint can
 /// start with a reasoning span. Only Qwen4 recognizes structured tool calls.
 pub async fn drive_openai_chat_stream(
     tok: &tokenizer::Tokenizer,

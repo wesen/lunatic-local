@@ -694,7 +694,38 @@ fn prepare_prompt_matches_system_block_array_token_count() {
 }
 
 #[test]
-fn flint_chat_routes_only_a_leading_reasoning_span() {
+fn qwen35_chat_closes_an_empty_reasoning_span_like_the_checkpoint() {
+    use serve::http::prepare_prompt;
+    use serve::{GenReq, ModelDialect};
+
+    let tok = make_test_tokenizer(false);
+    let mut req = GenReq {
+        messages: vec![("user".into(), "hi".into())],
+        system: None,
+        max_new: 0,
+        sample: None,
+        stream: false,
+        reasoning_effort: None,
+    };
+    let head = "<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n";
+    let closed = tok.encode(&format!("{head}<think>\n\n</think>\n\n")).unwrap();
+    let plain = tok.encode(head).unwrap();
+    let off = serde_json::json!({"chat_template_kwargs": {"enable_thinking": false}});
+    for (effort, default, raw, ids) in [
+        (Some("none"), None, None, &closed),
+        (None, Some("off"), None, &closed),
+        (None, None, Some(&off), &closed),
+        (Some("low"), Some("none"), None, &plain),
+        (None, None, None, &plain),
+    ] {
+        req.reasoning_effort = effort.map(str::to_owned);
+        let p = prepare_prompt(&tok, ModelDialect::Qwen, false, &[], default, &req, vec![], raw).unwrap();
+        assert_eq!(&p.ids, ids);
+    }
+}
+
+#[test]
+fn qwen35_and_flint_chat_route_only_a_leading_reasoning_span() {
     use serve::http::{drive_openai_chat_stream, OpenAiDelta};
 
     // The fixture has distinct control IDs for both think markers and both tool markers.
@@ -732,7 +763,7 @@ fn flint_chat_routes_only_a_leading_reasoning_span() {
                     match delta {
                         OpenAiDelta::Reasoning(s) => reasoning.push_str(&s),
                         OpenAiDelta::Content(s) => content.push_str(&s),
-                        OpenAiDelta::ToolCall { .. } => panic!("unexpected Flint tool call"),
+                        OpenAiDelta::ToolCall { .. } => panic!("unexpected tool call for a non-Qwen4 tokenizer"),
                     }
                     true
                 },
