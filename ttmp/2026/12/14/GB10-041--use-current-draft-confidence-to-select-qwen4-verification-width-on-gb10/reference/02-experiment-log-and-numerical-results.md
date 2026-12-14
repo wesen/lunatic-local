@@ -1,0 +1,31 @@
+---
+Title: Experiment log and numerical results
+Ticket: GB10-041
+Status: active
+Topics:
+    - architecture
+    - intern-guide
+DocType: reference
+Intent: long-term
+Owners: []
+RelatedFiles: []
+ExternalSources: []
+Summary: "Chronological test inputs, raw artifacts, controls, numerical results and limits."
+LastUpdated: 2026-12-14T12:43:17.335093506-05:00
+WhatFor: ""
+WhenToUse: ""
+---
+
+## D01 · 2026-12-14 17:42–17:44 UTC · Register a width decision
+
+Scope is one GPU and one sampled Qwen4 sequence with seven proposals, outside the one irregular transition step and outside the 12/16-row history extensions. The current rule uses an exponential moving average of accepted proposals initialized at 3.5, with 0.7 retained after each step. It prefers width four when that value is below 2.15, width eight otherwise. The [NInfer controller](https://github.com/Neroued/ninfer/blob/c64a4600f9603ab41c2455845907d754b33c495b/src/models/common/speculative/controller.cpp#L51-L90) considers confidence conditional on the current proposal path. Our CUDA selector already has an optional `confidences` output for its 16 rescored candidates. The single-sequence launcher leaves it null.
+
+From the checkout run `python3 ttmp/2026/12/14/GB10-041--use-current-draft-confidence-to-select-qwen4-verification-width-on-gb10/scripts/00-model.py`. [Costs](../scripts/00-costs.txt) are the medians of the seven within-prompt median dense graph spans observed at both widths in GB10-028. Width 4 costs 24.6492 ms and width 8 costs 29.72104 ms, a 1.205760836 ratio. This avoids weighting one width toward those prompts for which the original policy chose it more often. It omits untraced runtime and models the long-context cost imperfectly.
+
+[00-model.py](../scripts/00-model.py) reuses GB10-034's trace integrity checks. For an eight-wide round producing n IDs, the shorter round would return min(n,4) at the same starting position. Candidate observations beyond a rejection are censored. Use only the recorded accepted length and the current confidence scores. Omit the final possibly truncated round of each request. Fit once on the first seed and score without retuning on the second and longer third seed. For each position j compute the conditional mass p[j] of the best rescored candidate relative to the top sixteen. The signals are the probability of accepting the fourth proposal under the product model, the sum of those survival products for positions four through seven, and the original acceptance average. Sweep distinct observed scores as thresholds, treating ties as a group. The objective is total delivered positions divided by modeled total milliseconds at observed starts. Use fixed widths and the current gate as controls. A choice based on the actual produced count is a diagnostic only. Shortening a round would change the next starting position. This offline estimate therefore needs a real replay. The NumPy probe reproduced the optimum for a tied-score example and preferred four when no row yielded extra progress.
+
+## D02 · 17:44–17:46 UTC · Expose the actual width histogram
+
+The native runner already accumulates `CudaSpecStats`. The existing diagnostic `INK_LOG_SPEC` is used by Inkling. The new single-slot Qwen4 exit reports each width count, total rounds, drafted positions, raw accepted proposals, output delivered to the sink including the anchor, prefill milliseconds and verification milliseconds. Stop and cap now exit through the same accounting. Ordinary decoding after a near-capacity speculative prefix stays separate. Timing begins after the initial proposal and ends before printing. GPU proposal counts can exceed visible output at a truncated last round.
+
+The [device probe](../scripts/01-probe.sh) stages the GB10-033 fixed request driver and GB10-024 build injection in a dedicated `observe41` tree. Run `bash observe41/ttmp/2026/12/14/GB10-041--use-current-draft-confidence-to-select-qwen4-verification-width-on-gb10/scripts/01-probe.sh observe41` from the Spark parent. Compare ordinary, logging disabled and logging enabled on the same four classes (AIME, code, prose, structured) at the existing 128-token smoke length plus warmup. [01-check.py](../scripts/01-check.py) reconciles counters against each direct result and compares all IDs. `rustfmt +1.90.0 --edition 2021 --emit stdout` parsed the launcher, `bash -n` passed and the [parser check](../scripts/01-host.txt) counted a truncated block while rejecting an inconsistent histogram.
