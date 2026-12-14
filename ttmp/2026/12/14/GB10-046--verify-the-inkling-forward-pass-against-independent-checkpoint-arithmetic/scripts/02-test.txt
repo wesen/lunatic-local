@@ -1,0 +1,12 @@
+PASS independent sign, nibble order, ties, block scale, zero and exactly representable rows
+PASS sequence, static oldest and dynamic newest tap at four positions
+OUTPUT torch.Size([2, 2304]) tensor([0.6904, 0.6904]) tensor([0., 0.]) tensor(0.6904) tensor(0.6904) tensor(True)
+PASS routed projection True 0.6903916001319885
+OUTPUT torch.Size([2, 2304]) tensor([4.2188, 4.2188]) tensor([0., 0.]) tensor(4.2188) tensor(4.2188) tensor(True)
+PASS routed projection False 4.21875
+PASS 2.11.0+cu130
+PASS synthetic layer 0 0 [0.3613281, 0.361439, 0.3710938]
+PASS synthetic layer 5 0 [1.3613281, 1.3613771, 1.375]
+PASS synthetic layer 6 1 [0.3613281, 0.361439, 0.3710938]
+PASS synthetic layer 11 2 [1.3613281, 1.3613771, 1.375]
+PASS synthetic layer 23 0 [2.9414062, 2.9414349, 2.953125]
