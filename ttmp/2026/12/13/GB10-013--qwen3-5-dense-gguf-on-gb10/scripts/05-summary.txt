@@ -1,0 +1,10 @@
+DIRECT 03-release.txt
+release n 512 pp [4938.5, 5009.7] tg [72.42, 72.37] medians 4974.1 72.39500000000001
+release n 4096 pp [4870.0, 4867.4] tg [68.8, 68.58] medians 4868.7 68.69
+CONTROL 02-llama.txt
+pp 512 tg 0 mean 5156.588471 sd 265.274745 median 5279.73 repeats 5
+pp 4096 tg 0 mean 5286.956339 sd 62.395223 median 5299.93 repeats 5
+pp 0 tg 128 mean 63.425026 sd 0.466584 median 63.5975 repeats 5
+DIRECT 05-screen.txt
+full n 512 pp [4962.4, 4935.3] tg [68.49, 68.59] medians 4948.85 68.53999999999999
+screened n 512 pp [4996.3, 4977.5] tg [71.61, 71.82] medians 4986.9 71.715

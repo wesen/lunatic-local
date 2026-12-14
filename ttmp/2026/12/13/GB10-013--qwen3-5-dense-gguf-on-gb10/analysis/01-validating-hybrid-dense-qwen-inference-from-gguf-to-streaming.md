@@ -11,6 +11,10 @@ Owners: []
 RelatedFiles:
     - Path: repo://crates/cli/src/bin/perf_qwen35.rs
       Note: Direct measurement API
+    - Path: repo://crates/cuda/cu/qsc_gemv.cu
+      Note: Bound and refine the tied Q6_K projection
+    - Path: repo://crates/cuda/src/qsc_cuda.rs
+      Note: Dispatch the repacked greedy output head
     - Path: repo://crates/cuda/src/qwen35.rs
       Note: Qwen CUDA prefill and generation
 ExternalSources: []
