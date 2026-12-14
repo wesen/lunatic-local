@@ -82,3 +82,7 @@ Use [05-controls.sh](../scripts/05-controls.sh) with `df/target/debug ref`, then
 | [No width extension](../scripts/05-short.txt) | 69.489868 | 69.4899 | 67.2491 | 101.9981 | 438 | 42.38767 |
 
 Raw confidence increased total reported verification time from 17,859.6 to 18,172.4 ms and slowed prose. Removing longer suffix extensions increased reported time to 18,565.8 ms. These single-launch results do not justify a global default change. Retain the existing adaptive logic and measure how the value of a proposal changes after reducing its cost in GB10-008.
+
+## W05 · 02:35–02:38 UTC · Visual validation of the time partition
+
+[06-figure.py](../scripts/06-figure.py) reuses `account` from W01 and checks 113 input records against the compressed archive. Matplotlib 3.9.2 produced [the 1700 × 969 plot](../scripts/gb10-007-rounds.png) with nine observed widths. Each center mark is the group mean and each point is an individual graph with a small horizontal displacement to reveal overlap. The extended widths each have one sample. The chart was inspected at its native dimensions and the same bytes were included with the article. No new device executions entered this calculation.
