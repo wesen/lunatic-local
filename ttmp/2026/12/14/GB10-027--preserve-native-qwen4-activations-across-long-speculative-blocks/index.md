@@ -1,7 +1,7 @@
 ---
 Title: Preserve native Qwen4 activations across long speculative blocks
 Ticket: GB10-027
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "The first previously unequal output has the same seed but different target logits."
-LastUpdated: 2026-12-14T00:07:35.016038564-05:00
+Summary: The first previously unequal output has the same seed but different target logits.
+LastUpdated: 2026-12-14T10:49:21.874989057-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
