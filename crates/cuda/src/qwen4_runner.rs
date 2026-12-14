@@ -2542,8 +2542,10 @@ impl Qwen4Cuda {
                 self.scratch.sample_temps.write_async(0, bytemuck::cast_slice(&params), &self.stream)?;
             }
             let mut ema_acc = 3.5f32;
+            let mut widths = [0usize; MAX_VERIFY_W];
+            let mut finished = false;
             let t_dec = std::time::Instant::now();
-            while emitted < max_new && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
+            'verify: while emitted < max_new && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
                 // Read `[anchor, d1..d7]` from pinned `verify_toks_host`
                 let mut block = [0u32; MAX_VERIFY_W];
                 {
@@ -2619,17 +2621,36 @@ impl Qwen4Cuda {
                 stats.rounds += 1;
                 stats.drafted += w - 1;
                 stats.accepted += n_acc;
+                widths[w - 1] += 1;
 
                 for &t in &out_toks[..produced] {
                     emitted += 1;
                     if !sink(t) || emitted == max_new {
-                        stats.verify_secs = t_dec.elapsed().as_secs_f64();
-                        return Ok(stats);
+                        finished = true;
+                        break 'verify;
                     }
                     cur_tok = t;
                 }
             }
             stats.verify_secs = t_dec.elapsed().as_secs_f64();
+            if env_flag("INK_LOG_SPEC") {
+                // Match Inkling's counters. The final graph can produce more
+                // tokens than the sink consumes. Exclude the ordinary tail.
+                eprintln!(
+                    "[spec] out={} rounds={} drafted={} accepted={} ({:.2} tok/rnd) v_ms={:.1} w_hist={:?} pf_ms={:.1}",
+                    emitted,
+                    stats.rounds,
+                    stats.drafted,
+                    stats.accepted,
+                    (emitted - 1) as f64 / stats.rounds.max(1) as f64,
+                    stats.verify_secs * 1000.0,
+                    widths,
+                    stats.prefill_secs * 1000.0,
+                );
+            }
+            if finished {
+                return Ok(stats);
+            }
         }
 
         // Plain decode also completes the tail when a full round no longer fits.
