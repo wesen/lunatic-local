@@ -41,3 +41,9 @@ python3 "$d/03-summary.py" "$d/01-bench.txt" >"$d/03-summary.txt"
 ```
 
 [01-run.sh](../scripts/01-run.sh) repeats the near-transition and 8K eight-row checks under memory, race and synchronization checking. [03-summary.py](../scripts/03-summary.py) reports each shape and the geometric mean, worst and best ratios. Keep production changes only for a coherent winning shape range and rerun on the real model.
+
+## L03. Select the grid and selection geometry
+
+On the Spark, 19:20:25–19:20:36 UTC, [the full launch sweep](../scripts/01-bench.txt) passed all 68 host-ordered cases and three sanitizer modes. The [reduction](../scripts/03-summary.txt) shows one query per warp and a total budget of six blocks per SM gave geometric speedups of 2.1853× for a single row and 3.3325× for four, eight and sixteen rows. Minimum improvements across those groups were 1.3462× and 1.4977×. This is a bound on queued work. The 1,536-thread SM can hold at most six 256-thread blocks even before register constraints. Eight consecutive ballots per warp without match aggregation gave 3.5277× and 3.1027× geometric speedups, minima 2.9488× and 2.6629×. For eight rows with 131,072 reserved positions, the score and top-k times at 8,192 visible positions fell from 83.776 and 20.7904 to 10.4256 and 6.1728 µs. At 131,072 they fell from 188.176 and 98.4128 to 116.8544 and 36.9568 µs.
+
+A [one-kernel compile](../scripts/04-arch.sh) at 20:11:23 confirmed [sm_121a and __CUDA_ARCH__ 1210](../scripts/04-arch.txt). Keep old launch behavior for unmeasured hardware. Verify the selected geometry inside the native runner after integrating upstream in GB10-050.

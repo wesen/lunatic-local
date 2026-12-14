@@ -1,0 +1,14 @@
+LOG 02-graph.txt f6a0d999229db360afa6820ed66771137f35354932163e3006e8b3cd044784bd
+greedy native code 0 match 16 16 distinct 15
+greedy native struct 0 match 16 16 distinct 12
+greedy pair code 0 match 16 16 distinct 14
+greedy pair struct 1 match 16 16 distinct 12
+greedy solo0 code 0 match 16 16 distinct 15
+greedy solo1 code 1 match 16 16 distinct 15
+sample native code 0 match 16 16 distinct 14
+sample native struct 0 match 16 16 distinct 12
+sample pair code 0 match 16 16 distinct 15
+sample pair struct 1 match 16 16 distinct 12
+sample solo0 code 0 match 16 16 distinct 14
+sample solo1 code 1 match 16 16 distinct 14
+MATCH 12 streams 192 tokens

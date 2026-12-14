@@ -1,0 +1,131 @@
+Mon Dec 14 07:16:53 PM UTC 2026
+adf0268e505fe2108e38997bcbdbefd0d8fbfcbbe82e976b262ea907112598b5  slots37/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/00-build.sh
+cdd1ec7c40ee59d77efcf48723ac1d611d89290884193fc8844aa5d20a1cb073  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/scripts/00-probe.rs
+b5734fbee72c15b9fe22184acca40707d0b8a0d4d351dcf42aefa1f35b5fc904  slots37/crates/cuda/src/qwen4_runner.rs.31
+b5734fbee72c15b9fe22184acca40707d0b8a0d4d351dcf42aefa1f35b5fc904  slots37/crates/cuda/src/qwen4_runner.rs
+8d0be8d8effdb916e041415181e252f540660c679fb4936766798e4dcbae52ca  slots37/crates/cuda/cu/qwen4_qsa.cu
+3e81064ed024ab10343f592ac2f96353770cd6ab44179659c2240b1349d29560  slots37/crates/cuda/cu/qwen4_gdn.cu
+4f22b6e55b4a9a815122b05f2bd39b61b3588221154fd64979f8254660d0e0e8  slots37/crates/cuda/cu/qwen4_hc_ple.cu
+Mon Dec 14 07:16:53 PM UTC 2026
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+b5734fbee72c15b9fe22184acca40707d0b8a0d4d351dcf42aefa1f35b5fc904  crates/cuda/src/qwen4_runner.rs
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  crates/cuda/src/qwen4_dflash2.rs
+a71066beab0868272958667c4fa96d5aab80fb70483c370ee08470e01d266baf  crates/cuda/src/params.rs
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+af3d130ed9cabee2d8b7007e7ebe99af41e009fd322b7d6d8d80b4880bfea18a  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/scripts/request.txt
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling serde_core v1.0.229
+   Compiling memchr v2.8.3
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling regex-syntax v0.8.12
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling bit-set v0.8.0
+   Compiling libloading v0.9.1
+   Compiling httpdate v1.0.3
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/cuda)
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling http v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling regex-automata v0.4.19
+   Compiling http-body-util v0.1.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling syn v3.0.10
+   Compiling digest v0.10.7
+   Compiling syn v2.0.119
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/sidecar)
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/model)
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/slots37/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 24.13s
+9b6288a2184ab28858a5300ccd9d65c5dfad5fe7730a380297b12daf328db411  /tmp/lunatic-gb10-dev.lxr1jNC4/slots37/ttmp/2026/12/14/GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/scripts/probe-base
+20a65703e42c2421819d7f036a78e47703b73ca53085ccdd4261e8470c55dde1  target/debug/lunatic-local
+Mon Dec 14 07:17:18 PM UTC 2026
+CONTROL 0 greedy
+Qwen4Cuda loaded in 47.78s on NVIDIA GB10 (Sm121a) | ctx=8192 chunk=4096 dflash2=false fp8_dense=true kv_fp8=true | VRAM=107.76 GiB
+INPUT code [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 4434, 11, 1575, 12, 49422, 12654, 436, 34810, 6297, 523, 440, 615, 11, 2113, 11, 321, 220, 20, 4821, 6813, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT struct [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 30097, 264, 4566, 1287, 314, 220, 16, 20, 5813, 7189, 440, 850, 11, 803, 11, 2469, 11, 25165, 11, 321, 7915, 4881, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT prose [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 41251, 8627, 883, 1204, 2136, 14791, 42903, 4203, 4204, 23470, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+WORKER slots=2 ctx=8192 chunk=4096 draft=false
+RESULT native code 0 0 0.312929237 0.340449111 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+RESULT native struct 0 0 0.189589676 0.339677355 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+RESULT solo0 code 0 0 0.060303552 0.257814863 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+RESULT solo1 code 1 0 0.066656487 0.261735984 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+RESULT pair code 0 0 0.117716852 0.32952659 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT pair struct 1 0 0.117716852 0.32952659 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+CONTROL 0 sample
+Qwen4Cuda loaded in 6.41s on NVIDIA GB10 (Sm121a) | ctx=8192 chunk=4096 dflash2=false fp8_dense=true kv_fp8=true | VRAM=107.80 GiB
+INPUT code [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 4434, 11, 1575, 12, 49422, 12654, 436, 34810, 6297, 523, 440, 615, 11, 2113, 11, 321, 220, 20, 4821, 6813, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT struct [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 30097, 264, 4566, 1287, 314, 220, 16, 20, 5813, 7189, 440, 850, 11, 803, 11, 2469, 11, 25165, 11, 321, 7915, 4881, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT prose [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 41251, 8627, 883, 1204, 2136, 14791, 42903, 4203, 4204, 23470, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+WORKER slots=2 ctx=8192 chunk=4096 draft=false
+RESULT native code 0 0 0.063676006 0.259367982 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT native struct 0 0 0.05913075 0.255891825 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+RESULT solo0 code 0 0 0.059392449 0.255314539 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT solo1 code 1 0 0.059882853 0.256187151 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT pair code 0 0 0.118044682 0.333948909 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 12237, 19504, 52]
+RESULT pair struct 1 0 0.118044682 0.333948909 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+CONTROL 1 greedy
+Qwen4Cuda loaded in 6.35s on NVIDIA GB10 (Sm121a) | ctx=8192 chunk=4096 dflash2=false fp8_dense=true kv_fp8=true | VRAM=109.58 GiB
+INPUT code [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 4434, 11, 1575, 12, 49422, 12654, 436, 34810, 6297, 523, 440, 615, 11, 2113, 11, 321, 220, 20, 4821, 6813, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT struct [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 30097, 264, 4566, 1287, 314, 220, 16, 20, 5813, 7189, 440, 850, 11, 803, 11, 2469, 11, 25165, 11, 321, 7915, 4881, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT prose [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 41251, 8627, 883, 1204, 2136, 14791, 42903, 4203, 4204, 23470, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+WORKER slots=2 ctx=8192 chunk=4096 draft=false
+RESULT native code 0 0 0.064002289 0.260027078 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+RESULT native struct 0 0 0.058665267 0.255633649 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+RESULT solo0 code 0 0 0.059585051 0.255819601 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+RESULT solo1 code 1 0 0.060273616 0.253134328 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 1445, 14856, 1120]
+RESULT pair code 0 0 0.117703993 0.308833137 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT pair struct 1 0 0.117703993 0.308833137 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+CONTROL 1 sample
+Qwen4Cuda loaded in 7.06s on NVIDIA GB10 (Sm121a) | ctx=8192 chunk=4096 dflash2=false fp8_dense=true kv_fp8=true | VRAM=109.40 GiB
+INPUT code [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 4434, 11, 1575, 12, 49422, 12654, 436, 34810, 6297, 523, 440, 615, 11, 2113, 11, 321, 220, 20, 4821, 6813, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT struct [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 30097, 264, 4566, 1287, 314, 220, 16, 20, 5813, 7189, 440, 850, 11, 803, 11, 2469, 11, 25165, 11, 321, 7915, 4881, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+INPUT prose [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 7734, 264, 41251, 8627, 883, 1204, 2136, 14791, 42903, 4203, 4204, 23470, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+WORKER slots=2 ctx=8192 chunk=4096 draft=false
+RESULT native code 0 0 0.063463861 0.255172317 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT native struct 0 0 0.058384266 0.251580222 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+RESULT solo0 code 0 0 0.059644037 0.251556606 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT solo1 code 1 0 0.059226017 0.252679638 [2, 436, 34810, 18887, 303, 12654, 271, 71093, 12305, 198, 1445, 14856, 1120, 51425, 198, 1445]
+RESULT pair code 0 0 0.116691073 0.310086774 [2, 436, 34810, 18887, 303, 12654, 271, 550, 29806, 271, 71093, 12305, 198, 12237, 19504, 52]
+RESULT pair struct 1 0 0.116691073 0.310086774 [71093, 2164, 198, 58, 198, 220, 313, 198, 262, 328, 306, 763, 220, 16, 11, 198]
+Mon Dec 14 07:18:37 PM UTC 2026

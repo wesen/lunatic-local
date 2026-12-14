@@ -1,0 +1,91 @@
+Mon Dec 14 07:37:35 PM UTC 2026
+b4a7e38a3dfe3a2a6e5c59e3c63e2add319bcf9519fbf4dc8201b63725af10e6  crates/cuda/src/qwen4_dflash2.rs
+3aa8bd644ad19f833520493276fda1abe6d0583f3dcc1b5359c5d21c6278ccfe  crates/cli/src/bin/perf_inkling.rs
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+OMIT (Sm::Sm121a, 32, 8, 128, 2048, 0) => ("q4_df2_attn_ring_g4", aa.nh / 2, 256),
+BUILD serial
+313cda16b5a0632dea845a538b891801f2d18759de85e54b69c7ebfae53a35a3  crates/cuda/src/qwen4_dflash2.rs
+a240800a283e1847f0e79c15f19c1ef792645fd0cb14e33aa355ef3355b1b61f  crates/cli/src/bin/perf_inkling.rs
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling libloading v0.9.1
+   Compiling bit-set v0.8.0
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/cuda)
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling smallvec v1.16.6
+   Compiling aho-corasick v1.1.5
+   Compiling generic-array v0.14.7
+   Compiling http v1.5.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling regex-automata v0.4.19
+   Compiling digest v0.10.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/tokenizer)
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/cli)
+    Finished `release` profile [optimized] target(s) in 16m 52s
+
+real	16m52.339s
+user	20m31.996s
+sys	0m21.993s
+d65f8ae320b8e835af23fbb187867b9dffb5c0b02cff9640ce8e9d0baf091448  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/ttmp/2026/12/14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/scripts/serial/lunatic-local
+5fdd18c62c3ebac1f03eae3cc8a2cbbba013458d4a5d058cb76281a9dd6f9e78  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/ttmp/2026/12/14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/scripts/serial/perf_inkling
+Mon Dec 14 07:54:28 PM UTC 2026
+BUILD pair
+b4a7e38a3dfe3a2a6e5c59e3c63e2add319bcf9519fbf4dc8201b63725af10e6  crates/cuda/src/qwen4_dflash2.rs
+a240800a283e1847f0e79c15f19c1ef792645fd0cb14e33aa355ef3355b1b61f  crates/cli/src/bin/perf_inkling.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/crates/cli)
+    Finished `release` profile [optimized] target(s) in 15m 43s
+
+real	15m44.112s
+user	16m19.986s
+sys	0m3.345s
+e2a605de3a13e0a82460956b93f0b5ad8968fbd43a4c089f7b75ef6fc18dbbce  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/ttmp/2026/12/14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/scripts/pair/lunatic-local
+9029c53e2a33f8efd9c9d5b3691ce993120ba446fb1a6cc986be27c60df154a7  /tmp/lunatic-gb10-dev.lxr1jNC4/ink48rel/ttmp/2026/12/14/GB10-036--transfer-the-gb10-draft-attention-optimization-to-inkling-inco/scripts/pair/perf_inkling
+Mon Dec 14 08:10:12 PM UTC 2026

@@ -1,0 +1,115 @@
+Mon Dec 14 06:19:54 PM UTC 2026
+INPUT text_smoke_zh warmup off 1 8 7632647173703958409 7632647173703958409 7632647173703958409 7632647173703958409 7632647173703958409
+INPUT long_decode_aime26_01 aime high 1 65536 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT long_decode_aime26_15 aime high 1 65536 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT long_decode_aime26_30 aime high 1 65536 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_code_cuda code off 2 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_code_python code off 2 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_code_typescript code off 2 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_story_zh_scifi story off 2 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_story_en_mystery story off 2 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_story_zh_dialogue story off 2 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_translation_zh_en translation off 1 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_translation_en_zh translation off 1 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_translation_markdown translation off 1 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_structured_jsonl structured off 1 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_structured_csv structured off 1 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+INPUT scenario_structured_sql structured off 1 4096 7632647173703958409 7968175640111700217 912910298659544128 9060622443728853932 4939353812939007330
+4fc626ccaaef8ea80ea7c45c6ae41945538a98545037bab2ed424c9bfc98a8fc  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/00-build.sh
+adf0268e505fe2108e38997bcbdbefd0d8fbfcbbe82e976b262ea907112598b5  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/00-build.sh
+e1cba3ab0a352ee7744f3852cadd7576c5d6d48b4cd3adca9c9b7d8ada833e8c  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/00-probe.rs
+394ae5f1a969e366246367178eaffa8dd6b5e6c82434c8e2ae51506beb522f51  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/13/GB10-022--compare-qwen4-on-a-fixed-public-gb10-workload/scripts/inputs.json
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.63
+   Compiling anyhow v1.0.104
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling cudarc v0.19.10
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling libloading v0.9.1
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.19
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda)
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/gguf)
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/quant)
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/model)
+    Finished `test` profile [optimized] target(s) in 25.68s
+     Running unittests src/lib.rs (target/debug/build/cuda/7110c3d5afa4182b/out/cuda-7110c3d5afa4182b)
+
+running 1 test
+test qwen4_dflash2::tests::qwen_prior_populates_every_projection_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+BUILD fill
+a3670d80740a1b734207325cdf10ea023acfa90f72a06dd21a35a2c4b4db62b2  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda/src/qwen4_runner.rs
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda/src/qwen4_dflash2.rs
+Mon Dec 14 06:20:20 PM UTC 2026
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+a3670d80740a1b734207325cdf10ea023acfa90f72a06dd21a35a2c4b4db62b2  crates/cuda/src/qwen4_runner.rs
+d999503008a5b6b34411dcc1fa65558dcef90231716421e8b378eb5a0a96f86f  crates/cuda/src/qwen4_dflash2.rs
+a71066beab0868272958667c4fa96d5aab80fb70483c370ee08470e01d266baf  crates/cuda/src/params.rs
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+f7d7b3bba39f2d2a0b2ce6f856795a7d873d9c30751deca00455ad5a289a8f23  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/request.txt
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cli)
+    Finished `release` profile [optimized] target(s) in 15m 59s
+69732d9a6178ea5870e491602473b814fc4dacec294c1a68f02c9ceacf6c8fe6  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/probe-fill
+e98c7d5d961522ef6e30eeecac9f31a58c73f60b25cf40b0edae0f836edd73bd  target/release/lunatic-local
+Mon Dec 14 06:36:20 PM UTC 2026
+e98c7d5d961522ef6e30eeecac9f31a58c73f60b25cf40b0edae0f836edd73bd  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/fill/lunatic-local
+69732d9a6178ea5870e491602473b814fc4dacec294c1a68f02c9ceacf6c8fe6  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/probe-fill
+BUILD adapt
+d467e379432293767ee9dc6be0774c539a9fc4979fac062f646498b47b9a962b  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda/src/qwen4_runner.rs
+b4a7e38a3dfe3a2a6e5c59e3c63e2add319bcf9519fbf4dc8201b63725af10e6  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda/src/qwen4_dflash2.rs
+Mon Dec 14 06:36:20 PM UTC 2026
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+d467e379432293767ee9dc6be0774c539a9fc4979fac062f646498b47b9a962b  crates/cuda/src/qwen4_runner.rs
+b4a7e38a3dfe3a2a6e5c59e3c63e2add319bcf9519fbf4dc8201b63725af10e6  crates/cuda/src/qwen4_dflash2.rs
+a71066beab0868272958667c4fa96d5aab80fb70483c370ee08470e01d266baf  crates/cuda/src/params.rs
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+f7d7b3bba39f2d2a0b2ce6f856795a7d873d9c30751deca00455ad5a289a8f23  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/request.txt
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/release33/crates/cli)
+    Finished `release` profile [optimized] target(s) in 15m 42s
+3c1858650049ad4459f95a2a8b9632369c57e471dc7ddc627c7811e03efc2ad2  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/probe-adapt
+a24617c489f2cc18f60129d495cca5c26716ce8698d5e3146fe9554627279b9a  target/release/lunatic-local
+Mon Dec 14 06:52:03 PM UTC 2026
+a24617c489f2cc18f60129d495cca5c26716ce8698d5e3146fe9554627279b9a  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/adapt/lunatic-local
+3c1858650049ad4459f95a2a8b9632369c57e471dc7ddc627c7811e03efc2ad2  /tmp/lunatic-gb10-dev.lxr1jNC4/release33/ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts/probe-adapt
+Mon Dec 14 06:52:03 PM UTC 2026
