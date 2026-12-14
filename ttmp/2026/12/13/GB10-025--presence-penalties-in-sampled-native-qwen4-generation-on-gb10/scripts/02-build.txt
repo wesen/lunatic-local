@@ -1,0 +1,109 @@
+Mon Dec 14 05:00:26 AM UTC 2026
+d70dfeee44788cd5797fda304448ec6e3a24672532fad8f16c5ff9ecdc3553fe  Cargo.toml
+d49f10d87c255b5119f2330e8edb2e7ddd0ad82cac0d265d87e78f46b2a8c11c  Cargo.lock
+3aa8bd644ad19f833520493276fda1abe6d0583f3dcc1b5359c5d21c6278ccfe  crates/cli/src/bin/perf_inkling.rs
+f4062e46ececc81430a6d84952677c169d3592ac6d9900130c977b33f4399ab9  crates/cli/src/lib.rs
+ce9f91e5e708418d0b5ac476cf1db334ade8fe8431c3fbd28753ec8b9ffe0e44  crates/cuda/build.rs
+18c7f6166d64e13df074d3b39cf59ad5a6c57e53977615ec6cf5d1dbbbcdc720  crates/cuda/cu/inkling2_attn.cu
+2a7e06be202a5f8f688aefe40999dfaacced3a897394a812f8e305039193d1d9  crates/cuda/cu/inkling2_mtp.cu
+476db6657ca2206d3d6616e5e39ee31d21ea7066e42ab421afa34c198dc3f07c  crates/cuda/cu/qwen4_common.cuh
+d6c2431b0a175258aa7f2ebb8c8a0f6a4d11e7b573abad1c3331f3627686867a  crates/cuda/cu/qwen4_dflash2.cu
+d66909198b337fda49759eefa22763f95967b9187faa3bffa1538da95cedbdec  crates/cuda/src/engine.rs
+9dd4a5024866375465c685353e67a5710cbf48b68b5ad0b1f920a9d876c77d9c  crates/cuda/src/lib.rs
+baef93f5a3d987dc119f09b0ad245257ac2bde7807c779bf3bf2fed0ffa5f49a  crates/cuda/src/mtp.rs
+b3cdda1c0d232fc8007191e2a408bda8cb281f2637a4e4b5a528944ed1f6249c  crates/cuda/src/params.rs
+50528a845050b7cd08846c1abe5b7d065d26c8e78f59117acc5bbc927fa5b92b  crates/cuda/src/qwen35.rs
+7f95a5dd033f075d2a3d3c37866080df3ba04c2fc4b009025b521b24172ecc4e  crates/cuda/src/qwen4_config.rs
+3bb767069c79b9507978b314df7f6bef486b7bb7a4e78c51c57b981d3bba962d  crates/cuda/src/qwen4_dflash2.rs
+8227b4acfcabfe3370d325ba81a89aa2e2e2e07a6ec0b61f01a4e5d05cc941b7  crates/cuda/src/qwen4_runner.rs
+06017079b5a84f60d6d758cdb17a1ed12e373024cc889811ede811b4efe1033a  crates/cuda/src/runner.rs
+1abb9795c043f9bf0ba4c00dea420ea9e1c7e534c4e058fcb54c4863b812fa8a  crates/cuda/src/runtime.rs
+a079b24c18a3b0dbfc4e0cbc5c8db968ab6a1a90e005f785ee6c5583e3541f92  crates/cuda/tests/common/mod.rs
+aca65ce2d3499ace7718d260ab2c42a255f088c9cc03f559540ba10fb605060d  crates/cuda/tests/flint_kernels.rs
+faff94784cee379b9d4af4156233d36972b27c034af4a34b8840c8c8bd140a7f  crates/cuda/tests/kernels_smoke.rs
+9ea41798b1f7f0868fc26484a2e68e6b1c2e760106c024150ec7ea23209ee398  crates/cuda/tests/mtp_spec.rs
+b02a30c55894676bab4f026f780a189353c2d423f3fca46ef09f146e8ba805d0  crates/cuda/tests/qsc_parity.rs
+5b819030a0d7f4b6415441dce859e55a7396cf65c63b9a113ed0682706dc5c07  crates/cuda/tests/qwen4_kernels.rs
+ddb39a893601b0abfb90b833c4b9a9c8a607fa4bc5469df0d1a58c5711c6e0ba  crates/cuda/tests/tp2_qwen35_parity.rs
+bcf3289a6698858894bcdd3d268107c05531c3699c29c20487627c7b3fbcf057  crates/cuda/tests/tp_comm.rs
+48795e18f17bd99fbf799f6a024a8bd597c30e7f06e24dd588be7eacaea39b30  crates/serve/src/lib.rs
+4f22b6e55b4a9a815122b05f2bd39b61b3588221154fd64979f8254660d0e0e8  crates/cuda/cu/qwen4_hc_ple.cu
+70bc0d2ed4356c8803da184aa397b5e7e61e97e95a72b69dd6cb641623735677  crates/cuda/cu/flint_ops.cu
+e86ec5a135913077ed7d2098bc4c3d8cb9dec4444f86d64cb565ff783d7a26ce  crates/cuda/src/flint.rs
+2abb3eff88c568ac390933aebbad9c31263df14479d7b7de891c575130e65c06  crates/cuda/src/qsc_cuda.rs
+fa237564594df641a792f97a5877c3cd80ce191ff0cab547c56c920101b11c0e  crates/cuda/Cargo.toml
+7ba7c94741676ca611ae56d2c82c565fffba39592ac83a8ce63f66370ef802ec  crates/model/src/qwen35.rs
+c2aed92bea26c591740357017057cc7beeac64af822a426d8ba8c21355a0b992  crates/cli/src/bin/perf_qwen35.rs
+5d1bff1a5653dda647e6c9b87b6e534cc6c81ec2e24ec3a329fd52246019ae8c  crates/cuda/src/qwen4.rs
+b2c493254a32212619050fe4ac3aef08e0cef4abe63f5711d1e9e97a0dba78ae  crates/cuda/src/qwen4_weights.rs
+23a776b64c14abdaa33edd4e1b408bc0074388e675d47646cd11baae8c5ec902  crates/cli/src/bin/perf_qwen4_cuda.rs
+199b17a4573bc6ce9c60ce14cca1ef8323d01e8a661f44c2ca0335719271789f  crates/model/src/sample.rs
+a7728c6c507e7290cb466d894799f5b6e8e21e71f80083160c110ec289e0d9d3  crates/model/tests/qwen4_q4km.rs
+2944603b0d3a121649fa9547543ac80d1367f97b378a732aeb5446f594d7f5a3  crates/serve/src/http.rs
+c96c09967fcddbd837ca921e83d59d97e33b4e10610964434e2bc87f7fd21aca  crates/serve/tests/pure.rs
+fac0dfabfb63186bc71221b86e1520006ed86640b112c48492d5ae1b914bc681  crates/cuda/cu/qwen4_ops.cu
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.19
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling serde v1.0.229
+   Compiling cudarc v0.19.10
+   Compiling futures-core v0.3.34
+   Compiling regex-syntax v0.8.12
+   Compiling bit-vec v0.8.0
+   Compiling libloading v0.9.1
+   Compiling atomic-waker v1.1.2
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cuda)
+   Compiling smallvec v1.16.6
+   Compiling aho-corasick v1.1.5
+   Compiling bit-set v0.8.0
+   Compiling httpdate v1.0.3
+   Compiling http v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling regex-automata v0.4.19
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling digest v0.10.7
+   Compiling socket2 v0.6.5
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokenizer v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/tokenizer)
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling half v2.7.1
+   Compiling quant v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/quant)
+   Compiling hyper-util v0.1.21
+   Compiling sidecar v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/sidecar)
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/model)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/penalty/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 33.07s
+7d370d7f5021a3a8fa9be6d50226ada675511c3d53b278a578c35323d6b8e2ee  target/debug/lunatic-local
+064f7cd8e630b17eb9dcd73a1d12b3633c15294c3a55fda38c759b790e52e366  target/debug/perf_qwen4_cuda
+Mon Dec 14 05:00:59 AM UTC 2026

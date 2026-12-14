@@ -1,0 +1,19 @@
+Mon Dec 14 04:56:59 UTC 2026
+c64a4600f9603ab41c2455845907d754b33c495b
+src/models/qwen4/session/context_execution.cpp
+da6af67fc6d834911feeedaba5eb857de7627e6dc55c25951ca011c1d2d987ee  -
+c64a4600f9603ab41c2455845907d754b33c495b:src/models/qwen4/session/context_execution.cpp:65:    const auto generated = sequence.ledger.generated();
+c64a4600f9603ab41c2455845907d754b33c495b:src/models/qwen4/session/context_execution.cpp:70:            count_builder.build(generated, definition->resources().text.public_token_count);
+src/models/qwen4/program/commit.cpp
+1a4bacf96d4e1deea14fc9c60e5b0beb49120e1a742279d94ff018a31a0c3d3c  -
+c64a4600f9603ab41c2455845907d754b33c495b:src/models/qwen4/program/commit.cpp:153:        ops::increment_token_counts_batch(packed_tensor(*io.sampled_ids, {width, batch}),
+src/ops/sampling/kernels/distribution.cuh
+fd97211917f06098e60274d44aee7f17a9209408dc0d767b43b969dbf9a03a97  -
+c64a4600f9603ab41c2455845907d754b33c495b:src/ops/sampling/kernels/distribution.cuh:105:    if (count > 0) raw -= cfg.presence_penalty;
+e2c5832:crates/cuda/src/runner.rs:17:pub struct CudaSampleCfg {
+e2c5832:crates/serve/src/http.rs:386:pub fn sample_of(v: &Value) -> Option<(model::sample::SampleCfg, u64)> {
+e2c5832:crates/serve/src/http.rs:1150:    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, sample_of(&v));
+e2c5832:crates/serve/src/http.rs:1232:        sample: sample_of(&v),
+e2c5832:crates/serve/src/http.rs:1496:        sample: sample_of(&v),
+e2c5832:crates/serve/src/lib.rs:1331:                            cuda::CudaSampleCfg {
+e2c5832:crates/serve/src/lib.rs:1772:                                        cuda::CudaSampleCfg {
