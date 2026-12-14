@@ -1,0 +1,62 @@
+PUBLISHED ab/stock.json 48133e516a8fd4734e6e46bf6f2eae4fe9fea21b28730e233965a887e72cbc70 n 9 median 60.51443651269527 metadata matched_hashes None
+PUBLISHED dflash2/bench.json ad973708aebc01d1642a648773c27123eb41a00d9865fc9e0eb50261aa7a44ec n 9 median 83.34324471476256 metadata matched_hashes 6
+PUBLISHED dflash2/clean-copy/bench-warm.json 68e24372ee67f95304cc3990a7b11dd3689f99ff937efeb86ce8677ae3b77109 n 9 median 83.56096566655367 metadata matched_hashes 9
+PUBLISHED dflash2/clean-copy/bench-cold.json 4581a84c3418c4dce02c24759167c277cf62f23873f3cfb47613020352934a37 n 9 median 83.6141812734855 metadata matched_hashes 9
+STREAM 03-vllm.txt matched_published 9 median 81.45735211367389 ttft_ms 169.594111
+CATEGORY code n 3 prompt 53 median 81.45735211367389 digest b851c385d7192709754de72e8aa3620792fc34d2ff85cfe43f47ffc0fc938c5a events [37, 37, 37]
+spec {'num_drafts_total': 37, 'num_draft_tokens_total': 259, 'num_accepted_tokens_total': 126} repeats_equal True
+CATEGORY prose n 3 prompt 54 median 58.67758694300313 digest ff6342481893ec5e3dcf4afdaf43481da890bb2b95eac5d0ce1d931ccefaa81d events [49, 49, 49]
+spec {'num_drafts_total': 50, 'num_draft_tokens_total': 350, 'num_accepted_tokens_total': 109} repeats_equal True
+CATEGORY math n 3 prompt 44 median 81.85806219555178 digest e6ec672993d5b734278cc4ff6e4258cc38942f564f5dad84bfe1c048d4f79313 events [39, 39, 39]
+spec {'num_drafts_total': 39, 'num_draft_tokens_total': 273, 'num_accepted_tokens_total': 122} repeats_equal True
+TYPE coding median 95.2 med_len 281 n 2046 TTFT 213.654949
+TYPE math median 82.3 med_len 315 n 1608 TTFT 219.174456
+TYPE json median 92.7 med_len 158 n 816 TTFT 227.53665099999998
+TYPE html median 83.2 med_len 417 n 2731 TTFT 222.223916
+TYPE prose median 70.4 med_len 1024 n 4325 TTFT 206.821821
+TYPE narrative median 66.5 med_len 1024 n 5039 TTFT 213.702787
+TYPE summary median 71.7 med_len 464 n 2731 TTFT 2495.274584
+TYPE counting median 113.4 med_len 894 n 4388 TTFT 198.954655
+ALL 03-vllm.txt mean_of_medians 84.425 n 23684 reasoning_chars 63095 finish {'stop': 29, 'length': 11}
+TYPE coding median 140.6 med_len 130 n 807 TTFT 152.195598
+TYPE math median 121.7 med_len 114 n 882 TTFT 155.75268599999998
+TYPE json median 127.3 med_len 45 n 197 TTFT 165.53403
+TYPE html median 113.2 med_len 179 n 1178 TTFT 163.327455
+TYPE prose median 61.5 med_len 175 n 911 TTFT 138.169572
+TYPE narrative median 57.6 med_len 261 n 1326 TTFT 139.22376599999998
+TYPE summary median 63.5 med_len 139 n 677 TTFT 239.89356999999998
+TYPE counting median 163.3 med_len 299 n 1795 TTFT 131.842426
+ALL 02-df2.txt mean_of_medians 106.0875 n 7773 reasoning_chars 0 finish {'stop': 40}
+PRODUCTION minus vllm prompt lengths {8: 40}
+All 54 generations agree across policies for each rendering. Timing is direct callback, excludes SSE.
+mode boundary case rate_after_markers rate_after_first rounds accept verify_s
+normal hf code 69.59747191621744 67.55205192452794 56 102 2.348733
+normal native code 73.86884388483828 73.86884388483828 51 108 2.147589
+normal hf prose 88.75154912270558 85.53757992219919 42 117 1.853908
+normal native prose 71.70235013489769 71.70235013489769 53 106 2.212547
+normal hf math 103.123721022643 100.04446762654433 37 121 1.58453
+normal native math 102.51100698720697 102.51100698720697 37 122 1.546185
+eight hf code 57.18323907287166 55.98249586921887 54 104 2.835136
+eight native code 58.91651473354279 58.91651473354279 52 107 2.693782
+eight hf prose 78.21720210117084 76.06448006067248 41 118 2.085291
+eight native prose 61.717421757811344 61.717421757811344 50 109 2.571373
+eight hf math 91.5071018532257 88.61316499475889 37 121 1.789576
+eight native math 100.53279574413492 100.53279574413492 34 125 1.576817
+plain hf code 47.4078926804718 46.80139662184629 0 0 3.397323
+plain native code 48.29675509229443 48.29675509229443 0 0 3.292135
+plain hf prose 48.554759061286006 47.95255696338302 0 0 3.315766
+plain native prose 48.096277262050606 48.096277262050606 0 0 3.305857
+plain hf math 48.778661437214566 48.16121793596719 0 0 3.301401
+plain native math 48.24470765820368 48.24470765820368 0 0 3.295686
+OPEN code [200001, 200008] [200001, 200008]
+SAME_INPUT code vllm_hf_to_lunatic_hf {'prefix': 50, 'equal': 51, 'overlap': 160, 'split_x': [170289, 151791, 150406, 150845], 'split_y': [174520, 150406, 149884, 150215]}
+OFFSET code vllm_hf_to_lunatic_native {'prefix': 48, 'equal': 48, 'overlap': 158, 'split_x': [170289, 151791, 150406, 150845], 'split_y': [174520, 150406, 149884, 150215]}
+OFFSET code lunatic_hf_to_lunatic_native {'prefix': 103, 'equal': 103, 'overlap': 158, 'split_x': [152889, 220, 18, 11], 'split_y': [11, 151029, 14, 832]}
+OPEN prose [200001, 200008] [200001, 200008]
+SAME_INPUT prose vllm_hf_to_lunatic_hf {'prefix': 43, 'equal': 45, 'overlap': 160, 'split_x': [170289, 152651, 150400, 150130], 'split_y': [149904, 149951, 151016, 149928]}
+OFFSET prose vllm_hf_to_lunatic_native {'prefix': 41, 'equal': 47, 'overlap': 158, 'split_x': [170289, 152651, 150400, 150130], 'split_y': [149904, 149951, 151016, 149928]}
+OFFSET prose lunatic_hf_to_lunatic_native {'prefix': 49, 'equal': 53, 'overlap': 158, 'split_x': [150908, 197013, 74092, 151555], 'split_y': [197013, 74092, 151555, 13]}
+OPEN math [200001, 200008] [200001, 200008]
+SAME_INPUT math vllm_hf_to_lunatic_hf {'prefix': 4, 'equal': 6, 'overlap': 160, 'split_x': [171960, 149887, 161043, 149879], 'split_y': [159306, 161043, 149879, 156265]}
+OFFSET math vllm_hf_to_lunatic_native {'prefix': 32, 'equal': 35, 'overlap': 158, 'split_x': [151791, 150845, 1255, 13], 'split_y': [149895, 158068, 13, 68014]}
+OFFSET math lunatic_hf_to_lunatic_native {'prefix': 2, 'equal': 62, 'overlap': 158, 'split_x': [159306, 161043, 149879, 156265], 'split_y': [171960, 149887, 161043, 149879]}

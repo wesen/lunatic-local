@@ -1,0 +1,13 @@
+overlay/dflash2/vllm/models/inkling2/nvidia/ops/gemv.py:vllm/models/inkling2/nvidia/ops/gemv.py:9fac49b224ff4e2d9593dfe0eba97f4bb288a27de04c4229f53ae23561b45117
+overlay/vllm/models/inkling2/nvidia/ops/gemv_q8.py:vllm/models/inkling2/nvidia/ops/gemv_q8.py:b3deb328d4106d5f53a958b13f838a77eb637a949fb77817ab5c25e5820fa2ba
+overlay/dflash2/vllm/models/inkling2/nvidia/ops/gemv_q4.py:vllm/models/inkling2/nvidia/ops/gemv_q4.py:682f822a6803ef84379871f4281d24647c0abe177b8220da38e35c20768fafa8
+overlay/dflash2/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py:vllm/v1/worker/gpu/spec_decode/dflash/speculator.py:2c29e2412419aaaa0572b81a8fc32f7197f08c983861b0b2062508855cdf0060
+overlay/dflash2/vllm/v1/worker/gpu/spec_decode/dflash/utils.py:vllm/v1/worker/gpu/spec_decode/dflash/utils.py:3cb949afb98772ed8ff3bb6afe9ffb9896a5e8b65cba3cd322406120af324bc2
+overlay/dflash2/vllm/model_executor/models/qwen3_dflash2.py:vllm/model_executor/models/qwen3_dflash2.py:f31c2792c23ba34e126e0855830e570acadfba49634575e56b668180105b51bd
+8fade4ca08557f2a76dd914285ac84e821c5354810054bf77ffe8cb3c2e44780  scripts/serve.sh
+f31c2792c23ba34e126e0855830e570acadfba49634575e56b668180105b51bd  overlay/dflash2/vllm/model_executor/models/qwen3_dflash2.py
+9fac49b224ff4e2d9593dfe0eba97f4bb288a27de04c4229f53ae23561b45117  overlay/dflash2/vllm/models/inkling2/nvidia/ops/gemv.py
+682f822a6803ef84379871f4281d24647c0abe177b8220da38e35c20768fafa8  overlay/dflash2/vllm/models/inkling2/nvidia/ops/gemv_q4.py
+2c29e2412419aaaa0572b81a8fc32f7197f08c983861b0b2062508855cdf0060  overlay/dflash2/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py
+3cb949afb98772ed8ff3bb6afe9ffb9896a5e8b65cba3cd322406120af324bc2  overlay/dflash2/vllm/v1/worker/gpu/spec_decode/dflash/utils.py
+b3deb328d4106d5f53a958b13f838a77eb637a949fb77817ab5c25e5820fa2ba  overlay/vllm/models/inkling2/nvidia/ops/gemv_q8.py
