@@ -1,0 +1,4 @@
+CASE 03-long.txt baseline
+prime n 32 prefix 32 orig_plain True tg 69.352 57.085 rounds 16 accepted 15 guesses 56
+structured n 8192 prefix 5683 orig_plain True tg 200.583 55.765 rounds 901 accepted 7297 guesses 12667
+SCORE 03-long.txt baseline 1 / 2 original plain 2

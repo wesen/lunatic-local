@@ -1,0 +1,25 @@
+Mon Dec 14 05:02:11 AM UTC 2026
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/budget/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 0.53s
+87860482f94f15b4b3b2b376980722b298ac0749a3325e8bdcbb284d26db48c4  crates/cli/src/bin/perf_qwen4_cuda.rs
+125127a6c32955ac9513c1bac3f4e07e20590846597f964d96e309fad692f4c8  crates/cuda/src/qwen4_runner.rs
+e397a6613daeaa23194fcfab00776e2a2bb7b40f603be59df4fed621d0a62928  target/debug/perf_qwen4_cuda
+MODE --verify-sampled
+Qwen4Cuda loaded in 9.09s on NVIDIA GB10 (Sm121a) | ctx=16384 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=118.17 GiB
+[spec]  math  : 3 tok, 87.4 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 161.3 tok/s (acc=51/79, 4.92 tok/rnd)
+[spec]  prose : 64 tok, 72.9 tok/s (acc=31/112, 1.97 tok/rnd)
+[plain] math  : 3 tok, 56.2 tok/s | parity=EXACT
+[plain] code  : 64 tok, 58.1 tok/s | parity=EXACT
+[plain] prose : 64 tok, 58.9 tok/s | parity=EXACT
+Parity summary: 3/3 exact
+MODE --verify-parity
+Qwen4Cuda loaded in 9.10s on NVIDIA GB10 (Sm121a) | ctx=16384 chunk=4096 dflash2=true fp8_dense=true kv_fp8=true | VRAM=115.94 GiB
+[spec]  math  : 3 tok, 93.4 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 110.4 tok/s (acc=42/95, 3.00 tok/rnd)
+[spec]  prose : 64 tok, 74.2 tok/s (acc=30/118, 1.88 tok/rnd)
+[plain] math  : 3 tok, 53.9 tok/s | parity=EXACT
+[plain] code  : 64 tok, 59.8 tok/s | parity=EXACT
+[plain] prose : 64 tok, 60.1 tok/s | parity=EXACT
+Parity summary: 3/3 exact
+Mon Dec 14 05:02:55 AM UTC 2026

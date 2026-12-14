@@ -1,0 +1,20 @@
+CASE 01-before.txt baseline
+prime n 32 prefix 32 orig_plain True tg 45.528 55.879 rounds 0 accepted 0 guesses 0
+structured n 512 prefix 512 orig_plain True tg 52.505 56.411 rounds 0 accepted 0 guesses 0
+greedy n 128 prefix 128 orig_plain True tg 126.733 58.245 rounds 34 accepted 100 guesses 210
+prose n 128 prefix 128 orig_plain True tg 49.793 56.953 rounds 0 accepted 0 guesses 0
+stop n 5 prefix 5 orig_plain True tg 57.163 56.754 rounds 0 accepted 0 guesses 0
+code n 128 prefix 128 orig_plain True tg 56.705 57.029 rounds 0 accepted 0 guesses 0
+wrap n 128 prefix 128 orig_plain True tg 49.59 57.14 rounds 0 accepted 0 guesses 0
+repeat n 128 prefix 128 orig_plain True tg 57.097 56.89 rounds 0 accepted 0 guesses 0
+SCORE 01-before.txt baseline 8 / 8 original plain 8
+CASE 02-first.txt baseline
+prime n 32 prefix 32 orig_plain True tg 38.126 55.806 rounds 16 accepted 15 guesses 56
+structured n 512 prefix 512 orig_plain True tg 142.139 57.066 rounds 68 accepted 443 guesses 852
+greedy n 128 prefix 128 orig_plain True tg 61.547 58.867 rounds 34 accepted 100 guesses 210
+prose n 128 prefix 128 orig_plain True tg 43.668 57.207 rounds 72 accepted 55 guesses 224
+stop n 5 prefix 5 orig_plain True tg 47.575 57.317 rounds 3 accepted 2 guesses 17
+code n 128 prefix 128 orig_plain True tg 103.517 57.749 rounds 37 accepted 95 guesses 203
+wrap n 128 prefix 128 orig_plain True tg 45.749 56.368 rounds 70 accepted 59 guesses 218
+repeat n 128 prefix 128 orig_plain True tg 71.868 57.228 rounds 72 accepted 55 guesses 224
+SCORE 02-first.txt baseline 8 / 8 original plain 8
