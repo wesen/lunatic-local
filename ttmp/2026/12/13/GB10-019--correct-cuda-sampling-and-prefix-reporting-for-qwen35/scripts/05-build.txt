@@ -1,0 +1,11 @@
+Mon Dec 14 03:44:21 AM UTC 2026
+918ec44ffbfe256fe63553db7072da5801ebbb96f6ae7b3d5d2a3a9921627c47  crates/cuda/src/engine.rs
+cad99454006b9315d138283065ec44448b87a51b00d33240b21572f41277acfa  crates/cuda/src/runner.rs
+2ee412243ac2abab8e2641ee74aa1b84d4bcd0895999824bf7d9dff6d0793452  crates/cuda/src/qwen35.rs
+213eb730c0b00fb50c237c265282bd5e435295159803334c4c18d35b0fb75a01  crates/serve/src/lib.rs
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 1.43s
+ce0a3409fa2d37862e64c015d543c347df68acb6b3a24dd54fb592a87ea2818a  target/debug/lunatic-local
+be8eff419bceead4c1711d591779ade67dbb8c6d009cb876dee094128d9043a7  target/debug/perf_qwen35
+Mon Dec 14 03:44:23 AM UTC 2026

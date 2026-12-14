@@ -1,0 +1,39 @@
+Mon Dec 14 03:41:42 AM UTC 2026
+454a58c2d1fc846456be48c6ab239496f1cec19d7ac4d2f189847e97366ae89d  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-019--correct-cuda-sampling-and-prefix-reporting-for-qwen35/scripts/before/tp2_qwen35_parity
+MODE eager
+
+running 1 test
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.48s
+
+RESULT eager 0
+MODE screenoff
+
+running 1 test
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.48s
+
+RESULT screenoff 0
+MODE graph
+
+running 1 test
+
+thread 'qwen35_screened_logits_follow_graph_replay_after_prefill' (808673) panicked at crates/cuda/tests/tp2_qwen35_parity.rs:304:5:
+assertion `left == right` failed: screened argmax and sampled logits must use the same row
+  left: 14420
+ right: 61
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... FAILED
+
+failures:
+
+failures:
+    qwen35_screened_logits_follow_graph_replay_after_prefill
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.49s
+
+RESULT graph 101
+Mon Dec 14 03:41:43 AM UTC 2026
+Mon Dec 14 03:41:43 AM UTC 2026

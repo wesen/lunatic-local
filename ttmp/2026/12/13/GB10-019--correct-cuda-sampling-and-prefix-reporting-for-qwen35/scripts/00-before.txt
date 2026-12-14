@@ -1,0 +1,18 @@
+Mon Dec 14 03:34:52 AM UTC 2026
+b6b36e2d116a3b0b982a36b27a4e06053458ff517ef7db6fb308c4f8c03c47b1  crates/cuda/src/engine.rs
+eafa0deb2e0ff87519d276a873d6751d1053180f0de0427a39ea3833afef8eee  crates/cuda/src/runner.rs
+eb17024bd8c43cbc4c97249cd036b066250c419b2075ed47f2652bfe051c680c  crates/cuda/src/qwen35.rs
+f1d8c71192acef9ccd4ed8e7aab2a1200c20b4d585c91c5aced48fbc4f457861  crates/cuda/tests/tp2_qwen35_parity.rs
+b02a30c55894676bab4f026f780a189353c2d423f3fca46ef09f146e8ba805d0  crates/cuda/tests/qsc_parity.rs
+a079b24c18a3b0dbfc4e0cbc5c8db968ab6a1a90e005f785ee6c5583e3541f92  crates/cuda/tests/common/mod.rs
+5f0629c623b166af65dd1156f44d521421c034228fb6f6baa4936f4753bc0bf9  crates/serve/src/lib.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.38s
+f518155c698eba20e8a64416c67bb8235cd12a00c2239f5fcc94515df74834e7  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-019--correct-cuda-sampling-and-prefix-reporting-for-qwen35/scripts/before/qsc_parity
+454a58c2d1fc846456be48c6ab239496f1cec19d7ac4d2f189847e97366ae89d  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-019--correct-cuda-sampling-and-prefix-reporting-for-qwen35/scripts/before/tp2_qwen35_parity
+qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match: test
+qwen35_screened_logits_follow_graph_replay_after_prefill: test
+qwen35_tied_embeddings_match_cpu_and_sharded_output: test
+
+3 tests, 0 benchmarks
+Mon Dec 14 03:34:53 AM UTC 2026
