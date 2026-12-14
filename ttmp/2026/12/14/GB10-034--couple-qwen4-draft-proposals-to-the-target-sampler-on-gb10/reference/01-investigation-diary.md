@@ -115,3 +115,118 @@ Review `00-trace.py` against `q4_df2_selector_walk`. Then check `01-choices.py` 
 ### Technical details
 
 Trace bytes are never copied into production. The GPU stores 224 additional floats and the worker saves 1,024 bytes per round. Use a clean binary for release timing.
+
+## Step 2: Compare proposals on the same measured prefixes
+
+The target sampler supplies a useful uniform random number for each output location. Sharing the draw with the proposal process failed to improve the pre-registered decision statistic.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+>
+> what's the current specs?
+>
+> give spencs rundown
+>
+> why do you think ninfer is so much faster?
+>
+> why does inkling not match? that seems like... maybe a problem (not sure?)
+>
+> also write a detailed analysis doc as a vault report about the ninfer architecture and how it works and how they are so fast.  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> which one is better, it's not necessarily vllm, right
+
+**Assistant interpretation** — Measure a possible acceptance improvement without changing the stochastic target or benchmark.
+
+**Inferred user intent** — Identify which part of NInfer's decoding strategy could actually transfer.
+
+### What I did
+
+I fetched the fit prefix, reduced it, then checked that it matched the complete recorder file. I saved all three binary trace files and the full policy grid. I checked the acceptance frontier and turned the score vectors over to GB10-041.
+
+### Why
+
+Once the selector takes a different branch its later logits can change. We can compare the first departure without fabricating a new trajectory.
+
+### What worked
+
+The log and three SHA-checked traces reconstructed 18,143 non-warmup rounds. Unmodified greedy selection led the conservative grid on both held-out partitions.
+
+### What didn't work
+
+The joint full penalty and temperature variant broke 358 good prefixes in the test group. It recovered only 225 rejections immediately. Further measurements are needed to learn the total cost after new rounds start.
+
+### What I learned
+
+At 2,969 of 14,355 comparable positions in test, the sampled target ID was absent from all sixteen saved candidates. Reordering cannot directly recover those events.
+
+### What was tricky to build
+
+Observed eligibility conditions on reaching a row with a correct preceding prefix. I reported those conditional counts separately from the service's proposed-token rate.
+
+### What warrants a second pair of eyes
+
+Audit presence membership, the zero-based generated index for the shared random draw and the first departure in each block.
+
+### What should be done in the future
+
+Measure the live fully coupled endpoint as a check of the conservative estimate. Keep it outside the production dispatcher unless a measured improvement survives ordinary output checks.
+
+### Code review instructions
+
+Run `python3 01-choices.py 00-record.txt` beside the compressed traces. Check the RANK and PRESPECIFIED lines against P03.
+
+### Technical details
+
+The raw capture includes warmups and UTF-8 data as integer IDs. The committed log removes only trailing blanks at the end of two group headers.

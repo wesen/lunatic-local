@@ -18,11 +18,19 @@ from pathlib import Path
 p=Path(sys.argv[1])
 s=p.read_text()
 k=sys.argv[2]
-if k in ("hc","both"):
+if k in ("hc","both","wide"):
     # A control for two sequences by eight positions. Larger grouped shapes are a separate test.
     assert s.count("spec_verify && !batched")==3
-    s=s.replace("spec_verify && !batched","(spec_verify || batched) && m <= 16")
-if k in ("f32","both"):
+    limit=64 if k=="wide" else 16
+    s=s.replace("spec_verify && !batched",f"(spec_verify || batched) && m <= {limit}")
+if k=="wide":
+    clause="let mxfp8_sc = if m > 16 {"
+    assert s.count(clause)==3
+    s=s.replace(clause,"let mxfp8_sc = if m > 16 && (!batched || m > 64) {",1)
+    head="let mxfp8_sc = Some((self.scratch.mxfp8_xq.ptr(), self.scratch.mxfp8_xs.ptr()));"
+    assert s.count(head)==1
+    s=s.replace(head,head.replace("Some(","(m > 64).then_some("))
+if k in ("f32","both","wide"):
     import re
     s,n=re.subn(r'(?:self\.)?n_slots > 1 \|\| env_flag\("Q4_SSM_BF16"\)',r'env_flag("Q4_SSM_BF16")',s)
     assert n==4
