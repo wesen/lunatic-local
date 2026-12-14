@@ -52,3 +52,48 @@ The 61,440-row variant matches the prior total measured for Inkling in GB10-008.
 The coverage denominator is the ordinary target's visible tokens after the first. The target samples that first token at prefill. For the prompt-only configurations, simulate permanent entries and the FIFO ring across the warmup and all 15 requests. `Qwen4DFlash2::reset` clears K and V while the vocabulary remains populated. Missing tokens therefore depend on order. Count the target positions outside this set, and separately those among them that have already appeared in this output. The latter is an optimistic upper bound on direct repeat opportunities within that request if feedback were immediate, unconstrained and other predictions stayed fixed. The actual feedback arm runs a graph ahead, can evict rows, and can retain rows from earlier outputs. These counts do not estimate accepted tokens per round.
 
 A [small trace](../scripts/02-probe.py) exercises first and last mismatches, warmup and cross-request replacement. `python3 02-probe.py` gave [four misses and two repeated positions](../scripts/02-probe.txt) among six positions after the first, as calculated by hand. The two rounds in the synthetic example produced 3.0 tokens each at 20.0 ms, with four accepted of 14 drafted. This is an accounting probe only.
+
+## V05 · 18:01:59–18:17:04 UTC · Compare target IDs and proposal coverage
+
+The tmux job `gb33-matrix` returned 0. [Original output](../scripts/01-matrix.txt.gz) uncompressed SHA-256 `0b51cb9297d0517cb92cf869d6c83257e80677ba5ae83783ea3512389e44aec1` matched on both machines (771 lines, 2,465,280 bytes). Reproduce the [results](../scripts/02-summary.txt) via `python3 02-analyze.py 01-matrix.txt.gz >02-summary.txt` from this ticket's scripts folder. The GPU inspection validated every ID, FP8 weight and FP32 scale in all initialized rows. The old build could only check the 36,864 initialized rows. The two repaired sizes checked 40,960 and 61,440 respectively. All seven speculative processes matched the ordinary target on all 15 measured requests at 512 tokens each.
+
+| Mode | Wall s | Completion/s | Verify s | Rounds | Acceptance | Mean ms/round |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 118.599967 | 64.7555 | 109.591166 | 2,895 | 36.2778% | 37.85533 |
+| Fill | 78.951634 | 97.2747 | 76.886166 | 2,861 | 36.5621% | 26.87388 |
+| Feedback | 76.553964 | 100.3214 | 74.517076 | 2,669 | 38.6854% | 27.91947 |
+| Large | 76.593566 | 100.2695 | 74.535063 | 2,739 | 37.5464% | 27.21251 |
+| Combined | 71.998919 | 106.6683 | 69.960891 | 2,589 | 39.3536% | 27.02236 |
+| Full vocabulary | 76.093772 | 100.9281 | 74.011503 | 2,435 | 41.2174% | 30.39487 |
+| No draft | 136.759191 | 56.1571 | 134.730741 | 0 | — | — |
+| Fill again | 78.955323 | 97.2702 | 76.880027 | 2,861 | 36.5621% | 26.87173 |
+
+The original process took 53.29142 ms per round on the first AIME #1 and 43.65699 on #15. No repeat identifies how much of that cost was machine state, first-use overhead or the defective rows. The speedup claim uses the two initialized controls instead. Excluding prefill, 7,665 delivered intervals divided by verification time yielded 99.6968/s across those two controls and 109.5612/s for the single combined run. Per complete request time the combined mode improved by 9.66%. It executed 272 fewer rounds than either control, a 9.51% reduction. The full-vocabulary mode needed even fewer rounds but lost on time per round.
+
+| Three 512-token requests per class | Initialized completion/s | Combined completion/s |
+|---|---:|---:|
+| Math | 147.3367 | 152.0514 |
+| Code | 109.9580 | 127.8435 |
+| Story | 59.3698 | 64.5723 |
+| Translation | 85.0178 | 96.9720 |
+| Structured | 144.6462 | 149.7736 |
+
+Relative to ordinary output, 1,402 / 7,665 intervals were missing from the initialized prompt-only set and 1,151 from the larger prompt-only set. In the larger case 252 of the missing positions had already occurred in the output. This supports testing both interventions together. It does not quantify the contribution from future draft prefixes after an early match changes. These rates are one development experiment. A 512-token math prefix does not measure late math performance.
+
+## V06 · 18:17–18:21 UTC · Build one larger native policy and register the release comparisons
+
+Commit `738b1c0` selects 57,344 static rows plus 4,096 dynamic rows for single-slot SM121a when the eligible Qwen vocabulary can supply that many plus one. The draft projection gains 20,480 rows. Additional GPU storage is 20,480 × (2,048 FP8 codes + 4 bytes for a scale + 4 for an ID + 7 × 4 for logit rows) = 42,680,320 bytes, or 40.703125 MiB. The dynamic position now follows the actual static length. The caller of `note_tokens_async` inserts the anchor, and after each continuing block inserts only the tokens that the sink has consumed. A graph has already prepared the next proposal, so the update can first influence the one after that. The algorithm uses the existing ring, rank score, upload kernel and CUDA stream. Fixed Inkling priors have no dynamic ring. The host [test](../scripts/03-host.txt) passed for both permitted sizes and tied scores.
+
+The clean Spark tree `release33` uses `3b3fc97` with the 42 changed crate files through `738b1c0`. I copied the release target cache from `stride30` into its new target folder with `cp -a`. Both original and copy had service hash `d529510e4a101d07b06d633d7a8a8b72235d975d3c93f00d7adc3a713fc94ba8` before the fresh builds. Cache reuse is optional. From the checkout prepare the two baseline files below and place them at the matching ticket path. Supply the pinned inputs from GB10-022, the build harness from GB10-024 and the scripts from this ticket.
+
+```sh
+d=ttmp/2026/12/14/GB10-033--initialize-and-measure-the-qwen4-dflash2-vocabulary-on-gb10/scripts
+mkdir -p "$d/.fixture-test/u33"
+for file in qwen4_runner.rs qwen4_dflash2.rs; do
+    git show "3a33c26:crates/cuda/src/$file" >"$d/.fixture-test/u33/$file"
+done
+```
+
+The [paired build](../scripts/03-release.sh) ran in tmux at 18:19:50 UTC, overlapping the diagnostic GB10-034 capture. Only CPU compilation and the device-independent order-statistic test overlapped the capture. The latter's timings are excluded from performance claims. Run `bash release33/"$d"/03-release.sh release33 >gb33-release.log 2>&1` and save the child status to `gb33-release.rc`. [04-heldout.sh](../scripts/04-heldout.sh) with `short` or `long` runs each binary twice in ABBA order. Use source seed index 1 for both. Short runs take a 1,024-token prefix of every fixture, matching GB10-034's holdout. Long runs use the two most expensive fixtures at 16,384 generated tokens. The latter covers double the 8,192-token point where 2,048 complete four-token pools exist. Keep the full public context size of 131,072 so the indexer sees the same configured capacity. These are separate from the full public run.
+
+The [comparison](../scripts/04-compare.py) requires every warmup, prompt, output, seed and stop to agree. A [probe](../scripts/04-probe.py) reused the combined development record twice for parser testing. It recovered the known timing ratios, then rejected a changed first ID in #1. Its [output](../scripts/04-probe.txt) is not an additional measurement.

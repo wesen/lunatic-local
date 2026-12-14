@@ -115,3 +115,105 @@ Read `scripts/00-host.sh` first. Check `git show 5fc77bc`, then `scripts/01-arm.
 ### Technical details
 
 Each gather launches one CTA per row. The loader adds one 4,096-row launch on Qwen4, no launch on the fully populated Inkling path. Each feedback probe updates after delivery to the sink. The immediately following proposal was already captured in the previous graph.
+
+## Step 2: Test the complete vocabulary and reduce rounds with two changes
+
+All fifteen task prefixes agree with the ordinary target in every arm. The fastest arm combines the larger prior and feedback. Its contribution to late reasoning still needs measurement.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> how does this compare to internet benchmarks ?
+>
+> do you think we can beat them?
+>
+> how does that compare to lunaroute's advantage on other hardwares? are we making the project proud?
+>
+> (yet)?
+>
+> ok, thn go for it.
+>
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> how far are we currently? big picture
+>
+> what do you think makes the difference? is it just the test dataset?
+>
+> you can also just clone the repos in ~/code/others/llms
+>
+> how are things going?
+>
+> big picture, where are we?
+>
+> before we can do a PR, what would you do? other models? what's next?
+>
+> what about other models, if we do want to do broad feature coverage? do you think we're at diminishing returns for Inkling rn?
+>
+> ok, continue keeping regular vault reports, and make sure we document our work so that we can benefit from the knowledge gained down the road for more models (and potentially coming back to inkling as we work on other models and find some promising avenues). ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> what's the bench  / specs
+>
+> compared to OSTA
+>
+> what about the other models?
+>
+> why is cuda loader blocked?
+>
+> so it's actually just supporting qwen35?
+>
+> how much is ahead of us?
+>
+> what are current benchmarks against SOTA, and what's ahead of us?
+>
+> what's ahead of us?
+>
+> when do you think would you decide to stop?
+>
+> ok, continue
+>
+> ok where are we standing right now? bench wise / work wise?
+
+**Assistant interpretation** — Use the existing model architecture to improve the speed of sampled Qwen4 while preserving the target.
+
+**Inferred user intent** — Find a general speed improvement rather than relying only on regular JSON output.
+
+### What I did
+
+I compared all eight processes, checked GPU row contents, reconstructed the ring from the public prompts and matched 7,680 IDs per process. I implemented the combined policy in 738b1c0 and built paired release cases using the previous revision as control.
+
+### Why
+
+Both coverage and projection cost affect time per delivered token. The full vocabulary can win on acceptance while losing on elapsed time.
+
+### What worked
+
+The 61,440-row updated prior measured 106.6683 completion tokens/s versus 97.2747 and 97.2702 on the smaller, fully initialized controls. Every class improved in that screen.
+
+### What didn't work
+
+The original comparison was much slower on its earliest prompts. It cannot support a causal estimate of the initialization speedup. The host-only Rust probe first emitted a warning about a constant no longer needed in the extracted test. I removed that redundant constant.
+
+### What I learned
+
+Code and translation improved much more than the first 512 tokens of math. The 40.703125 MiB GPU increase is only worthwhile if release trials confirm real gains.
+
+### What was tricky to build
+
+Inserting output into the proposal set has a one-round delay because the graph proposes again before returning. I preserved the existing graph and ensured stopped or unconsumed suffixes never enter the update.
+
+### What warrants a second pair of eyes
+
+Review the candidate and repeated controller timing. Confirm stable responses under the held-out seed, and do not conflate acceptance with a speed result.
+
+### What should be done in the future
+
+Run both lengths in opposite orders, recheck the 8,192-token request and integrate the winning policy with long-context work.
+
+### Code review instructions
+
+Inspect V05 and V06, recompute scripts/02-summary.txt, then read git show 738b1c0. The scripts/04-probe.txt comparison explicitly reuses one combined result.
+
+### Technical details
+
+The short screen used 15 prompts, 512 generated IDs each, 7,665 delivered intervals and a full 248,320-token ordinary target head.

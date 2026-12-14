@@ -1,0 +1,217 @@
+ROW base long_decode_aime26_01 first_diff -1 n 512 wall_s 5.832435 wall_tps 87.7850 verify_s 5.009393 rounds 94 accepted 423 drafted 794 round_ms 53.29142 produced_per_round 5.50000 accepted_pct 53.2746
+ROW base long_decode_aime26_15 first_diff -1 n 512 wall_s 8.075693 wall_tps 63.4001 verify_s 7.116089 rounds 163 accepted 348 drafted 841 round_ms 43.65699 produced_per_round 3.13497 accepted_pct 41.3793
+ROW base long_decode_aime26_30 first_diff -1 n 512 wall_s 4.862197 wall_tps 105.3022 verify_s 4.259592 rounds 89 accepted 423 drafted 839 round_ms 47.86058 produced_per_round 5.75281 accepted_pct 50.4172
+ROW base scenario_code_cuda first_diff -1 n 512 wall_s 8.121583 wall_tps 63.0419 verify_s 7.459464 rounds 168 accepted 346 drafted 856 round_ms 44.40157 produced_per_round 3.05952 accepted_pct 40.4206
+ROW base scenario_code_python first_diff -1 n 512 wall_s 8.044711 wall_tps 63.6443 verify_s 7.597075 rounds 169 accepted 346 drafted 795 round_ms 44.95311 produced_per_round 3.04734 accepted_pct 43.5220
+ROW base scenario_code_typescript first_diff -1 n 512 wall_s 6.877798 wall_tps 74.4424 verify_s 6.456176 rounds 155 accepted 362 drafted 901 round_ms 41.65275 produced_per_round 3.33548 accepted_pct 40.1776
+ROW base scenario_story_zh_scifi first_diff -1 n 512 wall_s 13.547261 wall_tps 37.7936 verify_s 13.014327 rounds 359 accepted 152 drafted 1093 round_ms 36.25161 produced_per_round 1.42340 accepted_pct 13.9067
+ROW base scenario_story_en_mystery first_diff -1 n 512 wall_s 11.153891 wall_tps 45.9033 verify_s 10.714938 rounds 297 accepted 215 drafted 907 round_ms 36.07723 produced_per_round 1.72391 accepted_pct 23.7045
+ROW base scenario_story_zh_dialogue first_diff -1 n 512 wall_s 13.051946 wall_tps 39.2279 verify_s 12.615897 rounds 375 accepted 136 drafted 1141 round_ms 33.64239 produced_per_round 1.36267 accepted_pct 11.9194
+ROW base scenario_translation_zh_en first_diff -1 n 512 wall_s 8.300886 wall_tps 61.6802 verify_s 7.079457 rounds 189 accepted 324 drafted 727 round_ms 37.45745 produced_per_round 2.71429 accepted_pct 44.5667
+ROW base scenario_translation_en_zh first_diff -1 n 512 wall_s 10.505730 wall_tps 48.7353 verify_s 9.516408 rounds 281 accepted 230 drafted 871 round_ms 33.86622 produced_per_round 1.81851 accepted_pct 26.4064
+ROW base scenario_translation_markdown first_diff -1 n 512 wall_s 8.130671 wall_tps 62.9714 verify_s 7.327916 rounds 219 accepted 292 drafted 829 round_ms 33.46080 produced_per_round 2.33333 accepted_pct 35.2232
+ROW base scenario_structured_jsonl first_diff -1 n 512 wall_s 2.595504 wall_tps 197.2642 verify_s 2.262698 rounds 50 accepted 465 drafted 662 round_ms 45.25397 produced_per_round 10.30000 accepted_pct 70.2417
+ROW base scenario_structured_csv first_diff -1 n 512 wall_s 4.817030 wall_tps 106.2896 verify_s 4.646292 rounds 152 accepted 367 drafted 1020 round_ms 30.56771 produced_per_round 3.41447 accepted_pct 35.9804
+ROW base scenario_structured_sql first_diff -1 n 512 wall_s 4.682632 wall_tps 109.3402 verify_s 4.515445 rounds 135 accepted 376 drafted 969 round_ms 33.44774 produced_per_round 3.78519 accepted_pct 38.8029
+ARM base exact 15 n 7680 wall_s 118.599967 wall_tps 64.7555 verify_s 109.591166 rounds 2895 accepted 4805 drafted 13245 round_ms 37.85533 produced_per_round 2.65976 accepted_pct 36.2778
+GROUP base aime exact 3 3 n 1536 wall_s 18.770325 wall_tps 81.8313 verify_s 16.385074 rounds 346 accepted 1194 drafted 2474 round_ms 47.35570 produced_per_round 4.45087 accepted_pct 48.2619
+GROUP base code exact 3 3 n 1536 wall_s 23.044092 wall_tps 66.6548 verify_s 21.512715 rounds 492 accepted 1054 drafted 2552 round_ms 43.72503 produced_per_round 3.14228 accepted_pct 41.3009
+GROUP base story exact 3 3 n 1536 wall_s 37.753098 wall_tps 40.6854 verify_s 36.345162 rounds 1031 accepted 503 drafted 3141 round_ms 35.25234 produced_per_round 1.48788 accepted_pct 16.0140
+GROUP base structured exact 3 3 n 1536 wall_s 12.095166 wall_tps 126.9929 verify_s 11.424435 rounds 337 accepted 1208 drafted 2651 round_ms 33.90040 produced_per_round 4.58457 accepted_pct 45.5677
+GROUP base translation exact 3 3 n 1536 wall_s 26.937286 wall_tps 57.0213 verify_s 23.923781 rounds 689 accepted 846 drafted 2427 round_ms 34.72247 produced_per_round 2.22787 accepted_pct 34.8578
+ROW fill long_decode_aime26_01 first_diff -1 n 512 wall_s 3.063157 wall_tps 167.1478 verify_s 2.928486 rounds 93 accepted 424 drafted 795 round_ms 31.48910 produced_per_round 5.55914 accepted_pct 53.3333
+ROW fill long_decode_aime26_15 first_diff -1 n 512 wall_s 4.507212 wall_tps 113.5957 verify_s 4.348147 rounds 163 accepted 348 drafted 841 round_ms 26.67575 produced_per_round 3.13497 accepted_pct 41.3793
+ROW fill long_decode_aime26_30 first_diff -1 n 512 wall_s 2.854729 wall_tps 179.3515 verify_s 2.728363 rounds 89 accepted 423 drafted 839 round_ms 30.65576 produced_per_round 5.75281 accepted_pct 50.4172
+ROW fill scenario_code_cuda first_diff -1 n 512 wall_s 4.880206 wall_tps 104.9136 verify_s 4.756517 rounds 166 accepted 348 drafted 846 round_ms 28.65372 produced_per_round 3.09639 accepted_pct 41.1348
+ROW fill scenario_code_python first_diff -1 n 512 wall_s 4.495190 wall_tps 113.8995 verify_s 4.369189 rounds 151 accepted 364 drafted 789 round_ms 28.93503 produced_per_round 3.41060 accepted_pct 46.1343
+ROW fill scenario_code_typescript first_diff -1 n 512 wall_s 4.593575 wall_tps 111.4600 verify_s 4.478405 rounds 152 accepted 365 drafted 904 round_ms 29.46319 produced_per_round 3.40132 accepted_pct 40.3761
+ROW fill scenario_story_zh_scifi first_diff -1 n 512 wall_s 8.941374 wall_tps 57.2619 verify_s 8.824479 rounds 359 accepted 152 drafted 1093 round_ms 24.58072 produced_per_round 1.42340 accepted_pct 13.9067
+ROW fill scenario_story_en_mystery first_diff -1 n 512 wall_s 7.687167 wall_tps 66.6045 verify_s 7.573051 rounds 296 accepted 216 drafted 908 round_ms 25.58463 produced_per_round 1.72973 accepted_pct 23.7885
+ROW fill scenario_story_zh_dialogue first_diff -1 n 512 wall_s 9.243195 wall_tps 55.3921 verify_s 9.128141 rounds 375 accepted 136 drafted 1141 round_ms 24.34171 produced_per_round 1.36267 accepted_pct 11.9194
+ROW fill scenario_translation_zh_en first_diff -1 n 512 wall_s 5.125751 wall_tps 99.8878 verify_s 4.923733 rounds 180 accepted 333 drafted 732 round_ms 27.35407 produced_per_round 2.85000 accepted_pct 45.4918
+ROW fill scenario_translation_en_zh first_diff -1 n 512 wall_s 7.137037 wall_tps 71.7385 verify_s 6.937504 rounds 280 accepted 231 drafted 868 round_ms 24.77680 produced_per_round 1.82500 accepted_pct 26.6129
+ROW fill scenario_translation_markdown first_diff -1 n 512 wall_s 5.804026 wall_tps 88.2146 verify_s 5.622609 rounds 219 accepted 292 drafted 829 round_ms 25.67401 produced_per_round 2.33333 accepted_pct 35.2232
+ROW fill scenario_structured_jsonl first_diff -1 n 512 wall_s 2.063109 wall_tps 248.1691 verify_s 1.939802 rounds 50 accepted 465 drafted 662 round_ms 38.79604 produced_per_round 10.30000 accepted_pct 70.2417
+ROW fill scenario_structured_csv first_diff -1 n 512 wall_s 4.347959 wall_tps 117.7564 verify_s 4.236184 rounds 152 accepted 367 drafted 1020 round_ms 27.86963 produced_per_round 3.41447 accepted_pct 35.9804
+ROW fill scenario_structured_sql first_diff -1 n 512 wall_s 4.207947 wall_tps 121.6745 verify_s 4.091556 rounds 136 accepted 375 drafted 968 round_ms 30.08497 produced_per_round 3.75735 accepted_pct 38.7397
+ARM fill exact 15 n 7680 wall_s 78.951634 wall_tps 97.2747 verify_s 76.886166 rounds 2861 accepted 4839 drafted 13235 round_ms 26.87388 produced_per_round 2.69137 accepted_pct 36.5621
+GROUP fill aime exact 3 3 n 1536 wall_s 10.425098 wall_tps 147.3367 verify_s 10.004996 rounds 345 accepted 1195 drafted 2475 round_ms 28.99999 produced_per_round 4.46377 accepted_pct 48.2828
+GROUP fill code exact 3 3 n 1536 wall_s 13.968971 wall_tps 109.9580 verify_s 13.604111 rounds 469 accepted 1077 drafted 2539 round_ms 29.00663 produced_per_round 3.29638 accepted_pct 42.4183
+GROUP fill story exact 3 3 n 1536 wall_s 25.871736 wall_tps 59.3698 verify_s 25.525671 rounds 1030 accepted 504 drafted 3142 round_ms 24.78220 produced_per_round 1.48932 accepted_pct 16.0407
+GROUP fill structured exact 3 3 n 1536 wall_s 10.619015 wall_tps 144.6462 verify_s 10.267542 rounds 338 accepted 1207 drafted 2650 round_ms 30.37734 produced_per_round 4.57101 accepted_pct 45.5472
+GROUP fill translation exact 3 3 n 1536 wall_s 18.066813 wall_tps 85.0178 verify_s 17.483846 rounds 679 accepted 856 drafted 2429 round_ms 25.74941 produced_per_round 2.26068 accepted_pct 35.2408
+ROW feedback long_decode_aime26_01 first_diff -1 n 512 wall_s 2.911225 wall_tps 175.8710 verify_s 2.781732 rounds 89 accepted 428 drafted 807 round_ms 31.25542 produced_per_round 5.80899 accepted_pct 53.0359
+ROW feedback long_decode_aime26_15 first_diff -1 n 512 wall_s 4.514922 wall_tps 113.4017 verify_s 4.355620 rounds 164 accepted 347 drafted 836 round_ms 26.55866 produced_per_round 3.11585 accepted_pct 41.5072
+ROW feedback long_decode_aime26_30 first_diff -1 n 512 wall_s 2.802146 wall_tps 182.7171 verify_s 2.677538 rounds 88 accepted 424 drafted 828 round_ms 30.42657 produced_per_round 5.81818 accepted_pct 51.2077
+ROW feedback scenario_code_cuda first_diff -1 n 512 wall_s 4.472901 wall_tps 114.4671 verify_s 4.349439 rounds 154 accepted 360 drafted 894 round_ms 28.24311 produced_per_round 3.33766 accepted_pct 40.2685
+ROW feedback scenario_code_python first_diff -1 n 512 wall_s 4.224041 wall_tps 121.2109 verify_s 4.112419 rounds 143 accepted 372 drafted 817 round_ms 28.75817 produced_per_round 3.60140 accepted_pct 45.5324
+ROW feedback scenario_code_typescript first_diff -1 n 512 wall_s 4.029831 wall_tps 127.0525 verify_s 3.917497 rounds 121 accepted 396 drafted 931 round_ms 32.37601 produced_per_round 4.27273 accepted_pct 42.5349
+ROW feedback scenario_story_zh_scifi first_diff -1 n 512 wall_s 9.097210 wall_tps 56.2810 verify_s 8.982748 rounds 334 accepted 178 drafted 1018 round_ms 26.89445 produced_per_round 1.53293 accepted_pct 17.4853
+ROW feedback scenario_story_en_mystery first_diff -1 n 512 wall_s 7.353611 wall_tps 69.6257 verify_s 7.239769 rounds 294 accepted 218 drafted 902 round_ms 24.62506 produced_per_round 1.74150 accepted_pct 24.1685
+ROW feedback scenario_story_zh_dialogue first_diff -1 n 512 wall_s 9.349576 wall_tps 54.7618 verify_s 9.237419 rounds 346 accepted 165 drafted 1054 round_ms 26.69774 produced_per_round 1.47688 accepted_pct 15.6546
+ROW feedback scenario_translation_zh_en first_diff -1 n 512 wall_s 5.075533 wall_tps 100.8761 verify_s 4.873049 rounds 178 accepted 336 drafted 734 round_ms 27.37668 produced_per_round 2.88764 accepted_pct 45.7766
+ROW feedback scenario_translation_en_zh first_diff -1 n 512 wall_s 6.821703 wall_tps 75.0546 verify_s 6.623608 rounds 247 accepted 269 drafted 813 round_ms 26.81623 produced_per_round 2.08907 accepted_pct 33.0873
+ROW feedback scenario_translation_markdown first_diff -1 n 512 wall_s 5.552779 wall_tps 92.2061 verify_s 5.370386 rounds 189 accepted 322 drafted 779 round_ms 28.41474 produced_per_round 2.70370 accepted_pct 41.3350
+ROW feedback scenario_structured_jsonl first_diff -1 n 512 wall_s 1.868728 wall_tps 273.9831 verify_s 1.745359 rounds 46 accepted 469 drafted 602 round_ms 37.94258 produced_per_round 11.19565 accepted_pct 77.9070
+ROW feedback scenario_structured_csv first_diff -1 n 512 wall_s 4.327101 wall_tps 118.3240 verify_s 4.213315 rounds 147 accepted 372 drafted 1041 round_ms 28.66201 produced_per_round 3.53061 accepted_pct 35.7349
+ROW feedback scenario_structured_sql first_diff -1 n 512 wall_s 4.152657 wall_tps 123.2946 verify_s 4.037177 rounds 129 accepted 382 drafted 967 round_ms 31.29595 produced_per_round 3.96124 accepted_pct 39.5036
+ARM feedback exact 15 n 7680 wall_s 76.553964 wall_tps 100.3214 verify_s 74.517076 rounds 2669 accepted 5038 drafted 13023 round_ms 27.91947 produced_per_round 2.88760 accepted_pct 38.6854
+GROUP feedback aime exact 3 3 n 1536 wall_s 10.228293 wall_tps 150.1717 verify_s 9.814891 rounds 341 accepted 1199 drafted 2471 round_ms 28.78267 produced_per_round 4.51613 accepted_pct 48.5229
+GROUP feedback code exact 3 3 n 1536 wall_s 12.726773 wall_tps 120.6905 verify_s 12.379355 rounds 418 accepted 1128 drafted 2642 round_ms 29.61568 produced_per_round 3.69856 accepted_pct 42.6949
+GROUP feedback story exact 3 3 n 1536 wall_s 25.800397 wall_tps 59.5340 verify_s 25.459936 rounds 974 accepted 561 drafted 2974 round_ms 26.13956 produced_per_round 1.57598 accepted_pct 18.8635
+GROUP feedback structured exact 3 3 n 1536 wall_s 10.348486 wall_tps 148.4275 verify_s 9.995851 rounds 322 accepted 1223 drafted 2610 round_ms 31.04302 produced_per_round 4.79814 accepted_pct 46.8582
+GROUP feedback translation exact 3 3 n 1536 wall_s 17.450015 wall_tps 88.0228 verify_s 16.867043 rounds 614 accepted 927 drafted 2326 round_ms 27.47075 produced_per_round 2.50977 accepted_pct 39.8538
+ROW large long_decode_aime26_01 first_diff -1 n 512 wall_s 2.912386 wall_tps 175.8009 verify_s 2.773639 rounds 88 accepted 429 drafted 784 round_ms 31.51862 produced_per_round 5.87500 accepted_pct 54.7194
+ROW large long_decode_aime26_15 first_diff -1 n 512 wall_s 4.459275 wall_tps 114.8169 verify_s 4.298777 rounds 161 accepted 350 drafted 835 round_ms 26.70048 produced_per_round 3.17391 accepted_pct 41.9162
+ROW large long_decode_aime26_30 first_diff -1 n 512 wall_s 2.825074 wall_tps 181.2342 verify_s 2.701636 rounds 85 accepted 427 drafted 835 round_ms 31.78395 produced_per_round 6.02353 accepted_pct 51.1377
+ROW large scenario_code_cuda first_diff -1 n 512 wall_s 4.367818 wall_tps 117.2210 verify_s 4.247284 rounds 152 accepted 362 drafted 852 round_ms 27.94266 produced_per_round 3.38158 accepted_pct 42.4883
+ROW large scenario_code_python first_diff -1 n 512 wall_s 4.073505 wall_tps 125.6903 verify_s 3.960776 rounds 133 accepted 378 drafted 791 round_ms 29.78027 produced_per_round 3.84211 accepted_pct 47.7876
+ROW large scenario_code_typescript first_diff -1 n 512 wall_s 4.401026 wall_tps 116.3365 verify_s 4.289260 rounds 143 accepted 374 drafted 909 round_ms 29.99482 produced_per_round 3.61538 accepted_pct 41.1441
+ROW large scenario_story_zh_scifi first_diff -1 n 512 wall_s 8.999603 wall_tps 56.8914 verify_s 8.873722 rounds 359 accepted 152 drafted 1093 round_ms 24.71789 produced_per_round 1.42340 accepted_pct 13.9067
+ROW large scenario_story_en_mystery first_diff -1 n 512 wall_s 7.390568 wall_tps 69.2775 verify_s 7.276742 rounds 283 accepted 229 drafted 869 round_ms 25.71287 produced_per_round 1.80919 accepted_pct 26.3521
+ROW large scenario_story_zh_dialogue first_diff -1 n 512 wall_s 9.270097 wall_tps 55.2314 verify_s 9.158100 rounds 375 accepted 136 drafted 1141 round_ms 24.42160 produced_per_round 1.36267 accepted_pct 11.9194
+ROW large scenario_translation_zh_en first_diff -1 n 512 wall_s 4.451819 wall_tps 115.0092 verify_s 4.237791 rounds 140 accepted 374 drafted 796 round_ms 30.26993 produced_per_round 3.67143 accepted_pct 46.9849
+ROW large scenario_translation_en_zh first_diff -1 n 512 wall_s 7.198952 wall_tps 71.1215 verify_s 7.001273 rounds 278 accepted 233 drafted 862 round_ms 25.18443 produced_per_round 1.83813 accepted_pct 27.0302
+ROW large scenario_translation_markdown first_diff -1 n 512 wall_s 5.887912 wall_tps 86.9578 verify_s 5.704178 rounds 218 accepted 293 drafted 826 round_ms 26.16596 produced_per_round 2.34404 accepted_pct 35.4722
+ROW large scenario_structured_jsonl first_diff -1 n 512 wall_s 1.912685 wall_tps 267.6865 verify_s 1.789404 rounds 47 accepted 468 drafted 617 round_ms 38.07243 produced_per_round 10.95745 accepted_pct 75.8509
+ROW large scenario_structured_csv first_diff -1 n 512 wall_s 4.250789 wall_tps 120.4482 verify_s 4.138473 rounds 145 accepted 374 drafted 1043 round_ms 28.54119 produced_per_round 3.57931 accepted_pct 35.8581
+ROW large scenario_structured_sql first_diff -1 n 512 wall_s 4.192057 wall_tps 122.1358 verify_s 4.084009 rounds 132 accepted 379 drafted 952 round_ms 30.93946 produced_per_round 3.87121 accepted_pct 39.8109
+ARM large exact 15 n 7680 wall_s 76.593566 wall_tps 100.2695 verify_s 74.535063 rounds 2739 accepted 4958 drafted 13205 round_ms 27.21251 produced_per_round 2.81015 accepted_pct 37.5464
+GROUP large aime exact 3 3 n 1536 wall_s 10.196735 wall_tps 150.6365 verify_s 9.774052 rounds 334 accepted 1206 drafted 2454 round_ms 29.26363 produced_per_round 4.61078 accepted_pct 49.1443
+GROUP large code exact 3 3 n 1536 wall_s 12.842349 wall_tps 119.6043 verify_s 12.497319 rounds 428 accepted 1114 drafted 2552 round_ms 29.19934 produced_per_round 3.60280 accepted_pct 43.6520
+GROUP large story exact 3 3 n 1536 wall_s 25.660269 wall_tps 59.8591 verify_s 25.308564 rounds 1017 accepted 517 drafted 3103 round_ms 24.88551 produced_per_round 1.50836 accepted_pct 16.6613
+GROUP large structured exact 3 3 n 1536 wall_s 10.355530 wall_tps 148.3265 verify_s 10.011887 rounds 324 accepted 1221 drafted 2612 round_ms 30.90088 produced_per_round 4.76852 accepted_pct 46.7458
+GROUP large translation exact 3 3 n 1536 wall_s 17.538683 wall_tps 87.5778 verify_s 16.943242 rounds 636 accepted 900 drafted 2484 round_ms 26.64032 produced_per_round 2.41509 accepted_pct 36.2319
+ROW combined long_decode_aime26_01 first_diff -1 n 512 wall_s 2.818028 wall_tps 181.6873 verify_s 2.688797 rounds 84 accepted 433 drafted 796 round_ms 32.00949 produced_per_round 6.15476 accepted_pct 54.3970
+ROW combined long_decode_aime26_15 first_diff -1 n 512 wall_s 4.483615 wall_tps 114.1936 verify_s 4.323122 rounds 162 accepted 349 drafted 830 round_ms 26.68594 produced_per_round 3.15432 accepted_pct 42.0482
+ROW combined long_decode_aime26_30 first_diff -1 n 512 wall_s 2.800201 wall_tps 182.8440 verify_s 2.675984 rounds 84 accepted 428 drafted 856 round_ms 31.85696 produced_per_round 6.09524 accepted_pct 50.0000
+ROW combined scenario_code_cuda first_diff -1 n 512 wall_s 4.326617 wall_tps 118.3373 verify_s 4.205083 rounds 152 accepted 362 drafted 852 round_ms 27.66502 produced_per_round 3.38158 accepted_pct 42.4883
+ROW combined scenario_code_python first_diff -1 n 512 wall_s 3.877399 wall_tps 132.0473 verify_s 3.763890 rounds 131 accepted 380 drafted 801 round_ms 28.73198 produced_per_round 3.90076 accepted_pct 47.4407
+ROW combined scenario_code_typescript first_diff -1 n 512 wall_s 3.810670 wall_tps 134.3596 verify_s 3.696052 rounds 118 accepted 399 drafted 938 round_ms 31.32248 produced_per_round 4.38136 accepted_pct 42.5373
+ROW combined scenario_story_zh_scifi first_diff -1 n 512 wall_s 8.318566 wall_tps 61.5491 verify_s 8.202760 rounds 334 accepted 178 drafted 1018 round_ms 24.55916 produced_per_round 1.53293 accepted_pct 17.4853
+ROW combined scenario_story_en_mystery first_diff -1 n 512 wall_s 7.034164 wall_tps 72.7876 verify_s 6.919376 rounds 283 accepted 229 drafted 869 round_ms 24.45009 produced_per_round 1.80919 accepted_pct 26.3521
+ROW combined scenario_story_zh_dialogue first_diff -1 n 512 wall_s 8.434567 wall_tps 60.7026 verify_s 8.322223 rounds 346 accepted 165 drafted 1054 round_ms 24.05267 produced_per_round 1.47688 accepted_pct 15.6546
+ROW combined scenario_translation_zh_en first_diff -1 n 512 wall_s 4.238714 wall_tps 120.7914 verify_s 4.036894 rounds 140 accepted 374 drafted 796 round_ms 28.83496 produced_per_round 3.67143 accepted_pct 46.9849
+ROW combined scenario_translation_en_zh first_diff -1 n 512 wall_s 6.461595 wall_tps 79.2374 verify_s 6.262969 rounds 247 accepted 269 drafted 813 round_ms 25.35615 produced_per_round 2.08907 accepted_pct 33.0873
+ROW combined scenario_translation_markdown first_diff -1 n 512 wall_s 5.139307 wall_tps 99.6243 verify_s 4.954956 rounds 188 accepted 323 drafted 776 round_ms 26.35615 produced_per_round 2.71809 accepted_pct 41.6237
+ROW combined scenario_structured_jsonl first_diff -1 n 512 wall_s 1.884521 wall_tps 271.6871 verify_s 1.759700 rounds 46 accepted 469 drafted 602 round_ms 38.25434 produced_per_round 11.19565 accepted_pct 77.9070
+ROW combined scenario_structured_csv first_diff -1 n 512 wall_s 4.281180 wall_tps 119.5932 verify_s 4.167518 rounds 145 accepted 374 drafted 1043 round_ms 28.74150 produced_per_round 3.57931 accepted_pct 35.8581
+ROW combined scenario_structured_sql first_diff -1 n 512 wall_s 4.089775 wall_tps 125.1903 verify_s 3.981568 rounds 129 accepted 382 drafted 951 round_ms 30.86487 produced_per_round 3.96124 accepted_pct 40.1682
+ARM combined exact 15 n 7680 wall_s 71.998919 wall_tps 106.6683 verify_s 69.960891 rounds 2589 accepted 5114 drafted 12995 round_ms 27.02236 produced_per_round 2.97528 accepted_pct 39.3536
+GROUP combined aime exact 3 3 n 1536 wall_s 10.101844 wall_tps 152.0514 verify_s 9.687903 rounds 330 accepted 1210 drafted 2482 round_ms 29.35728 produced_per_round 4.66667 accepted_pct 48.7510
+GROUP combined code exact 3 3 n 1536 wall_s 12.014686 wall_tps 127.8435 verify_s 11.665025 rounds 401 accepted 1141 drafted 2591 round_ms 29.08984 produced_per_round 3.84539 accepted_pct 44.0371
+GROUP combined story exact 3 3 n 1536 wall_s 23.787297 wall_tps 64.5723 verify_s 23.444358 rounds 963 accepted 572 drafted 2941 round_ms 24.34513 produced_per_round 1.59398 accepted_pct 19.4492
+GROUP combined structured exact 3 3 n 1536 wall_s 10.255476 wall_tps 149.7736 verify_s 9.908785 rounds 320 accepted 1225 drafted 2596 round_ms 30.96495 produced_per_round 4.82812 accepted_pct 47.1880
+GROUP combined translation exact 3 3 n 1536 wall_s 15.839616 wall_tps 96.9720 verify_s 15.254819 rounds 575 accepted 966 drafted 2385 round_ms 26.53012 produced_per_round 2.68000 accepted_pct 40.5031
+ROW full long_decode_aime26_01 first_diff -1 n 512 wall_s 2.902178 wall_tps 176.4192 verify_s 2.769067 rounds 82 accepted 435 drafted 770 round_ms 33.76911 produced_per_round 6.30488 accepted_pct 56.4935
+ROW full long_decode_aime26_15 first_diff -1 n 512 wall_s 4.842131 wall_tps 105.7386 verify_s 4.681964 rounds 162 accepted 349 drafted 834 round_ms 28.90101 produced_per_round 3.15432 accepted_pct 41.8465
+ROW full long_decode_aime26_30 first_diff -1 n 512 wall_s 2.929359 wall_tps 174.7823 verify_s 2.804017 rounds 84 accepted 428 drafted 856 round_ms 33.38116 produced_per_round 6.09524 accepted_pct 50.0000
+ROW full scenario_code_cuda first_diff -1 n 512 wall_s 4.646921 wall_tps 110.1805 verify_s 4.523778 rounds 148 accepted 366 drafted 852 round_ms 30.56607 produced_per_round 3.47297 accepted_pct 42.9577
+ROW full scenario_code_python first_diff -1 n 512 wall_s 4.124440 wall_tps 124.1381 verify_s 4.009756 rounds 129 accepted 382 drafted 819 round_ms 31.08338 produced_per_round 3.96124 accepted_pct 46.6422
+ROW full scenario_code_typescript first_diff -1 n 512 wall_s 3.903852 wall_tps 131.1525 verify_s 3.788301 rounds 113 accepted 404 drafted 907 round_ms 33.52478 produced_per_round 4.57522 accepted_pct 44.5424
+ROW full scenario_story_zh_scifi first_diff -1 n 512 wall_s 9.133022 wall_tps 56.0603 verify_s 9.006619 rounds 313 accepted 199 drafted 967 round_ms 28.77514 produced_per_round 1.63578 accepted_pct 20.5791
+ROW full scenario_story_en_mystery first_diff -1 n 512 wall_s 7.573948 wall_tps 67.6001 verify_s 7.458471 rounds 279 accepted 233 drafted 857 round_ms 26.73287 produced_per_round 1.83513 accepted_pct 27.1879
+ROW full scenario_story_zh_dialogue first_diff -1 n 512 wall_s 9.368195 wall_tps 54.6530 verify_s 9.252800 rounds 327 accepted 184 drafted 997 round_ms 28.29602 produced_per_round 1.56269 accepted_pct 18.4554
+ROW full scenario_translation_zh_en first_diff -1 n 512 wall_s 4.523795 wall_tps 113.1793 verify_s 4.315613 rounds 134 accepted 380 drafted 810 round_ms 32.20606 produced_per_round 3.83582 accepted_pct 46.9136
+ROW full scenario_translation_en_zh first_diff -1 n 512 wall_s 5.900639 wall_tps 86.7703 verify_s 5.696958 rounds 185 accepted 331 drafted 751 round_ms 30.79437 produced_per_round 2.78919 accepted_pct 44.0746
+ROW full scenario_translation_markdown first_diff -1 n 512 wall_s 5.245960 wall_tps 97.5989 verify_s 5.057253 rounds 162 accepted 349 drafted 774 round_ms 31.21761 produced_per_round 3.15432 accepted_pct 45.0904
+ROW full scenario_structured_jsonl first_diff -1 n 512 wall_s 2.039273 wall_tps 251.0699 verify_s 1.911789 rounds 45 accepted 470 drafted 595 round_ms 42.48419 produced_per_round 11.44444 accepted_pct 78.9916
+ROW full scenario_structured_csv first_diff -1 n 512 wall_s 4.592442 wall_tps 111.4875 verify_s 4.476724 rounds 145 accepted 374 drafted 1043 round_ms 30.87396 produced_per_round 3.57931 accepted_pct 35.8581
+ROW full scenario_structured_sql first_diff -1 n 512 wall_s 4.367617 wall_tps 117.2264 verify_s 4.258394 rounds 127 accepted 384 drafted 949 round_ms 33.53066 produced_per_round 4.02362 accepted_pct 40.4636
+ARM full exact 15 n 7680 wall_s 76.093772 wall_tps 100.9281 verify_s 74.011503 rounds 2435 accepted 5268 drafted 12781 round_ms 30.39487 produced_per_round 3.16345 accepted_pct 41.2174
+GROUP full aime exact 3 3 n 1536 wall_s 10.673668 wall_tps 143.9055 verify_s 10.255048 rounds 328 accepted 1212 drafted 2460 round_ms 31.26539 produced_per_round 4.69512 accepted_pct 49.2683
+GROUP full code exact 3 3 n 1536 wall_s 12.675213 wall_tps 121.1814 verify_s 12.321835 rounds 390 accepted 1152 drafted 2578 round_ms 31.59445 produced_per_round 3.95385 accepted_pct 44.6858
+GROUP full story exact 3 3 n 1536 wall_s 26.075165 wall_tps 58.9066 verify_s 25.717889 rounds 919 accepted 616 drafted 2821 round_ms 27.98465 produced_per_round 1.67029 accepted_pct 21.8362
+GROUP full structured exact 3 3 n 1536 wall_s 10.999332 wall_tps 139.6448 verify_s 10.646907 rounds 317 accepted 1228 drafted 2587 round_ms 33.58646 produced_per_round 4.87382 accepted_pct 47.4681
+GROUP full translation exact 3 3 n 1536 wall_s 15.670394 wall_tps 98.0192 verify_s 15.069823 rounds 481 accepted 1060 drafted 2335 round_ms 31.33019 produced_per_round 3.20374 accepted_pct 45.3961
+ROW fill--no-draft long_decode_aime26_01 first_diff -1 n 512 wall_s 9.129061 wall_tps 56.0846 verify_s 8.999586 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft long_decode_aime26_15 first_diff -1 n 512 wall_s 9.156505 wall_tps 55.9165 verify_s 8.998826 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft long_decode_aime26_30 first_diff -1 n 512 wall_s 9.126650 wall_tps 56.0994 verify_s 9.003610 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_code_cuda first_diff -1 n 512 wall_s 9.139326 wall_tps 56.0216 verify_s 9.019528 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_code_python first_diff -1 n 512 wall_s 9.155226 wall_tps 55.9243 verify_s 9.043047 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_code_typescript first_diff -1 n 512 wall_s 9.116925 wall_tps 56.1593 verify_s 9.003915 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_story_zh_scifi first_diff -1 n 512 wall_s 9.127946 wall_tps 56.0915 verify_s 9.010059 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_story_en_mystery first_diff -1 n 512 wall_s 9.127632 wall_tps 56.0934 verify_s 9.014130 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_story_zh_dialogue first_diff -1 n 512 wall_s 9.028253 wall_tps 56.7109 verify_s 8.915432 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_translation_zh_en first_diff -1 n 512 wall_s 9.153217 wall_tps 55.9366 verify_s 8.951757 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_translation_en_zh first_diff -1 n 512 wall_s 9.148954 wall_tps 55.9627 verify_s 8.947922 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_translation_markdown first_diff -1 n 512 wall_s 9.130418 wall_tps 56.0763 verify_s 8.947325 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_structured_jsonl first_diff -1 n 512 wall_s 9.082769 wall_tps 56.3705 verify_s 8.957554 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_structured_csv first_diff -1 n 512 wall_s 9.039071 wall_tps 56.6430 verify_s 8.927426 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW fill--no-draft scenario_structured_sql first_diff -1 n 512 wall_s 9.097238 wall_tps 56.2808 verify_s 8.990625 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ARM fill--no-draft exact 15 n 7680 wall_s 136.759191 wall_tps 56.1571 verify_s 134.730741 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+GROUP fill--no-draft aime exact 3 3 n 1536 wall_s 27.412216 wall_tps 56.0334 verify_s 27.002022 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+GROUP fill--no-draft code exact 3 3 n 1536 wall_s 27.411478 wall_tps 56.0349 verify_s 27.066490 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+GROUP fill--no-draft story exact 3 3 n 1536 wall_s 27.283831 wall_tps 56.2971 verify_s 26.939620 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+GROUP fill--no-draft structured exact 3 3 n 1536 wall_s 27.219077 wall_tps 56.4310 verify_s 26.875605 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+GROUP fill--no-draft translation exact 3 3 n 1536 wall_s 27.432589 wall_tps 55.9918 verify_s 26.847004 rounds 0 accepted 0 drafted 0 round_ms 0.00000 produced_per_round 0.00000 accepted_pct 0.0000
+ROW repeat long_decode_aime26_01 first_diff -1 n 512 wall_s 3.042641 wall_tps 168.2749 verify_s 2.910957 rounds 93 accepted 424 drafted 795 round_ms 31.30062 produced_per_round 5.55914 accepted_pct 53.3333
+ROW repeat long_decode_aime26_15 first_diff -1 n 512 wall_s 4.576661 wall_tps 111.8720 verify_s 4.416022 rounds 163 accepted 348 drafted 841 round_ms 27.09216 produced_per_round 3.13497 accepted_pct 41.3793
+ROW repeat long_decode_aime26_30 first_diff -1 n 512 wall_s 2.872366 wall_tps 178.2503 verify_s 2.747233 rounds 89 accepted 423 drafted 839 round_ms 30.86779 produced_per_round 5.75281 accepted_pct 50.4172
+ROW repeat scenario_code_cuda first_diff -1 n 512 wall_s 4.645064 wall_tps 110.2245 verify_s 4.522408 rounds 166 accepted 348 drafted 846 round_ms 27.24342 produced_per_round 3.09639 accepted_pct 41.1348
+ROW repeat scenario_code_python first_diff -1 n 512 wall_s 4.298262 wall_tps 119.1179 verify_s 4.183227 rounds 151 accepted 364 drafted 789 round_ms 27.70349 produced_per_round 3.41060 accepted_pct 46.1343
+ROW repeat scenario_code_typescript first_diff -1 n 512 wall_s 4.545694 wall_tps 112.6341 verify_s 4.430216 rounds 152 accepted 365 drafted 904 round_ms 29.14616 produced_per_round 3.40132 accepted_pct 40.3761
+ROW repeat scenario_story_zh_scifi first_diff -1 n 512 wall_s 9.001167 wall_tps 56.8815 verify_s 8.883149 rounds 359 accepted 152 drafted 1093 round_ms 24.74415 produced_per_round 1.42340 accepted_pct 13.9067
+ROW repeat scenario_story_en_mystery first_diff -1 n 512 wall_s 7.493198 wall_tps 68.3286 verify_s 7.370169 rounds 296 accepted 216 drafted 908 round_ms 24.89922 produced_per_round 1.72973 accepted_pct 23.7885
+ROW repeat scenario_story_zh_dialogue first_diff -1 n 512 wall_s 9.223718 wall_tps 55.5091 verify_s 9.109184 rounds 375 accepted 136 drafted 1141 round_ms 24.29116 produced_per_round 1.36267 accepted_pct 11.9194
+ROW repeat scenario_translation_zh_en first_diff -1 n 512 wall_s 5.030270 wall_tps 101.7838 verify_s 4.828431 rounds 180 accepted 333 drafted 732 round_ms 26.82462 produced_per_round 2.85000 accepted_pct 45.4918
+ROW repeat scenario_translation_en_zh first_diff -1 n 512 wall_s 7.294050 wall_tps 70.1942 verify_s 7.094328 rounds 280 accepted 231 drafted 868 round_ms 25.33689 produced_per_round 1.82500 accepted_pct 26.6129
+ROW repeat scenario_translation_markdown first_diff -1 n 512 wall_s 5.963747 wall_tps 85.8521 verify_s 5.776839 rounds 219 accepted 292 drafted 829 round_ms 26.37826 produced_per_round 2.33333 accepted_pct 35.2232
+ROW repeat scenario_structured_jsonl first_diff -1 n 512 wall_s 2.188585 wall_tps 233.9412 verify_s 2.052688 rounds 50 accepted 465 drafted 662 round_ms 41.05377 produced_per_round 10.30000 accepted_pct 70.2417
+ROW repeat scenario_structured_csv first_diff -1 n 512 wall_s 4.507947 wall_tps 113.5772 verify_s 4.393191 rounds 152 accepted 367 drafted 1020 round_ms 28.90257 produced_per_round 3.41447 accepted_pct 35.9804
+ROW repeat scenario_structured_sql first_diff -1 n 512 wall_s 4.271955 wall_tps 119.8515 verify_s 4.161984 rounds 136 accepted 375 drafted 968 round_ms 30.60282 produced_per_round 3.75735 accepted_pct 38.7397
+ARM repeat exact 15 n 7680 wall_s 78.955323 wall_tps 97.2702 verify_s 76.880027 rounds 2861 accepted 4839 drafted 13235 round_ms 26.87173 produced_per_round 2.69137 accepted_pct 36.5621
+GROUP repeat aime exact 3 3 n 1536 wall_s 10.491667 wall_tps 146.4019 verify_s 10.074212 rounds 345 accepted 1195 drafted 2475 round_ms 29.20062 produced_per_round 4.46377 accepted_pct 48.2828
+GROUP repeat code exact 3 3 n 1536 wall_s 13.489020 wall_tps 113.8704 verify_s 13.135851 rounds 469 accepted 1077 drafted 2539 round_ms 28.00821 produced_per_round 3.29638 accepted_pct 42.4183
+GROUP repeat story exact 3 3 n 1536 wall_s 25.718083 wall_tps 59.7245 verify_s 25.362501 rounds 1030 accepted 504 drafted 3142 round_ms 24.62379 produced_per_round 1.48932 accepted_pct 16.0407
+GROUP repeat structured exact 3 3 n 1536 wall_s 10.968486 wall_tps 140.0376 verify_s 10.607864 rounds 338 accepted 1207 drafted 2650 round_ms 31.38421 produced_per_round 4.57101 accepted_pct 45.5472
+GROUP repeat translation exact 3 3 n 1536 wall_s 18.288067 wall_tps 83.9892 verify_s 17.699598 rounds 679 accepted 856 drafted 2429 round_ms 26.06716 produced_per_round 2.26068 accepted_pct 35.2408
+COVER fields arm case n fixed_miss prompt_added miss repeat_bound
+COVER base long_decode_aime26_01 511 17 14 14 8
+COVER base long_decode_aime26_15 511 50 8 18 4
+COVER base long_decode_aime26_30 511 13 2 12 3
+COVER base scenario_code_cuda 511 46 34 41 11
+COVER base scenario_code_python 511 61 19 56 20
+COVER base scenario_code_typescript 511 66 20 62 37
+COVER base scenario_story_zh_scifi 511 422 85 298 62
+COVER base scenario_story_en_mystery 511 107 22 99 7
+COVER base scenario_story_zh_dialogue 511 471 76 327 61
+COVER base scenario_translation_zh_en 511 123 209 89 6
+COVER base scenario_translation_en_zh 511 407 82 230 48
+COVER base scenario_translation_markdown 511 267 33 152 24
+COVER base scenario_structured_jsonl 511 49 12 16 14
+COVER base scenario_structured_csv 511 30 12 21 19
+COVER base scenario_structured_sql 511 46 17 29 10
+COVER_ALL base {'n': 7665, 'fixed_miss': 2175, 'prompt_added': 645, 'miss': 1464, 'repeat_bound': 334} miss_pct 19.0998
+COVER fill long_decode_aime26_01 511 17 13 12 8
+COVER fill long_decode_aime26_15 511 50 7 18 4
+COVER fill long_decode_aime26_30 511 13 2 12 3
+COVER fill scenario_code_cuda 511 46 24 33 8
+COVER fill scenario_code_python 511 61 16 38 9
+COVER fill scenario_code_typescript 511 66 18 56 36
+COVER fill scenario_story_zh_scifi 511 422 85 298 62
+COVER fill scenario_story_en_mystery 511 107 20 86 7
+COVER fill scenario_story_zh_dialogue 511 471 76 327 61
+COVER fill scenario_translation_zh_en 511 123 209 81 6
+COVER fill scenario_translation_en_zh 511 407 71 229 48
+COVER fill scenario_translation_markdown 511 267 26 152 24
+COVER fill scenario_structured_jsonl 511 49 12 16 14
+COVER fill scenario_structured_csv 511 30 12 21 19
+COVER fill scenario_structured_sql 511 46 15 23 9
+COVER_ALL fill {'n': 7665, 'fixed_miss': 2175, 'prompt_added': 606, 'miss': 1402, 'repeat_bound': 318} miss_pct 18.29093
+COVER large long_decode_aime26_01 511 11 1 11 8
+COVER large long_decode_aime26_15 511 28 2 11 4
+COVER large long_decode_aime26_30 511 7 1 3 1
+COVER large scenario_code_cuda 511 16 6 10 0
+COVER large scenario_code_python 511 12 0 9 2
+COVER large scenario_code_typescript 511 44 7 39 30
+COVER large scenario_story_zh_scifi 511 422 85 298 62
+COVER large scenario_story_en_mystery 511 32 4 26 0
+COVER large scenario_story_zh_dialogue 511 471 76 327 61
+COVER large scenario_translation_zh_en 511 43 202 23 1
+COVER large scenario_translation_en_zh 511 396 37 226 48
+COVER large scenario_translation_markdown 511 245 5 149 24
+COVER large scenario_structured_jsonl 511 24 2 8 7
+COVER large scenario_structured_csv 511 14 4 0 0
+COVER large scenario_structured_sql 511 19 6 11 4
+COVER_ALL large {'n': 7665, 'fixed_miss': 1784, 'prompt_added': 438, 'miss': 1151, 'repeat_bound': 252} miss_pct 15.01631

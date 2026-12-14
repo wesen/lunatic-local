@@ -1,0 +1,7 @@
+b4a7e38a3dfe3a2a6e5c59e3c63e2add319bcf9519fbf4dc8201b63725af10e6  crates/cuda/src/qwen4_dflash2.rs
+rustc 1.90.0 (1159e78c4 2025-09-14)
+
+running 1 test
+test tests::qwen_prior_populates_every_projection_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
