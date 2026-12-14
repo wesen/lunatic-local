@@ -1,0 +1,21 @@
+Mon Dec 14 04:15:11 AM UTC 2026
+cf16ef0359cfe77cfa19c4b6698c122b60d0a28ea2b921f8bd550458ca2b7c06  crates/cuda/tests/tp2_qwen35_parity.rs
+a13533d0f9545c61f506110bf8b890d3ca16372512ed11d06f53322d2cbb8e06  crates/cuda/src/qwen35.rs
+7ba7c94741676ca611ae56d2c82c565fffba39592ac83a8ce63f66370ef802ec  crates/model/src/qwen35.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 2.01s
+     Running tests/tp2_qwen35_parity.rs (target/debug/build/cuda/f9bec2b83ade2951/out/tp2_qwen35_parity-f9bec2b83ade2951)
+
+running 4 tests
+test qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match ... CPU vs TP1 cosine=0.99987423 max=0.052510, TP1 vs TP2 cosine=0.99987185 max=0.054164
+ok
+test qwen35_routed_experts_match_cpu_and_sharded_output ... CPU vs TP1 cosine=0.99991608 max=0.039885, TP1 vs TP2 cosine=0.99990321 max=0.054696
+CPU vs TP1 cosine=0.99991608 max=0.039885, TP1 vs TP2 cosine=0.99990321 max=0.054696
+ok
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+test qwen35_tied_embeddings_match_cpu_and_sharded_output ... CPU vs TP1 cosine=0.99994685 max=0.070503, TP1 vs TP2 cosine=0.99992899 max=0.072693
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+
+Mon Dec 14 04:15:15 AM UTC 2026

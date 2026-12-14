@@ -1,0 +1,19 @@
+Mon Dec 14 04:11:18 AM UTC 2026
+d49f10d87c255b5119f2330e8edb2e7ddd0ad82cac0d265d87e78f46b2a8c11c  Cargo.lock
+fa237564594df641a792f97a5877c3cd80ce191ff0cab547c56c920101b11c0e  crates/cuda/Cargo.toml
+7ba7c94741676ca611ae56d2c82c565fffba39592ac83a8ce63f66370ef802ec  crates/model/src/qwen35.rs
+a13533d0f9545c61f506110bf8b890d3ca16372512ed11d06f53322d2cbb8e06  crates/cuda/src/qwen35.rs
+8d21137072ea758bdcfa19dd04dbf607879047df04669eb5adba0a3d898bb2a5  crates/cuda/src/engine.rs
+2abb3eff88c568ac390933aebbad9c31263df14479d7b7de891c575130e65c06  crates/cuda/src/qsc_cuda.rs
+e86ec5a135913077ed7d2098bc4c3d8cb9dec4444f86d64cb565ff783d7a26ce  crates/cuda/src/flint.rs
+e553f5155f768e6758bf0395b560e9fb100d791185972d6f6d859cbe0d4620d6  crates/cuda/src/params.rs
+70bc0d2ed4356c8803da184aa397b5e7e61e97e95a72b69dd6cb641623735677  crates/cuda/cu/flint_ops.cu
+7b5d0434126d8d65807861b20ff51bee5139667f6733747d4c434ed7b24a829b  crates/serve/src/lib.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+   Compiling serve v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/serve)
+   Compiling lunatic-local v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cli)
+    Finished `dev` profile [optimized] target(s) in 2.12s
+55358fea86ac0b0c35e07670b3f6eacc6f76e2088a7252812599ebdc2a810dda  target/debug/perf_qwen35
+5042d0dbcee58727990998f2588852f849da734c681fe4e2fa1c8cb94043031d  target/debug/lunatic-local
+35ec140b24649d28d9a8df0a8767ba0d469af8be29eb06a450b23e5b0478bb4b  target/debug/perf_flint
+Mon Dec 14 04:11:20 AM UTC 2026

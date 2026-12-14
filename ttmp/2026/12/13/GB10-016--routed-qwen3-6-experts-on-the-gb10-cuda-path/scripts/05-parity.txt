@@ -1,0 +1,33 @@
+Mon Dec 14 04:07:08 AM UTC 2026
+d89dccc8a346de7d850e75dbb5b07f21f51e72ae05bd31e6282e2c9536b9aa4a  crates/cuda/tests/tp2_qwen35_parity.rs
+a13533d0f9545c61f506110bf8b890d3ca16372512ed11d06f53322d2cbb8e06  crates/cuda/src/qwen35.rs
+7ba7c94741676ca611ae56d2c82c565fffba39592ac83a8ce63f66370ef802ec  crates/model/src/qwen35.rs
+   Compiling model v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/model)
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 5.75s
+     Running tests/tp2_qwen35_parity.rs (target/debug/build/cuda/f9bec2b83ade2951/out/tp2_qwen35_parity-f9bec2b83ade2951)
+
+running 4 tests
+test qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match ... CPU vs TP1 cosine=0.99987423 max=0.052510, TP1 vs TP2 cosine=0.99987185 max=0.054164
+ok
+test qwen35_routed_experts_match_cpu_and_sharded_output ... CPU vs TP1 cosine=0.99991608 max=0.039885, TP1 vs TP2 cosine=0.99990321 max=0.054696
+CPU vs TP1 cosine=0.99988025 max=0.059161, TP1 vs TP2 cosine=0.99989041 max=0.059520
+
+thread 'qwen35_routed_experts_match_cpu_and_sharded_output' (907111) panicked at crates/cuda/tests/tp2_qwen35_parity.rs:357:5:
+assertion `left == right` failed: TP1 plain vs TP2 MTP mismatch
+  left: [29, 52, 80, 59, 7, 105, 62, 0, 56, 43, 52, 7]
+ right: [29, 52, 80, 59, 7, 14, 94, 50, 116, 7, 40, 84]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test qwen35_screened_logits_follow_graph_replay_after_prefill ... ok
+test qwen35_tied_embeddings_match_cpu_and_sharded_output ... CPU vs TP1 cosine=0.99994685 max=0.070503, TP1 vs TP2 cosine=0.99992899 max=0.072693
+ok
+
+failures:
+
+failures:
+    qwen35_routed_experts_match_cpu_and_sharded_output
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
+
+error: test failed, to rerun pass `-p cuda --test tp2_qwen35_parity`
