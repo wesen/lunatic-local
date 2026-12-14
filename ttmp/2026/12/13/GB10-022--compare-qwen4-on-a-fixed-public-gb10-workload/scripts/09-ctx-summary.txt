@@ -1,0 +1,8 @@
+FILE 09-ctx.txt d96ca02bd460de737c942fdd18af35d16e70f38148f4e1547c9059770efdc8af smoke penalty
+JSONL 0 complete_objects 2 lines 3 stop length
+AIME 1 long_decode_aime26_01 7632647173703958409 None 277 False length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 128 127 0.820187 154.842752 1 0
+all 2 348 256 254 2.644274 96.056595 2 276
+aime 1 198 128 127 1.824088 69.623852 1 276
+SUMMARY requests 2 totals [348, 256, 254] elapsed 2.644809545 throughput 96.03716096691566

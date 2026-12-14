@@ -1,0 +1,6 @@
+FILE 08-release.txt 144150ddbfd1eec8d83caabec04ac19bb7f27000b37837c2b84e9f4d29fef24f saturation penalty
+JSONL 0 complete_objects 130 lines 131 stop length
+category requests prompt output decode response_s decode_per_response_s length_finishes reasoning_chars
+structured 1 150 8192 8191 44.846083 182.646942 1 0
+all 1 150 8192 8191 44.846083 182.646942 1 0
+SUMMARY requests 1 totals [150, 8192, 8191] elapsed 44.84640724 throughput 182.64562323053107
