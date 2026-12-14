@@ -1,0 +1,41 @@
+Mon Dec 14 04:04:45 AM UTC 2026
+70bc0d2ed4356c8803da184aa397b5e7e61e97e95a72b69dd6cb641623735677  crates/cuda/cu/flint_ops.cu
+e86ec5a135913077ed7d2098bc4c3d8cb9dec4444f86d64cb565ff783d7a26ce  crates/cuda/src/flint.rs
+e553f5155f768e6758bf0395b560e9fb100d791185972d6f6d859cbe0d4620d6  crates/cuda/src/params.rs
+2abb3eff88c568ac390933aebbad9c31263df14479d7b7de891c575130e65c06  crates/cuda/src/qsc_cuda.rs
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/moe/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 6.46s
+     Running tests/flint_kernels.rs (target/debug/build/cuda/280dfb5125cd8ec3/out/flint_kernels-280dfb5125cd8ec3)
+
+running 2 tests
+test flint_attn_sink_rope_swa_and_sigmoid_router_match_cpu_reference ... ok
+test flint_ops_cubin_is_embedded_for_each_build_target ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/qsc_parity.rs (target/debug/build/cuda/bdb982ff082d76b9/out/qsc_parity-bdb982ff082d76b9)
+
+running 11 tests
+test inkling2_config_parses_looped_gguf_and_dflash_dspark_metadata_cleanly ... ok
+test qsc_cuda_kernels_are_embedded_for_each_build_target ... ok
+test qsc_gpu_dp4a_and_imma_match_cpu_gemv_ref_across_all_canonical_families ... ok
+test qsc_m1_splitk_and_moe_imma32_bk128_parity ... ok
+test qsc_m1_splitk_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_all_23_formats_and_mixed_gate_up_parity ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_cubins_are_embedded_for_each_build_target ... ok
+test qsc_moe_m2_iq4xs_and_iq4nl_parity ... ok
+test qsc_splitk_deterministic_and_scratch_clamp ... ok
+test qsc_splitk_reduce_cubin_is_embedded_for_each_build_target ... ok
+test qsc_tp2_submatrix_slicer_handles_aligned_and_straddled_256_superblock_splits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+
+     Running tests/tp2_flint_parity.rs (target/debug/build/cuda/eff3612eae862984/out/tp2_flint_parity-eff3612eae862984)
+
+running 1 test
+test tp1_and_tp2_flint_nvfp4_scales_swa_prefix_cache_and_early_stop_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+Mon Dec 14 04:04:54 AM UTC 2026

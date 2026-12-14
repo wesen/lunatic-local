@@ -1,0 +1,73 @@
+Mon Dec 14 03:16:25 AM UTC 2026
+649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3  weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+77aa46aaa4d174f15e4610015903de26b94f736ad78a098a43b3d21f0c63a487  /tmp/lunatic-gb10-dev.lxr1jNC4/compact/ttmp/2026/12/13/GB10-016--routed-qwen3-6-experts-on-the-gb10-cuda-path/scripts/00-inspect.rs
+weights/moe/Qwen3.6-35B-A3B-UD-IQ4_XS.gguf: 40 blocks (10 full-attention, 30 linear), hidden 2048, arch qwen35moe
+
+  ctx 8192 x 1 slot(s) @ TP=1 (per-card footprint)
+  weights  16.50 GiB
+  kv        0.16 GiB
+  state     0.06 GiB
+  fixed     0.48 GiB
+  ------------------
+  total    17.20 GiB / card   (GPU heap 121.69 GiB / card)
+eb17024bd8c43cbc4c97249cd036b066250c419b2075ed47f2652bfe051c680c  crates/cuda/src/qwen35.rs
+709e21f8290938e002172dac6b2e9a694848ba715c3c31e4b2e41931dd6c48dd  crates/model/src/qwen35.rs
+   Compiling cuda v0.4.5 (/tmp/lunatic-gb10-dev.lxr1jNC4/compact/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 0.54s
+     Running tests/gb16_inspect.rs (target/debug/build/cuda/f0f17fa513cfa338/out/gb16_inspect-f0f17fa513cfa338)
+
+running 1 test
+cfg=Qwen35Config { arch: "qwen35moe", n_embd: 2048, block_count: 40, nextn_layers: 0, ffn: Moe { n_expert: 256, n_expert_used: 8, n_ff_exp: 512, n_ff_shexp: 512, expert_weights_scale: 1.0, fused_gate_up: false }, head_count: 16, head_count_kv: 2, head_dim: 256, rms_eps: 1e-6, rope_dims: 64, rope_base: 10000000.0, rope_sections: [11, 11, 10, 0], d_inner: 4096, d_state: 128, conv_kernel: 4, n_group: 16, dt_rank: 32, is_recr: [true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false], vocab_size: 248320, ctx_len: 262144, tie_word_embeddings: false }
+output.weight [2048, 248320] Some(Q6K) 417177600
+output_norm.weight [2048] Some(F32) 8192
+token_embd.weight [2048, 248320] Some(Q8_0) 540344320
+blk.0.attn_gate.weight [2048, 4096] Some(Q8_0) 8912896
+blk.0.attn_norm.weight [2048] Some(F32) 8192
+blk.0.attn_qkv.weight [2048, 8192] Some(Q8_0) 17825792
+blk.0.ffn_down_exps.weight [512, 2048, 256] Some(Iq4Xs) 142606336
+blk.0.ffn_down_shexp.weight [512, 2048] Some(Q8_0) 1114112
+blk.0.ffn_gate_exps.weight [2048, 512, 256] Some(Iq3S) 115343360
+blk.0.ffn_gate_inp.weight [2048, 256] Some(F32) 2097152
+blk.0.ffn_gate_inp_shexp.weight [2048] Some(F32) 8192
+blk.0.ffn_gate_shexp.weight [2048, 512] Some(Q8_0) 1114112
+blk.0.ffn_up_exps.weight [2048, 512, 256] Some(Iq3S) 115343360
+blk.0.ffn_up_shexp.weight [2048, 512] Some(Q8_0) 1114112
+blk.0.post_attention_norm.weight [2048] Some(F32) 8192
+blk.0.ssm_a [32] Some(F32) 128
+blk.0.ssm_alpha.weight [2048, 32] Some(F32) 262144
+blk.0.ssm_beta.weight [2048, 32] Some(F32) 262144
+blk.0.ssm_conv1d.weight [4, 8192] Some(F32) 131072
+blk.0.ssm_dt.bias [32] Some(F32) 128
+blk.0.ssm_norm.weight [128] Some(F32) 512
+blk.0.ssm_out.weight [4096, 2048] Some(Q8_0) 8912896
+blk.3.attn_k.weight [2048, 512] Some(Q8_0) 1114112
+blk.3.attn_k_norm.weight [256] Some(F32) 1024
+blk.3.attn_norm.weight [2048] Some(F32) 8192
+blk.3.attn_output.weight [4096, 2048] Some(Q8_0) 8912896
+blk.3.attn_q.weight [2048, 8192] Some(Q8_0) 17825792
+blk.3.attn_q_norm.weight [256] Some(F32) 1024
+blk.3.attn_v.weight [2048, 512] Some(Q8_0) 1114112
+blk.3.ffn_down_exps.weight [512, 2048, 256] Some(Iq4Xs) 142606336
+blk.3.ffn_down_shexp.weight [512, 2048] Some(Q8_0) 1114112
+blk.3.ffn_gate_exps.weight [2048, 512, 256] Some(Iq3S) 115343360
+blk.3.ffn_gate_inp.weight [2048, 256] Some(F32) 2097152
+blk.3.ffn_gate_inp_shexp.weight [2048] Some(F32) 8192
+blk.3.ffn_gate_shexp.weight [2048, 512] Some(Q8_0) 1114112
+blk.3.ffn_up_exps.weight [2048, 512, 256] Some(Iq3S) 115343360
+blk.3.ffn_up_shexp.weight [2048, 512] Some(Q8_0) 1114112
+blk.3.post_attention_norm.weight [2048] Some(F32) 8192
+FFN ffn_down_exps.weight Some(Iq4Xs) rows=37 bytes=5276434432
+FFN ffn_down_exps.weight Some(Q6K) rows=3 bytes=660602880
+FFN ffn_down_shexp.weight Some(Q8_0) rows=40 bytes=44564480
+FFN ffn_gate_exps.weight Some(Iq3S) rows=40 bytes=4613734400
+FFN ffn_gate_inp.weight Some(F32) rows=40 bytes=83886080
+FFN ffn_gate_inp_shexp.weight Some(F32) rows=40 bytes=327680
+FFN ffn_gate_shexp.weight Some(Q8_0) rows=40 bytes=44564480
+FFN ffn_up_exps.weight Some(Iq3S) rows=40 bytes=4613734400
+FFN ffn_up_shexp.weight Some(Q8_0) rows=40 bytes=44564480
+CUDA config before change: Err(Qwen35CudaConfig: expected architecture 'qwen35', got 'qwen35moe')
+test inspect_routed_qwen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+Mon Dec 14 03:16:38 AM UTC 2026
