@@ -5,6 +5,7 @@
 //! 3. Multi-turn GPU recurrent `Q35PrefixSlot` restore parity vs cold prefill + early client-disconnect sync on `TP=2`!
 
 use anyhow::Result;
+mod common;
 use cuda::runtime::{init, Device};
 use cuda::CudaEngine;
 use std::path::Path;
@@ -77,10 +78,21 @@ fn write_gguf(path: &Path, kvs: &[u8], n_kv: u64, tensors: &[TensorDef]) -> Resu
     Ok(())
 }
 
+#[derive(Clone, Copy)]
+enum Head {
+    Separate,
+    Tied,
+    Screened,
+}
+
 /// 4-layer `qwen35` toy checkpoint (3 GDN + 1 Full-Attn + 1 `nextn` MTP = 5 blocks).
 /// Uses `n_group=2`, `dt_rank=6` (`3:1` V:K ratio matching real Qwen3.5-27B's `48:16`!), `d_state=128`, `hd=256`.
-fn build_toy_qwen35(path: &Path, tied: bool) -> Result<()> {
-    let n_embd = 128usize;
+fn build_toy_qwen35(path: &Path, head: Head) -> Result<()> {
+    // The Q6_K screening path needs at least 16,384 rows and a multiple of 256 columns.
+    let (n_embd, vocab) = match head {
+        Head::Screened => (256usize, 16_384usize),
+        _ => (128, 128),
+    };
     let n_ff = 256usize;
     let nh = 4usize;
     let nkv = 2usize;
@@ -90,7 +102,6 @@ fn build_toy_qwen35(path: &Path, tied: bool) -> Result<()> {
     let dt_rank = 6usize; // 3x n_group -> exercises multi-cycle modulo TP=2 sharding!
     let d_inner = dt_rank * d_state; // 768
     let conv_dim = 2 * n_group * d_state + d_inner; // 1280
-    let vocab = 128usize;
     let n_trunk = 4usize;
     let nextn = 1usize;
 
@@ -134,14 +145,25 @@ fn build_toy_qwen35(path: &Path, tied: bool) -> Result<()> {
     };
 
     let emb_dims = vec![n_embd as u64, vocab as u64];
-    if tied {
+    if matches!(head, Head::Tied) {
         push_q8(&mut tensors, &mut seed, "token_embd.weight".into(), emb_dims.clone(), 0.35);
     } else {
         push_f32(&mut tensors, &mut seed, "token_embd.weight".into(), emb_dims.clone(), 0.35, 0.0);
     }
     push_f32(&mut tensors, &mut seed, "output_norm.weight".into(), vec![n_embd as u64], 0.1, 1.0);
-    if !tied {
-        push_q8(&mut tensors, &mut seed, "output.weight".into(), emb_dims, 0.2);
+    match head {
+        Head::Separate => push_q8(&mut tensors, &mut seed, "output.weight".into(), emb_dims, 0.2),
+        Head::Tied => {}
+        Head::Screened => {
+            let format = quant::Canonical::Q6K;
+            let blocks = n_embd * vocab / format.block_elems() as usize;
+            tensors.push(TensorDef {
+                name: "output.weight".into(),
+                dims: emb_dims,
+                ty: 14,
+                bytes: common::finite_quant_blocks(format, blocks, seed),
+            });
+        }
     }
 
     for il in 0..n_trunk {
@@ -250,15 +272,40 @@ fn cosine(a: &[f32], b: &[f32]) -> (f64, f32) {
 
 #[test]
 fn qwen35_cpu_oracle_tp1_tp2_mtp_prefix_cache_and_early_stop_match() -> Result<()> {
-    check_qwen35(false)
+    check_qwen35(Head::Separate)
 }
 
 #[test]
 fn qwen35_tied_embeddings_match_cpu_and_sharded_output() -> Result<()> {
-    check_qwen35(true)
+    check_qwen35(Head::Tied)
 }
 
-fn check_qwen35(tied: bool) -> Result<()> {
+#[test]
+fn qwen35_screened_logits_follow_graph_replay_after_prefill() -> Result<()> {
+    if !cuda::runtime::has_cuda_gpu() {
+        return Ok(());
+    }
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("screened.gguf");
+    build_toy_qwen35(&path, Head::Screened)?;
+    let g = gguf::Gguf::open(&path)?;
+    let sc_path = path.with_extension("qsc");
+    sidecar::build(&g, &sc_path, 4096)?;
+    let sc = sidecar::Sidecar::open(&sc_path)?;
+    let mut engine = CudaEngine::open_qwen35_from_loaded(&g, &sc, 128, 32, 0, 1, Some("0"))?;
+    // Two steps warm and capture the single-token graph. The next prefill ends on a different row.
+    engine.step_m1(1, 0)?;
+    engine.step_m1(2, 1)?;
+    engine.reset()?;
+    let prompt = [5, 7, 9];
+    let first = engine.prefill(&prompt, false)?;
+    let (greedy, logits) = engine.step_logits(first, prompt.len())?;
+    let best = logits.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).unwrap().0;
+    assert_eq!(greedy as usize, best, "screened argmax and sampled logits must use the same row");
+    Ok(())
+}
+
+fn check_qwen35(head: Head) -> Result<()> {
     let req = std::env::var("LUNATIC_REQUIRE_GPU").ok().as_deref() == Some("1");
     if let Err(e) = init() {
         if req { panic!("CUDA required: {e}"); }
@@ -272,7 +319,7 @@ fn check_qwen35(tied: bool) -> Result<()> {
 
     let tmp = tempfile::tempdir()?;
     let gg_path = tmp.path().join("toy-qwen35.gguf");
-    build_toy_qwen35(&gg_path, tied)?;
+    build_toy_qwen35(&gg_path, head)?;
     let g = gguf::Gguf::open(&gg_path)?;
     let sc_path = gg_path.with_extension("qsc");
     sidecar::build(&g, &sc_path, 4096)?;
@@ -310,6 +357,8 @@ fn check_qwen35(tied: bool) -> Result<()> {
     // 3. Multi-turn GPU recurrent PrefixSlot restore parity vs cold prefill on TP=2
     let mut turn2 = prompt.clone();
     turn2.extend_from_slice(&[9, 15, 21, 27]);
+    let (cached_tp1, stats) = eng_tp1_plain.chat_stream(&turn2, 8, None, &mut |_| true)?;
+    assert_eq!(stats.cached_tokens, prompt.len());
     let hit = eng_tp2.restore_prefix_or_reset(&turn2, false)?;
     assert_eq!(hit, prompt.len());
     let (cached_out, _) = eng_tp2.generate_stream(&turn2[hit..], 8, None, &mut |_| true)?;
@@ -317,6 +366,9 @@ fn check_qwen35(tied: bool) -> Result<()> {
     eng_tp2.reset()?;
     let (cold_out, _) = eng_tp2.generate_stream(&turn2, 8, None, &mut |_| true)?;
     assert_eq!(cached_out, cold_out, "TP2 prefix-cache vs cold mismatch");
+    assert_eq!(cached_tp1, cold_out, "TP1 chat restore vs cold mismatch");
+    let (_, miss) = eng_tp1_plain.chat_stream(&prompt, 1, None, &mut |_| true)?;
+    assert_eq!(miss.cached_tokens, 0);
 
     // 4. Early client-disconnect sync check on TP=2
     eng_tp2.reset()?;

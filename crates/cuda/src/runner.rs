@@ -23,6 +23,8 @@ pub struct CudaSampleCfg {
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CudaSpecStats {
+    /// Number of prompt tokens restored from a previous request.
+    pub cached_tokens: usize,
     pub drafted: usize,
     pub accepted: usize,
     pub rounds: usize,

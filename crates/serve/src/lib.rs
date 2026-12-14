@@ -1211,7 +1211,6 @@ impl Engine {
     ) -> Result<(usize, usize)> {
         let _ = (prediction_tokens, shadow_views);
         let mut count = 0usize;
-        let mut cached = 0usize;
         let mut s = |t: u32| -> bool {
             count += 1;
             sink(t)
@@ -1219,9 +1218,10 @@ impl Engine {
         let _ = (ids, max_new, sample, &mut s);
         #[allow(unreachable_code)]
         {
-            match &mut self.backend {
+            let cached = match &mut self.backend {
                 #[cfg(feature = "vulkan")]
                 Backend::Vulkan { g, sc, gpu, graph, .. } => {
+                    let mut cached = 0usize;
                     match graph {
                         ModelGraph::Qwen(_, qg) => {
                             qg.reset_state(gpu)?;
@@ -1322,6 +1322,7 @@ impl Engine {
                         }
                     }
                     let _ = sc;
+                    cached
                 }
                 #[cfg(feature = "cuda")]
                 Backend::Cuda(runner) => {
@@ -1337,11 +1338,11 @@ impl Engine {
                         )
                     });
                     let sc_ref = cuda_sc.as_ref().map(|(c, seed)| (c, *seed));
-                    let _ = runner.chat_stream(ids, max_new, sc_ref, &mut s)?;
+                    runner.chat_stream(ids, max_new, sc_ref, &mut s)?.cached_tokens
                 }
                 #[cfg(not(any(feature = "vulkan", feature = "cuda")))]
                 _ => unreachable!(),
-            }
+            };
             Ok((count, cached))
         }
     }

@@ -1670,8 +1670,9 @@ impl CudaEngine {
                 let use_mtp = self.has_mtp()
                     && (greedy || (self.is_qwen4() && sample.is_some_and(|(sc, _)| Qwen4Cuda::can_stochastic_mtp(sc))));
                 let hit = self.restore_prefix_or_reset(ids, use_mtp)?;
-                let suffix = &ids[hit..];
-                self.generate_stream(suffix, max_new, sample, sink)
+                let (out, mut stats) = self.generate_stream(&ids[hit..], max_new, sample, sink)?;
+                stats.cached_tokens = hit;
+                Ok((out, stats))
             }
         }
     }
