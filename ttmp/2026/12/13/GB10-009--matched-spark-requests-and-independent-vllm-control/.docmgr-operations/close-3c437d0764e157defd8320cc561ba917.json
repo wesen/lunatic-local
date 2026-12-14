@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "dfe87cd066b84b3971f738bba6870a612ded71965c6af8105fce5fb2d62152c8",
+  "request": {
+    "ticket": "GB10-009",
+    "status": "complete",
+    "intent": "",
+    "entry": "Matched all 3870 prompt IDs in forty questions. Local compact and plain agree 49/49. Forcing the alternate coding answer saved 21 passes with the same proposer. Vault report 474bf7750."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-3c437d0764e157defd8320cc561ba917",
+    "state": "committed",
+    "created_at": "2026-12-14T03:26:33.039752988Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "5906fe0fb06b552643071d708897151c06e439f3a1c492a96aed3b1b5e91a59d",
+      "index.md": "263df0f17339efebff832d30181b93cc51aca632192102c793b8adbbbc47d688"
+    },
+    "after": {
+      "changelog.md": "94da359e8074621f38f95b14ce69f02240a0c312a1dba17082171904b2da1bbb",
+      "index.md": "b7541aae74072c6aabb29a7b61900cc3114d37a6698541ab5e10e819b3f3ef5c"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "5906fe0fb06b552643071d708897151c06e439f3a1c492a96aed3b1b5e91a59d",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKUmVwcm9kdWNlZCBhbGwgbmluZSBwdWJsaWMgY29tcGFyaXNvbiBoYXNoZXMgd2l0aCB2TExNIGFuZCBjYXB0dXJlZCBpbmRlcGVuZGVudCBzYW1lLWRldmljZSByZWZlcmVuY2UgcmF0ZXMgcGx1cyBjb250cm9sbGVkIHByb21wdC1ib3VuZGFyeSB0ZXN0cy4KCiMjIDIwMjYtMTItMTMKClZlcmlmeSBpZGVudGljYWwgcHJvbXB0IElEcyBvbiA0MCBtb3JlIHJlcXVlc3RzIGFuZCBwcmVzZXJ2ZSB0aGUgY29tcGFjdCBhbmQgdGVhY2hlci1mb3JjZWQgY29udHJvbHMgaW4gUjA14oCTUjA4LgoKIyMgMjAyNi0xMi0xMwoKTWF0Y2hlZCBhbGwgMzg3MCBwcm9tcHQgSURzIGluIGZvcnR5IHF1ZXN0aW9ucy4gTG9jYWwgY29tcGFjdCBhbmQgcGxhaW4gYWdyZWUgNDkvNDkuIEZvcmNpbmcgdGhlIGFsdGVybmF0ZSBjb2RpbmcgYW5zd2VyIHNhdmVkIDIxIHBhc3NlcyB3aXRoIHRoZSBzYW1lIHByb3Bvc2VyLiBWYXVsdCByZXBvcnQgNDc0YmY3NzUwLgo="
+    },
+    {
+      "path": "index.md",
+      "before": "263df0f17339efebff832d30181b93cc51aca632192102c793b8adbbbc47d688",
+      "after": "LS0tClRpdGxlOiBNYXRjaGVkIFNwYXJrIHJlcXVlc3RzIGFuZCBpbmRlcGVuZGVudCB2TExNIGNvbnRyb2wKVGlja2V0OiBHQjEwLTAwOQpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBSZWNvbmNpbGUgcHVibGlzaGVkIGFuZCBsb2NhbCBJbmtsaW5nIHJlcXVlc3RzLCBpc29sYXRlIHRoZSBlZmZlY3Qgb2YgdGVtcGxhdGUgY2hhbmdlcyBhbmQgY29tcGFyZSBtb2RlbCBleGVjdXRpb24gb24gdGhlIHNhbWUgU3BhcmsuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTEzVDIyOjI2OjMzLjAzOTY5OTMzNS0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBNYXRjaGVkIFNwYXJrIHJlcXVlc3RzIGFuZCBpbmRlcGVuZGVudCB2TExNIGNvbnRyb2wKCkdCMTAtMDA2IGtlZXBzIHRoZSBwcm9kdWN0aW9uIHJlcXVlc3QgY29tcGFyaXNvbi4gVGhpcyB0aWNrZXQgdGVzdHMgaG93IG11Y2ggdGhlIGNoYXQgdGVtcGxhdGUsIHRhcmdldCBudW1lcmljcywgc3BlY3VsYXRpb24gYW5kIHRpbWluZyBib3VuZGFyeSBjaGFuZ2UgdGhlIHJlc3VsdC4gS2VlcCBjYW5kaWRhdGUgY29uZmlndXJhdGlvbiBjaGFuZ2VzIG91dCBvZiB0aGUgc2hpcHBlZCByZW5kZXJlci4K"
+    }
+  ]
+}

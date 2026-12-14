@@ -1,7 +1,7 @@
 ---
 Title: Matched Spark requests and independent vLLM control
 Ticket: GB10-009
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Reconcile published and local Inkling requests, isolate the effect of template changes and compare model execution on the same Spark."
-LastUpdated: 2026-12-13T20:58:38.974954031-05:00
+Summary: Reconcile published and local Inkling requests, isolate the effect of template changes and compare model execution on the same Spark.
+LastUpdated: 2026-12-13T22:26:33.039699335-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
