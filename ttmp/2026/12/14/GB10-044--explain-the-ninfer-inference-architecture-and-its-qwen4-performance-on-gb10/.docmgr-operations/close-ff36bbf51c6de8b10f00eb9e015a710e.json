@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "59dffed05b97d93a6d21156089145a905dc3de5c6c1e12ea13dcd74ef7d39912",
+  "request": {
+    "ticket": "GB10-044",
+    "status": "complete",
+    "intent": "",
+    "entry": "Explained 143.4563 intervals/s from 3.63262 intervals/step and 25.32216 ms including overhead. Compared 22,640 local group counts to the routing feature. Vault report 4ff3b69d0."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-ff36bbf51c6de8b10f00eb9e015a710e",
+    "state": "committed",
+    "created_at": "2026-12-14T19:04:49.386123736Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "68b7ee1f4de524a4da52860798bc8337976f34e252175454ff0a37c3abb4f3db",
+      "index.md": "58e5120d4b94d10f6703ec82f75dcc42db1a9bed6fdfec2353a62e1b9959a231"
+    },
+    "after": {
+      "changelog.md": "8d8b3c57e46acbd7b58da0ed88a40723feaccba5a68815749f8a29ec9ab1c295",
+      "index.md": "9648d9c99bb6bc995c7b9a686e743c96c0b26da861ccba6fd06ab1096b21eb4c"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "68b7ee1f4de524a4da52860798bc8337976f34e252175454ff0a37c3abb4f3db",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUGlubmVkIHRoZSB0d28gTkluZmVyIHJldmlzaW9ucywgY2hlY2tlZCA0OSByZWZlcmVuY2VzLCByZXByb2R1Y2VkIHRoZSBwdWJsaWMgYnVkZ2V0IGFuZCB0ZXN0ZWQgYSByb3V0ZS1jb3N0IGZlYXR1cmUgb24gMjI2NDAgbG9jYWwgbGF5ZXIgb2JzZXJ2YXRpb25zLgoKIyMgMjAyNi0xMi0xNAoKQ29tcGFyZSBvYnNlcnZlZCByb3V0aW5nIHdpdGggTkluZmVyIGNvc3QgZmVhdHVyZXMgYW5kIHRyYWNlIERGbGFzaDIgc2FtcGxpbmcsIHN0YXRlIGNvbW1pdCBhbmQgU3BhcmsgZGlzcGF0Y2guCgojIyAyMDI2LTEyLTE0CgpFeHBsYWluZWQgMTQzLjQ1NjMgaW50ZXJ2YWxzL3MgZnJvbSAzLjYzMjYyIGludGVydmFscy9zdGVwIGFuZCAyNS4zMjIxNiBtcyBpbmNsdWRpbmcgb3ZlcmhlYWQuIENvbXBhcmVkIDIyLDY0MCBsb2NhbCBncm91cCBjb3VudHMgdG8gdGhlIHJvdXRpbmcgZmVhdHVyZS4gVmF1bHQgcmVwb3J0IDRmZjNiNjlkMC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "58e5120d4b94d10f6703ec82f75dcc42db1a9bed6fdfec2353a62e1b9959a231",
+      "after": "LS0tClRpdGxlOiBFeHBsYWluIHRoZSBOSW5mZXIgaW5mZXJlbmNlIGFyY2hpdGVjdHVyZSBhbmQgaXRzIFF3ZW40IHBlcmZvcm1hbmNlIG9uIEdCMTAKVGlja2V0OiBHQjEwLTA0NApTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBBbiBpbXBsZW1lbnRhdGlvbi1sZXZlbCBhY2NvdW50IG9mIHRoZSBOSW5mZXIgUXdlbjQgREZsYXNoMiBwYXRoIG9uIGEgc2luZ2xlIFNwYXJrLCBpbmNsdWRpbmcgbWVhc3VyZWQgZWZmZWN0cyBhbmQgb3BlbiBwZXJmb3JtYW5jZSBxdWVzdGlvbnMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTE0VDE0OjA0OjQ5LjM4NTk2OTQwNi0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBFeHBsYWluIHRoZSBOSW5mZXIgaW5mZXJlbmNlIGFyY2hpdGVjdHVyZSBhbmQgaXRzIFF3ZW40IHBlcmZvcm1hbmNlIG9uIEdCMTAKCiMjIFNjb3BlCgpUcmFjZSBhIHJlcXVlc3QgZnJvbSB0aGUgSFRUUCBoYW5kbGVyIHRvIHRoZSBDVURBIGtlcm5lbHMgYW5kIHJlc3BvbnNlIGF0IHRoZSBleGFjdCBwdWJsaWMgYmVuY2htYXJrIHJldmlzaW9uLiBRdWFudGlmeSB3aGVyZSB0aGUgc3lzdGVtIGdldHMgaXRzIHRocm91Z2hwdXQuIEFzc29jaWF0ZSBtZWNoYW5pc21zIHdpdGggbWVhc3VyZW1lbnRzIG9ubHkgd2hlbiBhIGNvbnRyb2wgZXhpc3RzLiBHQjEwLTA0MCBvd25zIHRoZSBzYW1lLWRldmljZSBleGVjdXRhYmxlIGNvbXBhcmlzb24uIEdCMTAtMDIyIGNvbnRhaW5zIHRoZSBwdWJsaWMgcHJvdG9jb2wgYW5kIG91ciBmdWxsIGNvcnB1cyBiYXNlbGluZS4K"
+    }
+  ]
+}

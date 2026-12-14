@@ -130,3 +130,60 @@ Start at `scripts/00-pin.sh`. Check `03-sources.json` against the pinned C++ sou
 ### Technical details
 
 Read-only Git archive of c64a4600f plus measurements from 218171ca0. GB10-028 contributes only local observations. Images are derived solely from the saved numerical summaries.
+
+## Step 2: Publish the NInfer architecture study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the NInfer architecture investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I traced the server, device dispatch and prefix adoption, derived the rejection identity, reconstructed the published rates and compared expected expert counts with recorded local routes. I checked 58 source links and rendered three diagrams. Both figures are versioned.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-044 - How NInfer runs Qwen4 on one DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `4ff3b69d06aa44741716b4fb065c213cb2b220ca` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+A source inspection cannot attribute a share of an end-to-end rate to a particular optimization. Comparisons with the published study still involve different weights, sampling implementations and toolchains.
+
+### What I learned
+
+At width eight a uniform count model predicts 57.42 experts per layer. The local traces average 34.52. A cost regressor may still be useful after fitting its coefficient.
+
+### What was tricky to build
+
+The shape selected at compile time and the device-side maximum load are different tests. I followed both into the precision and grouping code.
+
+### What warrants a second pair of eyes
+
+Check the distinction between a physical target width and a live draft extent. Spark uses the full Q4 draft projection in the pinned report. The one-sequence target does not meet the minimum for four-bit activations in the expert dispatch.
+
+### What should be done in the future
+
+Use the pinned executable in GB10-040, compare candidate coverage and test long-context cost with the operations actually selected.
+
+### Code review instructions
+
+Start with `analysis/01-how-ninfer-executes-qwen4-on-a-dgx-spark.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 4ff3b69d0`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report and its figures entered the vault commit.

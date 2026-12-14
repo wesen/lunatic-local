@@ -1,7 +1,7 @@
 ---
 Title: Explain the NInfer inference architecture and its Qwen4 performance on GB10
 Ticket: GB10-044
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "An implementation-level account of the NInfer Qwen4 DFlash2 path on a single Spark, including measured effects and open performance questions."
-LastUpdated: 2026-12-14T13:32:33.795767432-05:00
+Summary: An implementation-level account of the NInfer Qwen4 DFlash2 path on a single Spark, including measured effects and open performance questions.
+LastUpdated: 2026-12-14T14:04:49.385969406-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

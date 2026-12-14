@@ -44,3 +44,9 @@ See [per-workload counts](../scripts/02-routes.txt). The set contains 566 rounds
 ## N04. Prepare the illustrations
 
 At 18:51 UTC run `MPLCONFIGDIR="$PWD/.mpl" python3 04-figure.py` from scripts. Reused the GB10-022 Matplotlib Agg path. Checked the exported PNGs for labels and axis order. In [phase statistics](../scripts/ninfer-decode.png) each horizontal group uses the same per-request phase row. In [expert count](../scripts/ninfer-routes.png) width 12 has one observation. The local width 16 is outside the single-sequence NInfer K=7 measurement domain.
+
+## N05. Validate the technical report
+
+At 19:03–19:04 UTC, run `python3 "$D/scripts/03-check.py" "$D"/analysis/*.md >"$D/scripts/03-article.txt"`. All 58 source and table anchors resolved against their stated revisions. The [check](../scripts/03-article.txt) computes 49 source selections from 35 files, then checks every linked blob in the article separately. Resolve the four abbreviated commit IDs via `git -C ../ninfer rev-parse b6d18d47 9c4557a9 14a12935 cfd123cf`. The resulting full hashes are in the article. The article uses 6,593 whitespace-separated words including its figures, tables and references in the vault body. Source and copy were identical after adjusting the path of the two PNGs and replacing ticket metadata with vault metadata. Pandoc parsed the copy, all local and Obsidian references resolved and all three flowcharts rendered using the previously tested local Chromium and Mermaid setup, with 11, 12 and 12 nodes respectively.
+
+Keep the inference boundaries explicit when citing this article. The one-request mixed result and the server phase statistics are published observations on the authors' Spark. The independent checks here are arithmetic reconstruction, conditional distribution proof, schema verification and route replay using local observations. GB10-040 tracks a separate attempt to run the published artifact on our own device.
