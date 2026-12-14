@@ -1,0 +1,61 @@
+Mon Dec 14 23:27:46 UTC 2026
+d17d2ea9edf7290ab10a06ed7e70f185f0d3441bef152df2473127e9823d063b  crates/vk/src/pipe.rs
+b612a3c87c283b0c8fca890c11910286df4a67dee6dd55fabf2cf0fb34da3075  crates/model/tests/qwen4_q4km.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+bb31442e64b7c4045569bfe3374fd97f6d96b5dc5b276166b77071b73262b0ec  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/vk)
+   Compiling gguf v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/gguf)
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/kernels)
+   Compiling quant v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/quant)
+   Compiling sidecar v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/sidecar)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.77s
+     Running tests/qwen4_q4km.rs (target/debug/deps/qwen4_q4km-c9e6d6de05ad7981)
+
+running 1 test
+test qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity ... Qwen4: 4 prompt history banks (0.00 GiB/bank) + 12 recurrent branch anchors (0.3 MiB/anchor)
+device: Intel(R) Iris(R) Xe Graphics (TGL GT2)
+api: 1.4.318
+subgroup: size=32 min=8 max=32 required=Some(32) full=true coop_mat_f16=false coop_mat_i8_rdna3=false
+CAP requested=Some(16) coop_prefill=false anchors=12 banks=4
+RESTORE len=140 mtp=true saved(len,periodic,mtp,exact)=[]
+MTP fallback position=0 n=140 batch=8
+CADENCE cap=16 stride=64 start=0 tokens=140
+SAVED periodic=64 mtp=true
+SAVED periodic=128 mtp=true
+CADENCE cap=2048 stride=8192 start=0 tokens=140
+RESTORE len=140 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true), (147, false, true, false)]
+RESTORE len=140 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true), (145, false, true, false)]
+RESTORE len=110 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true), (147, false, true, false)]
+MTP fallback position=64 n=46 batch=8
+CADENCE cap=16 stride=64 start=64 tokens=46
+CADENCE cap=2048 stride=8192 start=0 tokens=110
+RESTORE len=178 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true), (147, false, true, false), (110, false, true, true), (117, false, true, false)]
+MTP fallback position=147 n=31 batch=8
+CADENCE cap=16 stride=64 start=147 tokens=31
+CADENCE cap=2048 stride=8192 start=0 tokens=178
+RESTORE len=168 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true), (147, false, true, false), (110, false, true, true), (117, false, true, false), (178, false, true, true), (185, false, true, false)]
+MTP fallback position=140 n=28 batch=8
+CADENCE cap=16 stride=64 start=140 tokens=28
+CADENCE cap=2048 stride=8192 start=0 tokens=168
+RESTORE len=206 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true), (147, false, true, false), (110, false, true, true), (117, false, true, false), (178, false, true, true), (185, false, true, false), (168, false, true, true), (175, false, true, false)]
+MTP fallback position=185 n=21 batch=8
+CADENCE cap=16 stride=64 start=185 tokens=21
+CADENCE cap=2048 stride=8192 start=0 tokens=206
+CADENCE cap=16 stride=64 start=0 tokens=140
+SAVED periodic=64 mtp=false
+SAVED periodic=128 mtp=false
+RESTORE len=110 mtp=false saved(len,periodic,mtp,exact)=[(64, true, false, false), (128, true, false, false), (140, false, false, true)]
+CADENCE cap=16 stride=64 start=64 tokens=46
+CADENCE cap=16 stride=64 start=0 tokens=140
+SAVED periodic=64 mtp=true
+SAVED periodic=128 mtp=true
+RESTORE len=110 mtp=true saved(len,periodic,mtp,exact)=[(64, true, true, false), (128, true, true, false), (140, false, true, true)]
+CADENCE cap=16 stride=64 start=64 tokens=46
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 14.74s
+
+Mon Dec 14 23:29:01 UTC 2026

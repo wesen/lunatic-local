@@ -1,0 +1,111 @@
+Mon Dec 14 23:10:44 UTC 2026
+99f09483285eea62730e38ef9f7669973c8d6dcdfe13f88a16558f678d0be063  crates/model/tests/qwen4_q4km.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+e293b2328fe47393bbc5d6f2f19774056d0dbe4d5e49dc96a89d7e3bef96b1d9  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.104
+   Compiling zerocopy v0.8.63
+   Compiling simd-adler32 v0.3.10
+   Compiling crc32fast v1.5.6
+   Compiling adler2 v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling cpufeatures v0.2.17
+   Compiling ash v0.38.0+1.3.281
+   Compiling bitflags v2.13.2
+   Compiling miniz_oxide v0.9.1
+   Compiling libloading v0.8.9
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/vk)
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling flate2 v1.1.11
+   Compiling digest v0.10.7
+   Compiling num-traits v0.2.19
+   Compiling sha2 v0.10.9
+   Compiling memmap2 v0.9.12
+   Compiling miniz_oxide v0.8.9
+   Compiling gguf v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/gguf)
+   Compiling fdeflate v0.3.7
+   Compiling getrandom v0.4.3
+   Compiling quick-error v2.0.1
+   Compiling pxfm v0.1.30
+   Compiling zune-core v0.5.4
+   Compiling zmij v1.0.23
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/kernels)
+   Compiling byteorder-lite v0.1.0
+   Compiling rustix v1.1.6
+   Compiling image-webp v0.2.5
+   Compiling zune-jpeg v0.5.15
+   Compiling moxcms v0.8.1
+   Compiling png v0.18.1
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling linux-raw-sys v0.12.1
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling image v0.25.10
+   Compiling half v2.7.1
+   Compiling quant v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/quant)
+   Compiling sidecar v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/sidecar)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-056--verify-the-qwen4-periodic-prefix-anchors-exposed-by-the-clean-workspace-build/scripts/.external/trace/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 37s
+     Running tests/qwen4_q4km.rs (target/debug/deps/qwen4_q4km-c9e6d6de05ad7981)
+
+running 1 test
+test qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity ... Qwen4: 4 prompt history banks (0.00 GiB/bank) + 12 recurrent branch anchors (0.3 MiB/anchor)
+device: Intel(R) Iris(R) Xe Graphics (TGL GT2)
+api: 1.4.318
+subgroup: size=32 min=8 max=32 required=Some(32) full=true coop_mat_f16=false coop_mat_i8_rdna3=false
+compute units / mp: 65535
+max workgroup: [1024, 1024, 1024] invocations=1024
+max storage range: 4095 MiB, max mem alloc: 46.94 GiB, shared: 64 KiB
+coopmat: CoopMatCaps { supported: false, f16_m: 0, f16_n: 0, f16_k: 0, i8_m: 0, i8_n: 0, i8_k: 0 }
+heap[0]: 46.94 GiB flags=0x1
+  type[0] heap=0 flags=0x1
+  type[1] heap=0 flags=0x7
+  type[2] heap=0 flags=0xf
+  type[3] heap=0 flags=0x21
+  type[4] heap=0 flags=0x1
+  type[5] heap=0 flags=0x7
+  type[6] heap=0 flags=0xf
+
+CAP requested=Some(16) coop_prefill=false anchors=12 banks=4
+RESTORE len=140 mtp=true saved(len,periodic,mtp,exact)=[]
+MTP fallback position=0 n=140 batch=8
+RESTORE len=140 mtp=true saved(len,periodic,mtp,exact)=[(140, false, true, true), (147, false, true, false)]
+RESTORE len=140 mtp=true saved(len,periodic,mtp,exact)=[(140, false, true, true), (145, false, true, false)]
+RESTORE len=110 mtp=true saved(len,periodic,mtp,exact)=[(140, false, true, true), (147, false, true, false)]
+
+thread 'qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity' panicked at crates/model/tests/qwen4_q4km.rs:571:5:
+assertion `left == right` failed: Agent 1 sharing 75-tok system prefix should hit 64-tok periodic anchor
+  left: 0
+ right: 64
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 3.95s
+
+error: test failed, to rerun pass `-p model --test qwen4_q4km`

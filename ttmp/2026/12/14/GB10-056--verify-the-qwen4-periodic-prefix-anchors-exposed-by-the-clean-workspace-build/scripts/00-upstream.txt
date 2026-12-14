@@ -1,0 +1,40 @@
+Mon Dec 14 23:09:41 UTC 2026
+MATCH 292
+SOURCE 9ce565ee775e8e487afc2bd94ff631d555b9a2e9
+75338d22f8ad1a6c038322f18add61626b7a303eb672abea975dff435eb36d57  crates/model/tests/qwen4_q4km.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+e22a0c8409c3b488eb7ce964a04def5dc029a5996c87f6f7275477e073e50ead  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling syn v3.0.10
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/vk)
+   Compiling image v0.25.10
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/kernels)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-055--fix-host-engine-shutdown-after-the-v0-4-8-live-disconnect-test/scripts/.external/upstream/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.78s
+     Running tests/qwen4_q4km.rs (target/debug/deps/qwen4_q4km-c9e6d6de05ad7981)
+
+running 1 test
+test qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity ... Qwen4: 4 prompt history banks (0.00 GiB/bank) + 12 recurrent branch anchors (0.3 MiB/anchor)
+
+thread 'qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity' panicked at crates/model/tests/qwen4_q4km.rs:568:5:
+assertion `left == right` failed: Agent 1 sharing 75-tok system prefix should hit 64-tok periodic anchor
+  left: 0
+ right: 64
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 3.13s
+
+error: test failed, to rerun pass `-p model --test qwen4_q4km`

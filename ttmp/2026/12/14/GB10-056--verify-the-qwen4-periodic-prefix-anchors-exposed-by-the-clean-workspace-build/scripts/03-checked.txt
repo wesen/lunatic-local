@@ -1,0 +1,61 @@
+Mon Dec 14 23:26:45 UTC 2026
+96bfe8c4717ccf6c0f08320385f774801ff8f0ce6b2e8e41b8d61fb8a792f2a4  crates/vk/src/device.rs
+8b51277897ee60fca5296e2d2f782f4c29f6e9db06b7d4a49c35e67989958e33  crates/vk/tests/probe.rs
+a4abcd12f780bc3aaa569f306f19130d1af7894723a6f07bced9e708090553fa  crates/model/src/qwen4_prefill.rs
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/vk)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+     Running tests/probe.rs (target/debug/deps/probe-f48bec61e413635f)
+
+running 1 test
+test info_uses_only_reported_memory_entries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.08s
+
+Mon Dec 14 23:26:46 UTC 2026
+ce1b6c391158bb3ff6869e4b23fefcdf42c1197d
+9c723358dbc5d1ebf5cbb18a23567f99908a3689f71ea75f759a91dc03ccb490  crates/model/tests/qwen4_q4km.rs
+bdf3839f66fae923f1f0a5180a32127f6f68c708b32121734539b5238b95f807  crates/model/src/inkling.rs
+5b58ff76b4ee51a4447621a4fda72c86436e7ff47b00112ccbfe054386392775  crates/model/src/inkling_gpu.rs
+21cf3c0f5032b996667d1deaa934a36e5cc706718073849010a96fdf91a16108  crates/model/src/qwen4_gpu.rs
+cargo 1.90.0 (840b83a10 2025-07-30)
+   Compiling vk v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/vk)
+   Compiling kernels v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/kernels)
+   Compiling model v0.4.8 (/home/manuel/code/others/llms/lunatic-local/crates/model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.54s
+     Running tests/qwen4_q4km.rs (target/debug/deps/qwen4_q4km-c9e6d6de05ad7981)
+
+running 11 tests
+test all_21_qwen4_formats_kernel_parity_against_cpu_dequant ... ALL 21 Qwen4 formats passed gemv_id_misc + qwen4_mm + qwen4_moe_mm parity on GPU!
+ok
+test bench_qwen4_35b_shapes_before_vs_after_on_m4 ... ignored, on-demand full-width Qwen4-35B-A3B + 5L DFlash2 before/after performance benchmark
+test bench_swift_qwen4_35b_gsq_rco_iq3s_on_m4 ... ignored, on-demand full-width Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S Apple Silicon Metal 4 benchmark
+test interleaved_metal_slots_restore_logits ... Qwen4: 8 prompt history banks (0.00 GiB/bank) + 24 recurrent branch anchors (0.3 MiB/anchor)
+ok
+test qwen4_3shard_split_and_exotic_quants_end_to_end_parity ... building MTP sidecar /tmp/lunatic_qwen4_3shard_4009478/mtp-Qwen4-AllQuants-Q4_0.qsc...
+qwen4: loaded external MTP head /tmp/lunatic_qwen4_3shard_4009478/mtp-Qwen4-AllQuants-Q4_0.gguf
+qwen4: loaded PLE table /tmp/lunatic_qwen4_3shard_4009478/Qwen4-AllQuants-00002-of-00003.gguf (Q4_0, zero-copy mmap)
+Qwen4 3-Shard All-Quants (IQ1_S..BF16): cos=1.000000, m1=179, m2=179, pf=179
+ok
+test qwen4_dflash2_replay_ssm_burst_edit_and_rejection_sampling_parity ... ok
+test qwen4_issue15_reset_state_after_truncated_generation_and_batch8_mtp_prefix_parity ... ok
+test qwen4_issue27_ud_q6k_xl_gt80_gt512_prefill_and_q8_hc_mtp_parity ... ok
+test qwen4_multislot_branching_periodic_anchors_exact_retry_and_mtp_parity ... Qwen4: 4 prompt history banks (0.00 GiB/bank) + 12 recurrent branch anchors (0.3 MiB/anchor)
+ok
+test qwen4_q4km_q6k_experts_and_quantized_ple_3way_parity ... Qwen4 Q4_K_M (Q6_K down_exps + Q4_K PLE + Q5_0 embedded Engram): cos=1.000000, m1_arg=18, m2_arg=18, pf_arg=18
+Qwen4 Q4_K_M greedy plain=[18, 18, 18, 18, 18, 67, 18, 67] mtp=[18, 18, 18, 18, 18, 67, 18, 67] (accepted=0/7)
+ok
+test swift_qwen4_gsq_rco_standalone_engram_strata_mtp_burst_and_sparse_qsa_parity ... building MTP sidecar /tmp/lunatic_swift_qwen4_rco_4009478/Strata_mtp-Swift-Qwen4-35B-A3B-Q4_0.qsc...
+qwen4: loaded external MTP head /tmp/lunatic_swift_qwen4_rco_4009478/Strata_mtp-Swift-Qwen4-35B-A3B-Q4_0.gguf
+qwen4: loaded PLE table /tmp/lunatic_swift_qwen4_rco_4009478/engram/Swift-Qwen4-35B-A3B-engram-IQ4_NL.gguf_file (IQ4_NL, zero-copy mmap)
+Swift-Qwen4 GSQ-RCO Dense-16 + Fused-ShExp: cos=1.000000
+Swift-Qwen4 GSQ-RCO Sparse-QSA + Fused-ShExp: cos=1.000000, m1=110, m2=110, pf=110
+Swift-Qwen4 Hybrid MTP+Burst greedy: rounds=4, accepted=12/14
+qwen4: loaded external MTP head /tmp/lunatic_swift_qwen4_rco_4009478/Strata_mtp-Swift-Qwen4-35B-A3B-Q4_0.gguf
+qwen4: loaded PLE table /tmp/lunatic_swift_qwen4_rco_4009478/engram/Swift-Qwen4-35B-A3B-engram-IQ4_NL.gguf_file (IQ4_NL, zero-copy mmap)
+qwen4: loaded external MTP head /tmp/lunatic_swift_qwen4_rco_4009478/Strata_mtp-Swift-Qwen4-35B-A3B-Q4_0.gguf
+qwen4: loaded PLE table /tmp/lunatic_swift_qwen4_rco_4009478/engram/Swift-Qwen4-35B-A3B-engram-IQ4_NL.gguf_file (IQ4_NL, zero-copy mmap)
+ok
+
+test result: ok. 9 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 65.46s
+
+ttmp/2026/12/14/GB10-053--validate-the-integrated-dgx-spark-release-and-deliver-reviewable-benchmark-evidence/scripts/04-model.sh: line 64: .90.0: command not found
