@@ -1,7 +1,7 @@
 ---
 Title: Size native Qwen4 context correctly on the shared memory Spark
 Ticket: GB10-023
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Trace why two identical servers report different context capacities, then test the smallest reliable remedy."
-LastUpdated: 2026-12-13T22:58:11.671175186-05:00
+Summary: Trace why two identical servers report different context capacities, then test the smallest reliable remedy.
+LastUpdated: 2026-12-14T11:22:00.608381564-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

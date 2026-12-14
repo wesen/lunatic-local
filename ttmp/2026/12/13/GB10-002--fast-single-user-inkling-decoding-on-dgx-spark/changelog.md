@@ -95,3 +95,7 @@ Completed GB10-025. Native Qwen4 positive-temperature presence in f0225f3. Five 
 ## 2026-12-14
 
 Completed GB10-021. Stable prefill checkpoints in b44b49f recovered 6144 cached tokens, matched the fixed controls and reduced median complete follow-up time 5.43x dense and 5.60x routed. Vault report 53aebfc7c.
+
+## 2026-12-14
+
+Completed GB10-023. Separate Spark memory_for_slots reader in db46631. Confirmed 2048, 32768, 2048 controlled admissions and four successful service launches. Vault report fa4842a6b.

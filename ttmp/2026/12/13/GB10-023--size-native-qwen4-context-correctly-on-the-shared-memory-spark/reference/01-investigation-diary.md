@@ -195,3 +195,60 @@ Start with `db46631`, `06-controls.txt` and `09-verify.py`. Inspect A01–08 and
 ### Technical details
 
 Three Qwen4 launches completed 57 responses and the two-slot Inkling run completed eight. The tests use the reports from `/v1/models` and the exact long-answer controls.
+
+## Step 3: Publish the shared memory admission study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the shared memory admission investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I derived the Qwen4 threshold from the versioned worker and documented the device, cgroup and model decisions. I included the unsuccessful natural reproductions, controlled substitution and service evidence.
+
+I wrote `Projects/2026/12/13/PROJECT REPORT - GB10-023 - Choosing a context length on the shared memory of DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `fa4842a6bc4cbec7705521898118355b4e56d96f` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The raw free reading at the original incident was unavailable. Forced inputs demonstrate the mechanism. They do not identify the exact historical measurement.
+
+### What I learned
+
+Files read while loading can reduce free pages even though a large reclaimable pool remains.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Check the limit of visibility in cgroup namespaces and the distinction between a budget and successful device allocation.
+
+### What should be done in the future
+
+Remeasure the fixed term whenever the number or shape of per-slot buffers changes.
+
+### Code review instructions
+
+Start with `analysis/01-qwen4-context-admission-and-available-memory-on-a-gb10.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show fa4842a6b`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

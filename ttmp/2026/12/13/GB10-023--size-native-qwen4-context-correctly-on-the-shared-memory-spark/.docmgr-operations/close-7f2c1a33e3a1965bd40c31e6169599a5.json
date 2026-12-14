@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "61c6d62b5f8cd1dd0f39e41af47b1d16e672ca2d73cc5ec994460a4c7d5b5832",
+  "request": {
+    "ticket": "GB10-023",
+    "status": "complete",
+    "intent": "",
+    "entry": "Separate Spark memory_for_slots reader in db46631. Confirmed 2048, 32768, 2048 controlled admissions and four successful service launches. Vault report fa4842a6b."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-7f2c1a33e3a1965bd40c31e6169599a5",
+    "state": "committed",
+    "created_at": "2026-12-14T16:22:00.608431096Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "12ca46ae34bb1d708271a793c2df492a951c7e544892aa51e42b0932292dd1d8",
+      "index.md": "38b2cd04a163648b4fd64a9a026ef2b97531259b4a237310b147715188458197"
+    },
+    "after": {
+      "changelog.md": "821745da2aa985e758f4e3f17e1f7b67af72eba9efc6b719f7fe4490376a3352",
+      "index.md": "caab8e19445224a0a9cdde0e47df974fe26a27fc6cc30f1b69d68306b8da2d4c"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "12ca46ae34bb1d708271a793c2df492a951c7e544892aa51e42b0932292dd1d8",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTMKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xMwoKQTAx4oCTQTA0IG1lYXN1cmVkIGZyZWUgdmVyc3VzIHJlY2xhaW1hYmxlIG1lbW9yeS4gU2NvcGUgdGhlIHNsb3QtYnVkZ2V0IGNoYW5nZSB0byB0aGUgaW50ZWdyYXRlZCBTcGFyayB3aXRoIG5vIHZpc2libGUgY2dyb3VwIG1lbW9yeSBsaW1pdC4KCiMjIDIwMjYtMTItMTQKClZlcmlmaWVkIHRoZSBsb3cgZXN0aW1hdGUsIGJvdW5kZWQgZmFsbGJhY2ssIHRocmVlIFF3ZW40IHJlc3RhcnRzIGFuZCBhIHR3by1zbG90IElua2xpbmcgc2VydmljZS4gUHJlc2VydmVkIHRoZSBwYXJhbGxlbCB0ZXh0IGRpZmZlcmVuY2UuCgojIyAyMDI2LTEyLTE0CgpTZXBhcmF0ZSBTcGFyayBtZW1vcnlfZm9yX3Nsb3RzIHJlYWRlciBpbiBkYjQ2NjMxLiBDb25maXJtZWQgMjA0OCwgMzI3NjgsIDIwNDggY29udHJvbGxlZCBhZG1pc3Npb25zIGFuZCBmb3VyIHN1Y2Nlc3NmdWwgc2VydmljZSBsYXVuY2hlcy4gVmF1bHQgcmVwb3J0IGZhNDg0MmE2Yi4K"
+    },
+    {
+      "path": "index.md",
+      "before": "38b2cd04a163648b4fd64a9a026ef2b97531259b4a237310b147715188458197",
+      "after": "LS0tClRpdGxlOiBTaXplIG5hdGl2ZSBRd2VuNCBjb250ZXh0IGNvcnJlY3RseSBvbiB0aGUgc2hhcmVkIG1lbW9yeSBTcGFyawpUaWNrZXQ6IEdCMTAtMDIzClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IFRyYWNlIHdoeSB0d28gaWRlbnRpY2FsIHNlcnZlcnMgcmVwb3J0IGRpZmZlcmVudCBjb250ZXh0IGNhcGFjaXRpZXMsIHRoZW4gdGVzdCB0aGUgc21hbGxlc3QgcmVsaWFibGUgcmVtZWR5LgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxMToyMjowMC42MDgzODE1NjQtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgU2l6ZSBuYXRpdmUgUXdlbjQgY29udGV4dCBjb3JyZWN0bHkgb24gdGhlIHNoYXJlZCBtZW1vcnkgU3BhcmsKClRoaXMgdGlja2V0IGZvbGxvd3MgdGhlIGZhaWxlZCBsb25nIHJlcXVlc3QgaW4gR0IxMC0wMjAuIFByZXNlcnZlIHRoZSBvcmlnaW5hbCB0cmFjZS4gSW5zcGVjdCBhY3R1YWwgYWRtaXR0ZWQgbGVuZ3RoIGFuZCBlbmZvcmNlIHJlc291cmNlIGxpbWl0cyBiZWZvcmUgbWFraW5nIG51bWVyaWNhbCBjb21wYXJpc29ucy4K"
+    }
+  ]
+}
