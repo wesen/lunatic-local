@@ -187,3 +187,7 @@ Completed GB10-038. Retained the SM121a 4×2 verification projection at eight an
 ## 2026-12-14
 
 Completed GB10-045. Both external controls reproduced the scoring results. The reference changed its own answers, and the independent correction raised native FP32 top-choice agreement from 752 to 816 of 860 histories. Vault report 864430471.
+
+## 2026-12-14
+
+Completed GB10-039. 9bc8650 verified on 68 exact GPU cases. AIME-15 at 16384 improved 10.18% at equal IDs. Reversing the JSONL run reduced the pooled change to +0.35%. Vault report 7c0cc1dea.

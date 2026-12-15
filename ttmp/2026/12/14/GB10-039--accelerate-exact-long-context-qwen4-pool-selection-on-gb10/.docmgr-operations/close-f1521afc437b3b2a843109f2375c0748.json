@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "212d5c516600e50a3b86a34747004876c47967831b2ba9e7d5c9e91d24e2cf4e",
+  "request": {
+    "ticket": "GB10-039",
+    "status": "complete",
+    "intent": "",
+    "entry": "9bc8650 verified on 68 exact GPU cases. AIME-15 at 16384 improved 10.18% at equal IDs. Reversing the JSONL run reduced the pooled change to +0.35%. Vault report 7c0cc1dea."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-f1521afc437b3b2a843109f2375c0748",
+    "state": "committed",
+    "created_at": "2026-12-15T00:19:09.802755743Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "2030c6a4d0b4b323f06de0810c65fec38018b79a61a31a7267bd148836a2c890",
+      "index.md": "b1bd7c6c356fbcf7614a35259f7f9723716eb9514c1904ebc56be4a0bf73134f"
+    },
+    "after": {
+      "changelog.md": "aaf910d55f6dcfb43756725ed03da869907cfd6c50968cd1f614cea8575ece15",
+      "index.md": "a44e87457a8beb390bf96c2cb92aeefaf1dd2295da942aab06634dda1d87b38a"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "2030c6a4d0b4b323f06de0810c65fec38018b79a61a31a7267bd148836a2c890",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUmVjb3JkIHNwYXJzZSB0cmFjZSBjb3N0cywgZ3JhcGggY2FwYWNpdHkgc2NhbGluZyBhbmQgYW4gZXhhY3QgQ1BVIHNlbGVjdGlvbiBwcm9vZiB3aXRoIEdQVSBjb250cm9scyBxdWV1ZWQuCgojIyAyMDI2LTEyLTE0CgpWZXJpZmllZCA2OCBzY29yZSBhbmQgc2VsZWN0aW9uIGNhc2VzIGFuZCBhbGwgdGhyZWUgc2FuaXRpemVyIG1vZGVzLiBTZWxlY3RlZCBhIGNhcCBvZiBzaXggYmxvY2tzIHBlciBTTSBhbmQgZWlnaHQgc2VnbWVudHMgcGVyIHdhcnAgb24gR0IxMC4KCiMjIDIwMjYtMTItMTQKCkwwNuKAk0wwNy4gVmVyaWZpZWQgYWxsIDE2Mzg0IEFJTUUgSURzIGFuZCBib3RoIGdyYXBoIGltcHJvdmVtZW50cy4gUmVnaXN0ZXJlZCBhIHJldmVyc2VkIHNob3J0IHNlcmllcy4KCiMjIDIwMjYtMTItMTQKCkwwOCBpbnZlcnRzIEhUVFAgbGF1bmNoIG9yZGVyLiBFaWdodCBpZGVudGljYWwgSlNPTkwgb3V0cHV0cyBnaXZlICswLjM0NyUgcG9vbGVkLiBSZXRhaW4gdGhlIDE2SyBtYXRjaGVkIHJlc3VsdCBzZXBhcmF0ZWx5LgoKIyMgMjAyNi0xMi0xNAoKOWJjODY1MCB2ZXJpZmllZCBvbiA2OCBleGFjdCBHUFUgY2FzZXMuIEFJTUUtMTUgYXQgMTYzODQgaW1wcm92ZWQgMTAuMTglIGF0IGVxdWFsIElEcy4gUmV2ZXJzaW5nIHRoZSBKU09OTCBydW4gcmVkdWNlZCB0aGUgcG9vbGVkIGNoYW5nZSB0byArMC4zNSUuIFZhdWx0IHJlcG9ydCA3YzBjYzFkZWEuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "b1bd7c6c356fbcf7614a35259f7f9723716eb9514c1904ebc56be4a0bf73134f",
+      "after": "LS0tClRpdGxlOiBBY2NlbGVyYXRlIGV4YWN0IGxvbmctY29udGV4dCBRd2VuNCBwb29sIHNlbGVjdGlvbiBvbiBHQjEwClRpY2tldDogR0IxMC0wMzkKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogTWVhc3VyZSBhbmQgcmVkdWNlIHRoZSB3b3JrIG9mIFF3ZW40IGF0dGVudGlvbiBpbmRleGluZyBmb3IgbG9uZyBzaW5nbGUtdXNlciBnZW5lcmF0aW9uIHdoaWxlIHByZXNlcnZpbmcgZXhhY3Qgc2NvcmVzLCBzdGFibGUgdGllcyBhbmQgb3JkZXJlZCB0b2tlbiBwb3NpdGlvbnMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTE0VDE5OjE5OjA5LjgwMjcwMTk0My0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBBY2NlbGVyYXRlIGV4YWN0IGxvbmctY29udGV4dCBRd2VuNCBwb29sIHNlbGVjdGlvbiBvbiBHQjEwCgpUaGUgbmF0aXZlIENVREEgcnVubmVyIGhhcyBhIDUxMi1wb29sIGJ1ZGdldCBhdCBmb3VyIHRva2VucyBwZXIgcG9vbC4gUmVhZCB0aGUgbnVtZXJpY2FsIGxvZyBmb3Igc2hhcGVzIGFuZCBvdXRjb21lcywgdGhlbiB1c2UgdGhlIGFuYWx5c2lzIGZvciB0aGUgQ1VEQSBpbXBsZW1lbnRhdGlvbiBhbmQgcmVmZXJlbmNlcyB0byB0aGUgb2xkZXIgRlAxNiBwYXRoLgo="
+    }
+  ]
+}

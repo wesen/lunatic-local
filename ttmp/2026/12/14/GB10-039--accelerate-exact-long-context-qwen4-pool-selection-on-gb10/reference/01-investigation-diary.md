@@ -305,3 +305,60 @@ Compare `08-summary.txt` with `08-pooled.txt` and inspect `08-pool.py`. Check di
 ### Technical details
 
 Total work was 32,764 intervals per implementation. The structured test effect was +0.347122%, the AIME-15 16,384-token graph comparison +10.175687%.
+
+## Step 5: Publish the Qwen4 sparse selection study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 sparse selection investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I derived the bounded score grid and the rank of each selected pool, documented the FP32 tie policy and gave separate tables for device and service results.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-039 - Exact sparse attention selection for long Qwen4 generations on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `7c0cc1dea274ccb4d800cb6e1cbd92b4b181ef93` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The eager estimate and first service wave were sensitive to launch order. They are qualified in the report.
+
+### What I learned
+
+The long graph gain and the small HTTP effect can coexist. Each used a different request and time boundary.
+
+### What was tricky to build
+
+I tracked variants by executable digest across inversions so the slower first launch remained in both estimates.
+
+### What warrants a second pair of eyes
+
+Check the score order, ascending tie criterion and 2,052-element output stride in the CUDA implementation.
+
+### What should be done in the future
+
+Use the long matched run and complete service series to test the coverage of the measured gain.
+
+### Code review instructions
+
+Start with `analysis/01-long-context-pool-scoring-and-deterministic-selection-for-qwen4-cuda.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 7c0cc1dea`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

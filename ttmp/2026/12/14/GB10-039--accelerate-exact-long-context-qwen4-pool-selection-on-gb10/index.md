@@ -1,7 +1,7 @@
 ---
 Title: Accelerate exact long-context Qwen4 pool selection on GB10
 Ticket: GB10-039
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Measure and reduce the work of Qwen4 attention indexing for long single-user generation while preserving exact scores, stable ties and ordered token positions."
-LastUpdated: 2026-12-14T12:25:04.964622655-05:00
+Summary: Measure and reduce the work of Qwen4 attention indexing for long single-user generation while preserving exact scores, stable ties and ordered token positions.
+LastUpdated: 2026-12-14T19:19:09.802701943-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
