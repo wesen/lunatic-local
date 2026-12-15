@@ -143,3 +143,73 @@ Run `03-cross.py` on both archives. Inspect the existing `prefill_ragged_slots` 
 ### Technical details
 
 The full Cartesian comparison used 40 launches in H03–H05. The independent final replay adds sixteen treatment cases and three paired lengths.
+
+## Step 3: Verify the combined reduction during both prefill and batched verification
+
+The first treatment changed only the verifier and missed the prompt state that feeds every slot. I reran the comparison using the joint reduction, separating equal-batch reproducibility from equality between different batch sizes.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+>
+> what's cuda graphs?
+>
+> is this about quality of the resullts? what are we iterating on for so long?
+>
+> those are upstream bugs?
+
+**Assistant interpretation** — Identify where the difference entered and test the exact implementation that will ship.
+
+**Inferred user intent** — Keep the default output for a fixed workload and avoid using more memory than necessary.
+
+### What I did
+
+Built both variants in the isolated reduce58 tree. Checked both final-proposal policies at each available chunk limit and added paired lengths 65, 512 and 513. Saved the raw device log and the reduction in H07.
+
+### Why
+
+The first failing length was 65. The historical four-way operation changes above 512. Each size fits in one call on both sides, which holds the sequence of operations fixed outside the reduction.
+
+### What worked
+
+The original 2,048-row control matched all 8,646 returned IDs in the main replay and all 34 additional IDs at the boundaries. Both native shape tests passed.
+
+### What didn't work
+
+The original small setting differed from its own default in five of six trials. The earlier batch-only intervention did not solve the problem.
+
+### What I learned
+
+Duplicated slots let the harness verify every output while logging one answer per group. Counting copies as independent test prompts would overstate coverage.
+
+### What was tricky to build
+
+The verification row count and the largest prefill size both contribute to storage. The allocation and launch decision must use the same partial limit.
+
+### What warrants a second pair of eyes
+
+Confirm that rowwise FP8 paths and the explicit disable flag still have priority. Inspect the 64-slot upper bound and the conditional four-way rule.
+
+### What should be done in the future
+
+Keep cross-slot comparisons in GB10-031 and GB10-060. Keep this change independent of sampling policy.
+
+### Code review instructions
+
+Read 1336786 after 8b837d6, then inspect scripts/04-check.py with scripts/02-report.py. Replay both compressed files in H07. Check the counterexamples before comparing the positive cases.
+
+### Technical details
+
+Public code c7f0b78. The allocation adds at most 1,064,960 bytes among the measured minimum configurations and no bytes at the old 2,048 default. The GB10 branch requires TP=1 and more than one configured slot.

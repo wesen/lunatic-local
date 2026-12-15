@@ -1,0 +1,28 @@
+INPUT 661a33ea4d24eeb09890530e3a56e7f22b73b9d035192a4752e4b580f23e667f
+INPUT 89ff1731fd27966bbfc95b1166f8eb16978c3a871e65d6b363481795b2b2678c
+CONTROL forced 2 small_matches_default False
+MATCH forced 2 2048 verified_rows 64 returned_ids 30 hc_bytes 2129920 extra_at_min 0
+MATCH forced 2 64 verified_rows 64 returned_ids 30 hc_bytes 266240 extra_at_min 133120
+MATCH forced 2 4096 verified_rows 64 returned_ids 30 hc_bytes 4259840 extra_at_min 0
+CONTROL forced 8 small_matches_default False
+MATCH forced 8 2048 verified_rows 256 returned_ids 120 hc_bytes 2129920 extra_at_min 0
+MATCH forced 8 64 verified_rows 256 returned_ids 120 hc_bytes 532480 extra_at_min 399360
+MATCH forced 8 4096 verified_rows 256 returned_ids 120 hc_bytes 4259840 extra_at_min 0
+CONTROL forced 64 small_matches_default False
+MATCH forced 64 2048 verified_rows 4032 returned_ids 2011 hc_bytes 2129920 extra_at_min 0
+MATCH forced 64 64 verified_rows 4032 returned_ids 2011 hc_bytes 2129920 extra_at_min 1064960
+CONTROL natural 2 small_matches_default True
+MATCH natural 2 2048 verified_rows 64 returned_ids 18 hc_bytes 2129920 extra_at_min 0
+MATCH natural 2 64 verified_rows 64 returned_ids 18 hc_bytes 266240 extra_at_min 133120
+MATCH natural 2 4096 verified_rows 64 returned_ids 18 hc_bytes 4259840 extra_at_min 0
+CONTROL natural 8 small_matches_default False
+MATCH natural 8 2048 verified_rows 256 returned_ids 112 hc_bytes 2129920 extra_at_min 0
+MATCH natural 8 64 verified_rows 256 returned_ids 112 hc_bytes 532480 extra_at_min 399360
+MATCH natural 8 4096 verified_rows 256 returned_ids 112 hc_bytes 4259840 extra_at_min 0
+CONTROL natural 64 small_matches_default False
+MATCH natural 64 2048 verified_rows 4032 returned_ids 1892 hc_bytes 2129920 extra_at_min 0
+MATCH natural 64 64 verified_rows 4032 returned_ids 1892 hc_bytes 2129920 extra_at_min 1064960
+TOTAL returned ids checked against old default 8646 negative_controls 5
+BOUNDARY 65 hc_bytes 270400 returned_ids 8 match True
+BOUNDARY 512 hc_bytes 2129920 returned_ids 14 match True
+BOUNDARY 513 hc_bytes 2129920 returned_ids 12 match True

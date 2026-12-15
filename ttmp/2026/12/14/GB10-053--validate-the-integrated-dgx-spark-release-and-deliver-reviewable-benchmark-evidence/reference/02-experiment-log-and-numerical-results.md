@@ -64,3 +64,21 @@ The extra executed test is the memory and dispatch diagnostic probe, added in th
 ## V05 · 23:34 UTC · Prevent dependency trees from entering the document index
 
 The first GB10-056 doctor run treated an upstream README in `scripts/.external/trace` as a ticket article. A direct `--ignore-glob .external` option did not remove the earlier parse error. The docmgr workspace matcher supports pruning at index time. Installed a single pattern `**/scripts/.external/` in `ttmp/.docmgrignore`. The three `docmgr ignore explain --root "$PWD/ttmp" PATH` probes reported true for the copied README and false for both this record and `05-host.txt`. No tracked research files fall within the excluded directory. A second `docmgr doctor --root "$PWD/ttmp" --ticket GB10-056 --stale-after 30` returned all checks passed. The new pattern changes only local document discovery, with no change to Git history selection.
+
+## V06 · 2026-12-15 00:39–00:40 UTC · Pin the release and separate the throughput run from test diagnostics
+
+The candidate is `c7f0b780403ebb36ecc27d2c6511b5119cceae0d`, public branch `gb10-spark`. This includes the GB10-058 fix for the prefill setting used with more than one slot. The diff against research commit 8e60ddd outside ttmp is empty. The code-only tree contains no ticket sources. The independent host and Spark commands are
+
+```sh
+d=ttmp/2026/12/14/GB10-053--validate-the-integrated-dgx-spark-release-and-deliver-reviewable-benchmark-evidence/scripts
+rev=c7f0b780403ebb36ecc27d2c6511b5119cceae0d
+bash "$d/01-host.sh" "$rev"
+bash "$d/02-stage.sh" /tmp/lunatic-gb10-dev.lxr1jNC4 final53 "$rev"
+# On bling in the experiment directory, one foreground tmux command at a time
+bash "repo/$d/02-only.sh" final53 "$rev"
+bash "repo/$d/03-serve.sh" final53 "$rev" corpus
+```
+
+[Staging record](../scripts/02-stage.txt). The Git archive of Cargo.toml, Cargo.lock, README.md and crates has SHA-256 `93adaa4ee4719f2ae9e90c43d64fd9c4859487f311d4fbcec4ca99103f6dc9f4`. The 293-entry manifest has SHA-256 `9dae407326ac70361c7b0e634b7f98db10c98ee5f01e6ed1df70cade8aea91dc` on both machines. The remote GB10-022 input digest is `394ae5f1a969e366246367178eaffa8dd6b5e6c82434c8e2ae51506beb522f51`.
+
+The tmux queue runs the same-device NInfer corpus first. The release window waits for that process to finish and the HTTP window waits for the release build to finish. Subsequent paired controls wait for the entire session to close. [02-only.sh](../scripts/02-only.sh) reuses the GB10-050 release script and checks the source manifest on both sides of compilation. This keeps a separate hang during four simulated ranks in GB10-059 from holding the one-slot measurement. Neither the simulator nor its instrumentation is linked into the release binary. The independent native test suite still needs a recorded outcome.
