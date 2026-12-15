@@ -89,3 +89,41 @@ python3 03-compare.py 01-isolate.txt.gz 03-verify.txt.gz >03-summary.txt
 | Qwen3.6 | 74.423514 | 73.477300 | 73.958467 | +0.654851% | +0.707508%, +0.602151% |
 
 Qwen3.6 showed −0.624866% relative to the earlier serial run, so the small speed difference is sensitive to the reference. The correctness observation replicated on all four processes per model. This warrants retaining PDL with the explicit waits. It does not establish agreement with the older release. To test the latter, [05-arithmetic.sh](../scripts/05-arithmetic.sh) restores the previous NVFP4 dense arithmetic through the new `LUNATIC_NVFP4_HMMA` switch, in both orders. [04-precision.sh](../scripts/04-precision.sh) repeats the older prefill tests with the new waits.
+
+## D07. Check FP4 arithmetic after fixing dependency order
+
+On December 14, 23:18:15–23:22:59 UTC, [04-precision.sh](../scripts/04-precision.sh) ran the GB10-050 matrix in forward and reverse order on the corrected `order52` checkout. [Raw](../scripts/04-precision.txt.gz) and [computed](../scripts/04-summary.txt). On December 15, 00:01:45–00:03:31 UTC [07-hmma.sh](../scripts/07-hmma.sh) used the same `perf_flint` digest `ebb34158dbf2974c57f981b12bb0e274ef51f4dc34f10e7ce6b4e43ad101ffe6`. [Raw](../scripts/07-hmma.txt.gz) and [computed](../scripts/07-summary.txt). Context 8,192, one rank, chunk 2,048. Each pairing has a separate default run. All rates in this table are arithmetic means of the two harness observations in tokens/s. The parity column reports individual counts in launch order.
+
+| Setting | Prompt 512 vs step out of 16 | Prefill 512 | Prefill 4,096 | Generation 128 |
+| --- | ---: | ---: | ---: | ---: |
+| Default, first series | 9, 9 | 2,836.90 | 4,727.90 | 105.920 |
+| Disabled | 9, 9 | 2,835.45 | 4,699.35 | 106.445 |
+| Dense | 9, 9 | 2,802.55 | 4,597.65 | 106.620 |
+| Routed | 9, 9 | 2,846.25 | 4,392.90 | 105.825 |
+| Both | 9, 9 | 2,787.90 | 4,358.30 | 106.330 |
+| Default, second series | 9, 9 | 2,716.70 | 4,463.60 | 100.795 |
+| HMMA | 9, 9 | 2,805.45 | 4,712.30 | 102.415 |
+
+The schedule variation within defaults is as important as the arithmetic choice. The prior 16/16 observation with unordered readers is unsuitable for qualifying the prefill path. None of these modes restores 16 matching positions. GB10-017 has a separate fixed-history comparison. This test compares free generation after different kinds of prompt ingestion. The two statements are distinguishable.
+
+## D08. Reproduce cross-version output changes, December 14, 23:38:53–23:40:27 UTC
+
+[05-arithmetic.sh](../scripts/05-arithmetic.sh) invokes the same HTTP service four times, enabling PDL every time. The single varying setting is `LUNATIC_NVFP4_HMMA` in order 0, 1, 1, 0. At `crates/cuda/src/qsc_cuda.rs`, the aligned dense NVFP4 branch selects `qsc_gemm_imma32_nvfp4_128x128` when that switch is false and its other preconditions hold. Each server sees the exact eleven requests from D06. [Transcript](../scripts/05-arithmetic.txt.gz), [comparison](../scripts/05-summary.txt), [cross-version decomposition](../scripts/06-drift.txt).
+
+| Run | HMMA | Matches to GB10-050 old control | Median of nine measured requests, tokens/s |
+| --- | ---: | ---: | ---: |
+| 1 | 0 | 1/11 | 117.383401 |
+| 2 | 1 | 11/11 | 119.181827 |
+| 3 | 1 | 11/11 | 113.096600 |
+| 4 | 0 | 1/11 | 103.847452 |
+
+The mean of the per-process medians is 110.615427 versus 116.139214 (+4.993686%). Individual ratios are +1.532096% and +8.906475%. This measures throughput on different generated answers. Retain the upstream default and document the existing setting for experiments requiring the older responses. A model-specific switch based on two pairs would conflate work differences and runtime speed. All four Qwen3.6 runs in D06 agreed with one another. Each differed from the older reference on three of eleven items, all repetitions of the same prose. The first changed character was at zero-based offset 590. Expanding `AI` to `artificial intelligence` in the earlier answer matches the observed suffix until the 128-token cap. There is no evidence here of a Qwen3.6 causative instruction or a general quality difference.
+
+Reproduce from the ticket scripts directory. The first HMMA reduction raised `AssertionError` at `got==want`. The first precision label directly followed the order line, so the old split dropped it. Prefixing a newline preserves both formats. An exact diff of the earlier five-setting summary after this change was empty.
+
+```sh
+python3 04-report.py 04-precision.txt.gz >04-summary.txt
+python3 00-repeat.py ../../GB10-050--*/scripts/05-compare.txt.gz 05-arithmetic.txt.gz >05-summary.txt
+python3 06-drift.py >06-drift.txt
+python3 04-report.py 07-hmma.txt.gz --hmma >07-summary.txt
+```

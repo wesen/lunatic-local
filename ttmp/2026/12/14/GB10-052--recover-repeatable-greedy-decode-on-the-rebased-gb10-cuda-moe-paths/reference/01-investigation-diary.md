@@ -137,3 +137,67 @@ Review `7459eb3` alongside D04–D06 and the minimal `02-depend.cu`. Verify the 
 ### Technical details
 
 One Spark, one stream, 2,048 input columns and 256 outputs. Synthetic M=1,4 and all M=1..4 in the Rust regression. Per condition, two fresh server launches contain eleven queries each.
+
+## Step 3: Separate cross-release arithmetic changes from repeated-response instability
+
+After the dependency repair the same program gives repeatable greedy answers. Flint still produced different answers from the version before the rebase. Selecting the older dense arithmetic restored all eleven earlier responses on each of two runs.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Identify remaining cross-release output differences after ordering the GEMV readers.
+
+**Inferred user intent** — Give future maintainers a control that separates arithmetic changes from a correctness bug.
+
+### What I did
+
+I ran ten prefill comparisons and four additional HMMA comparisons. I repeated the HTTP series with the same release and the dense selection changed, then matched every saved request hash and completion.
+
+### Why
+
+The hidden numerical result of a different dot product can alter a close greedy choice. A stable difference across builds warrants a different diagnosis from disagreement within an executable.
+
+### What worked
+
+Flint reproduced 11/11 older responses twice with HMMA, compared with 1/11 under the default. In Qwen3.6 the older prose abbreviated a phrase. The revised spelling explained the only three differing rows through the cap.
+
+### What didn't work
+
+All fourteen 512-token prefill cases still matched nine of sixteen generated positions. The first HMMA reduction skipped the first label and failed a count check. I repaired the line boundary and checked the original summary byte for byte.
+
+### What I learned
+
+Prompt ingestion parity, repeatability and release equivalence require separate observations. The performance effects also change with request content.
+
+### What was tricky to build
+
+The first benchmark series and second series have different default speeds. I retained both rather than normalizing the two alternatives against the fastest default.
+
+### What warrants a second pair of eyes
+
+Review the dense dispatch preconditions, the request-level comparison in `06-drift.py` and the limited number of distinct prose prompts.
+
+### What should be done in the future
+
+Leave HMMA available through the existing switch. Collect a larger quality comparison before a model-specific policy change.
+
+### Code review instructions
+
+Read D05 and D06 for the exact-device test first, then D07 and D08 for different kinds of equality. Reproduce both reductions from the scripts directory.
+
+### Technical details
+
+The repaired build uses `7459eb3` over the pinned earlier source. The two HMMA pairs measured +1.532096% and +8.906475% in per-process median response rate on different outputs.

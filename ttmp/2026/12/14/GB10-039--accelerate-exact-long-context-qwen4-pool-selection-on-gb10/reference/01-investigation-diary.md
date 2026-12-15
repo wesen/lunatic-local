@@ -241,3 +241,67 @@ Run `06-compare.py` and the GB10-029 analyzer using the L06–L07 commands. A du
 ### Technical details
 
 Active prompt length 305, context allocation 131,072 positions, seed 7968175640111700217, graph acceptance 11,189 of 30,788.
+
+## Step 4: Test the launch-order explanation for the structured request
+
+The first pair suggested a large benefit on a repetitive JSONL request. The opposite first launch incurred a similar loss. Pooling all eight responses shrank the observed difference to 0.35%.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Check transfer to serving and run the reverse order before attributing the HTTP improvement.
+
+**Inferred user intent** — Retain matched evidence that can inform a later optimization without overstating a first run.
+
+### What I did
+
+I reused the same two executables in the reverse order. The reducer verifies request and answer hashes, order and both executable hashes before grouping by implementation.
+
+### Why
+
+Each response has equal work in token intervals. Dividing total work by elapsed time avoids overrepresenting a fast launch.
+
+### What worked
+
+All outputs matched and the two long graph pairs from L07 remained positive. The isolated speedup in the score and selection kernels survives in that workload.
+
+### What didn't work
+
+The first wave's 8.86% mean speedup did not survive the inverse order. The first candidate launch cost 14.52% against the paired control.
+
+### What I learned
+
+The short-prompt structured request produced 8,192 tokens. It tests saturated speculative generation and says little about general conversation latency.
+
+### What was tricky to build
+
+The usual A and B labels change meaning in the reversed invocation. The script uses the build and file digest to choose the numerator instead.
+
+### What warrants a second pair of eyes
+
+Inspect the equal interval counts and warmup behavior. The intervals in L07 exclude the initial prediction. An HTTP measurement includes additional elapsed work.
+
+### What should be done in the future
+
+Check isolated 65,536-token output and the full public request series before extrapolating beyond L07.
+
+### Code review instructions
+
+Compare `08-summary.txt` with `08-pooled.txt` and inspect `08-pool.py`. Check dispatch guards and tie handling in commit `9bc8650` before the performance claims.
+
+### Technical details
+
+Total work was 32,764 intervals per implementation. The structured test effect was +0.347122%, the AIME-15 16,384-token graph comparison +10.175687%.

@@ -1,0 +1,25 @@
+OLD flint NO_PDL 0 changed 10 ['warmup', 'code', 'struct', 'prose', 'struct', 'prose', 'code', 'prose', 'code', 'struct']
+OLD flint NO_PDL 1 changed 10 ['warmup', 'code', 'struct', 'prose', 'struct', 'prose', 'code', 'prose', 'code', 'struct']
+OLD flint NO_PDL 1 changed 10 ['warmup', 'code', 'struct', 'prose', 'struct', 'prose', 'code', 'prose', 'code', 'struct']
+OLD flint NO_PDL 0 changed 10 ['warmup', 'code', 'struct', 'prose', 'struct', 'prose', 'code', 'prose', 'code', 'struct']
+OLD moe NO_PDL 0 changed 3 ['prose', 'prose', 'prose']
+PROSE 0 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 1 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 2 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+OLD moe NO_PDL 1 changed 3 ['prose', 'prose', 'prose']
+PROSE 0 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 1 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 2 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+OLD moe NO_PDL 1 changed 3 ['prose', 'prose', 'prose']
+PROSE 0 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 1 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 2 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+OLD moe NO_PDL 0 changed 3 ['prose', 'prose', 'prose']
+PROSE 0 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 1 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+PROSE 2 index 590 old 'AI is moving from the cloud to the edge—specifically, to the devices already in our' new 'artificial intelligence is moving from the cloud to the edge—specifically, to the devices already in'
+HMMA 0 changed_from_old 10 median 117.38340113360071
+HMMA 1 changed_from_old 0 median 119.18182741546651
+HMMA 1 changed_from_old 0 median 113.09659979186948
+HMMA 0 changed_from_old 10 median 103.84745218776013
+HMMA_PAIRS_PCT 1.5320959049558658 8.906475228093758

@@ -6,14 +6,15 @@ s=Path(__file__).resolve().parent
 read=runpy.run_path(str(next(s.parents[1].glob("GB10-050--*"))/"scripts/06-reduce.py"))
 data=read['unpack'](sys.argv[1])
 arms=defaultdict(list)
-order=["stock","disabled","dense","routed","both"]
+assert sys.argv[2:] in ([],["--hmma"])
+order=["stock","hmma"] if len(sys.argv)==3 else ["stock","disabled","dense","routed","both"]
 sections=data.split("\nORDER ")[1:]
 assert len(sections)==2
 for segment,run,want in zip(sections,["forward","reverse"],[order,order[::-1]]):
     tag,content=segment.split("\n",1)
     assert tag==run
     got=[]
-    for part in content.split("\nPRECISION ")[1:]:
+    for part in ("\n"+content).split("\nPRECISION ")[1:]:
         mode,body=part.split("\n",1)
         got.append(mode)
         (score,pf),=re.findall(r"prefill-vs-step parity \(pp512\): (\d+)/16 exact \(pf ([\d.]+) t/s\)",body)

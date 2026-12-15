@@ -96,3 +96,24 @@ Execute `bash repo/$D/scripts/06-context.sh` and then `python3 06-compare.py 06-
 | Graph A2 | 156.256544881 | 16,383 | 5,195 | 11,189 / 30,788 |
 
 The graph arms agree at every output ID. Both eager arms match the first 4,096 graph IDs. At identical speculative work the graph rate was 101.606946 versus 111.946151 intervals/s pooled, +10.175687%, with pairs +13.854739% and +6.514334%. Use `RATE` for these figures. The intermediate `MEASURE wall_tps` uses all outputs, including the first. The eager rate was 76.838714 versus 113.781361, +48.078169% in a single pair. In that pair the first prompt prefill alone took 1.075849 s versus 0.151646 s. The graph comparison is better replicated. [The long profile](../../GB10-042--profile-long-qwen4-reasoning-on-dgx-spark/reference/02-experiment-log-and-numerical-results.md) separately tests whether the result survives 65,536 generated tokens.
+
+## L08 · December 14 23:59:15–December 15 00:01:45 UTC · Invert the structured request experiment
+
+Use [08-reverse.sh](../scripts/08-reverse.sh) with the L06 launch procedure. The candidate now occupies positions one and four in the second wave. Recreate the reduction in this ticket's scripts directory.
+
+```sh
+gzip -dc 08-reverse.txt.gz >08-reverse.txt
+python3 ../../GB10-029--*/scripts/06-analyze.py 08-reverse.txt >08-summary.txt
+python3 08-pool.py 07-summary.txt 08-summary.txt >08-pooled.txt
+```
+
+[Raw run](../scripts/08-reverse.txt.gz), [series](../scripts/08-summary.txt), [pooled result](../scripts/08-pooled.txt). The SHA-256 before compression was `b6526a1c943457aa4959b1ed80a595d956ba330c104b2901cb93f1923b638824`. All eight responses had 130 complete objects, 150 prompt tokens, 8,192 output tokens and the same answer hash. The numerator in the rate is 8,191 intervals per request. Both series used the same two executable digests. In the standalone reduction the A label means the build launched first. The pooled reducer follows the build identity through both orders.
+
+| First launch in pair | Control intervals/s | Candidate intervals/s | Change |
+| --- | ---: | ---: | ---: |
+| Control | 278.682586 | 331.274938 | +18.871775% |
+| Candidate | 329.478810 | 330.763210 | +0.389828% |
+| Candidate | 320.654541 | 274.085643 | −14.523075% |
+| Control | 321.346564 | 320.613141 | −0.228234% |
+
+Total intervals divided by total wall time gives 311.188767 versus 312.268972, **+0.347122%**. The median of the four paired changes is +0.080797%. The slower first launch follows position across both orders. Both extreme changes count. This is an inconclusive difference on a highly repetitive 8,192-token HTTP request. The large gain observed in L07 is for AIME-15, at a different generation length, acceptance distribution and measurement boundary. The combined experiment does not identify which of those differences matters most. Keep the bounded score and selection changes for the replicated longer run. Test transfer to the full suite separately.
