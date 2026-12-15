@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "9356a94a0a4d5b523fccca134916233c1c319779c8f8398b3783fbc3f0075b25",
+  "request": {
+    "ticket": "GB10-058",
+    "status": "complete",
+    "intent": "",
+    "entry": "Joint prefill and batch reduction 1336786 restored all 8,646 default-position comparisons plus 34 boundary IDs. Public code c7f0b78, research 810f983. Vault report ecdc7b0c4."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-ad984ce98708884d322c54117ba7eef3",
+    "state": "committed",
+    "created_at": "2026-12-15T00:46:32.425453006Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "8f9a4d9f26fbc27739bc4a0e57ef20b1b73c014914155582896ebfd06fc3fece",
+      "index.md": "eb1b2ff96682f4a752fab098aeffa810169b0ba2ef82637b08be2d3fee2b8752"
+    },
+    "after": {
+      "changelog.md": "65ac3eee8e65c1385a580de038b5e6c9576c35952d191701b4ad513fd6054beb",
+      "index.md": "6936b3b925f00ed75aae2327917293869e6fa3cbae16fd01fdeb18a482058d5d"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "8f9a4d9f26fbc27739bc4a0e57ef20b1b73c014914155582896ebfd06fc3fece",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKSW1wbGVtZW50IDhiODM3ZDYgYWZ0ZXIgdGhlIDMyLXJvdyByZWdyZXNzaW9uIGFuZCB2ZXJpZnkgdGhlIGhvc3QgYW5kIG5hdGl2ZSBzaGFwZSB0ZXN0cyB3aXRoIHRoZSBzYW1lIGFyaXRobWV0aWMgYm91bmRzLgoKIyMgMjAyNi0xMi0xNAoKSm9pbnQgdHJlYXRtZW50IGF0IDY0IG1hdGNoZXMgYWxsIHNldmVuIGZvcmNlZCBhbmQgc2V2ZW4gbmF0dXJhbCBncm91cHMuIEFkZCA2NSwgNTEyIGFuZCA1MTMgYXMgYm91bmRhcnkgcmVwbGF5cyBhbmQgY29tbWl0IDEzMzY3ODYuCgojIyAyMDI2LTEyLTE0CgpIMDcgbWF0Y2hlZCB0aGUgb3JpZ2luYWwgZGVmYXVsdCBmb3IgODY0NiBiYXRjaGVkIG91dHB1dCBwb3NpdGlvbnMgYW5kIDM0IGJvdW5kYXJ5IHBvc2l0aW9ucyBvbiBHQjEwLiBMb2dnZWQgdGhlIG9sZCBjb3VudGVyZXhhbXBsZXMgYW5kIGFsbG9jYXRlZCBieXRlcy4KCiMjIDIwMjYtMTItMTQKCkpvaW50IHByZWZpbGwgYW5kIGJhdGNoIHJlZHVjdGlvbiAxMzM2Nzg2IHJlc3RvcmVkIGFsbCA4LDY0NiBkZWZhdWx0LXBvc2l0aW9uIGNvbXBhcmlzb25zIHBsdXMgMzQgYm91bmRhcnkgSURzLiBQdWJsaWMgY29kZSBjN2YwYjc4LCByZXNlYXJjaCA4MTBmOTgzLiBWYXVsdCByZXBvcnQgZWNkYzdiMGM0Lgo="
+    },
+    {
+      "path": "index.md",
+      "before": "eb1b2ff96682f4a752fab098aeffa810169b0ba2ef82637b08be2d3fee2b8752",
+      "after": "LS0tClRpdGxlOiBTZXBhcmF0ZSBRd2VuNCBiYXRjaGVkIHZlcmlmaWNhdGlvbiBhcml0aG1ldGljIGZyb20gcHJlZmlsbCBjaHVuayBzaXplClRpY2tldDogR0IxMC0wNTgKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogS2VlcCB0aGUgR0IxMCBRd2VuNCBiYXRjaGVkIGRlY29kZSByZWR1Y3Rpb24gaW5kZXBlbmRlbnQgb2YgYSBwcmVmaWxsLW9ubHkgYnVmZmVyIGxpbWl0LgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxOTo0NjozMi40MjUzOTkyOTUtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgU2VwYXJhdGUgUXdlbjQgYmF0Y2hlZCB2ZXJpZmljYXRpb24gYXJpdGhtZXRpYyBmcm9tIHByZWZpbGwgY2h1bmsgc2l6ZQoKR0IxMC0wNDMgZXN0YWJsaXNoZWQgdGhlIHZlcmlmaWNhdGlvbiByb3cgYm91bmQuIEEgY29udHJvbGxlZCB0aGlyZC1yb3VuZCB0ZXN0IHRoZW4gZXhwb3NlZCBkaWZmZXJlbnQgdGFyZ2V0IGNob2ljZXMgdW5kZXIgdGhlIHNhbWUgZm9yY2VkIHByb3Bvc2FscyB3aGVuIG9ubHkgdGhlIHByZWZpbGwgY2h1bmsgY2hhbmdlZC4gVGhpcyB0aWNrZXQgZm9sbG93cyB0aGUgc2hhcmVkIGh5cGVyLWNvbm5lY3Rpb24gZG93biBwcm9qZWN0aW9uIGZyb20gYWxsb2NhdGlvbiB0byBsYXVuY2ggb24gR0IxMC4gSXQgaG9sZHMgdG9rZW4gaGlzdG9yaWVzIGFuZCBhY3RpdmUgYmF0Y2ggc2l6ZXMgZml4ZWQsIHByZXNlcnZlcyB0aGUgZGVmYXVsdCBzY2hlZHVsZSB3aGVyZSBwb3NzaWJsZSBhbmQgbWVhc3VyZXMgdGhlIGNvc3QgaW4gYWxsb2NhdGVkIGJ5dGVzIGFuZCBhY3R1YWwgZXhlY3V0aW9uLgo="
+    }
+  ]
+}

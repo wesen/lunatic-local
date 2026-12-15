@@ -213,3 +213,60 @@ Read 1336786 after 8b837d6, then inspect scripts/04-check.py with scripts/02-rep
 ### Technical details
 
 Public code c7f0b78. The allocation adds at most 1,064,960 bytes among the measured minimum configurations and no bytes at the old 2,048 default. The GB10 branch requires TP=1 and more than one configured slot.
+
+## Step 4: Publish the Qwen4 batched projection study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 batched projection investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I reconstructed the original launch condition, derived the allocation bound, explained the four treatment cells and linked both raw captures to their reducers. I checked that the published runner matches the uninstrumented treatment before adding the tracing code.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-058 - How the Qwen4 prefill chunk changed batched CUDA results on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `ecdc7b0c4453d49174379ab776cb9eb3f6be4181` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The replay controls a fixed prompt at a fixed batch shape. It measures neither multi-user quality nor proxy performance.
+
+### What I learned
+
+The same rule applied to both phases. Passing a launch-shape test alone left the prefilled state uncontrolled.
+
+### What was tricky to build
+
+The repository and vault have independent histories. I checked the article body against the ticket text and verified the remote commit directly.
+
+### What warrants a second pair of eyes
+
+Review the treatment combinations and distinguish repeated positions from independent inputs. Check that the two 64-slot trials really use a cap of 2,048.
+
+### What should be done in the future
+
+Retain the cross-slot and workload studies separately. Future changes should repeat the minimum and boundary tests when the batch geometry changes.
+
+### Code review instructions
+
+Start with `analysis/01-preserving-the-gb10-batched-hyper-connection-reduction-across-prompt-chunk-limits.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show ecdc7b0c4`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.

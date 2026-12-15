@@ -1,7 +1,7 @@
 ---
 Title: Separate Qwen4 batched verification arithmetic from prefill chunk size
 Ticket: GB10-058
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Keep the GB10 Qwen4 batched decode reduction independent of a prefill-only buffer limit."
-LastUpdated: 2026-12-14T18:51:05.32534257-05:00
+Summary: Keep the GB10 Qwen4 batched decode reduction independent of a prefill-only buffer limit.
+LastUpdated: 2026-12-14T19:46:32.425399295-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

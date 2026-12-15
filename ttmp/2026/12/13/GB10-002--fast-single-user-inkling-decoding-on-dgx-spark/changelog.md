@@ -199,3 +199,7 @@ Completed GB10-043. 3a33c26 across 4352 verification rows and 2026 matching retu
 ## 2026-12-14
 
 Completed GB10-052. 7459eb3 eliminates 5947 wrong scalar outputs out of 30720. Seventeen native QSC tests and all 88 serialized-reference checks passed. D07 records separate prefill limits. Vault report d40d7b94c.
+
+## 2026-12-14
+
+Completed GB10-058. Joint prefill and batch reduction 1336786 restored all 8,646 default-position comparisons plus 34 boundary IDs. Public code c7f0b78, research 810f983. Vault report ecdc7b0c4.
