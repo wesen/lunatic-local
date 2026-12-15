@@ -447,3 +447,67 @@ Inspect `05-failure.txt`, `05-tp1.py` and the unmodified v0.4.8 `perf_qwen4_cuda
 ### Technical details
 
 The failing tree is `f208b4c7c213278c2b93d44ab7a14eed83ced3b0`. The Rust pattern opens only `Runner::Tp1`. No production symbol or compatibility layer was added.
+
+## Step 6: Measure all two-slot controls against a single frozen answer per input
+
+On the first integrated worker, turning off the width-16 extension in the precision experiment made all 28 non-reference primary rows agree. The same experiment with the extension allowed left two duplicate rows at a different greedy choice.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Rerun the controls after integrating the new benchmark API and check any change to the arithmetic results.
+
+**Inferred user intent** — Evaluate which multi-slot changes merit investment before selecting a production policy.
+
+### What I did
+
+I reduced all eleven completed sections, then independently fixed the first ordinary reference for each complete prompt, mode and length. I counted control rows separately from comparisons and checked all duplicates and permutations.
+
+### Why
+
+The earlier totals included two trivial reference rows per section. Counting those as successes obscured the severity of the primary mismatch.
+
+### What worked
+
+The narrow two-slot treatment matched all 22 non-drafted and all six drafted comparisons for the primary pair. The repeated references, 35 duplicate groups and 25 permutations were consistent.
+
+### What didn't work
+
+The wider sweep still disagreed in ten of 21 drafted rows, and broader arithmetic in M09 had already been expensive. Eight-slot service rates moved in different directions between ordinary and speculative work.
+
+### What I learned
+
+Deterministic ordering within one physical shape and equality to single-slot arithmetic are distinct properties. These two prompts give little information about transfer to new tasks.
+
+### What was tricky to build
+
+Several controls use the same text at different generation lengths and a long prefix. Matching by name alone would merge these references.
+
+### What warrants a second pair of eyes
+
+Review `05-review.py` and ensure every compared row is tied to the ordinary run with the same actual input. Reading the old total alone makes base primary look like two passes.
+
+### What should be done in the future
+
+GB10-060 will trial the two-slot proposal on independent fixtures and preserve the negative result if parity fails. Wider precision policies stay out of production.
+
+### Code review instructions
+
+Open M12 for the two denominator conventions and read `05-summary.txt` for actual IDs and per-case timings. Review `6e08dfd` independently.
+
+### Technical details
+
+Raw archive SHA-256 begins `72aaf28b`. The pair's drafted service rose from 102.1556 to 146.4189 intervals/s for different answers. This is not a matched-work acceleration.

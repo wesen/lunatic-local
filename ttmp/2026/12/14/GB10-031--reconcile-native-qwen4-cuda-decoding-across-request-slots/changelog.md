@@ -23,3 +23,7 @@ M09–M10. Recorded the 64-row precision cost and queued the integrated controls
 ## 2026-12-14
 
 M11 records the new benchmark worker type, the failed direct injection and a TP1 test-only extraction for the rebased probes.
+
+## 2026-12-14
+
+M12 confirms the eager graph fix and the new two-slot result. All 25 permutations and 35 duplicate groups match. GB10-060 handles transfer to independent prompts.

@@ -1,0 +1,15 @@
+TRANSCRIPT_SHA256 72aaf28b4487b335c1a6e479dbef10ca41e551d33e188dbda8f31137b44336ba
+MATRIX base primary self 2 ordinary 0 22 draft 0 6 differences {'ordinary_code_at_31': 15, 'ordinary_struct_at_51': 7, 'draft_code_at_7': 4, 'draft_struct_at_80': 2}
+MATRIX base sample self 2 ordinary 4 12 draft 0 0 differences {'ordinary_code_at_14': 3, 'ordinary_code_at_11': 5}
+MATRIX base reference self 2 ordinary 2 6 draft 0 0 differences {'ordinary_code_at_31': 4}
+MATRIX base sweep self 2 ordinary 0 25 draft 9 21 differences {'ordinary_code_at_31': 15, 'ordinary_struct_at_51': 10, 'draft_code_at_7': 4, 'draft_code_at_31': 8}
+MATRIX both primary self 2 ordinary 22 22 draft 4 6 differences {'draft_code_at_56': 2}
+MATRIX both sample self 2 ordinary 12 12 draft 0 0 differences {}
+MATRIX both reference self 2 ordinary 6 6 draft 0 0 differences {}
+MATRIX both sweep self 2 ordinary 25 25 draft 11 21 differences {'draft_code_at_56': 2, 'draft_code_at_14': 8}
+MATRIX both narrow self 2 ordinary 22 22 draft 6 6 differences {}
+MATRIX both no_m8 self 2 ordinary 6 6 draft 0 0 differences {}
+MATRIX both eager self 2 ordinary 6 6 draft 0 0 differences {}
+DISTINCT_REF_KEYS 7
+DUPLICATE matched 35
+PERMUTE matched 25

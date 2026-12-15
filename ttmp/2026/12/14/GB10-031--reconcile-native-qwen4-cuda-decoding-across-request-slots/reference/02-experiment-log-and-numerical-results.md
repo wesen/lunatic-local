@@ -111,3 +111,33 @@ The GB10-054 merge changed the runner. Use `bash precision31/$D/scripts/05-paire
 [First attempt](../scripts/05-failure.txt) failed before any inference. The v0.4.8 `crates/cli/src/bin/perf_qwen4_cuda.rs` dispatcher now opens an enum with `Tp1` and `Tp2` variants. Injecting the old direct-worker experiment yielded 20 compile errors, including E0609 on `cfg`, `n_slots` and `chunk`. The benchmark was accessing fields of the outer enum. The application still compiled.
 
 Use [05-run.sh](../scripts/05-run.sh) instead, invoking `bash precision31/$D/scripts/05-run.sh precision31` on the same archive. It creates a disposable copy of the probe in the ticket and applies [05-tp1.py](../scripts/05-tp1.py) before the usual injection. A refutable Rust pattern selects the existing single-device worker, so the direct probe uses the same object as it did at v0.4.7. This is a test-only choice. The production CLI retains its multi-GPU interface. GB10-058 uses the same helper to inject its own worker experiment. Its successful compilation is an independent check of the insertion site.
+
+## M12 · December 15 00:12:06–00:20:17 UTC · Separate reference rows from nontrivial comparisons on v0.4.8
+
+The amended M11 launcher completed eleven sections. [Paired transcript](../scripts/05-paired.txt.gz) SHA-256 `72aaf28b4487b335c1a6e479dbef10ca41e551d33e188dbda8f31137b44336ba`. In the scripts directory run `python3 03-reduce.py 05-paired.txt.gz --paired >05-summary.txt` and `python3 05-review.py >05-review.txt`. The former includes the reference rows and the latter excludes them. [Detailed rows](../scripts/05-summary.txt), [fixed-reference counts](../scripts/05-review.txt). The seven distinct reference keys are prompt IDs, sampling mode and output length. All repetitions of a single-slot reference agreed on the full sequence, so the second analysis keeps the first as a fixed reference.
+
+| Run | Single-slot controls | Other ordinary matches | Drafted matches |
+| --- | ---: | ---: | ---: |
+| Base primary | 2 | 0/22 | 0/6 |
+| Base sampled | 2 | 4/12 | — |
+| Base long partner | 2 | 2/6 | — |
+| Base sweep | 2 | 0/25 | 9/21 |
+| FP32 state and rowwise HC, primary | 2 | 22/22 | 4/6 |
+| Same, sampled | 2 | 12/12 | — |
+| Same, long partner | 2 | 6/6 | — |
+| Same, sweep | 2 | 25/25 | 11/21 |
+| Same, primary without W16 | 2 | 22/22 | 6/6 |
+| Same, long partner without MoE M8 | 2 | 6/6 | — |
+| Same, long partner without graphs | 2 | 6/6 | — |
+
+The base primary code rows first diverged at index 31 for ordinary and 7 for speculative. The corresponding structured rows first diverged at 51 and 80. The combined arithmetic change left two identical speculative code rows diverging at 56. Suppressing the 16-position extension recovered both. The sweep still had eight additional code rows diverging at 14. All 35 within-batch duplicate groups and all 25 same-shape permutations matched. This pattern supports a shape effect. It does not show cross-request contamination or establish a quality ranking.
+
+| Same probe and timer | Base intervals/s | Combined | Combined without W16 |
+| --- | ---: | ---: | ---: |
+| Two slots, 254 ordinary intervals | 96.5305 | 95.5264 | 96.4549 |
+| Two slots, 254 drafted intervals | 102.1556 | 134.2336 | 146.4189 |
+| Two slots, 254 sampled intervals | 85.6967 | 95.3239 | — |
+| Eight slots, 504 ordinary intervals | 337.7687 | 320.1437 | — |
+| Eight slots, 504 drafted intervals | 447.0316 | 506.9950 | — |
+
+Each cell is a single directional screen. The direct probe times generation after prompt processing, sharing one timer across simultaneously active rows. Different continuations can change acceptance. No production arithmetic policy follows from this result alone. [GB10-060](../../GB10-060--evaluate-two-slot-qwen4-parity-and-throughput-on-one-dgx-spark/reference/02-experiment-log-and-numerical-results.md) tests whether the exact two-slot result transfers to other prompts. The independently reproduced eager graph defect was corrected in `6e08dfd`. GB10-043 and GB10-058 separately own capacity and per-chunk reduction behavior.
