@@ -1,7 +1,7 @@
 ---
 Title: Recover repeatable greedy decode on the rebased GB10 CUDA MoE paths
 Ticket: GB10-052
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Test numerical stability and causal effects of the release update on two mixture-of-experts models."
-LastUpdated: 2026-12-14T16:17:18.18198923-05:00
+Summary: Test numerical stability and causal effects of the release update on two mixture-of-experts models.
+LastUpdated: 2026-12-14T19:35:17.434709865-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

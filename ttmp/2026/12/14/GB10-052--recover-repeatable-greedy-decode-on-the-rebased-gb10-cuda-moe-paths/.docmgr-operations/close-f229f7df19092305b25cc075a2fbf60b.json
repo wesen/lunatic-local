@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "3d1135823e0c614a3d7609dfbc706ab88619cd6656104c34ca5a0254be4bbdf9",
+  "request": {
+    "ticket": "GB10-052",
+    "status": "complete",
+    "intent": "",
+    "entry": "7459eb3 eliminates 5947 wrong scalar outputs out of 30720. Seventeen native QSC tests and all 88 serialized-reference checks passed. D07 records separate prefill limits. Vault report d40d7b94c."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-f229f7df19092305b25cc075a2fbf60b",
+    "state": "committed",
+    "created_at": "2026-12-15T00:35:17.434833703Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "ca935b735ab0b404ae4246249c8f57c1cd137dfc43742353e94a752996d3e8b5",
+      "index.md": "f0e8bb0c1694ffd967fe1d82bd5dbb2737ee4d9616fdca5a64908dedaf30efcd"
+    },
+    "after": {
+      "changelog.md": "73348f113230154aad93ef9174cee48bb12f7d609f73245efdc4f7ab9b9cb23f",
+      "index.md": "9780f307ab88a2ad9b5680aa18f235900fda85915945b26c9917821b25cb7791"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "ca935b735ab0b404ae4246249c8f57c1cd137dfc43742353e94a752996d3e8b5",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKUmVwcm9kdWNlZCB3aXRoaW4tcHJvY2VzcyB2YXJpYXRpb24gYW5kIGlkZW50aWZpZWQgZm91ciBzY2FsYXIgY29uc3VtZXJzIHdpdGhvdXQgdGhlIHByb2R1Y2VyIHdhaXQuIFN0YWdlZCB0aGUgY29udHJvbGxlZCBncmFwaCBhbmQgcmVsZWFzZSB0ZXN0cy4KCiMjIDIwMjYtMTItMTQKClRoZSB1bmNoYW5nZWQgZXhlY3V0YWJsZSBiZWNhbWUgcmVwZWF0YWJsZSBvbiBhbGwgZWxldmVuIHJlc3BvbnNlcyBmb3IgYm90aCBmYW1pbGllcyB3aGVuIFBETCB3YXMgZGlzYWJsZWQuIEZsaW50IGxvc3QgNS41MyBwZXJjZW50IG9mIG9ic2VydmVkIGRlY29kZSByYXRlLgoKIyMgMjAyNi0xMi0xNAoKRm91ciBkZXBlbmRlbmN5IHdhaXRzIGluIDc0NTllYjMgcmVtb3ZlZCA1OTQ3IHdyb25nIGRvdCBwcm9kdWN0cyBpbiB0aGUgc3RyZXNzIHRyaWFsIGFuZCByZWNvdmVyZWQgYWxsIDg4IHJlYWwtc2VydmVyIGNvbXBhcmlzb25zIGFnYWluc3Qgc2VyaWFsaXplZCBjb250cm9scy4KCiMjIDIwMjYtMTItMTQKCkQwNyBhbmQgRDA4IHJlcHJvZHVjZSBhbGwgZWxldmVuIG9sZGVyIEZsaW50IHJlc3BvbnNlcyB0d2ljZSB3aXRoIGV4cGxpY2l0IEhNTUEsIHJldGFpbiA5IG9mIDE2IHByb21wdC12ZXJzdXMtc3RlcCBtYXRjaGVzIGFuZCBpc29sYXRlIHRoZSBRd2VuMy42IHByb3NlIGRpZmZlcmVuY2UuCgojIyAyMDI2LTEyLTE0Cgo3NDU5ZWIzIGVsaW1pbmF0ZXMgNTk0NyB3cm9uZyBzY2FsYXIgb3V0cHV0cyBvdXQgb2YgMzA3MjAuIFNldmVudGVlbiBuYXRpdmUgUVNDIHRlc3RzIGFuZCBhbGwgODggc2VyaWFsaXplZC1yZWZlcmVuY2UgY2hlY2tzIHBhc3NlZC4gRDA3IHJlY29yZHMgc2VwYXJhdGUgcHJlZmlsbCBsaW1pdHMuIFZhdWx0IHJlcG9ydCBkNDBkN2I5NGMuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "f0e8bb0c1694ffd967fe1d82bd5dbb2737ee4d9616fdca5a64908dedaf30efcd",
+      "after": "LS0tClRpdGxlOiBSZWNvdmVyIHJlcGVhdGFibGUgZ3JlZWR5IGRlY29kZSBvbiB0aGUgcmViYXNlZCBHQjEwIENVREEgTW9FIHBhdGhzClRpY2tldDogR0IxMC0wNTIKU3RhdHVzOiBjb21wbGV0ZQpUb3BpY3M6CiAgICAtIGFyY2hpdGVjdHVyZQogICAgLSBpbnRlcm4tZ3VpZGUKRG9jVHlwZTogaW5kZXgKSW50ZW50OiBsb25nLXRlcm0KT3duZXJzOiBbXQpSZWxhdGVkRmlsZXM6IFtdCkV4dGVybmFsU291cmNlczogW10KU3VtbWFyeTogVGVzdCBudW1lcmljYWwgc3RhYmlsaXR5IGFuZCBjYXVzYWwgZWZmZWN0cyBvZiB0aGUgcmVsZWFzZSB1cGRhdGUgb24gdHdvIG1peHR1cmUtb2YtZXhwZXJ0cyBtb2RlbHMuCkxhc3RVcGRhdGVkOiAyMDI2LTEyLTE0VDE5OjM1OjE3LjQzNDcwOTg2NS0wNTowMApXaGF0Rm9yOiAiIgpXaGVuVG9Vc2U6ICIiCi0tLQoKIyBSZWNvdmVyIHJlcGVhdGFibGUgZ3JlZWR5IGRlY29kZSBvbiB0aGUgcmViYXNlZCBHQjEwIENVREEgTW9FIHBhdGhzCgpHQjEwLTA1MCBtZWFzdXJlZCBkaXZlcmdlbnQgaGFzaGVzIGJldHdlZW4gcmVwZWF0ZWQgcnVucyBvZiB0aGUgc2FtZSBiaW5hcnkuIFVzZSB0aGUgbWF0Y2hlZCB2MC40LjUvdjAuNC43IHNlcnZlciBsb2dzIGFzIHRoZSBzdGFydGluZyBwb2ludC4gQ2xhc3NpZnkgY2hhbmdlcyBhY3Jvc3MgYnVpbGRzIHNlcGFyYXRlbHkgZnJvbSBjaGFuZ2VzIHdpdGhpbiBvbmUgYnVpbGQsIGFuZCBrZWVwIGJvdGggc3BlZWQgYW5kIGNvcnJlY3RuZXNzIG1lYXN1cmVtZW50cy4K"
+    }
+  ]
+}

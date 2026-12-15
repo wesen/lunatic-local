@@ -195,3 +195,7 @@ Completed GB10-039. 9bc8650 verified on 68 exact GPU cases. AIME-15 at 16384 imp
 ## 2026-12-14
 
 Completed GB10-043. 3a33c26 across 4352 verification rows and 2026 matching returned IDs at the default chunk. Two slots save 1736935680 verification bytes. Vault report 1dd443e40.
+
+## 2026-12-14
+
+Completed GB10-052. 7459eb3 eliminates 5947 wrong scalar outputs out of 30720. Seventeen native QSC tests and all 88 serialized-reference checks passed. D07 records separate prefill limits. Vault report d40d7b94c.

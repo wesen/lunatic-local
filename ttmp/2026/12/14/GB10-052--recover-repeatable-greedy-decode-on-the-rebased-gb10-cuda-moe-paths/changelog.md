@@ -19,3 +19,7 @@ Four dependency waits in 7459eb3 removed 5947 wrong dot products in the stress t
 ## 2026-12-14
 
 D07 and D08 reproduce all eleven older Flint responses twice with explicit HMMA, retain 9 of 16 prompt-versus-step matches and isolate the Qwen3.6 prose difference.
+
+## 2026-12-14
+
+7459eb3 eliminates 5947 wrong scalar outputs out of 30720. Seventeen native QSC tests and all 88 serialized-reference checks passed. D07 records separate prefill limits. Vault report d40d7b94c.

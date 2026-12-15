@@ -201,3 +201,60 @@ Read D05 and D06 for the exact-device test first, then D07 and D08 for different
 ### Technical details
 
 The repaired build uses `7459eb3` over the pinned earlier source. The two HMMA pairs measured +1.532096% and +8.906475% in per-process median response rate on different outputs.
+
+## Step 4: Publish the Flint and Qwen3.6 dependency study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Flint and Qwen3.6 dependency investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I connected CUDA Graph replay and PDL ordering to the exact 2,048 dot product. The article reports both numerical and service controls and examines remaining differences between releases.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-052 - Diagnosing a CUDA dependency race in Flint and Qwen3.6 on DGX Spark.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `d40d7b94c3e772436d5215229131eceb51fe14fb` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The observed PDL gain is clear for Flint in this series. Qwen3.6 timing is sensitive to the reference. The prefill and step comparison remains 9/16.
+
+### What I learned
+
+A scheduling trigger and a data dependency wait have distinct responsibilities. Local waits retain beneficial overlap elsewhere.
+
+### What was tricky to build
+
+The older Flint answer set was recoverable by choosing the older dense arithmetic. It is important to report that result separately from the PDL correction.
+
+### What warrants a second pair of eyes
+
+Confirm all six dispatch symbols and the graph capture. Check comparison of reasoning-channel digests separately from the visible text.
+
+### What should be done in the future
+
+Use independent prompts and fixed histories to test arithmetic drift without enabling unsynchronized reads.
+
+### Code review instructions
+
+Start with `analysis/01-diagnosing-divergent-greedy-output-after-the-cuda-launch-changes.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show d40d7b94c`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
