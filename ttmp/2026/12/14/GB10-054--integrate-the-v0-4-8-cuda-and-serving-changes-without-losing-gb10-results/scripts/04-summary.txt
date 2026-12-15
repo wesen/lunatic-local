@@ -1,0 +1,83 @@
+INPUT 04-http.txt.gz 7534317f24969b32e5692148d2c28f73738b257b77473d33e878a71c65bb7132
+ROW dense pre54 chat arithmetic False same_as_first True stop_in_out_reason stop 29 3 0 marker False correct True text '408'
+ROW dense pre54 chat structured False same_as_first True stop_in_out_reason stop 40 20 0 marker False correct True text '{\n  "count": 37,\n  "zone": "eu"\n}'
+ROW dense pre54 chat reasoning False same_as_first True stop_in_out_reason length 26 64 208 marker False correct None text ''
+ROW dense pre54 responses arithmetic False same_as_first True stop_in_out_reason completed 29 3 0 marker False correct True text '408'
+ROW dense pre54 responses limit False same_as_first True stop_in_out_reason incomplete 35 1 0 marker False correct None text '```'
+ROW dense pre54 responses reasoning False same_as_first True stop_in_out_reason incomplete 26 64 208 marker False correct None text ''
+ROW dense merge54 chat arithmetic False same_as_first True stop_in_out_reason stop 29 3 0 marker False correct True text '408'
+ROW dense merge54 chat structured False same_as_first True stop_in_out_reason stop 40 20 0 marker False correct True text '{\n  "count": 37,\n  "zone": "eu"\n}'
+ROW dense merge54 chat reasoning False same_as_first True stop_in_out_reason length 26 64 208 marker False correct None text ''
+ROW dense merge54 responses arithmetic False same_as_first True stop_in_out_reason completed 29 3 0 marker False correct True text '408'
+ROW dense merge54 responses limit False same_as_first True stop_in_out_reason incomplete 35 1 0 marker False correct None text '```'
+ROW dense merge54 responses reasoning False same_as_first True stop_in_out_reason incomplete 26 64 208 marker False correct None text ''
+ROW moe pre54 chat arithmetic False same_as_first True stop_in_out_reason stop 29 3 0 marker False correct True text '408'
+ROW moe pre54 chat structured False same_as_first True stop_in_out_reason stop 40 13 0 marker False correct True text '{"count": 37, "zone": "eu"}'
+ROW moe pre54 chat reasoning False same_as_first True stop_in_out_reason stop 26 7 2 marker False correct None text '\n\n408'
+ROW moe pre54 responses arithmetic False same_as_first True stop_in_out_reason completed 29 3 0 marker False correct True text '408'
+ROW moe pre54 responses limit False same_as_first True stop_in_out_reason incomplete 35 1 0 marker False correct None text '```'
+ROW moe pre54 responses reasoning False same_as_first True stop_in_out_reason completed 26 7 2 marker False correct None text '\n\n408'
+ROW moe merge54 chat arithmetic False same_as_first True stop_in_out_reason stop 29 3 0 marker False correct True text '408'
+ROW moe merge54 chat structured False same_as_first True stop_in_out_reason stop 40 13 0 marker False correct True text '{"count": 37, "zone": "eu"}'
+ROW moe merge54 chat reasoning False same_as_first True stop_in_out_reason stop 26 7 2 marker False correct None text '\n\n408'
+ROW moe merge54 responses arithmetic False same_as_first True stop_in_out_reason completed 29 3 0 marker False correct True text '408'
+ROW moe merge54 responses limit False same_as_first True stop_in_out_reason incomplete 35 1 0 marker False correct None text '```'
+ROW moe merge54 responses reasoning False same_as_first True stop_in_out_reason completed 26 7 2 marker False correct None text '\n\n408'
+ROW flint pre54 chat arithmetic False same_as_first True stop_in_out_reason stop 17 20 57 marker False correct True text '408'
+ROW flint pre54 chat structured False same_as_first True stop_in_out_reason stop 29 39 115 marker False correct True text '{"count":37,"zone":"eu"}'
+ROW flint pre54 chat reasoning False same_as_first True stop_in_out_reason stop 18 22 71 marker False correct None text '408'
+ROW flint pre54 responses arithmetic False same_as_first True stop_in_out_reason completed 17 20 57 marker False correct True text '408'
+ROW flint pre54 responses limit False same_as_first True stop_in_out_reason incomplete 23 1 0 marker False correct None text ''
+ROW flint pre54 responses reasoning False same_as_first True stop_in_out_reason completed 18 22 71 marker False correct None text '408'
+ROW flint merge54 chat arithmetic False same_as_first True stop_in_out_reason stop 17 20 57 marker False correct True text '408'
+ROW flint merge54 chat structured False same_as_first True stop_in_out_reason stop 29 39 115 marker False correct True text '{"count":37,"zone":"eu"}'
+ROW flint merge54 chat reasoning False same_as_first True stop_in_out_reason stop 18 22 71 marker False correct None text '408'
+ROW flint merge54 responses arithmetic False same_as_first True stop_in_out_reason completed 17 20 57 marker False correct True text '408'
+ROW flint merge54 responses limit False same_as_first True stop_in_out_reason incomplete 23 1 0 marker False correct None text ''
+ROW flint merge54 responses reasoning False same_as_first True stop_in_out_reason completed 18 22 71 marker False correct None text '408'
+ROW q4-plain pre54 chat arithmetic False same_as_first True stop_in_out_reason stop 40 3 0 marker False correct True text '408'
+ROW q4-plain pre54 chat structured False same_as_first True stop_in_out_reason stop 51 13 0 marker False correct True text '{"count": 37, "zone": "eu"}'
+ROW q4-plain pre54 chat reasoning False same_as_first True stop_in_out_reason stop 40 15 12 marker False correct None text '408'
+ROW q4-plain pre54 responses arithmetic False same_as_first True stop_in_out_reason completed 40 3 0 marker False correct True text '408'
+ROW q4-plain pre54 responses limit False same_as_first True stop_in_out_reason incomplete 46 1 0 marker False correct None text '#'
+ROW q4-plain pre54 responses reasoning False same_as_first True stop_in_out_reason completed 40 15 12 marker False correct None text '408'
+ROW q4-plain pre54 messages disabled False same_as_first True stop_in_out_reason end_turn 40 3 0 marker False correct True text '408'
+ROW q4-plain pre54 messages enabled False same_as_first True stop_in_out_reason end_turn 40 3 0 marker False correct None text '408'
+FOLLOW q4-plain pre54 3 3 159.556867
+ROW q4-plain merge54 chat arithmetic False same_as_first True stop_in_out_reason stop 40 3 0 marker False correct True text '408'
+ROW q4-plain merge54 chat structured False same_as_first True stop_in_out_reason stop 51 13 0 marker False correct True text '{"count": 37, "zone": "eu"}'
+ROW q4-plain merge54 chat reasoning False same_as_first True stop_in_out_reason stop 40 15 12 marker False correct None text '408'
+ROW q4-plain merge54 responses arithmetic False same_as_first True stop_in_out_reason completed 40 3 0 marker False correct True text '408'
+ROW q4-plain merge54 responses limit False same_as_first True stop_in_out_reason incomplete 46 1 0 marker False correct None text '#'
+ROW q4-plain merge54 responses reasoning False same_as_first True stop_in_out_reason completed 40 15 12 marker False correct None text '408'
+ROW q4-plain merge54 messages disabled False same_as_first True stop_in_out_reason end_turn 40 3 0 marker False correct True text '408'
+ROW q4-plain merge54 messages enabled False same_as_first False stop_in_out_reason end_turn 39 24 46 marker False correct None text '408'
+CHANGE merge54 q4-plain messages enabled False
+CHANGE merge54 q4-plain messages enabled True
+FOLLOW q4-plain merge54 3 3 99.792153
+ROW q4-df2 pre54 chat arithmetic False same_as_first True stop_in_out_reason stop 40 3 0 marker False correct True text '408'
+ROW q4-df2 pre54 chat structured False same_as_first True stop_in_out_reason stop 51 13 0 marker False correct True text '{"count": 37, "zone": "eu"}'
+ROW q4-df2 pre54 chat reasoning False same_as_first True stop_in_out_reason stop 40 15 12 marker False correct None text '408'
+ROW q4-df2 pre54 responses arithmetic False same_as_first True stop_in_out_reason completed 40 3 0 marker False correct True text '408'
+ROW q4-df2 pre54 responses limit False same_as_first True stop_in_out_reason incomplete 46 1 0 marker False correct None text '#'
+ROW q4-df2 pre54 responses reasoning False same_as_first True stop_in_out_reason completed 40 15 12 marker False correct None text '408'
+ROW q4-df2 pre54 messages disabled False same_as_first True stop_in_out_reason end_turn 40 3 0 marker False correct True text '408'
+ROW q4-df2 pre54 messages enabled False same_as_first True stop_in_out_reason end_turn 40 3 0 marker False correct None text '408'
+FOLLOW q4-df2 pre54 3 3 309.446551
+ROW q4-df2 merge54 chat arithmetic False same_as_first True stop_in_out_reason stop 40 3 0 marker False correct True text '408'
+ROW q4-df2 merge54 chat structured False same_as_first True stop_in_out_reason stop 51 13 0 marker False correct True text '{"count": 37, "zone": "eu"}'
+ROW q4-df2 merge54 chat reasoning False same_as_first True stop_in_out_reason stop 40 15 12 marker False correct None text '408'
+ROW q4-df2 merge54 responses arithmetic False same_as_first True stop_in_out_reason completed 40 3 0 marker False correct True text '408'
+ROW q4-df2 merge54 responses limit False same_as_first True stop_in_out_reason incomplete 46 1 0 marker False correct None text '#'
+ROW q4-df2 merge54 responses reasoning False same_as_first True stop_in_out_reason completed 40 15 12 marker False correct None text '408'
+ROW q4-df2 merge54 messages disabled False same_as_first True stop_in_out_reason end_turn 40 3 0 marker False correct True text '408'
+ROW q4-df2 merge54 messages enabled False same_as_first False stop_in_out_reason end_turn 39 24 46 marker False correct None text '408'
+CHANGE merge54 q4-df2 messages enabled False
+CHANGE merge54 q4-df2 messages enabled True
+FOLLOW q4-df2 merge54 3 3 135.369302
+TOTAL merge54 chat requests=30 base_match=30 marker=0 graded=20 correct=20 pairs=15 stream_match=15
+TOTAL merge54 messages requests=8 base_match=4 marker=0 graded=4 correct=4 pairs=4 stream_match=4
+TOTAL merge54 responses requests=30 base_match=30 marker=0 graded=10 correct=10 pairs=15 stream_match=15
+TOTAL pre54 chat requests=30 base_match=30 marker=0 graded=20 correct=20 pairs=15 stream_match=15
+TOTAL pre54 messages requests=8 base_match=8 marker=0 graded=4 correct=4 pairs=4 stream_match=4
+TOTAL pre54 responses requests=30 base_match=30 marker=0 graded=10 correct=10 pairs=15 stream_match=15

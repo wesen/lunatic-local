@@ -55,3 +55,23 @@ python3 -c 'import sys,runpy; a=runpy.run_path("04-compare.py"); a["reduce"](a["
 ```
 
 See [GB10-002 B11](../../../13/GB10-002--fast-single-user-inkling-decoding-on-dgx-spark/reference/02-running-benchmark-and-experiment-record.md) for the fast-forward receipts and tree check. The v0.4.8 device controls remain pinned to the pre-fix merge and to the repaired tree as specified in A05.
+
+## A07 · December 14, 23:44–23:55 UTC · Separate compilation from the stalled execution
+
+[02-device-red.txt.gz](../scripts/02-device-red.txt.gz) records Cargo exit 101 on the first merge. The compiler points at the initializer in `crates/cuda/tests/pp_qwen4_parity.rs:737`. The missing field is `presence_penalty`. The normal [release builds](../scripts/02-release.txt.gz) exited zero because the test target is separate. The [retest](../scripts/03-retest.txt.gz) used `43ed07d` on a fresh tree, with the corrected initializer. It ran for 335.796 seconds. Compute the count with `gzip -dc 03-retest.txt.gz | awk '/^test result:/{p+=$4}END{print p}'` in the scripts directory. **141 tests passed** in completed targets. This is a partial result.
+
+At 23:50:24 the four-stage simulated pipeline reported cosine 1.000000 and argmax 40 on eval. More than four minutes later the log still held 8,751 bytes. The preceding two configurations had reached their next stages within seconds. [03-stall.sh](../scripts/03-stall.sh) verified the identity of the single test child, file length and PID before SIGTERM at 23:54:41. [Observation](../scripts/03-stall.txt) includes GPU utilization 96%, 13.55 W and 2,405 MHz. A utilization reading cannot tell a polling kernel from a productive one. Cargo continued and named only the stopped target. The final exit was 101. [GB10-059](../../GB10-059--resolve-the-qwen4-pipeline-simulation-stall-on-a-single-dgx-spark/reference/02-experiment-log-and-numerical-results.md) owns the original test case, including a time-bounded reproduction. A pipeline simulated by repeated ordinals on one GB10 exercises a different synchronization domain than a physical multi-GPU launch.
+
+## A08 · December 14, after the native run · Test the changed API selection rules
+
+From the scripts directory, `python3 04-compare.py 04-http.txt.gz >04-summary.txt`. SHA-256 of the [archive](../scripts/04-http.txt.gz) is `7534317f24969b32e5692148d2c28f73738b257b77473d33e878a71c65bb7132`. [Reduction](../scripts/04-summary.txt) retains every changed request. For each binary the 34 same-body buffered and streaming comparisons all agreed, with zero visible thinking delimiters and 34/34 passes on the explicitly graded requests.
+
+| Endpoint | v0.4.8 matches v0.4.7 | Streaming pairs agreed per binary | Explanation |
+| --- | ---: | ---: | --- |
+| Chat Completions | 30/30 | 15/15 | Includes structured extraction and separate reasoning |
+| Responses | 30/30 | 15/15 | Includes max-output truncation |
+| Messages | 4/8 | 4/4 | Only the enabled setting changed |
+
+In `crates/serve/src/http.rs` around lines 804–836, commit `3b91532` maps a request with `thinking.type=enabled` and a 1,024-token budget to low effort when no direct effort is present. The Qwen4 request enables thinking in the template. The plain and DFlash2 runs moved from 40 input and three output tokens to 39 input and 24 output tokens with 46 characters in the thinking block. All four still returned the text `408` and `end_turn`. The disabled setting was unchanged. It would be a mistake to score the expected template change as a kernel regression.
+
+Each of four follow-up requests returned all three tokens. The elapsed follow-up times were 159.556867 and 99.792153 ms for plain, 309.446551 and 135.369302 ms for DFlash2, in release order. One observation per cell establishes that service resumed. Use a repeated trial with GPU event traces for a claim about cancellation latency.

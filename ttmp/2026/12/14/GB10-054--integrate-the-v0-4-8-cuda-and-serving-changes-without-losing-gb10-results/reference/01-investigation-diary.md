@@ -139,3 +139,67 @@ Diff the merge against both parents. Read 01-resolve.py alongside crates/serve/s
 ### Technical details
 
 Rust 1.90.0 on x86-64 Linux. See A03–A05 for the exact staged tree, toolchain probes and each raw log. The first build and tests are separate from the alternate-architecture CUDA checks.
+
+## Step 3: Run both API revisions and isolate the new device test stall
+
+The first merge built the server on GB10 but failed to compile the pipeline test. After correcting the initializer the test ran and stalled in its four-stage simulation. I kept both failures separate from the endpoint results.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Check the first merged executable against the pinned v0.4.7 Spark build and follow up every mismatch.
+
+**Inferred user intent** — Identify meaningful upstream behavior changes before accepting a benchmark.
+
+### What I did
+
+I compiled both releases, reran the repaired native suite, captured worker state and ran the five configurations in A08 with the same request hashes. I checked the differences against `3b91532`.
+
+### Why
+
+The template selects the tokens served to the model. A code change there can change a test without changing CUDA arithmetic.
+
+### What worked
+
+All 60 Chat and Responses requests on the merged binary agreed with their earlier counterparts. The four enabled Messages cases exposed the newly requested channel, with the same final answer. Each interrupted stream admitted the next request.
+
+### What didn't work
+
+One simulation stalled. I stopped only that test after checking identity and progress. The retest exited 101, with 141 passes outside it. GB10-059 contains the follow-up.
+
+### What I learned
+
+Passing the first logit comparison proves only initial prompt agreement. Persistent stage state and communication still need a generation check.
+
+### What was tricky to build
+
+The Messages fixture includes two widths, two output modes and an explicit thinking budget. Counting raw JSON equality alone would hide the reason for the four mismatches.
+
+### What warrants a second pair of eyes
+
+Check that enabled thinking selects the intended Qwen4 prompt when a client supplies both an explicit effort and a budget. This particular fixture tests the budget alone.
+
+### What should be done in the future
+
+Repeat the repaired entire target in GB10-059 and the full native suite on the final clean code branch in GB10-053.
+
+### Code review instructions
+
+Start with `04-summary.txt`, then read the Messages entries in `04-http.txt.gz` alongside `crates/serve/src/http.rs`. Check the last logit comparison in `03-stall.txt` separately.
+
+### Technical details
+
+Release controls use different archives from the test retest. The endpoint comparison predates the final arithmetic and scratch patches. A07 and A08 retain the exact commands, digests and endpoints.

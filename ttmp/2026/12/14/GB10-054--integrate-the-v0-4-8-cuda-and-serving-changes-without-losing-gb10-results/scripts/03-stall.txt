@@ -1,0 +1,19 @@
+Mon Dec 14 23:54:41 UTC 2026
+/tmp/lunatic-gb10-dev.lxr1jNC4/fix54/target/debug/build/cuda/b8b139ca832c3063/out/pp_qwen4_parity-b8b139ca832c3063
+    PID     TID COMMAND             ELAPSED     TIME STAT WCHAN
+ 710821  710821 pp_qwen4_parity       04:26 00:00:00 Sl+  futex_do_wait
+ 710821  710823 cuda00001400006       04:26 00:00:00 Sl+  poll_schedule_timeout.constprop.0
+ 710821  710829 qwen38_flash_ne       04:26 00:04:26 Rl+  -
+ 710821  711346 cuda-EvtHandlr        04:17 00:00:00 Sl+  poll_schedule_timeout.constprop.0
+ 710821  711418 lunatic-q4-pp0-       04:17 00:04:17 Rl+  -
+ 710821  711419 lunatic-q4-pp1-       04:17 00:00:00 Sl+  futex_do_wait
+ 710821  711420 lunatic-q4-pp2-       04:17 00:04:17 Rl+  -
+2026-12-14 18:50:24.189009286 -0500 8751
+test bench_qwen38_exact_stage_256k_profile ... ignored
+test qwen38_flash_next_kernels_exact_shapes_parity ... ok
+test qwen38_flash_next_pp_tp_end_to_end_parity ... [PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+utilization.gpu [%], power.draw [W], clocks.current.sm [MHz]
+96 %, 13.55 W, 2405 MHz
+Mon Dec 14 23:54:41 UTC 2026
