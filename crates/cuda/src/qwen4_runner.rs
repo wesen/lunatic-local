@@ -390,6 +390,69 @@ struct GdnSlotBufs {
     conv_state: DeviceBuffer,
 }
 
+// KV rows and completed index pools stay in slot 0. Only the rolling
+// state and the final hidden row can be overwritten by later decoding.
+#[derive(Default)]
+struct PromptCheckpoint {
+    ids: Vec<u32>,
+    previous: [Option<u32>; 2],
+    state: Option<DeviceBuffer>,
+}
+
+#[derive(Default)]
+struct PromptCache {
+    boundary: PromptCheckpoint,
+    end: PromptCheckpoint,
+    scoring: bool,
+    draft: bool,
+    hit: usize,
+}
+
+impl PromptCache {
+    fn invalidate(&mut self) {
+        self.boundary.ids.clear();
+        self.end.ids.clear();
+        self.hit = 0;
+    }
+
+    fn lookup(&mut self, ids: &[u32], scoring: bool, draft: bool) -> Option<&PromptCheckpoint> {
+        if self.scoring != scoring || self.draft != draft {
+            self.invalidate();
+        }
+        self.scoring = scoring;
+        self.draft = draft;
+        // The end can be an incomplete chunk. Replaying from there after
+        // an append would change the grouping of the prefill GEMMs.
+        if !ids.starts_with(&self.boundary.ids) {
+            self.boundary.ids.clear();
+        }
+        if self.end.ids != ids {
+            self.end.ids.clear();
+        }
+        let saved = if self.end.ids.is_empty() { &self.boundary } else { &self.end };
+        self.hit = saved.ids.len();
+        (self.hit != 0).then_some(saved)
+    }
+}
+
+#[test]
+fn native_qwen4_prefix_tracks_only_live_tokens() {
+    let mut cache = PromptCache::default();
+    let ids = [1, 2, 3, 4];
+    assert!(cache.lookup(&ids, false, true).is_none());
+    cache.boundary.ids.extend_from_slice(&ids[..3]);
+    cache.end.ids.extend_from_slice(&ids);
+    assert_eq!(cache.lookup(&ids, false, true).unwrap().ids.len(), 4);
+    assert_eq!(cache.lookup(&[1,2,3,4,5], false, true).unwrap().ids.len(), 3);
+    assert_eq!(cache.lookup(&ids, false, true).unwrap().ids.len(), 3);
+    assert!(cache.lookup(&[1,2,9], false, true).is_none());
+    assert!(cache.lookup(&ids, false, true).is_none());
+    cache.boundary.ids.extend_from_slice(&ids);
+    assert!(cache.lookup(&ids, true, false).is_none());
+    cache.boundary.ids.extend_from_slice(&ids);
+    assert!(cache.lookup(&ids, true, true).is_none());
+}
+
 struct SeqSlot {
     ple_hist: DeviceBuffer,
     gdn: Vec<GdnSlotBufs>,
@@ -516,6 +579,7 @@ pub struct Qwen4Cuda {
     weights: Qwen4Weights,
     dflash2: Option<Qwen4DFlash2>,
     slots: Vec<SeqSlot>,
+    prefix: PromptCache,
     scratch: Qwen4Scratch,
     tp_ep: Option<TpRankEndpoints>,
     persistent_grid: u32,
@@ -1017,6 +1081,7 @@ impl Qwen4Cuda {
             weights,
             dflash2,
             slots,
+            prefix: PromptCache::default(),
             scratch,
             tp_ep,
             persistent_grid,
@@ -1053,6 +1118,7 @@ impl Qwen4Cuda {
     pub fn reset_seq_slot(&mut self, slot: usize) -> Result<()> {
         self.ctx.bind()?;
         ensure!(slot < self.n_slots, "slot {slot} >= n_slots {}", self.n_slots);
+        if slot == 0 { self.prefix.invalidate(); }
         let s = &mut self.slots[slot];
         s.ple_hist.zero_async(&self.stream)?;
         for g in &s.gdn {
@@ -2357,25 +2423,142 @@ impl Qwen4Cuda {
         Ok(raw.into_iter().map(|v| v as u32).collect())
     }
 
-    /// Reset slot 0, prefill `prompt`, and return this rank's local last-token F32 logits `[local_vocab]`.
-    pub fn eval_logits(&mut self, prompt: &[u32]) -> Result<Vec<f32>> {
+    fn checkpoint_regions(&self, hidden: u64, draft: bool) -> Vec<(u64, usize)> {
+        let slot = &self.slots[0];
+        let mut regions = vec![(hidden, self.cfg.hidden_size * 2)];
+        let mut add = |b: &DeviceBuffer| regions.push((b.ptr(), b.len()));
+        add(&slot.ple_hist);
+        for layer in &slot.gdn {
+            add(&layer.ssm_state);
+            add(&layer.conv_state);
+        }
+        for layer in &slot.qsa {
+            add(&layer.idx_k_tail);
+        }
+        if let Some(d) = self.dflash2.as_ref().filter(|_| draft) {
+            for ring in d.k_rings.iter().chain(&d.v_rings) {
+                add(ring);
+            }
+        }
+        regions
+    }
+
+    fn copy_checkpoint(stream: &Stream, regions: &[(u64, usize)], state: &DeviceBuffer, restore: bool) -> Result<()> {
+        let mut offset = 0;
+        for &(live, len) in regions {
+            ensure!(offset + len <= state.len(), "Qwen4 prefix storage too small");
+            let saved = state.ptr() + offset as u64;
+            let (dst, src) = if restore { (live, saved) } else { (saved, live) };
+            crate::runtime::copy_dtod_async(dst, src, len, stream)?;
+            offset += len;
+        }
+        Ok(())
+    }
+
+    fn save_prompt(&mut self, ids: &[u32], hidden: u64, boundary: bool) -> Result<()> {
+        let regions = self.checkpoint_regions(hidden, self.prefix.draft);
+        // Reserve room for the draft rings even if scoring runs first.
+        let capacity = if self.has_draft() && !self.prefix.draft {
+            self.checkpoint_regions(hidden, true).iter().map(|r| r.1).sum()
+        } else {
+            regions.iter().map(|r| r.1).sum()
+        };
+        let saved = if boundary { &mut self.prefix.boundary } else { &mut self.prefix.end };
+        saved.ids.clear();
+        if saved.state.is_none() {
+            let Ok(buffer) = DeviceBuffer::alloc(&self.ctx, capacity) else { return Ok(()) };
+            self.vram_used += capacity;
+            saved.state = Some(buffer);
+        }
+        Self::copy_checkpoint(&self.stream, &regions, saved.state.as_ref().unwrap(), false)?;
+        saved.previous = self.slots[0].ple_prev;
+        saved.ids.extend_from_slice(ids);
+        Ok(())
+    }
+
+    fn begin_prompt(&mut self, ids: &[u32], scoring: bool, draft: bool) -> Result<usize> {
+        ensure!(!ids.is_empty() && ids.len() < self.slot_ctx_cap, "invalid prompt length {}", ids.len());
         self.ctx.bind()?;
-        self.reset()?;
-        ensure!(!prompt.is_empty(), "empty prompt");
-        ensure!(prompt.len() < self.slot_ctx_cap, "prompt {} >= ctx {}", prompt.len(), self.slot_ctx_cap);
-        let mut pos = 0usize;
-        let mut last_m = 0usize;
-        for ch in prompt.chunks(self.chunk) {
+        let regions = self.checkpoint_regions(self.scratch.mixed_bf16.ptr(), draft);
+        if let Some(saved) = self.prefix.lookup(ids, scoring, draft) {
+            Self::copy_checkpoint(&self.stream, &regions, saved.state.as_ref().unwrap(), true)?;
+            let slot = &mut self.slots[0];
+            slot.ple_prev = saved.previous;
+            slot.pos = saved.ids.len();
+            slot.suffix.clear();
+            self.suffix.clear();
+            self.scratch.presence_first.host_slice_mut()[..self.cfg.vocab_size].fill(0);
+        } else {
+            self.reset()?;
+        }
+        Ok(self.prefix.hit)
+    }
+
+    pub fn last_prefix_hit(&self) -> usize { self.prefix.hit }
+
+    pub fn prime_prefix(&mut self, ids: &[u32]) -> Result<usize> {
+        if self.n_slots != 1 || self.tp_ep.is_some() || ids.is_empty() { return Ok(0); }
+        // Splitting a partial chunk changes GEMM shapes and decision scores.
+        let ids = &ids[..ids.len() / self.chunk * self.chunk];
+        if ids.is_empty() { return Ok(0); }
+        let hit = self.begin_prompt(ids, true, false)?;
+        if hit != ids.len() {
+            let hidden = self.prefill_body(0, &ids[hit..], false, None)?;
+            self.save_prompt(ids, hidden, true)?;
+            self.stream.synchronize()?;
+        }
+        Ok(hit)
+    }
+
+    fn prefill_body(&mut self, slot: usize, prompt: &[u32], feed_df2: bool, cache_prompt: Option<&[u32]>) -> Result<u64> {
+        let mut pos = self.slots[slot].pos;
+        let mut hidden = self.scratch.mixed_bf16.ptr();
+        for (i, ch) in prompt.chunks(self.chunk).enumerate() {
+            // The previous UVA transfer still owns the mapped PLE staging rows.
+            if i != 0 && self.weights.ple_table.is_some() {
+                self.stream.synchronize()?;
+            }
             let m = ch.len();
-            self.fill_ple_host_seq(0, ch, true);
+            self.fill_ple_host_seq(slot, ch, true);
             let ch_i32: Vec<i32> = ch.iter().map(|&t| t as i32).collect();
             self.scratch.tok_ids.write_async(0, bytemuck::cast_slice(&ch_i32), &self.stream)?;
-            self.forward_body(0, self.scratch.tok_ids.ptr(), m, pos, 0, false, false, false, pos + m <= self.cfg.indexer_budget)?;
+            self.forward_body(slot, self.scratch.tok_ids.ptr(), m, pos, 0, false, false, feed_df2, pos + m <= self.cfg.indexer_budget)?;
+            if feed_df2 {
+                if let Some(df2) = &self.dflash2 {
+                    let mxfp8_sc = if m > 16 {
+                        Some((self.scratch.mxfp8_xq.ptr(), self.scratch.mxfp8_xs.ptr()))
+                    } else {
+                        None
+                    };
+                    df2.commit_context_batch(&self.stream, &self.kernels, self.scratch.df2_taps.ptr(), m, 1, slot, pos, 0, 0, 0, mxfp8_sc)?;
+                }
+            }
             pos += m;
-            last_m = m;
+            hidden = self.scratch.mixed_bf16.ptr() + ((m - 1) * self.cfg.hidden_size * 2) as u64;
+            if let Some(ids) = cache_prompt {
+                // Keep the last complete chunk and the terminal hidden row.
+                if ids.len() - pos < self.chunk {
+                    self.save_prompt(&ids[..pos], hidden, pos % self.chunk == 0)?;
+                }
+            }
         }
-        self.slots[0].pos = pos;
-        let last_h_ptr = self.scratch.mixed_bf16.ptr() + ((last_m - 1) * self.full_cfg.hidden_size * 2) as u64;
+        self.slots[slot].pos = pos;
+        Ok(hidden)
+    }
+
+    /// Return this rank's local last-token F32 logits.
+    pub fn eval_logits(&mut self, prompt: &[u32]) -> Result<Vec<f32>> {
+        self.ctx.bind()?;
+        let cache = self.n_slots == 1 && self.tp_ep.is_none();
+        let hit = if cache {
+            self.begin_prompt(prompt, true, false)?
+        } else {
+            self.reset()?;
+            0
+        };
+        ensure!(!prompt.is_empty(), "empty prompt");
+        ensure!(prompt.len() < self.slot_ctx_cap, "prompt {} >= ctx {}", prompt.len(), self.slot_ctx_cap);
+        let last_h_ptr = self.prefill_body(0, &prompt[hit..], false, cache.then_some(prompt))?;
         self.weights.lm_head.as_ref().gemm_f32(
             &self.kernels,
             &self.stream,
@@ -2399,7 +2582,15 @@ impl Qwen4Cuda {
         sample: Option<(&CudaSampleCfg, u64)>,
         feed_df2: bool,
     ) -> Result<u32> {
+        self.prefill_first(slot, prompt, sample, feed_df2, false)
+    }
+
+    fn prefill_first(
+        &mut self, slot: usize, prompt: &[u32], sample: Option<(&CudaSampleCfg, u64)>,
+        feed_df2: bool, cache: bool,
+    ) -> Result<u32> {
         self.ctx.bind()?;
+        if !cache && slot == 0 { self.prefix.invalidate(); }
         ensure!(!prompt.is_empty(), "empty prompt");
         ensure!(prompt.len() < self.slot_ctx_cap, "prompt {} >= ctx {}", prompt.len(), self.slot_ctx_cap);
         if feed_df2 {
@@ -2407,30 +2598,9 @@ impl Qwen4Cuda {
                 df2.note_tokens_async(&self.stream, &self.kernels, &self.weights.lm_head, prompt)?;
             }
         }
-        let mut pos = self.slots[slot].pos;
-        let mut last_m = 0usize;
-        for ch in prompt.chunks(self.chunk) {
-            let m = ch.len();
-            self.fill_ple_host_seq(slot, ch, true);
-            let ch_i32: Vec<i32> = ch.iter().map(|&t| t as i32).collect();
-            self.scratch.tok_ids.write_async(0, bytemuck::cast_slice(&ch_i32), &self.stream)?;
-            self.forward_body(slot, self.scratch.tok_ids.ptr(), m, pos, 0, false, false, feed_df2, pos + m <= self.cfg.indexer_budget)?;
-            if feed_df2 {
-                if let Some(df2) = &self.dflash2 {
-                    let mxfp8_sc = if m > 16 {
-                        Some((self.scratch.mxfp8_xq.ptr(), self.scratch.mxfp8_xs.ptr()))
-                    } else {
-                        None
-                    };
-                    df2.commit_context_batch(&self.stream, &self.kernels, self.scratch.df2_taps.ptr(), m, 1, slot, pos, 0, 0, 0, mxfp8_sc)?;
-                }
-            }
-            pos += m;
-            last_m = m;
-        }
-        self.slots[slot].pos = pos;
+        let hit = if cache { self.begin_prompt(prompt, false, feed_df2)? } else { 0 };
+        let last_h_ptr = self.prefill_body(slot, &prompt[hit..], feed_df2, cache.then_some(prompt))?;
         self.slots[slot].suffix.push_tokens(prompt);
-        let last_h_ptr = self.scratch.mixed_bf16.ptr() + ((last_m - 1) * self.cfg.hidden_size * 2) as u64;
         let tok0 = self.sample_logits_gpu(last_h_ptr, 1, &[sample.map(|(c, s)| (*c, s))], None)?[0];
         Ok(tok0)
     }
@@ -2577,6 +2747,29 @@ impl Qwen4Cuda {
         sample: Option<(&CudaSampleCfg, u64)>,
         sink: &mut dyn FnMut(u32) -> bool,
     ) -> Result<CudaSpecStats> {
+        self.generate_inner(prompt, max_new, sample, sink, false)
+    }
+
+    pub fn chat_stream(
+        &mut self,
+        prompt: &[u32],
+        max_new: usize,
+        sample: Option<(&CudaSampleCfg, u64)>,
+        sink: &mut dyn FnMut(u32) -> bool,
+    ) -> Result<CudaSpecStats> {
+        let cache = self.n_slots == 1 && self.tp_ep.is_none();
+        if !cache { self.reset()?; }
+        self.generate_inner(prompt, max_new, sample, sink, cache)
+    }
+
+    fn generate_inner(
+        &mut self,
+        prompt: &[u32],
+        max_new: usize,
+        sample: Option<(&CudaSampleCfg, u64)>,
+        sink: &mut dyn FnMut(u32) -> bool,
+        cache: bool,
+    ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
         let mut stats = CudaSpecStats::default();
         if max_new == 0 {
@@ -2587,7 +2780,8 @@ impl Qwen4Cuda {
         let use_df2 = self.dflash2.is_some() && (greedy || single_spark);
 
         let t_pf = std::time::Instant::now();
-        let tok0 = self.prefill_slot(0, prompt, sample, use_df2)?;
+        let tok0 = self.prefill_first(0, prompt, sample, use_df2, cache)?;
+        if cache { stats.cached_tokens = self.prefix.hit; }
         stats.prefill_secs = t_pf.elapsed().as_secs_f64();
 
         if !sink(tok0) || max_new <= 1 {
