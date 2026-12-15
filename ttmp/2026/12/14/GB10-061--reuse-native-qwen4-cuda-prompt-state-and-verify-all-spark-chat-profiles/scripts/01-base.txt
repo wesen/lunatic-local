@@ -1,0 +1,83 @@
+56b6c2073785b627be2a01486c1ae52bbfbef9b0e1c1b2cd537309cc01819441  /tmp/lunatic-gb10-dev.lxr1jNC4/final53/target/release/lunatic-local
+64d8a4b3ec3aa42ea821ecce4e262796903ccd0c88228620a7a18f526e169412  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-061--reuse-native-qwen4-cuda-prompt-state-and-verify-all-spark-chat-profiles/scripts/01-matrix.py
+8cd00e083bd5bfaa12b70e21fa70b5bc9985ff5b3825d86074110e4d70306a05  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-061--reuse-native-qwen4-cuda-prompt-state-and-verify-all-spark-chat-profiles/scripts/01-run.sh
+PROFILE active
+Tue Dec 15 01:16:18 AM UTC 2026
+MODEL q4
+CASE warm 38 0 3 55.745 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE cold 9534 0 3 3069.737 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE repeat 9534 0 3 2765.458 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append 9554 0 3 2808.76 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE miss 42 0 3 83.389 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append_cold 9554 0 3 2791.099 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE edit 9534 0 3 2799.098 d93354a3b9944deee7e33c9d89888f5aad0e04b2932b2398f2c5308df3a1f979
+decisions 200 {"answers":[{"name":"refund","probability":0.999968,"type":"predicate"}],"model":"q4","usage":{"input_tokens":90,"input_tokens_details":{"cache_write_tokens":90,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":90}}
+systemone 200 {"answers":{"refund":{"noul":0.999968,"type":"noul"},"shipping":{"noul":7e-6,"type":"noul"}},"model":"q4","usage":{"input_tokens":178,"output_tokens":2}}
+PROFILE dense
+Tue Dec 15 01:16:33 AM UTC 2026
+building sidecar dense/Qwen3.5-4B-Q4_K_M.qsc (one pass over the weights)...
+built: 426 tensors, 2.74 GB source, align 4096
+serving on 127.0.0.1:18677 (ctx 32768, cuda TP=1 (NVIDIA GB10), qwen35 plain m=1, kv=q8_0; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18677 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+MODEL Qwen3.5-4B
+CASE warm 27 0 3 37.241 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE cold 9523 0 3 3514.113 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE repeat 9523 9216 3 170.47 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append 9541 9216 3 175.813 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE miss 31 0 3 38.366 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append_cold 9541 0 3 2404.369 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE edit 9523 9216 3 170.642 d93354a3b9944deee7e33c9d89888f5aad0e04b2932b2398f2c5308df3a1f979
+decisions 200 {"answers":[{"name":"refund","probability":0.997928,"type":"predicate"}],"model":"Qwen3.5-4B","usage":{"input_tokens":90,"input_tokens_details":{"cache_write_tokens":90,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":90}}
+systemone 200 {"answers":{"refund":{"noul":0.998004,"type":"noul"},"shipping":{"noul":0.000412,"type":"noul"}},"model":"Qwen3.5-4B","usage":{"input_tokens":178,"output_tokens":2}}
+Tue Dec 15 01:16:52 AM UTC 2026
+PROFILE moe
+Tue Dec 15 01:16:52 AM UTC 2026
+building sidecar moe/Qwen3.6-35B-A3B-UD-IQ4_XS.qsc (one pass over the weights)...
+built: 733 tensors, 17.73 GB source, align 4096
+serving on 127.0.0.1:18677 (ctx 32768, cuda TP=1 (NVIDIA GB10), qwen35moe plain m=1, kv=q8_0; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18677 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+MODEL Qwen3.6-35B-A3B
+CASE warm 27 0 3 149.59 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE cold 9523 0 3 2949.949 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE repeat 9523 9216 3 237.617 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append 9541 9216 3 256.249 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE miss 31 0 3 92.851 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append_cold 9541 0 3 2908.289 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE edit 9523 9216 3 225.876 d93354a3b9944deee7e33c9d89888f5aad0e04b2932b2398f2c5308df3a1f979
+decisions 200 {"answers":[{"name":"refund","probability":0.999927,"type":"predicate"}],"model":"Qwen3.6-35B-A3B","usage":{"input_tokens":90,"input_tokens_details":{"cache_write_tokens":90,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":90}}
+systemone 200 {"answers":{"refund":{"noul":0.999909,"type":"noul"},"shipping":{"noul":0.000141,"type":"noul"}},"model":"Qwen3.6-35B-A3B","usage":{"input_tokens":178,"output_tokens":2}}
+Tue Dec 15 01:18:12 AM UTC 2026
+PROFILE flint
+Tue Dec 15 01:18:12 AM UTC 2026
+building sidecar flint/Flint-v1.1-NVFP4.qsc (one pass over the weights)...
+built: 1264 tensors, 22.62 GB source, align 4096
+serving on 127.0.0.1:18677 (ctx 32768, cuda TP=1 (NVIDIA GB10), flint nvfp4, kv=q8_0; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18677 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+MODEL Flint-v1.1-NVFP4
+CASE warm 15 0 21 60.604 f5f45dc79ff27634e12d772349da8b00716e97129b1f1e90313a2be075d79437
+CASE cold 7220 0 23 1913.703 44fed6db4eaa31b293283e3b61c2736e83cf12b72e2caa57f6731f6dfb6024f8
+CASE repeat 7220 0 23 1798.083 44fed6db4eaa31b293283e3b61c2736e83cf12b72e2caa57f6731f6dfb6024f8
+CASE append 7228 7220 32 83.175 a248c97525df3e2b0f2a12d03a1fb041427f3470ab89bd2c8a2268c2366d0c44
+CASE miss 19 0 32 62.088 9fb6fb8b9c4d8e2e940955b4b760784c3dfe6f7f89c32f2e85fcd948fd9878bb
+CASE append_cold 7228 0 32 1786.223 a248c97525df3e2b0f2a12d03a1fb041427f3470ab89bd2c8a2268c2366d0c44
+CASE edit 7220 0 32 1807.52 6794c4c566e00a1f6ce07171a199e5e33aba7813928d3e1a98cb008dfc75378a
+decisions 200 {"answers":[{"name":"refund","probability":0.990693,"type":"predicate"}],"model":"Flint-v1.1-NVFP4","usage":{"input_tokens":74,"input_tokens_details":{"cache_write_tokens":74,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":74}}
+systemone 200 {"answers":{"refund":{"noul":0.990693,"type":"noul"},"shipping":{"noul":0.001418,"type":"noul"}},"model":"Flint-v1.1-NVFP4","usage":{"input_tokens":146,"output_tokens":2}}
+Tue Dec 15 01:20:12 AM UTC 2026
+PROFILE inkling
+Tue Dec 15 01:20:13 AM UTC 2026
+Inkling DFlash2: 5 layers, visits [5, 23, 41, 48], block 8, window 2048, 200058 valid tokens
+Inkling DFlash2 draft vocabulary: 61440 rows
+serving on 127.0.0.1:18677 (ctx 32768, cuda TP=1 (NVIDIA GB10), dspark bs=8, kv=fp8; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18677 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+MODEL Inkling-2-Mini
+CASE warm 34 0 1 110.676 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE cold 8040 0 1 2403.866 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE repeat 8040 6144 1 587.093 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append 8053 6144 1 597.046 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE miss 38 0 1 120.117 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append_cold 8053 0 1 2388.671 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE edit 8040 6144 1 596.194 d93354a3b9944deee7e33c9d89888f5aad0e04b2932b2398f2c5308df3a1f979
+decisions 200 {"answers":[{"name":"refund","probability":1.0,"type":"predicate"}],"model":"Inkling-2-Mini","usage":{"input_tokens":98,"input_tokens_details":{"cache_write_tokens":98,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":98}}
+systemone 200 {"answers":{"refund":{"noul":1.0,"type":"noul"},"shipping":{"noul":0.0,"type":"noul"}},"model":"Inkling-2-Mini","usage":{"input_tokens":195,"output_tokens":2}}
+Tue Dec 15 01:20:48 AM UTC 2026

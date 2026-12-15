@@ -1,0 +1,52 @@
+d976a587c019df681503d5be42d900ae6d3287c827ecc97bf1176626035e4900  crates/cuda/src/qwen4_runner.rs
+ebee1720722257ddb1fb8eba7d820b9a4f27ec7e1fd1939165ea4eb020546aba  crates/cuda/src/flint.rs
+c1fa206150d11f3de126ad3560b0cce579c17593e933cf2f45618252910c7338  crates/serve/src/lib.rs
+Tue Dec 15 01:19:34 AM UTC 2026
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cuda)
+   Compiling serve v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/serve)
+   Compiling lunatic-local v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cli)
+    Finished `release` profile [optimized] target(s) in 22.17s
+d820a670232d16dcb520e1ef5a745bcc16c40c19c0b499c3ce35cfa9b29feb4d  target/release/lunatic-local
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling syn v3.0.10
+   Compiling tempfile v3.27.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling model v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/model)
+   Compiling serde v1.0.229
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cuda)
+    Finished `release` profile [optimized] target(s) in 7.87s
+     Running unittests src/lib.rs (target/release/build/cuda/9f2d55a2d25b1e3c/out/cuda-9f2d55a2d25b1e3c)
+
+running 12 tests
+test mtp::df2_candidate_prior_excludes_padding_and_orders_equal_norms_by_id ... ok
+test qwen4_config::tests::parses_inkling_dflash2_geometry ... ok
+test qwen4_config::tests::parses_radixark_qwen4_and_dflash2_configs ... ok
+test qwen4_dflash2::tests::qwen_prior_populates_every_projection_row ... ok
+test qwen4_runner::native_qwen4_batch_hc_preserves_default_reduction ... ok
+test qwen4_runner::native_qwen4_prefix_tracks_only_live_tokens ... ok
+test qwen4_runner::native_qwen4_verification_covers_active_slots ... ok
+test qwen4_runner::presence_keeps_only_first_occurrences_in_the_consumed_prefix ... ok
+test qwen4_runner::qwen4_periodic_proposals_keep_the_anchor_and_learned_variable_fields ... ok
+test qwen4_runner::qwen4_periodic_proposals_stay_in_vocabulary ... ok
+test qwen4_runner::verification_never_crosses_the_dense_attention_boundary ... ok
+test runner::gb10_gqa3_verification_matches_single_step_taps ... FAILED
+
+failures:
+
+---- runner::gb10_gqa3_verification_matches_single_step_taps stdout ----
+Error: cuDevicePrimaryCtxRetain: CUDA_ERROR_OUT_OF_MEMORY
+
+
+failures:
+    runner::gb10_gqa3_verification_matches_single_step_taps
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `-p cuda --lib`

@@ -1,0 +1,41 @@
+9e6c5d0d0c340babe31308fb0e98c64e2cfe81075aa971c797a6ea77103d22b9  crates/cuda/src/qwen4_runner.rs
+486d0234cdd27de80c0f86f13e0a951d1bedc5047b721792b2a912d0c8f804ff  crates/cuda/src/flint.rs
+c1fa206150d11f3de126ad3560b0cce579c17593e933cf2f45618252910c7338  crates/serve/src/lib.rs
+a5f70b3ec13487416bfaed290b752396a0003caa81885771ee97685385550911  crates/cuda/tests/tp2_qwen4_hf_parity.rs
+Tue Dec 15 01:25:10 AM UTC 2026
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cuda)
+   Compiling serve v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/serve)
+   Compiling lunatic-local v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cli)
+    Finished `release` profile [optimized] target(s) in 8.46s
+85e8575b693a0f9d527b793503798f34d0ef8e8220415c9001211a0d8a41e47c  target/release/lunatic-local
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cuda)
+    Finished `release` profile [optimized] target(s) in 3.43s
+     Running unittests src/lib.rs (target/release/build/cuda/9f2d55a2d25b1e3c/out/cuda-9f2d55a2d25b1e3c)
+
+running 12 tests
+test mtp::df2_candidate_prior_excludes_padding_and_orders_equal_norms_by_id ... ok
+test qwen4_config::tests::parses_inkling_dflash2_geometry ... ok
+test qwen4_config::tests::parses_radixark_qwen4_and_dflash2_configs ... ok
+test qwen4_dflash2::tests::qwen_prior_populates_every_projection_row ... ok
+test qwen4_runner::native_qwen4_batch_hc_preserves_default_reduction ... ok
+test qwen4_runner::native_qwen4_prefix_tracks_only_live_tokens ... ok
+test qwen4_runner::native_qwen4_verification_covers_active_slots ... ok
+test qwen4_runner::presence_keeps_only_first_occurrences_in_the_consumed_prefix ... ok
+test qwen4_runner::qwen4_periodic_proposals_keep_the_anchor_and_learned_variable_fields ... ok
+test qwen4_runner::qwen4_periodic_proposals_stay_in_vocabulary ... ok
+test qwen4_runner::verification_never_crosses_the_dense_attention_boundary ... ok
+test runner::gb10_gqa3_verification_matches_single_step_taps ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/crates/cuda)
+    Finished `release` profile [optimized] target(s) in 6.47s
+     Running tests/tp2_qwen4_hf_parity.rs (target/release/build/cuda/8d097e9b26ee22f4/out/tp2_qwen4_hf_parity-8d097e9b26ee22f4)
+
+running 1 test
+post-chat vs post-scoring cold max delta 0.0028719902
+test native_prompt_restore ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.38s
+
+Tue Dec 15 01:25:29 AM UTC 2026

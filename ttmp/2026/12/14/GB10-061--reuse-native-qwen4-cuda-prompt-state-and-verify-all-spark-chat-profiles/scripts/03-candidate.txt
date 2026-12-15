@@ -1,0 +1,18 @@
+d820a670232d16dcb520e1ef5a745bcc16c40c19c0b499c3ce35cfa9b29feb4d  /tmp/lunatic-gb10-dev.lxr1jNC4/cache61/target/release/lunatic-local
+64d8a4b3ec3aa42ea821ecce4e262796903ccd0c88228620a7a18f526e169412  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-061--reuse-native-qwen4-cuda-prompt-state-and-verify-all-spark-chat-profiles/scripts/01-matrix.py
+8cd00e083bd5bfaa12b70e21fa70b5bc9985ff5b3825d86074110e4d70306a05  /tmp/lunatic-gb10-dev.lxr1jNC4/repo/ttmp/2026/12/14/GB10-061--reuse-native-qwen4-cuda-prompt-state-and-verify-all-spark-chat-profiles/scripts/01-run.sh
+PROFILE q4
+Tue Dec 15 01:21:45 AM UTC 2026
+serving on 127.0.0.1:18677 (ctx 32768, cuda qwen4-hf dflash2, kv=fp8; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+lunatic-local serve: http://127.0.0.1:18677 (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)
+MODEL q4
+CASE warm 38 0 3 256.497 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE cold 9534 0 3 5564.623 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE repeat 9534 9534 3 37.742 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append 9554 8192 3 514.151 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE miss 42 0 3 96.505 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append_cold 9554 0 3 2817.031 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE edit 9534 8192 3 499.098 d93354a3b9944deee7e33c9d89888f5aad0e04b2932b2398f2c5308df3a1f979
+decisions 200 {"answers":[{"name":"refund","probability":0.999968,"type":"predicate"}],"model":"q4","usage":{"input_tokens":90,"input_tokens_details":{"cache_write_tokens":90,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":90}}
+systemone 200 {"answers":{"refund":{"noul":0.992361,"type":"noul"},"shipping":{"noul":0.000059,"type":"noul"}},"model":"q4","usage":{"input_tokens":178,"output_tokens":2}}
+Tue Dec 15 01:22:48 AM UTC 2026
