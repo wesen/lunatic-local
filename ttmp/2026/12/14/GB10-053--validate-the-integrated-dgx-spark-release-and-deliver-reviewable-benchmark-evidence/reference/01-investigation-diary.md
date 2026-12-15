@@ -226,3 +226,61 @@ Review scripts/07-switch.sh and scripts/08-pi.py, then follow V07. Preserve sett
 ### Technical details
 
 Installed version 0.4.8 at c7f0b78. One slot, 32,768 context, DFlash enabled on q4. Pi sets an 8,192 output budget to leave room for conversation and tool context.
+
+## Step 4: Check thinking controls and distinguish request-local KV use from prompt reuse
+
+The user noticed the missing reasoning levels and latency on long turns.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> what about th ereasoning levels though? is q4 not reasoning?
+>
+> do we do KV cache? the prefll seems kind of long / time to first token? not sure
+>
+> so why d we not have KV cache? doesn't lunaroute make it work out of the box?
+
+**Assistant interpretation** — Check the actual server, template selection and client configuration.
+
+**Inferred user intent** — Establish which costs recur during coding conversations.
+
+### What I did
+
+I checked the installed Pi schema, applied the missing effort settings, tested the off and high requests and replayed a long synthetic history over LAN.
+
+### Why
+
+The UI flags, time spent thinking and prompt processing are independent.
+
+### What worked
+
+The config update passed twice on an isolated fixture. Pi returned the correct answer in both modes and emitted thinking only at high.
+
+### What didn't work
+
+Native Qwen4 returned no cached prompt tokens on repeat or append. I had overlooked this difference between loaders.
+
+### What I learned
+
+The original upstream implementation resets native Qwen4 on each request.
+
+### What was tricky to build
+
+A streamed role announcement can precede real content. The client ignores empty updates.
+
+### What warrants a second pair of eyes
+
+Verify model format when interpreting generic cache claims.
+
+### What should be done in the future
+
+If requested, address the complete native prefix state separately. Leave the live service running.
+
+### Code review instructions
+
+Compare upstream 9ce565e and c7f0b78 as described in V08. Rerun 10-first.py and 11-pi-check.py.
+
+### Technical details
+
+The 9,534-token repeat took 2.797 s. The appended turn took 2.817 s.

@@ -1,0 +1,2 @@
+off ['text'] 3 correct True
+high ['thinking', 'text'] 23 correct True
