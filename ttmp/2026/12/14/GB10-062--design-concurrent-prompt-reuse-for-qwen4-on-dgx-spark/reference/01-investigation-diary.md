@@ -125,3 +125,57 @@ Start with the two answers in `scripts/06-reader.txt` and `scripts/08-source.txt
 ### Technical details
 
 Both Pi passes exited zero. `scripts/05-verify.py` checked the matching question lists, 25 fenced blocks, 13 file paths, 16 pinned ranges, both examples, the retained simulation and layout results. P04 lists the read-only configuration probe. Raw session internals remain in the ignored directory.
+
+## Step 3: Deliver the reviewed guide and confirm the desktop window
+
+The revision in `ee1c0b6` is the published article. I uploaded just the guide to the tablet library, published the matching report in the project vault and opened the Markdown in the desktop viewer.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> open the doc with md-view view when done
+
+**Assistant interpretation** — Open the revised guide itself once the edits are complete.
+
+**Inferred user intent** — Make the final result immediately readable on the workstation as well as in the vault and on reMarkable.
+
+### What I did
+
+Ran `remarquee upload bundle` with a two-level contents list for the guide. Verified the go-go-parc body, checked the staged path, committed the report and pushed it to main. Ran `md-view view` on the design document, then checked the process and matching visible title.
+
+### Why
+
+Readers need the finished article in the requested places. The raw independent critique, source review and reproducible tests stay together in the ticket.
+
+### What worked
+
+The cloud reported `OK: uploaded GB10-062 Concurrent Prompt Reuse for Qwen4.pdf -> /ai/2026/12/14/GB10-062`. The remote vault branch matched `f2fb10c93f48addfd448d3e87eab9bf3be3dd69d`. The desktop reported `md-view: Concurrent prompt reuse for Qwen4 on DGX Spark`.
+
+### What didn't work
+
+The initial sandbox shell stalled on a stale mount. A non-login Bash probe succeeded in the workspace, so normal script and source checks could proceed. The upload confirms cloud delivery only. I did not observe a physical tablet sync.
+
+### What I learned
+
+The desktop command exits after starting a background process. A window-title check separately verifies the document the user can open.
+
+### What was tricky to build
+
+The guide and project report have different metadata. I compared the body separately and parsed the vault file with Pandoc before pushing. Unrelated vault files stayed outside the commit.
+
+### What warrants a second pair of eyes
+
+The feature still needs implementation and GPU validation. Keep the unverified mode transition and the logical memory estimates distinct from measured service data.
+
+### What should be done in the future
+
+Use the guide's local milestone for the next ticket if implementation is requested.
+
+### Code review instructions
+
+Read the final guide, then the question table and the paired reviews. The reproducible checks are in P05. The closing commit contains delivery records only.
+
+### Technical details
+
+Vault path `Projects/2026/12/14/PROJECT REPORT - GB10-062 - Concurrent prompt reuse for Qwen4 on DGX Spark.md`. The checked Markdown body contained 11,816 whitespace-separated words. Only the final article went into the tablet bundle. The ticket retains the evidence, reviewer prompts and answers.

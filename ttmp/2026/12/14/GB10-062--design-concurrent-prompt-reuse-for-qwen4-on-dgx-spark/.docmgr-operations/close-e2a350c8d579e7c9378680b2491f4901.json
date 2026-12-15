@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "ad71f3ebbc71e583605b27a40e87ffd9778a9481ff36924a6015ecba40725441",
+  "request": {
+    "ticket": "GB10-062",
+    "status": "complete",
+    "intent": "",
+    "entry": "Delivered the concurrent Qwen4 design, two Pi DeepSeek reviews, the reMarkable PDF and vault report f2fb10c. Confirmed the md-view window. No serving changes."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-e2a350c8d579e7c9378680b2491f4901",
+    "state": "committed",
+    "created_at": "2026-12-15T02:05:48.094808768Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "ea19e2f28255e4fd355f9e3c488bd806ce37742d5e13f6a3ac4df4d5c42cbbce",
+      "index.md": "c55d4ae16325b77c2aa87c2541afa58d0e2efd65e3700ef56f19f0e0c4202aff"
+    },
+    "after": {
+      "changelog.md": "03db12cab5da1dc948ab65b163991dd4f2e483c9f048405658e0c55ac8a667a5",
+      "index.md": "06d9cf746094b512bf2b04c6ef265ee6fd961847c78117286091859ff1ee3dbd"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "ea19e2f28255e4fd355f9e3c488bd806ce37742d5e13f6a3ac4df4d5c42cbbce",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKVHJhY2UgbmF0aXZlIFF3ZW40IHNjaGVkdWxpbmcgYW5kIHJlcHJvZHVjZSB0aGUgZGlmZmVyZW5jZSBiZXR3ZWVuIHNoYXJlZCB0b2tlbiBJRHMgYW5kIHJlY292ZXJhYmxlIHN0YXRlLgoKIyMgMjAyNi0xMi0xNAoKQ29tcGxldGUgdGhlIGZpcnN0IHRlYWNoaW5nIGRyYWZ0IGFuZCBmcmVlemUgaXQgZm9yIGEgdHdvLXN0YWdlIFBpIERlZXBTZWVrIHJlYWRpbmcgcmV2aWV3LgoKIyMgMjAyNi0xMi0xNAoKUHJlc2VydmVkIHRoZSBpbmRlcGVuZGVudCByZWFkaW5nIGFuZCB0aGUgc2FtZS1zZXNzaW9uIHNvdXJjZSByZXZpZXcuIFJlc29sdmVkIFEwMSB0aHJvdWdoIFEzMCBpbiB0aGUgZ3VpZGUgYW5kIHJlY29yZGVkIHZlcmlmaWNhdGlvbiBvZiBwaW5uZWQgc291cmNlcyBhbmQgbW9kZWwgZGltZW5zaW9ucy4KCiMjIDIwMjYtMTItMTQKCkRlbGl2ZXJlZCB0aGUgY29uY3VycmVudCBRd2VuNCBkZXNpZ24sIHR3byBQaSBEZWVwU2VlayByZXZpZXdzLCB0aGUgcmVNYXJrYWJsZSBQREYgYW5kIHZhdWx0IHJlcG9ydCBmMmZiMTBjLiBDb25maXJtZWQgdGhlIG1kLXZpZXcgd2luZG93LiBObyBzZXJ2aW5nIGNoYW5nZXMuCg=="
+    },
+    {
+      "path": "index.md",
+      "before": "c55d4ae16325b77c2aa87c2541afa58d0e2efd65e3700ef56f19f0e0c4202aff",
+      "after": "LS0tClRpdGxlOiBEZXNpZ24gY29uY3VycmVudCBwcm9tcHQgcmV1c2UgZm9yIFF3ZW40IG9uIERHWCBTcGFyawpUaWNrZXQ6IEdCMTAtMDYyClN0YXR1czogY29tcGxldGUKVG9waWNzOgogICAgLSBhcmNoaXRlY3R1cmUKICAgIC0gaW50ZXJuLWd1aWRlCkRvY1R5cGU6IGluZGV4CkludGVudDogbG9uZy10ZXJtCk93bmVyczogW10KUmVsYXRlZEZpbGVzOiBbXQpFeHRlcm5hbFNvdXJjZXM6IFtdClN1bW1hcnk6IERlc2lnbiBhbmQgcmV2aWV3IGNvbmN1cnJlbnQgcHJvbXB0IHJldXNlIGZvciB0aGUgbmF0aXZlIFF3ZW40IENVREEgc2VydmVyLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQyMTowNTo0OC4wOTQ3NDI3MjEtMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgRGVzaWduIGNvbmN1cnJlbnQgcHJvbXB0IHJldXNlIGZvciBRd2VuNCBvbiBER1ggU3BhcmsKClRoaXMgdGlja2V0IGRlbGl2ZXJzIGFuIGltcGxlbWVudGF0aW9uIGRlc2lnbi4gSXQgbGVhdmVzIHRoZSBkZXBsb3llZCBzZXJ2ZXIsIFBpIHNldHRpbmdzIGFuZCBDVURBIGNvZGUgdW5jaGFuZ2VkLiBDcmVhdGUgc2VwYXJhdGUgaW1wbGVtZW50YXRpb24gdGlja2V0cyBmb3IgdGhlIG1pbGVzdG9uZXMgaW4gdGhlIGd1aWRlLgoKLSBSZWFkIHRoZSBbaW50ZXJuIGd1aWRlXShkZXNpZ24tZG9jLzAxLWNvbmN1cnJlbnQtcHJvbXB0LXJldXNlLWZvci1xd2VuNC1vbi1kZ3gtc3BhcmsubWQpIGZpcnN0LgotIFJlcHJvZHVjZSB0aGUgcG9saWN5IGV4cGVyaW1lbnQgYW5kIHRoZSBpbmRlcGVuZGVudCByZWFkaW5nIHJldmlldyB3aXRoIHRoZSBbZXhwZXJpbWVudCByZWNvcmRdKHJlZmVyZW5jZS8wMi1leHBlcmltZW50LWxvZy1hbmQtcmV2aWV3LXJlc3VsdHMubWQpLgotIEZvbGxvdyB0aGUgW2ludmVzdGlnYXRpb24gZGlhcnldKHJlZmVyZW5jZS8wMS1pbnZlc3RpZ2F0aW9uLWRpYXJ5Lm1kKSBmb3IgZGVjaXNpb25zIGFuZCByZXZpZXcgaGlzdG9yeS4KCiMjIFJlYWRpbmcgYW5kIGRlbGl2ZXJ5CgpUaGUgW3F1ZXN0aW9uIG1hcF0ocmVmZXJlbmNlLzAyLWV4cGVyaW1lbnQtbG9nLWFuZC1yZXZpZXctcmVzdWx0cy5tZCNwMDMtY29tcGFyZS10aGUtdHdvLXJlYWRpbmdzLWFuZC1yZXNvbHZlLXF1ZXN0aW9ucykgY29ubmVjdHMgdGhlIFtmaXJzdCByZWFkaW5nXShzY3JpcHRzLzA2LXJlYWRlci50eHQpIGFuZCBbc291cmNlIHJldmlld10oc2NyaXB0cy8wOC1zb3VyY2UudHh0KSB0byB0aGUgcmV2aXNlZCBzZWN0aW9ucy4gVGhlIFtnby1nby1wYXJjIHByb2plY3QgcmVwb3J0XShodHRwczovL2dpdGh1Yi5jb20vZ28tZ28tZ29sZW1zL2dvLWdvLXBhcmMvYmxvYi9mMmZiMTBjOTNmNDhhZGRmZDQ0OGQzZTg3ZWFiOWJmM2JlM2RkNjlkL1Byb2plY3RzLzIwMjYvMTIvMTQvUFJPSkVDVCUyMFJFUE9SVCUyMC0lMjBHQjEwLTA2MiUyMC0lMjBDb25jdXJyZW50JTIwcHJvbXB0JTIwcmV1c2UlMjBmb3IlMjBRd2VuNCUyMG9uJTIwREdYJTIwU3BhcmsubWQpIGNvbnRhaW5zIHRoZSBzYW1lIGFydGljbGUuIFRoZSByZU1hcmthYmxlIGNsb3VkIGNvcHkgaXMgYC9haS8yMDI2LzEyLzE0L0dCMTAtMDYyL0dCMTAtMDYyIENvbmN1cnJlbnQgUHJvbXB0IFJldXNlIGZvciBRd2VuNC5wZGZgLgo="
+    }
+  ]
+}
