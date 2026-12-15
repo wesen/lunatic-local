@@ -47,3 +47,15 @@ For 05-build3.txt I restricted explicit priming to complete chunks, added exact 
 Run 02-build.sh with 159392efdc2f9d110ce442d092974adda6bf95f7 over the c7f0b78 tree. Verify the first four lines of 08-build5.txt with sha256sum -c from repository root. All four matched, 12 library tests passed, and native_prompt_restore passed. The synthetic maximum absolute difference between the two cold histories was 0.0028719902. Exact repeat matched its originating prefill. A separate 64+1 replay matched every logit of a reset pass following scoring. No tolerance applied.
 
 Run 01-run.sh cache61/target/release/lunatic-local q4 dense moe flint inkling in the same workspace. Verify SHA256 85e8575b693a0f9d527b793503798f34d0ef8e8220415c9001211a0d8a41e47c. The native repeat was 19.901 ms, appended turn 489.371 ms and cold append 2943.414 ms. SystemOne returned 0.999968 and 0.000007 again. The isolated server coexisted with the production instance, so use the post-install run to assess actual interactive latency.
+
+## C05. Compare the final replay and install
+
+The matrix ran 01:25:19–01:29:09 UTC on December 15. See scripts/09-verify.txt and the table in the analysis. From scripts run `python3 09-check.py 09-verify.txt`. All five showed unchanged hashes and decision answers compared with baseline. All repeated and extended prompts reused tokens, all unrelated prompts missed. The edit differed in each profile. These tests use a single short arithmetic answer and one late edit per model. The test does not evaluate how often real agent prompts preserve a prefix.
+
+At 01:29:11 UTC scripts/10-install.sh began switching the active service after checking for open connections, the active q4 model, the old revision and the release digest. Arguments were 159392efdc2f9d110ce442d092974adda6bf95f7 and 85e8575b693a0f9d527b793503798f34d0ef8e8220415c9001211a0d8a41e47c. The installation keeps a backup with the old revision as a suffix. The launcher retains the LAN address, port, context, reasoning default and draft directory.
+
+## C06. Post-restart replay
+
+10-deploy.txt reports readiness at 01:30:03 UTC. PID 981829 in lunatic-chat serves 159392e. From the workstation curl -qfsS --max-time 6 http://192.168.0.93:18672/v1/models returned q4 with 32768 context, chat, decisions and systemone. Timings below were taken locally on the server through its LAN address.
+
+Run 11-live.sh from the experiment root. Check `python3 09-check.py 11-live.txt live`. No changed hashes or decision answers. Cold 4298.106 ms, repeated 14.468 ms (9534/9534), follow-up 491.253 ms (8192/9554), forced cold follow-up 2810.088 ms, late edit 485.252 ms. The 80-token predicate score stayed 0.99767 when the hit went from zero to 80. A 31-token writing prompt returned the same 17-token response at seed 31 cold and warm and a different 18-token response at seed 72 on a full hit. See 11-live.txt for usage and text.

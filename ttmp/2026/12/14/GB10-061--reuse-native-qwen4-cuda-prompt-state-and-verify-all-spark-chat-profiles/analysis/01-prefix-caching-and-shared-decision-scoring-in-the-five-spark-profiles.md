@@ -125,3 +125,17 @@ The table reports one observation per condition from the [five-profile replay](f
 | inkling | 6144 / 8040 | 1355.953 | 6144 / 8053 | 1361.739 | 3460.093 |
 
 Run `python3 09-check.py 09-verify.txt` in the ticket scripts directory. All five profiles matched their respective baseline response digests and decision answers. Different tokenizers produce different lengths from identical text. Different models can also answer differently. The relevant comparison is between two executions of the same model on the same input.
+
+## Operating the deployed server
+
+The [installation transcript](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-061--reuse-native-qwen4-cuda-prompt-state-and-verify-all-spark-chat-profiles/scripts/10-deploy.txt) identifies the binary by its SHA256 and the public code revision `159392e`. The launcher restarted `q4` in the `lunatic-chat` tmux session. The workstation can discover the active profile with `GET http://192.168.0.93:18672/v1/models`. Pi uses `bling/q4`. A client that already sends the full message history needs no new option.
+
+The [post-restart replay](file:///home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-061--reuse-native-qwen4-cuda-prompt-state-and-verify-all-spark-chat-profiles/scripts/11-live.txt) ran against the LAN address from the Spark itself. Cold prefill through first output took 4,298.106 ms on the first long input. The repeat took 14.468 ms. The extended input took 491.253 ms with the matching boundary and 2,810.088 ms after a miss. That is a 5.72-fold improvement on the same extended input. The decision repeat reused 80 of 80 tokens with probability 0.99767 on both calls. With a 31-token writing prompt and temperature 0.9, seed 31 reproduced its sentence on the cache hit. Seed 72 produced a different sentence while reusing the same 31 tokens.
+
+Keep the beginning of a conversation stable. A timestamp inserted at the start, a rewritten system prompt or reordered tool definitions can invalidate the first chunk. A different conversation or a switch to scoring can also replace the retained state. A zero hit after these changes is consistent with the design. A zero hit on the unchanged long replay merits investigation.
+
+## Later
+
+- Quantify how often Pi histories share fewer than 4,096 tokens before choosing a smaller chunk. Smaller prefill matrices may affect both latency and scores.
+- Trace the synthetic cold-run difference across workload types separately. The present experiment isolates the cache comparison.
+- Extend coverage to tensor parallelism and concurrent slots only after defining ownership and invalidation for shared rows across those configurations.

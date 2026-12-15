@@ -1,0 +1,18 @@
+q4 (9534, 0, 4707.252) (9534, 9534, 19.901) (9554, 8192, 489.371) (9554, 0, 2943.414)
+changed vs baseline []
+Qwen3.5-4B (9523, 0, 3264.075) (9523, 9216, 157.403) (9541, 9216, 162.594) (9541, 0, 2380.981)
+changed vs baseline []
+Qwen3.6-35B-A3B (9523, 0, 3015.576) (9523, 9216, 232.695) (9541, 9216, 234.35) (9541, 0, 2907.567)
+changed vs baseline []
+Flint-v1.1-NVFP4 (7220, 0, 4126.029) (7220, 6144, 835.996) (7228, 7220, 187.839) (7228, 0, 4092.478)
+changed vs baseline []
+Inkling-2-Mini (8040, 0, 6525.521) (8040, 6144, 1355.953) (8053, 6144, 1361.739) (8053, 0, 3460.093)
+changed vs baseline []
+/tmp/lunatic-gb10-dev.lxr1jNC4/cache61/target/release/lunatic-local: OK
+{"data":[{"created":1797296460,"id":"q4","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+Tue Dec 15 01:29:11 AM UTC 2026
+Loading q4 at http://192.168.0.93:18672/v1
+{"data":[{"created":1797298203,"id":"q4","max_model_len":32768,"object":"model","owned_by":"lunatic-local","surfaces":["chat","decisions","systemone"],"vision":false}],"object":"list"}
+85e8575b693a0f9d527b793503798f34d0ef8e8220415c9001211a0d8a41e47c  lunatic-local
+159392efdc2f9d110ce442d092974adda6bf95f7
+Tue Dec 15 01:30:03 AM UTC 2026

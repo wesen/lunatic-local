@@ -203,3 +203,7 @@ Completed GB10-052. 7459eb3 eliminates 5947 wrong scalar outputs out of 30720. S
 ## 2026-12-14
 
 Completed GB10-058. Joint prefill and batch reduction 1336786 restored all 8,646 default-position comparisons plus 34 boundary IDs. Public code c7f0b78, research 810f983. Vault report ecdc7b0c4.
+
+## 2026-12-14
+
+Completed GB10-061. Verified all five profile replays and restarted q4 on the LAN with 159392e. Vault report da71e55b8.

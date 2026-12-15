@@ -1,0 +1,15 @@
+MODEL q4
+CASE warm 38 0 3 111.822 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE cold 9534 0 3 4298.106 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE repeat 9534 9534 3 14.468 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append 9554 8192 3 491.253 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE miss 42 0 3 86.15 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE append_cold 9554 0 3 2810.088 947b36f1d09cd7199fe9a7883062f07d3e531827d644bc2b54500fd9fe8645ab
+CASE edit 9534 8192 3 485.252 d93354a3b9944deee7e33c9d89888f5aad0e04b2932b2398f2c5308df3a1f979
+decisions 200 {"answers":[{"name":"refund","probability":0.999968,"type":"predicate"}],"model":"q4","usage":{"input_tokens":90,"input_tokens_details":{"cache_write_tokens":90,"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":90}}
+systemone 200 {"answers":{"refund":{"noul":0.999968,"type":"noul"},"shipping":{"noul":7e-6,"type":"noul"}},"model":"q4","usage":{"input_tokens":178,"output_tokens":2}}
+SCORE {'answers': [{'name': 'refund', 'probability': 0.99767, 'type': 'predicate'}], 'model': 'q4', 'usage': {'input_tokens': 80, 'input_tokens_details': {'cache_write_tokens': 80, 'cached_tokens': 0}, 'output_tokens': 0, 'output_tokens_details': {'reasoning_tokens': 0}, 'total_tokens': 80}}
+SCORE {'answers': [{'name': 'refund', 'probability': 0.99767, 'type': 'predicate'}], 'model': 'q4', 'usage': {'input_tokens': 80, 'input_tokens_details': {'cache_write_tokens': 0, 'cached_tokens': 80}, 'output_tokens': 0, 'output_tokens_details': {'reasoning_tokens': 0}, 'total_tokens': 80}}
+SAMPLE 31 {'completion_tokens': 17, 'prompt_tokens': 31, 'prompt_tokens_details': {'cached_tokens': 0}, 'total_tokens': 48} The peak pierced the morning clouds, silent and ancient under a wash of amber light.
+SAMPLE 31 {'completion_tokens': 17, 'prompt_tokens': 31, 'prompt_tokens_details': {'cached_tokens': 31}, 'total_tokens': 48} The peak pierced the morning clouds, silent and ancient under a wash of amber light.
+SAMPLE 72 {'completion_tokens': 18, 'prompt_tokens': 31, 'prompt_tokens_details': {'cached_tokens': 31}, 'total_tokens': 49} The peak dissolved into cloud, and for a moment the mountain existed only as an idea.
