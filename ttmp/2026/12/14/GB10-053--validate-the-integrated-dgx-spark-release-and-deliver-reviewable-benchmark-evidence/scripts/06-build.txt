@@ -1,0 +1,62 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.19
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling cudarc v0.19.10
+   Compiling serde v1.0.229
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling libloading v0.9.1
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/cuda)
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling bit-set v0.8.0
+   Compiling aho-corasick v1.1.5
+   Compiling http v1.5.0
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling http-body-util v0.1.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling regex-automata v0.4.19
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling sha2 v0.10.9
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling gguf v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling bytemuck v1.25.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/quant)
+   Compiling sidecar v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/sidecar)
+   Compiling model v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/model)
+   Compiling serve v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/serve)
+   Compiling lunatic-local v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/final53/crates/cli)
+    Finished `release` profile [optimized] target(s) in 26.54s

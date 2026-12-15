@@ -82,3 +82,33 @@ bash "repo/$d/03-serve.sh" final53 "$rev" corpus
 [Staging record](../scripts/02-stage.txt). The Git archive of Cargo.toml, Cargo.lock, README.md and crates has SHA-256 `93adaa4ee4719f2ae9e90c43d64fd9c4859487f311d4fbcec4ca99103f6dc9f4`. The 293-entry manifest has SHA-256 `9dae407326ac70361c7b0e634b7f98db10c98ee5f01e6ed1df70cade8aea91dc` on both machines. The remote GB10-022 input digest is `394ae5f1a969e366246367178eaffa8dd6b5e6c82434c8e2ae51506beb522f51`.
 
 The tmux queue runs the same-device NInfer corpus first. The release window waits for that process to finish and the HTTP window waits for the release build to finish. Subsequent paired controls wait for the entire session to close. [02-only.sh](../scripts/02-only.sh) reuses the GB10-050 release script and checks the source manifest on both sides of compilation. This keeps a separate hang during four simulated ranks in GB10-059 from holding the one-slot measurement. Neither the simulator nor its instrumentation is linked into the release binary. The independent native test suite still needs a recorded outcome.
+
+## V07 · December 15 00:40–01:01 UTC · Deliver the single-user LAN service
+
+The [clean clone](../scripts/01-pinned.txt.gz) at c7f0b78 passed 105 portable tests, 22 API tests and 134 default workspace tests. Seven portable and 33 default tests were ignored. The suites overlap. Run `python3 05-host.py 01-pinned.txt.gz` to recreate [the counts](../scripts/05-pinned.txt). The user requested a wrap-up, so we stopped our benchmark queue and built only the server in final53.
+
+```sh
+CUDA_ARCHS=sm_121a /home/manuel/.cargo/bin/cargo build --locked --release --no-default-features --features cuda -p lunatic-local --bin lunatic-local
+```
+
+[Build log](../scripts/06-build.txt). Binary SHA-256 `56b6c2073785b627be2a01486c1ae52bbfbef9b0e1c1b2cd537309cc01819441`. Install target/release/lunatic-local and [07-switch.sh](../scripts/07-switch.sh) as executable files named lunatic-local and switch.sh under ~/data/lunatic-spark on bling. Copy weights/{q4,draft,dense,moe,flint} and df2 there preserving sidecars. Inkling uses ~/data/inkling/models/Inkling-2-Mini. At 32,768 context and one slot, info reported 4.07, 17.67 and 22.14 GiB per card for dense, moe and flint. The native q4 directory gave OS error 19 in info. The actual server loaded successfully. [Initial loopback test](../scripts/06-smoke.txt) ran through SSH with [this client](../scripts/06-smoke.py).
+
+The final LAN configuration replaces the initial loopback launch. Each command stops the current lunatic-chat process first. Wait for the JSON model listing. The service listens on the LAN interface only, with no authentication or TLS.
+
+| Switch argument | Pi model | LAN port |
+|---|---|---:|
+| q4 | bling/q4 | 18672 |
+| inkling | bling/Inkling-2-Mini | 18673 |
+| dense | bling/Qwen3.5-4B | 18674 |
+| moe | bling/Qwen3.6-35B-A3B | 18675 |
+| flint | bling/Flint-v1.1-NVFP4 | 18676 |
+
+```sh
+ssh manuel@bling.local '~/data/lunatic-spark/switch.sh q4'
+curl http://192.168.0.93:18672/v1/models
+pi --list-models bling
+pi --model bling/q4
+ssh manuel@bling.local '~/data/lunatic-spark/switch.sh stop'
+```
+
+[08-pi.py](../scripts/08-pi.py) inserted a bling provider into the workstation Pi 1.8.0 models.json without changing existing defaults. The local-only test returned 408 with a completed SSE stream. LAN verification returned q4 with context 32768. A no-session, tool-free Pi request with no project context returned 408 for 17 times 24. Pi listed all five entries. Only q4 was loaded through this launcher. The other ports remain closed until selected on the server. A browser preflight on the native server returned 404. Use a backend connector for browser UIs.

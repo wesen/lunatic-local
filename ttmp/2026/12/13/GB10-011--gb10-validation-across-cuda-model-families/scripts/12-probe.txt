@@ -1,0 +1,29 @@
+SOURCE 14-paired.txt 8c313970aae37b4cbd0e841ad078e22038d1b8816223d289a45c76d26129ccf9
+PROMPTS moe a1 [35, 35, 25, 35, 25, 35, 25, 35, 35] cached [0, 0, 0, 0, 0, 0, 0, 0, 0]
+PROMPTS moe b1 [35, 35, 25, 35, 25, 35, 25, 35, 35] cached [0, 0, 0, 0, 0, 0, 0, 0, 0]
+PROMPTS moe b2 [35, 35, 25, 35, 25, 35, 25, 35, 35] cached [0, 0, 0, 0, 0, 0, 0, 0, 0]
+PROMPTS moe a2 [35, 35, 25, 35, 25, 35, 25, 35, 35] cached [0, 0, 0, 0, 0, 0, 0, 0, 0]
+AGREEMENT moe a1 a2 prompt_lengths 9 output_digests 9 of 9
+AGREEMENT moe b1 b2 prompt_lengths 9 output_digests 9 of 9
+AGREEMENT moe a1 b1 prompt_lengths 9 output_digests 6 of 9
+AGREEMENT moe a2 b2 prompt_lengths 9 output_digests 6 of 9
+TRIAL a1 decode/whole/first_ms [72.738855, 70.250173, 74.931115] canary '408\n</think>\n\n408' cpu_busy_pct 48.427
+GPU range min/median/max temp,sm,power,busy,mem [(48.0, 49.0, 53.0), (2405.0, 2405.0, 2411.0), (10.91, 11.5, 27.75), (0.0, 2.0, 96.0), (0.0, 0.0, 0.0)] starting MiB 26138,172
+TRIAL b1 decode/whole/first_ms [65.217729, 62.661582, 95.92317] canary '408' cpu_busy_pct 51.315
+GPU range min/median/max temp,sm,power,busy,mem [(48.0, 52.5, 56.0), (2405.0, 2405.0, 2411.0), (11.09, 30.060000000000002, 34.76), (0.0, 83.5, 96.0), (0.0, 0.0, 0.0)] starting MiB 26138,172
+TRIAL b2 decode/whole/first_ms [65.65473, 62.923132, 92.281727] canary '408' cpu_busy_pct 52.673
+GPU range min/median/max temp,sm,power,busy,mem [(50.0, 54.0, 56.0), (2405.0, 2411.0, 2411.0), (11.35, 34.11, 35.05), (0.0, 87.0, 94.0), (0.0, 0.0, 0.0)] starting MiB 26138,172
+TRIAL a2 decode/whole/first_ms [73.559456, 71.221808, 76.155727] canary '408\n</think>\n\n408' cpu_busy_pct 63.124
+GPU range min/median/max temp,sm,power,busy,mem [(50.0, 54.0, 55.0), (2405.0, 2411.0, 2411.0), (11.63, 27.05, 28.33), (0.0, 96.0, 96.0), (0.0, 0.0, 0.0)] starting MiB 26138,172
+GROUP a digest repeats 9
+GROUP a all 18 [73.152319, 70.73599, 75.10926] aggregate wall 70.50146487750946
+GROUP a code 6 [74.164592, 71.540117, 75.516458] aggregate wall 71.63924652165426
+GROUP a struct 6 [72.411356, 69.794881, 77.674529] aggregate wall 69.51756488259461
+GROUP a prose 6 [72.738644, 70.511401, 68.817772] aggregate wall 70.3797893373561
+GROUP b digest repeats 9
+GROUP b all 18 [65.340641, 62.845759, 94.102448] aggregate wall 62.514327997724415
+GROUP b code 6 [65.316705, 62.751884, 96.452722] aggregate wall 62.26182771956194
+GROUP b struct 6 [65.654387, 62.810081, 100.383014] aggregate wall 62.50652408793092
+GROUP b prose 6 [65.267281, 62.995725, 81.156267] aggregate wall 62.77675418686135
+RATIOS [1.1674863432343439, 1.121034513258462, 1.1064511771943444, 1.0753185302063037, 1.0933028990769615, 1.0798298079567972, 1.142526429269266, 1.1078210955154897, 1.132350640405421, 1.1137260968656804, 1.1600723423277937, 1.1353840883311948, 1.1361399767537903, 1.152626420625175, 1.1446906451354169, 1.1384183692755672, 1.1065043327295627, 1.1034065133330122] wins 18 median 1.1266925768319416 mean 1.1231716789719213
+SUMMARY moe native 73.1523189567776 llama 65.3406413100759 relative_pct 11.955312176431153

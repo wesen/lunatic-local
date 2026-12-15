@@ -1,0 +1,223 @@
+Tue Dec 15 12:42:43 AM UTC 2026
+INSTRUMENT crates/cuda/src/tp.rs 6ec01ef4e46398bf87aa35485dc372aea78e0ec92ce12f7335ea458c28f10bc0
+INSTRUMENT crates/cuda/src/engine.rs e8bb96d34e7cc1d7d4e19cdeac2fee4a72ee893451d85313dc7cbb4037278b75
+INSTRUMENT crates/cuda/tests/pp_qwen4_parity.rs a2ce32b8c20b69f30505f77c7c7ec792b6eced19bcd57a773e7142ef516b79ee
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/fix54/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 4.50s
+  Executable tests/pp_qwen4_parity.rs (target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b)
+425ccbbbdda4c92b188e0d431eebe37adf5a86e0830c6c315fe832d754af1727  target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b
+CONTROL ordinary 8 0
+Tue Dec 15 12:42:47 AM UTC 2026
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... PHASE PP=2xTP=1 ple=GpuVram open
+PHASE PP=2xTP=1 ple=GpuVram eval
+[PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram decode
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram mtp
+PHASE PP=2xTP=1 ple=GpuVram turn2
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample1
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample2
+PHASE PP=2xTP=1 ple=GpuVram done
+PHASE PP=2xTP=1 ple=CpuPread open
+PHASE PP=2xTP=1 ple=CpuPread eval
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread decode
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread mtp
+PHASE PP=2xTP=1 ple=CpuPread turn2
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample1
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample2
+PHASE PP=2xTP=1 ple=CpuPread done
+PHASE PP=4xTP=1 ple=GpuVram open
+FLAGS t=0.0000 ready=[[0, 0], [0, 0], [0, 0], [0, 0]] free=[0, 0] L0 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L1 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L2 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram eval
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram decode
+FLAGS t=0.0503 ready=[[11, 10], [11, 10], [11, 10], [11, 10]] free=[9, 10] L0 [7, 6]/[7, 6] dma [3, 4]/[3, 4] issued=4/4 L1 [5, 6]/[5, 6] dma [3, 4]/[3, 4] issued=4/4 L2 [5, 6]/[5, 6] dma [3, 4]/[3, 4] issued=4/4
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram mtp
+FLAGS t=0.1005 ready=[[19, 18], [19, 18], [19, 18], [19, 18]] free=[19, 18] L0 [13, 12]/[13, 12] dma [5, 6]/[5, 6] issued=6/6 L1 [13, 12]/[13, 12] dma [5, 6]/[5, 6] issued=6/6 L2 [13, 12]/[13, 12] dma [5, 6]/[5, 6] issued=6/6
+PHASE PP=4xTP=1 ple=GpuVram turn2
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample1
+FLAGS t=0.1507 ready=[[29, 28], [29, 28], [27, 28], [29, 28]] free=[27, 26] L0 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=10/10 L1 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=10/10 L2 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=10/9
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample2
+FLAGS t=0.2010 ready=[[35, 36], [35, 36], [35, 34], [35, 36]] free=[35, 34] L0 [23, 24]/[23, 24] dma [11, 12]/[11, 12] issued=12/12 L1 [23, 24]/[23, 24] dma [11, 10]/[11, 10] issued=12/12 L2 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=12/11
+PHASE PP=4xTP=1 ple=GpuVram done
+FLAGS t=0.2512 ready=[[41, 40], [41, 40], [41, 40], [41, 40]] free=[41, 40] L0 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12 L1 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12 L2 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12
+PHASE PP=2xTP=2 ple=GpuVram open
+EXIT 124
+Tue Dec 15 12:43:47 AM UTC 2026
+CONTROL noaux 8 1
+Tue Dec 15 12:43:47 AM UTC 2026
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... PHASE PP=2xTP=1 ple=GpuVram open
+PHASE PP=2xTP=1 ple=GpuVram eval
+[PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram decode
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram mtp
+PHASE PP=2xTP=1 ple=GpuVram turn2
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample1
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample2
+PHASE PP=2xTP=1 ple=GpuVram done
+PHASE PP=2xTP=1 ple=CpuPread open
+PHASE PP=2xTP=1 ple=CpuPread eval
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread decode
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread mtp
+PHASE PP=2xTP=1 ple=CpuPread turn2
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample1
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample2
+PHASE PP=2xTP=1 ple=CpuPread done
+PHASE PP=4xTP=1 ple=GpuVram open
+FLAGS t=0.0000 ready=[[0, 0], [0, 0], [0, 0], [0, 0]] free=[0, 0] L0 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L1 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L2 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram eval
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram decode
+FLAGS t=0.0503 ready=[[11, 10], [11, 10], [11, 10], [11, 10]] free=[11, 10] L0 [7, 6]/[7, 6] dma [3, 4]/[3, 4] issued=4/4 L1 [7, 6]/[7, 6] dma [3, 4]/[3, 4] issued=4/4 L2 [5, 6]/[5, 6] dma [3, 4]/[3, 4] issued=4/4
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram mtp
+FLAGS t=0.1004 ready=[[19, 18], [19, 18], [19, 18], [19, 18]] free=[17, 18] L0 [11, 12]/[11, 12] dma [5, 6]/[5, 6] issued=6/6 L1 [11, 12]/[11, 12] dma [5, 6]/[5, 6] issued=6/6 L2 [11, 12]/[11, 12] dma [5, 6]/[5, 6] issued=6/6
+PHASE PP=4xTP=1 ple=GpuVram turn2
+FLAGS t=0.1508 ready=[[27, 26], [27, 26], [27, 26], [27, 26]] free=[27, 26] L0 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=8/8 L1 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=8/8 L2 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=8/8
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample1
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample2
+FLAGS t=0.2010 ready=[[35, 36], [35, 36], [35, 34], [35, 36]] free=[33, 34] L0 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=12/12 L1 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=12/12 L2 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=12/11
+PHASE PP=4xTP=1 ple=GpuVram done
+FLAGS t=0.2511 ready=[[41, 40], [41, 40], [41, 40], [41, 40]] free=[41, 40] L0 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12 L1 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12 L2 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12
+PHASE PP=2xTP=2 ple=GpuVram open
+EXIT 124
+Tue Dec 15 12:44:47 AM UTC 2026
+CONTROL high 32 0
+Tue Dec 15 12:44:47 AM UTC 2026
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... PHASE PP=2xTP=1 ple=GpuVram open
+PHASE PP=2xTP=1 ple=GpuVram eval
+[PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram decode
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram mtp
+PHASE PP=2xTP=1 ple=GpuVram turn2
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample1
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample2
+PHASE PP=2xTP=1 ple=GpuVram done
+PHASE PP=2xTP=1 ple=CpuPread open
+PHASE PP=2xTP=1 ple=CpuPread eval
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread decode
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread mtp
+PHASE PP=2xTP=1 ple=CpuPread turn2
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample1
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample2
+PHASE PP=2xTP=1 ple=CpuPread done
+PHASE PP=4xTP=1 ple=GpuVram open
+FLAGS t=0.0000 ready=[[0, 0], [0, 0], [0, 0], [0, 0]] free=[0, 0] L0 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L1 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L2 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram eval
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram decode
+FLAGS t=0.0503 ready=[[11, 10], [11, 10], [11, 10], [11, 10]] free=[11, 10] L0 [7, 6]/[7, 6] dma [3, 4]/[3, 4] issued=4/4 L1 [7, 6]/[7, 6] dma [3, 4]/[3, 4] issued=4/4 L2 [5, 6]/[5, 6] dma [3, 4]/[3, 4] issued=4/4
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram mtp
+FLAGS t=0.1005 ready=[[19, 18], [19, 18], [19, 18], [19, 18]] free=[17, 18] L0 [13, 12]/[13, 12] dma [5, 6]/[5, 6] issued=6/6 L1 [11, 12]/[11, 12] dma [5, 6]/[5, 6] issued=6/6 L2 [11, 12]/[11, 12] dma [5, 6]/[5, 6] issued=6/6
+PHASE PP=4xTP=1 ple=GpuVram turn2
+FLAGS t=0.1508 ready=[[27, 26], [27, 26], [27, 26], [27, 26]] free=[27, 26] L0 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=8/8 L1 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=8/8 L2 [19, 18]/[19, 18] dma [7, 8]/[7, 8] issued=8/8
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample1
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample2
+FLAGS t=0.2012 ready=[[35, 36], [33, 34], [35, 34], [35, 36]] free=[33, 34] L0 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=11/10 L1 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=10/12 L2 [23, 24]/[23, 24] dma [9, 10]/[9, 10] issued=12/11
+PHASE PP=4xTP=1 ple=GpuVram done
+FLAGS t=0.2515 ready=[[41, 40], [41, 40], [41, 40], [41, 40]] free=[41, 40] L0 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12 L1 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12 L2 [29, 28]/[29, 28] dma [11, 12]/[11, 12] issued=12/12
+PHASE PP=2xTP=2 ple=GpuVram open
+EXIT 124
+Tue Dec 15 12:45:48 AM UTC 2026
+INSTRUMENT crates/cuda/src/tp.rs 6ec01ef4e46398bf87aa35485dc372aea78e0ec92ce12f7335ea458c28f10bc0
+INSTRUMENT crates/cuda/src/engine.rs e8bb96d34e7cc1d7d4e19cdeac2fee4a72ee893451d85313dc7cbb4037278b75
+INSTRUMENT crates/cuda/tests/pp_qwen4_parity.rs e6d963242b6e8067963568a274b56c16d33ce902bba76074f04fa14e4976d556
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/fix54/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 1.84s
+  Executable tests/pp_qwen4_parity.rs (target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b)
+c5a413f16641af219e52143e19d87ef7b014d7bde8db79e20a8d030f81a96c73  target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b
+CONTROL mapped 8 0
+Tue Dec 15 12:45:50 AM UTC 2026
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... PHASE PP=2xTP=1 ple=GpuVram open
+PHASE PP=2xTP=1 ple=GpuVram eval
+[PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram decode
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram mtp
+PHASE PP=2xTP=1 ple=GpuVram turn2
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample1
+PHASE PP=2xTP=1 ple=GpuVram reset
+PHASE PP=2xTP=1 ple=GpuVram sample2
+PHASE PP=2xTP=1 ple=GpuVram done
+PHASE PP=2xTP=1 ple=CpuPread open
+PHASE PP=2xTP=1 ple=CpuPread eval
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread decode
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread mtp
+PHASE PP=2xTP=1 ple=CpuPread turn2
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample1
+PHASE PP=2xTP=1 ple=CpuPread reset
+PHASE PP=2xTP=1 ple=CpuPread sample2
+PHASE PP=2xTP=1 ple=CpuPread done
+PHASE PP=4xTP=1 ple=GpuVram open
+FLAGS t=0.0000 ready=[[0, 0], [0, 0], [0, 0], [0, 0]] free=[0, 0] L0 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L1 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0 L2 [0, 0]/[0, 0] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram eval
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram decode
+FLAGS t=0.0505 ready=[[11, 10], [9, 10], [11, 10], [11, 10]] free=[9, 10] L0 [9, 10]/[9, 10] dma [0, 0]/[0, 0] issued=0/0 L1 [9, 10]/[9, 10] dma [0, 0]/[0, 0] issued=0/0 L2 [9, 10]/[9, 10] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram mtp
+FLAGS t=0.1008 ready=[[17, 16], [17, 16], [17, 16], [17, 16]] free=[17, 16] L0 [17, 16]/[17, 16] dma [0, 0]/[0, 0] issued=0/0 L1 [17, 16]/[17, 16] dma [0, 0]/[0, 0] issued=0/0 L2 [17, 16]/[17, 16] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram turn2
+FLAGS t=0.1510 ready=[[25, 26], [25, 26], [25, 26], [25, 26]] free=[25, 26] L0 [25, 26]/[25, 26] dma [0, 0]/[0, 0] issued=0/0 L1 [25, 26]/[25, 26] dma [0, 0]/[0, 0] issued=0/0 L2 [25, 26]/[25, 26] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample1
+FLAGS t=0.2013 ready=[[33, 34], [33, 32], [33, 34], [33, 34]] free=[33, 32] L0 [33, 32]/[33, 32] dma [0, 0]/[0, 0] issued=0/0 L1 [33, 32]/[33, 32] dma [0, 0]/[0, 0] issued=0/0 L2 [33, 32]/[33, 32] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=4xTP=1 ple=GpuVram reset
+PHASE PP=4xTP=1 ple=GpuVram sample2
+PHASE PP=4xTP=1 ple=GpuVram done
+FLAGS t=0.2515 ready=[[41, 40], [41, 40], [41, 40], [41, 40]] free=[41, 40] L0 [41, 40]/[41, 40] dma [0, 0]/[0, 0] issued=0/0 L1 [41, 40]/[41, 40] dma [0, 0]/[0, 0] issued=0/0 L2 [41, 40]/[41, 40] dma [0, 0]/[0, 0] issued=0/0
+PHASE PP=2xTP=2 ple=GpuVram open
+EXIT 124
+Tue Dec 15 12:46:50 AM UTC 2026

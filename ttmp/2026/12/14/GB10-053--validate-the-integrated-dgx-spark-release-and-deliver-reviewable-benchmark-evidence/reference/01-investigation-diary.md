@@ -142,3 +142,87 @@ Read V03–V05. Reproduce `05-host.txt` and inspect either failed target by sear
 ### Technical details
 
 Tested `f208b4c7c213278c2b93d44ab7a14eed83ced3b0` and `b9400908278560c352a0470f38b26450b6fc4c0e`. Both derive from the pinned v0.4.8 base. The subsequent display-label correction passed the targeted suite separately.
+
+## Step 3: Hand the Spark to the chat UI and Pi
+
+The user ended the benchmark phase and requested a usable LAN service. Qwen4 is running in tmux on bling.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+>
+> what's cuda graphs?
+>
+> is this about quality of the resullts? what are we iterating on for so long?
+>
+> those are upstream bugs?
+>
+> ok, so are we good now?
+>
+> what's the latest benchmark numbers yuo have
+>
+> what abut SOTA
+>
+> what about comparablle setups / baseline?
+>
+> ok let's wrap it up. How can I run this as a server I can run my chat UI against ?
+>
+> you can expose it to the LAN, it's fine, it's behind a  firewall
+>
+> can you add settings to my pi coding agent? for the different models too, even if only one is loaded
+
+**Assistant interpretation** — Stop the competing benchmark queue and verify an OpenAI-compatible client.
+
+**Inferred user intent** — Use the Spark interactively with a choice of five model profiles.
+
+### What I did
+
+I saved the interrupted measurements, built the code-only tip, staged the checkpoints outside temporary storage and connected Pi over the LAN.
+
+### Why
+
+The existing server loads one target. A separate port per Pi entry prevents a request intended for a different model from silently reaching the active backend.
+
+### What worked
+
+The source manifest checked, the host tests passed and Pi returned 408. The workstation tunnel also returned the q4 listing.
+
+### What didn't work
+
+Port 8080 was occupied. Browser preflight returned 404. The info command did not accept the native directory. The simulated PP test remains open.
+
+### What I learned
+
+Pi supports model-specific endpoints. Its profile list is independent of the model actually resident on the Spark.
+
+### What was tricky to build
+
+The service needed a new LAN binding and a revised SSH destination. Waiting for the models endpoint avoids timing a partially loaded server.
+
+### What warrants a second pair of eyes
+
+The LAN endpoint is unauthenticated. Keep exposure restricted. Review any changes to the LAN IP in both scripts.
+
+### What should be done in the future
+
+Use switch.sh to change models. Resume the remaining experiments only if requested.
+
+### Code review instructions
+
+Review scripts/07-switch.sh and scripts/08-pi.py, then follow V07. Preserve settings.json and do not commit any user configuration.
+
+### Technical details
+
+Installed version 0.4.8 at c7f0b78. One slot, 32,768 context, DFlash enabled on q4. Pi sets an 8,192 output budget to leave room for conversation and tool context.

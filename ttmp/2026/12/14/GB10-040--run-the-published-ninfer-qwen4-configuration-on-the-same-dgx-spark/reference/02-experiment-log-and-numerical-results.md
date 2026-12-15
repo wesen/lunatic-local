@@ -114,3 +114,7 @@ The local runtime pair averaged 313.555408, or +46.832275% against the independe
 Each implementation returned an incomplete final line. The prompt calls for 160 objects. All whole objects had the expected fields, ordinal ID, alternating model and tags. The two status counts were 107/22 and 108/22 for ok/warn, inconsistent with an exact 4:1 pattern. Input counts, output counts and nominal decode fields each followed one constant increment within a response. The synthetic acceptance field used nine distinct increments in the NInfer output and two in the lunatic-local output. The numerical values inside the answers are placeholders.
 
 Queue `bash "$d/05-run.sh" corpus baseline` with the original 75-request schedule, then `bash "$d/06-pair.sh" hc38b control`. The latter uses fresh NInfer, local, local and NInfer servers to check order bias. Its local build restores the unmodified width-one kernel. The new full candidate has separate qualification in GB10-053.
+
+## N10 · December 15 00:46:51–00:55:43 UTC · Partial NInfer run
+
+[Interrupted log](../scripts/07-interrupted.txt.gz). The user requested a switch to interactive use. Stopped the client and the server after 11 of 75 complete responses. The first 35,461 intervals took 289.634845266 s, or 122.433 intervals/s. The first long math request was in progress. Exclude the partial run from all full-corpus comparisons. No final release corpus result was collected.

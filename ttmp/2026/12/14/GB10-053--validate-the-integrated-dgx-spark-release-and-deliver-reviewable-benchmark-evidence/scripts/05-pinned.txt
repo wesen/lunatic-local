@@ -1,0 +1,9 @@
+TRACE 01-pinned.txt.gz 9b735a30ebaeef145f7fb804dce4b0627dc4d2a2fd0e1cd6bbcb8a7faf18e28f
+SOURCE c7f0b780403ebb36ecc27d2c6511b5119cceae0d 7aa079981b9ab8942a68da69a65a04d5bd2fa6ba
+EXIT 0
+SUITE portable passed 105 failed 0 ignored 7
+SUITE model passed 0 failed 0 ignored 0
+SUITE default passed 0 failed 0 ignored 0
+SUITE api passed 22 failed 0 ignored 0
+SUITE default-tests passed 134 failed 0 ignored 33
+FAILED_TARGETS []

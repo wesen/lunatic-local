@@ -1,0 +1,3 @@
+MODELS {'data': [{'created': 1797296241, 'id': 'q4', 'max_model_len': 32768, 'object': 'model', 'owned_by': 'lunatic-local', 'surfaces': ['chat', 'decisions', 'systemone'], 'vision': False}], 'object': 'list'}
+200 text/event-stream
+ANSWER '408' DONE True
