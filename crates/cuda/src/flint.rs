@@ -1464,6 +1464,10 @@ impl FlintCuda {
             self.tok_hist.extend_from_slice(slice);
             pos += take;
             off += take;
+            // A repeat needs at least one token left to regenerate logits.
+            if !is_last && prompt.len() - off <= self.chunk {
+                self.save_prefix_ckpt()?;
+            }
             if is_last {
                 self.stream.synchronize()?;
                 let mut id_bytes = [0u8; 4];
