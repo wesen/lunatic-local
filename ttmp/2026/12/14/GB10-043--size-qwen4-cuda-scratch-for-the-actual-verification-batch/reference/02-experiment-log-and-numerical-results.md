@@ -57,3 +57,22 @@ The 64-row prefill chunk on the fixed allocation changed the third round's accep
 [04-controls.sh](../scripts/04-controls.sh) repeats the matrix with `Q4_NO_HC_DOWN_SK=1` and the same two hashed binaries, then separately rebuilds the original pair with all seven proposals in round three replaced by the first seven continuations in the original 64-slot large-chunk record. The [second control](../scripts/04-force.py) asserts the previous anchor 550. It writes the same tokens for PLE host assembly and the GPU input. It retains the original verifier, comparisons, state commit and subsequent return values. Rustfmt parsed the old and fixed source copies, and `bash -n` accepted the control launcher. The interactive zsh probe initially expanded `$ref:c` as a modifier. Bracing the variable in `git show "${ref}:crates/cuda/src/qwen4_runner.rs"` selected the intended revisions.
 
 From the Spark parent run `bash batch43/$D/scripts/04-controls.sh batch43 nosplit` followed by `bash batch43/$D/scripts/04-controls.sh batch43 forced`. These tmux windows are after the GB10-054 release build and before GB10-040 corpus. Run both `03-compare.py` and `04-chunks.py` on each resulting transcript. Test whether changing the projection reduction path removes the disparity and whether the verification results agree on the same candidate block.
+
+## B06 · December 14 23:45:49–23:49:33 UTC · Hold proposal IDs and reduction policy constant separately
+
+The [unsplit run](../scripts/04-nosplit.txt) ended at 23:47:45. The [fixed proposal run](../scripts/04-forced.txt) started then. Run these in the scripts directory. The second strict comparison intentionally exposes the original failure, so run the diagnostic command even if it fails.
+
+```sh
+python3 03-compare.py 04-nosplit.txt
+python3 03-compare.py 04-forced.txt
+python3 04-chunks.py 04-nosplit.txt 04-forced.txt >04-summary.txt
+```
+
+| Control | Old vs new at chunk 2,048 | New chunk 64 vs new chunk 2,048 | What it tests |
+| --- | --- | --- | --- |
+| Disable HC down splits | All seven batch sizes agree | All seven agree | Fix reduction policy, allow the drafter to choose proposals |
+| Supply identical third-round proposals | All seven agree | Five agree, two differ | Fix candidates, preserve the normal reduction policy |
+
+The [strict first comparison](../scripts/04-nosplit-check.txt) passed. The [second comparison](../scripts/04-forced-check.txt) failed at the assertion on steps and answers. [Per-batch table](../scripts/04-summary.txt) shows why. With 8 active out of 8 configured and 5 active out of 64 configured, the default and minimum chunk share 14 tokens including the anchor. At position 14 the default returns 18904. The smaller chunk accepts 14856 and appends 1120. The final blocks have lengths seven and eight. Both used the same candidates. This contrast does not rely on a change in drafter confidence.
+
+The capacity patch satisfies the allocation comparison in all three protocols. In the original natural third round at the default chunk this covered 4,352 verifier rows and 2,026 returned IDs. Verified savings for two slots, eight slots and 64 slots are unchanged in B06. Keep `3a33c26`. [GB10-058](../../GB10-058--separate-qwen4-batched-verification-arithmetic-from-prefill-chunk-size/reference/02-experiment-log-and-numerical-results.md) records an independent correction for the pre-existing chunk-dependent reduction. Keeping a full 64-slot allocation would not remove that dispatch condition. Do not disable split-K throughout the runner on the basis of this control.

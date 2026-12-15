@@ -179,3 +179,67 @@ Follow B04–B05, run [04-chunks.py](../scripts/04-chunks.py) and inspect [04-fo
 ### Technical details
 
 2, 8, 64 configured slots. Active counts include 5, 9, 16, 32 and 64. Each case used widths 8, 16 and 8. At matched chunk the comparison covered 4,352 forward rows.
+
+## Step 3: Control the third proposal block and identify the chunk-dependent projection
+
+The scratch patch kept every returned token unchanged at a common chunk size. A separate control explains why changing only the chunk could change an answer even with the same candidate tokens.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Compare the actual CUDA buffers, then distinguish a memory problem from a change in numerical dispatch.
+
+**Inferred user intent** — Keep the smaller allocation only if it preserves the verified default behavior.
+
+### What I did
+
+I reran the matrix with HC down splitting disabled, then forced the same third candidate block on both host and device. I preserved the failure from the original strict reducer and wrote a diagnostic that reports where each pair diverges.
+
+### Why
+
+The ordinary draft changes across settings. A comparison with the same proposals directly tests whether a changed verifier result could still occur.
+
+### What worked
+
+The smaller verification tensors matched the original allocation at chunk 2,048 on all seven batch sizes. Disabling the split matched across chunks too.
+
+### What didn't work
+
+With identical candidates the final committed token differed on two of seven sizes. The minimum chunk accepted 14856 where the default chose 18904.
+
+### What I learned
+
+The HC down launch depends on the space intended for prompt processing. A switch in the number of partial sums changes the arithmetic even for a 46-token prompt.
+
+### What was tricky to build
+
+Only replacing the host vector would leave stale proposal IDs in device memory. The experiment updates both sources and checks the anchor.
+
+### What warrants a second pair of eyes
+
+Inspect `04-force.py` and `04-chunks.py` against the original code. A prefix match up to the shorter sequence cannot establish full output equality.
+
+### What should be done in the future
+
+Test the partial-buffer sizing and launch policy together in GB10-058. Preserve the full-size upper bound for 64 slots.
+
+### Code review instructions
+
+Read B04 for byte counts, then the opposite controls in B06. Check `3a33c26` separately from `8b837d6`.
+
+### Technical details
+
+Trials used a 46-token prompt, verification widths 8, 16 and 8, configured slot counts 2, 8 and 64, and active groups 2, 8, 5, 9, 16, 32 and 64.

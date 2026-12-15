@@ -1,0 +1,6 @@
+SLOTS 2 CHUNK 2048 verification_bytes 1903587328 166651648 saved 1736935680 saved_MiB 1656.470947265625 validated_rows 64 returned_ids 18
+SLOTS 2 CHUNK 64 verification_bytes 1903587328 166651648 saved 1736935680 saved_MiB 1656.470947265625 validated_rows 64 returned_ids 18
+SLOTS 8 CHUNK 2048 verification_bytes 1903587328 333303296 saved 1570284032 saved_MiB 1497.53955078125 validated_rows 256 returned_ids 120
+SLOTS 8 CHUNK 64 verification_bytes 1903587328 333303296 saved 1570284032 saved_MiB 1497.53955078125 validated_rows 256 returned_ids 120
+SLOTS 64 CHUNK 2048 verification_bytes 1903587328 1903587328 saved 0 saved_MiB 0.0 validated_rows 4032 returned_ids 1164
+SLOTS 64 CHUNK 64 verification_bytes 1903587328 1903587328 saved 0 saved_MiB 0.0 validated_rows 4032 returned_ids 1164
