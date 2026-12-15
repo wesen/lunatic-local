@@ -1,0 +1,10 @@
+{
+  "model": "q4",
+  "messages": [
+    {"role": "system", "content": "Use the project rules."},
+    {"role": "user", "content": "Write a patch."}
+  ],
+  "temperature": 0,
+  "max_tokens": 3,
+  "reasoning_effort": "none"
+}

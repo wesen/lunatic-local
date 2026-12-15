@@ -1,0 +1,434 @@
+# Independent first-reading review
+
+I read the draft as a new intern with ordinary programming and a little Rust, but no repository, CUDA, GPU-inference, or `lunatic-local` background. I had no tools in this pass. Statements below about code are therefore only what the draft says, not verified behavior.
+
+---
+
+## 1. What I think happens
+
+A client sends an ordinary chat request. The server renders the chat into token IDs, puts a request description on a queue, and a worker eventually gives it GPU storage. The model first **prefills** the prompt: it computes one hidden row per input position. The final hidden row produces logits, and the server samples the first reply token. **Decode** then consumes that token, appends state, and repeats.
+
+The central idea is that if two prompts have the same token IDs from position zero onward, the model’s state after that common prefix is the same. The server can save a resumable point, called a checkpoint, and let one request continue with one suffix while another request continues with a different suffix. The model only needs to process each branch’s private suffix.
+
+The existing server already keeps state within a reply and can group completely identical prompts in one batch. The proposal adds:
+
+1. **Slot-owned checkpoint history**, so a finished request’s useful prefix state survives after its reply ends.
+2. **Local reuse**, where a new request restores a checkpoint in the same physical slot.
+3. **Cross-slot reuse**, where a new request copies the protected state from another slot’s published checkpoint and earlier KV/index rows.
+4. **Fork checkpoints**, where a request saves an additional earlier point during prefill so later requests can branch before its last complete chunk.
+5. **Per-request admission and usage reporting**, so the worker knows which physical slot was chosen and how many input positions were reused.
+
+The hard part is not finding a matching token prefix. It is preserving all the mutable state that is not in the KV cache: recurrent state, convolution history, per-layer embedding history, sparse-index tail, draft rings, and the hidden row used for an exact repeat. It is also making sure the destination owns independent state after the copy and that the source can be evicted or continue decoding without corrupting it.
+
+---
+
+## 2. Where my first confusion occurred
+
+My first confusion was in §1, at:
+
+> “A **checkpoint** here is a record that lets the program resume after a particular number of input tokens. It includes the token identity, saved values that later work may overwrite and access to earlier values that remain unchanged.”
+
+I initially pictured a checkpoint as a complete frozen copy of all GPU state at position eight. Under that model, cross-slot reuse looks like a simple clone, and the branching diagram in §1 looks straightforward.
+
+Later, §4 says that the KV rows and completed sparse-index pools remain in their original slot, while a packed buffer holds some mutable state. So a checkpoint is better understood as **a resumable view pinned to a slot**, not a portable full snapshot. That changes everything: a cross-slot restore must copy the referenced KV/index rows *and* unpack the saved mutable state into the destination. It also explains why the existing cache lookup mutates the cache and why slot ownership matters.
+
+This was answered later in the draft, but it was the first place where my mental model was wrong. A short definition in §1 would have prevented it:
+
+> A checkpoint contains IDs, host-side previous-token IDs, and a packed snapshot of mutable state. Its KV rows and completed index pools stay in the owning slot; copying only the packed buffer is not enough.
+
+My second, larger confusion was scheduling: **what exactly is an “admission wave”**, and when may a request use another request’s checkpoint while that other request is still prefilling or decoding? That is not fully defined anywhere in the draft; see Q02 and Q12.
+
+---
+
+## 3. Arithmetic check
+
+### 3.1 The nine-token example
+
+The invented IDs are:
+
+```text
+position    0  1  2  3    4  5  6  7    8
+A          11 12 13 14 | 15 16 17 18 | 19
+B          11 12 13 14 | 15 16 17 18 | 29
+```
+
+With four-row chunks:
+
+- Chunk 1: positions 0–3.
+- Chunk 2: positions 4–7.
+- Chunk 3: position 8.
+
+The common prefix is eight positions, so `ids[..8]` matches. B restores state at position 8 and computes only ID 29. A computes only ID 19. Each then selects a first reply token, `a1` or `b1`.
+
+After selecting that token, each request has consumed nine positions. The next write belongs at position 9, not position 1. The draft’s warning is correct: initializing the position counter to “one newly computed row for B” would overwrite B’s history at position 0.
+
+The usage fragment is also consistent: B’s prompt length is 9, and 8 input positions were reused.
+
+```json
+{
+  "prompt_tokens": 9,
+  "prompt_tokens_details": {"cached_tokens": 8}
+}
+```
+
+### 3.2 The four-agent experiment
+
+The four prompts share 20,000 positions and add private suffixes of 2,000, 3,000, 1,000 and 4,000 positions.
+
+Total independent work:
+
+```text
+4 * 20,000 + (2,000 + 3,000 + 1,000 + 4,000)
+= 80,000 + 10,000
+= 90,000
+```
+
+For 4,096-row chunks, the useful common fork is at 16,384:
+
+```text
+90,000 - 3 * 16,384
+= 90,000 - 49,152
+= 40,848
+```
+
+The leader computes its full prompt; the other three avoid the first 16,384 rows. That matches the table.
+
+For 2,048-row chunks, the fork is at 18,432:
+
+```text
+90,000 - 3 * 18,432
+= 90,000 - 55,296
+= 34,704
+```
+
+The follow-up wave appends one token to each original prompt. Total input becomes 90,004.
+
+For 4,096-row chunks, every follow-up prompt restores at its own last complete boundary, 20,480:
+
+```text
+22,001 - 20,480 = 1,521
+23,001 - 20,480 = 2,521
+21,001 - 20,480 = 521
+24,001 - 20,480 = 3,521
+sum = 8,084
+```
+
+This agrees with `90,004 - 4 * 20,480 = 8,084`.
+
+For 2,048-row chunks, the last complete boundaries differ:
+
+```text
+22,001 -> 20,480, remaining 1,521
+23,001 -> 22,528, remaining   473
+21,001 -> 20,480, remaining   521
+24,001 -> 22,528, remaining 1,473
+sum = 3,988
+```
+
+This agrees with the table. The draft gives the 4,096 derivation explicitly but not the 2,048 follow-up breakdown; adding it would make the table easier to audit.
+
+### 3.3 Memory formula
+
+For `k = 16,384`:
+
+```text
+per layer = 16,384 * (512 + 512 + 8)
+          + 4,096 * (128 + 2)
+          = 16,908,288 + 532,480
+          = 17,440,768 bytes
+
+all layers = 10 * 17,440,768
+           = 174,407,680 bytes
+           ≈ 166.3 MiB
+```
+
+Three copies are about 499 MiB. For four slots at 262,144 positions:
+
+```text
+per layer = 262,144 * 1,032 + 65,536 * 130
+          = 270,532,608 + 8,519,680
+          = 279,052,288 bytes
+
+per slot = 10 * 279,052,288
+         = 2,790,522,880 bytes
+
+four slots = 11,162,091,520 bytes
+           ≈ 10.4 GiB
+```
+
+All the numerical claims I can check reproduce. I found no arithmetic error. The only issue is that some derivations are implicit, especially the 2,048 follow-up result.
+
+---
+
+## 4. Who owns the data at each step
+
+This is my reading of the ownership chain. Some details are not explicit in the draft, which is one reason for Q01 and Q11.
+
+| Stage | Data | Owner / holder | What changes hands |
+|---|---|---|---|
+| Client | Messages, sampling request, HTTP connection | Client | Client sends full history. Server does not persist a session name. |
+| HTTP handler | `GenReq`, `Job`, receiving end of token channel, `cached_out` counter | HTTP side | Handler owns request lifetime and output delivery. |
+| Prompt preparation | Rendered token IDs, stop tokens | Host request path | IDs become the canonical cache identity only after rendering. |
+| Queue | `QueuedGenReq` with IDs, options, cancellation flag, sender, counter reference | Queue / worker | Worker takes the request and owns admission. |
+| Engine | Weights, numerical options, engine mutex | Engine | Shared by all requests; rebuilding the engine invalidates records. |
+| Slot | Live KV rows, completed pools, recurrent state, convolution state, PLE history, index tail, draft rings, position | Physical slot | Slot owns the writable state while a request is active. |
+| Checkpoint record | IDs, previous host token IDs, packed device snapshot, kind and length | Slot’s `PromptCache` / engine | Record describes a resumable point; KV rows and completed pools remain in the slot. |
+| Scratch | Temporary hidden row, working matrices | Engine / runner | Shared transient storage; must be consumed before the next prompt overwrites it. |
+| Donor slot during copy | Published checkpoint and protected earlier rows | Source slot | Source remains owner until copy completes; destination must become independent. |
+| Destination after restore | Copied KV rows, completed pools, unpacked mutable state, new position `k` | Destination slot | Destination owns its new state; source can later be evicted without affecting it. |
+| Sampling state | Seed, temperature, stop criteria, presence information, output limit | Request | Never inherited from the source conversation. |
+| Output channel | First token and subsequent tokens | `CudaSlotState` / `Job` / client | Channel accepting a token means queued, not necessarily delivered. |
+| Usage counter | `cached_tokens` | Shared atomic between worker and HTTP writer | Published before first send; read by HTTP side. |
+
+The crucial ownership rule is: **the request owns its generation policy; the slot owns physical model state; the checkpoint record owns only the saved metadata and snapshot; the source slot owns the original KV/index rows until the destination copy is complete.**
+
+---
+
+## 5. Reading-order review and questions
+
+### §1 — What one request computes
+
+**What is clear and should stay:** the causal/prefix definition, the distinction between a prefix and a repeated middle paragraph, the four-row chunk notation, the `ids[..8]` / `ids[8..]` explanation, and the warning that the next write belongs at position 9. The checkpoint-versus-model-checkpoint distinction is also useful, although it arrives with the first ambiguity.
+
+**Q01 — Improvement (first-read blocker) — §1, “A checkpoint here is a record...”**
+I cannot infer exactly what is inside a checkpoint and what is merely referenced. Is the packed buffer a full copy of all mutable state? Does it include the hidden row? Are KV rows and completed pools always left in the slot? This matters because it determines whether a checkpoint is portable or slot-bound. Move a compact representation table into §1: IDs, previous host IDs, packed mutable regions, referenced KV rows, referenced completed pools, hidden row, and slot identity. Forward-reference the detailed §4/§7 explanation.
+
+### §2 — How concurrent conversations occupy the machine
+
+**What is clear and should stay:** the slot-versus-batch-row distinction and the diagram showing B moving from slot 1 to batch row 0 while still using slot 1’s data. The three opportunities are also a good orientation: within a reply, within an identical-prompt batch, and across prompts/waves.
+
+**Q02 — Blocker — §2, “first admission wave”; §6, “remaining distinct prompt in this admission wave”**
+I cannot infer what a wave is. Is it the waiting queue at one scheduling instant, all requests currently admitted, or a fixed HTTP batch? Continuous admission means a request can arrive after the shared prefix has already been prefilled. This decides whether a fork can be saved, whether a late request can use it, and whether the experiment’s row totals are realizable. Define the wave boundary explicitly before §5, state whether late arrivals are peers, and add a timeline where A is already prefilling when B arrives.
+
+**Q03 — Blocker — §3, “eligible text requests”; §8, “same admission logic even when one greedy request is alone”**
+I cannot infer the exact eligibility predicate or routing matrix. Which combinations of single slot/multiple slots, greedy/sampled, streaming/nonstreaming, draft enabled/disabled, tools/reasoning, scoring calls, and cancellation use the new admission path? This matters because the draft says a lone request may lose the specialized single-stream draft algorithm. Add one decision table and one named `is_eligible` definition. This is necessary to avoid regressions in existing routes.
+
+**Q04 — Improvement — §2, “ids.len() + 2 < slot_ctx_cap”**
+I cannot infer why the admission test adds two. Is it reserve for a stop token and one generated token? Does a reused prefix change the check? What happens exactly at the boundary? This matters for admission tests and for avoiding off-by-one rejects. Explain the formula and add cases at `cap - 2`, `cap - 1`, and `cap`.
+
+**Q05 — Improvement — §2, “Prefix timing and hit counts can reveal whether another request used a prefix”**
+This is a privacy side channel. The draft says to keep sharing within one trust domain, which is reasonable, but the threat model is only one sentence. State explicitly that cross-tenant isolation is out of scope and that timing/hit counts are not hidden from clients within the same trusted group. Add a short non-goal paragraph before the implementation sections.
+
+### §3 — Follow a request through the current repository
+
+**What is clear and should stay:** the host/device distinction, the path from `chat_completions` to `prepare_prompt` to `enqueue_prepared`, the queue/worker/channel diagram, and the warning that tool ordering and reasoning settings can change rendered IDs, so matching must happen after rendering. The explanation of `cached_tokens` as input positions rather than bytes or generated tokens is good.
+
+**Q06 — Improvement — §3, “A zero in today’s batched usage field can therefore coexist with a real copy of an identical prompt”**
+I cannot verify or locate the exact current batch path where copies happen but `cached_out` is not stored. This matters because the first observable tests may compare against a baseline that already has an unexplained zero. Name the function or branch, state whether this is a known bug or intentional, and add a baseline test that runs an identical-prompt batch and records both the actual copy and the reported usage before changing anything.
+
+### §4 — What must survive a reply?
+
+**What is clear and should stay:** the KV-cache explanation, the sparse-index pool/tail distinction, the nine-token example with two completed pools and one raw key, the table of mutable state, the checkpoint-versus-disk-model distinction, the boundary/end distinction, and the nine-to-ten chunking example. The warning that changing chunk grouping can change kernel selection or floating-point summation is important and well placed.
+
+**Q07 — Improvement — §4, “Last hidden row | mixed_bf16”; “a checkpoint covers nine tokens”**
+I cannot infer the exact row index. Does a checkpoint of length `k` save hidden row `k - 1`? Is `mixed_bf16` a single row in shared scratch or a persistent per-slot buffer? This matters for exact repeats and for returning the correct scratch address after restore. Add a small indexing table and state whether the hidden row is copied into the checkpoint or left in scratch.
+
+### §5 — Design the smallest useful extension
+
+**What is clear and should stay:** the separation between Milestone A (same-slot) and Milestone B (cross-slot), the `clone_seq_slot` warning that copying live position 9 would give B A’s ID 19, the bounded-copy idea, the `peek` read-only requirement, the short borrow-scope advice for Rust, and the exact-duplicate follower reservation rule.
+
+**Q08 — Blocker — §5, “match the operation mode and draft eligibility, then compare actual IDs”**
+I cannot infer the full compatibility key. Are model weights, tokenizer/template version, quantization, context configuration, tensor-parallel mode, draft mode, adapter/LoRA state, and engine generation all part of it? The draft says engine rebuild invalidates records, but runtime modes can change without a rebuild. Incorrect reuse would be silent and severe. Define an explicit compatibility tuple and state which fields are checked by the runner versus guaranteed by engine lifetime.
+
+**Q09 — Blocker — §5, “empty slot first, then the idle slot with the shortest recorded prompt, then the lowest slot number” versus “least costly idle replacement”; “Keep the free-list policy in the worker” versus runner selection**
+I cannot infer the actual deterministic selection algorithm. The prose gives one fallback order, the pseudocode says “least costly idle replacement,” and §7 says the runner selects among available slots while the worker keeps the free-list policy. This matters for tests, reproducibility, and avoiding two implementations. Define one rule for candidate selection, one rule for destination replacement, and state exactly which component owns each step.
+
+**Q10 — Blocker for active donors; improvement for idle donors — §5, “A source can be active only if we read an already published checkpoint and the earlier rows it protects”; §7, “Read its saved snapshot and earlier rows only between completed worker steps”**
+I cannot infer the precise invariant that makes an active donor safe. Which arrays are guaranteed append-only? What happens near context or ring capacity? Can a completed pool be overwritten? Can a tail wrap over a saved position? The draft gives informal assurances, but one wrong assumption corrupts both requests. List the per-region invariant and a fail-closed rule: if the runner cannot prove the invariant, exclude the donor and prefill normally.
+
+**Q11 — Blocker — §7, “unpack the donor’s saved mutable state”; “packed device buffer”**
+I cannot infer the packed buffer layout. What are the offsets, element types, row counts, scale regions, alignment requirements, and ownership of each region? Which helper exposes the layout? This is the core of cross-slot implementation. Add a table of packed regions with byte formulas and point to `checkpoint_regions` or an equivalent helper. Without this, I can design the planner but not the copy.
+
+**Q12 — Blocker — §7, “Initially reuse a synchronization point before publishing the record”; publication/lifetime diagram**
+I cannot infer which CUDA synchronization call is meant, where publication happens for each record kind, or how the diagram’s “active, prompt record available” after first-token computation relates to the fork saved during prefill. If B is admitted while A is still prefilling, can B read A’s fork? If not, the experiment’s scheduling must say so. Specify publication points for boundary, end, and fork records, the exact stream/event/synchronize operation, and when the first sampled token is safe to consume.
+
+**Q13 — Blocker — §3, `cached_tokens: 8`; §5, “A follower receives its own sample and counts its full prompt as reused”; §10, “the sum of reported hits agrees with the avoided rows”**
+I cannot infer the accounting model. Does a follower’s `cached_tokens` include the leader-computed prompt even though the follower did not avoid *global* computation? Does the sum of per-request hits equal global avoided rows, or only per-request avoided rows? The draft says both, which cannot both be true without qualification. Define two ledgers: per-request reused positions and global forward rows actually executed. Give one worked example with a leader and two followers.
+
+**Q14 — Improvement — §6, “At most one additional snapshot per slot”; “retire the previous optional fork after each new admission”**
+I cannot infer how one fork serves several peers, which peer’s cut wins on a tie, or exactly when the fork can be retired. If B and C both restore from the same fork, retiring after B’s admission may be too early. Define fork lifetime: save once, publish once, allow N restores, retire when no remaining peer can use it or when the slot is next admitted. State the tie-break rule.
+
+### §6 — Save the point where conversations separate
+
+**What is clear and should stay:** the 20,000/16,384/20,480 example, the explanation that the last complete boundary may already contain private rows, the “no extra prefill pass” warning, and the explicit statement that the policy is greedy and demand-driven. The 90,000 arithmetic and the two chunk-size tables are valuable evidence.
+
+**Q15 — Improvement — §6, `python3 scripts/01-checkpoints.py`**
+I can reproduce the tables by hand, but I cannot infer the script’s expected output format, Python version, random seed, or whether it asserts the table. Add a short expected-output block or a `--check` mode. This would let a new reader verify the simulation without guessing which lines are assertions.
+
+### §7 — Make the GPU state transitions precise
+
+**What is clear and should stay:** the publication/lifetime state diagram in principle, the per-region copy list, the warning about copying live position instead of `k`, the scratch-row warning about `prefill_ragged_slots`, the DFlash2 ring-offset warning, and the slot-local reset requirement. This is the most technically dense section and most of it is appropriately specific.
+
+**Q16 — Blocker — §7, draft-ring formula and “`Qwen4Cuda::reset` calls the draft’s global `reset`”**
+I cannot infer the relationship between target physical slots and draft slots, the exact 16-bit dtype, whether “window positions” means allocated capacity or live length, or whether a slot-local reset API already exists. This matters because restoring a whole draft allocation would overwrite unrelated agents. Specify the mapping, dtype, capacity, byte offset, and reset interface.
+
+**Q17 — Improvement — §7, “Keep the existing prompt update for each distinct leader, including a full hit”**
+I cannot infer what the shared draft vocabulary shortlist update should do on a restore. Should the server replay the full prompt, only the suffix, or nothing because the shared object is execution-history-dependent? The draft says not to roll it back, but not what to do instead. Add the intended sequence and a test that distinguishes cold and warm proposal paths.
+
+**Q18 — Improvement — §7, “The simplest conservative policy is to disallow speculative re-entry...”**
+This is implementable, but I cannot infer the performance cost or whether it is acceptable for the first milestone. State whether disabling re-entry after an ordinary step is allowed to remain in the first ship, and add a benchmark case for mixed sampled/greedy batches.
+
+### §8 — Connect admission to observable behavior
+
+**What is clear and should stay:** the need to carry cancellation into `CudaSlotState`, the warning that a channel accepting an ID does not prove client receipt, the per-request `cached_out` publication idea, and the fail-closed instructions for failed copies or unavailable checkpoints. The pseudocode is useful, especially the position rule.
+
+**Q19 — Improvement — §8, “invalidate all affected cache identities before such a global operation”**
+I cannot infer the scope of “affected.” Does a scoring call reset only slot 0, all slots, or only shared draft state? Blanket invalidation is safe but destroys useful reuse; too narrow invalidation is a correctness bug. Specify the invalidation set per global operation and add a test where a chat checkpoint survives or is retired after a scoring call.
+
+**Q20 — Improvement — §8/§10, “Compare the same serving build with reuse off, local reuse and sharing”**
+There is no described configuration switch or feature flag. I cannot infer how to run those three modes, how to disable only cross-slot sharing without disabling local reuse, or how to roll back in production. Add the intended config/env flag and the exact build/run combinations for the benchmark.
+
+### §9 — Understand the memory and latency trade
+
+**What is clear and should stay:** the byte formula, the 166 MiB and 10.4 GiB calculations, the “byte count is not bandwidth or launch time” caveat, the lazy allocation note, and the comparison with physical KV sharing. The advice to measure CPU matching cost before adding a radix tree is appropriately cautious.
+
+**Q21 — Improvement — §9, “Separately budget model and draft weights...”**
+I cannot infer the actual baseline memory of the installed Qwen4 target, the draft weights, fixed per-slot state, snapshot high-water mark, scratch, or host mappings. This matters because the 10.4 GiB figure is only the growing state and cannot decide whether four 262,144-position slots fit. Add a measured or estimated table for the actual deployment profile and the chosen slot count.
+
+### §10 — Implementation sequence and acceptance tests
+
+**What is clear and should stay:** the three-milestone sequence, the “test without a GPU” direction, the explicit boundary/terminal/pool/interference/sampling/negative-control test matrix, the warning that a cold logit difference of 0.0028719902 is not a tolerance, and the distinction between aggregate decode rate and per-client responsiveness.
+
+**Q22 — Blocker — §10, “require exact equality for the controlled replay. Otherwise locate the first differing layer and record the cold variation before drawing conclusions”**
+I cannot infer the pass/fail criterion. Exact equality is clear for a controlled replay. For the non-exact case, what maximum difference is acceptable? Is the test allowed to pass with a different first token? This matters because the test suite otherwise has no objective outcome. Define two tiers: exact equality for controlled same-workload replay, and a documented tolerance or first-token/logit divergence policy for cold-variation cases.
+
+**Q23 — Blocker — §10, “The test can return early if CUDA initialization fails or no device is available”**
+A test that returns early can look green without testing anything. I cannot infer the intended CI policy. Add an explicit skip feature or environment variable, and fail the test when a CUDA device is expected. Also state how new tests expose every logit, not just the final token, because the draft asks for logit comparisons but does not name the hook.
+
+**Q24 — Improvement — §10, “Find `native_qwen4_prefix_tracks_only_live_tokens`”**
+I cannot infer the exact test signature, fixture type, or how to populate fake slot records without model weights. This is likely answerable from the repository, but the guide should include a short skeleton or the helper names. Otherwise “write the first test today” is not quite true for a new intern.
+
+**Q25 — Improvement — §10, “Compare cold and reused execution at the same physical slot and batch shape”**
+For cross-slot reuse, the destination is a different physical slot. I cannot infer whether the intended comparison is “cold destination slot versus restored destination slot,” “same slot local restore,” or both. Add a test matrix with rows for local/cross-slot, same/different batch shape, and source idle/active.
+
+**Q26 — Improvement — §10, service measurement**
+The draft names GB10-061 `scripts/01-matrix.py` and GB10-037 `scripts/01-http.txt`, but gives no commands, expected trace format, or how to start independent clients together. Add a minimal concurrent harness sketch and the exact metrics record. The metric list itself is good and should stay.
+
+### §11 — A source map for the first change
+
+**What is clear and should stay:** the six-step reading order, the instruction to search symbols rather than line numbers, and the specific functions to inspect. This is useful and should be kept.
+
+**Q27 — Blocker for independent start — global, “Run the baseline from the checkout root on a CUDA-enabled build machine”**
+I cannot infer how to check out the referenced build, install prerequisites, obtain the model weights, configure `q4`, set the model path, choose a port, start the server, or send a smoke-test chat request. The guide has one `cargo test` command and one Python script, but no server quickstart. Add a short “run and evaluate” section before the implementation sequence: branch/commit, Rust/CUDA requirements, model path, config, server command, curl/OpenAI client smoke test, and where logs appear.
+
+**Q28 — Improvement — global terminology**
+Several terms are first used before definition or never expanded: `GGUF`, `Inkling`, `DFlash2`, `QSA`, `PLE`, `GDN`, `SSM`, `TP2`, SSE, acquire/release ordering, and “presence information.” “Cache” is overloaded across KV cache, `PromptCache`, `cached_tokens`, and cache identities. “Slot,” “row,” “batch,” “boundary,” “end,” “state,” and “checkpoint” also carry multiple meanings. Add a glossary and a notation box before §1.
+
+**Q29 — Improvement — §11 placement**
+The source map is the best orientation material in the document, but it appears last. Move a shortened version to the start of §3, or immediately after the introduction, and keep the detailed six-step map as an appendix. A new intern needs the map before reading the code walkthrough, not after all design decisions.
+
+**Q30 — Improvement — global prerequisites**
+The introduction assumes only functions, arrays, and loops, but the document later requires CUDA streams, mutexes, atomics with acquire/release semantics, asynchronous copies, and speculative decoding. Add a short prerequisites section: Rust ownership/borrowing, basic CUDA stream ordering, and the difference between host and device memory. This would make the “new intern” promise honest.
+
+---
+
+## 6. Technical uncertainties and risks
+
+The main risks I would track before implementation are:
+
+1. **Wave and publication semantics** — Q02, Q12, Q14. The design depends on freeing a common prefix once, but the draft never fully specifies when peers are known or when a fork becomes readable.
+2. **Active-donor safety** — Q10, Q16. A source that continues decoding may append, wrap a ring, or reset shared draft state. The copy path must either prove immutability per region or exclude active donors.
+3. **Exact state layout** — Q11, Q16. Cross-slot correctness depends on bytes and offsets that the draft describes only by region name.
+4. **Numerical equivalence** — Q22. The chunking restriction is well motivated, but the acceptance criterion for real GPU runs is not yet objective.
+5. **Usage semantics** — Q13. Followers and exact duplicates make “cached tokens” ambiguous unless per-request and global accounting are separated.
+6. **Routing regressions** — Q03. A correct GPU path can still look broken if one request takes the old route and resets or ignores the chosen slot.
+7. **Copy cost versus prefill savings** — Q21. The 166 MiB figure is useful, but no bandwidth or latency budget is given, especially for short shared prefixes.
+8. **Speculative/draft interaction** — Q16–Q18. The draft correctly warns about mixing ordinary and speculative paths, but the first acceptable policy and its performance cost are not quantified.
+9. **Operational setup** — Q27. Without a runnable server recipe, the first implementation cannot be evaluated end to end.
+10. **Trust boundary** — Q05. The timing/hit-count side channel is acknowledged but not formalized.
+
+---
+
+## 7. What is already clear and should stay
+
+- The causal/prefix explanation and the four-row chunk example.
+- The definition of `ids[..8]` and `ids[8..]`, and the warning that the next write is at position 9.
+- The slot-versus-batch-row diagram and the rule “pass slot numbers alongside rows.”
+- The host/device distinction and the queue/worker/channel diagram.
+- The table of mutable state that must survive: `gdn`, `ssm_state`, `conv_state`, `ple_hist`, `ple_prev`, `idx_k_tail`, `mixed_bf16`, `k_rings`, `v_rings`.
+- The checkpoint-versus-disk-model distinction, even though it should move earlier.
+- The boundary/end restriction and the nine-to-ten grouping example.
+- The measured single-slot table with its explicit “one observation” caveat.
+- The Milestone A/B split and the warning that copying live position 9 would corrupt B.
+- The publication/lifetime state diagram and the scratch-row warning.
+- The memory formula and the “byte count is not latency” caveat.
+- The implementation sequence and the test-case matrix.
+- The source map’s symbol-based navigation and the final operational fallback to the single-slot build.
+
+---
+
+## 8. Opportunities to shorten or reorder
+
+1. **Move a compact checkpoint definition to §1.** Keep §4’s detailed table but do not make the reader build the wrong model first.
+2. **Move the source map and a runnable quickstart before §3.** Keep the full six-step map as an appendix.
+3. **Add a glossary/notation box before §1.** Define slot, row, batch, checkpoint, cache, boundary, end, fork, published, hit, local, remote, and the acronyms.
+4. **Consolidate route selection.** §2’s “three opportunities” and §3/§8’s route descriptions can become one table: single slot, multi-slot, lone greedy, mixed batch, scoring, streaming, draft on/off, eligible/not eligible.
+5. **Put the compatibility key and selection rule in one box in §5.** The current prose, pseudocode, and implementation-reference paragraph give three slightly different views.
+6. **Move the copy-layout details before the cross-slot design or immediately after it.** The planner in §5 assumes a copy is possible, but the reader does not learn what has to be copied until §7.
+7. **Move the memory formula earlier if it is meant to justify bounded copies.** It currently arrives after the design; a forward reference from §5 is enough, or move the formula to the end of §4.
+8. **Condense repeated caveats.** “One observation,” “no multi-slot speedup,” “byte count not latency,” and “no prediction quality from Python counts” are each important once; they need not be repeated in several forms.
+9. **Add one table for the test matrix.** Boundary/local/cross-slot/draft/speculative/usage cases are currently a long bullet list.
+10. **Keep the detailed test matrix and source map.** They are substantive, not padding.
+
+---
+
+## 9. Answers that came too late versus things never explained
+
+### Answered later, but too late
+
+| Issue | Where answered | Why it is too late |
+|---|---|---|
+| What a checkpoint contains and what remains in the slot | §4 and §7 | §1’s diagram suggests a portable full snapshot; that misleads the first design reading. |
+| Boundary versus end records | §4 | §1 uses “checkpoint” generically; the reader does not know why a full-chunk boundary and an incomplete end behave differently. |
+| KV rows and completed pools stay with the source slot | §4/§5 | This is the reason cross-slot copy is not just a buffer copy. |
+| The source map and symbol navigation | §11 | A new intern needs this before the code walkthrough. |
+| Current batch `cached_out` gap | §3, but only as a warning | The exact baseline behavior remains unclear until the repository is inspected. |
+| Fork checkpoint purpose | §6 | It is introduced only after the reader has already accepted the last-boundary restriction. |
+
+### Not explained in the draft; may exist only in the repository
+
+| Issue | Consequence |
+|---|---|
+| Formal definition of an admission wave and late-arrival behavior | Cannot decide when a peer’s fork can be used or when it must be saved. |
+| Exact eligibility predicate and route matrix | Cannot implement routing without risking regressions. |
+| “Least costly” replacement rule | Cannot write deterministic tests or compare policies. |
+| Packed checkpoint layout and unpack helper | Cannot implement cross-slot restore. |
+| Exact publication/synchronization point | Cannot prove the copy is complete before use. |
+| Per-request versus global usage accounting | Cannot validate `cached_tokens` for followers. |
+| Numerical acceptance threshold outside controlled replay | Cannot decide whether a GPU test passes. |
+| How to launch and smoke-test the server/model | Cannot evaluate the first change end to end. |
+| Acronyms and overloaded names | Slows every new reader and invites misreading. |
+
+---
+
+## 10. What I could implement from this guide alone
+
+**Could implement, with clarification of Q02 and Q09:**
+
+- A pure host-side planner over fake slot records: token-prefix matching, candidate selection, destination reservation, and a no-GPU unit test in the style of the draft’s first test.
+- The arithmetic simulation of the four-agent experiment and a check script that reproduces the 90,000 / 40,848 / 34,704 / 8,084 / 3,988 totals.
+- The conceptual per-request usage plumbing: a planner returns `(request_index, slot, reused_tokens, first_token)`, and the worker publishes the count before sending.
+- A test-plan document for boundary, terminal, pool-completion, interference, sampling, lifetime, and negative-control cases.
+- A glossary and source-map reorganization proposal.
+
+**Could not implement reliably from the guide alone:**
+
+- The actual CUDA copy and unpack path, because the packed buffer layout, scale regions, ring offsets, and synchronization API are not specified.
+- Slot lifetime changes to `SeqSlot`/`PromptCache`, because the exact existing types and ownership model are only named.
+- Active-donor reuse, because the immutable-region invariant is informal.
+- Draft/speculative handling, because target-slot/draft-slot mapping and reset behavior are not fully specified.
+- Routing changes, because the eligibility matrix is absent.
+- End-to-end evaluation, because there is no server quickstart or benchmark command.
+- Numerical acceptance in CI, because the tolerance and skip/fail policy are undefined.
+
+**What I would look up first after repository access:**
+
+1. `SeqSlot`, `PromptCache`, `PromptCheckpoint`, `checkpoint_regions`, `prefill_body`, and `begin_prompt` in `crates/cuda/src/qwen4_runner.rs`.
+2. The exact `cached_out` flow in `crates/serve/src/http.rs` and `crates/serve/src/lib.rs`.
+3. `prefill_ragged_slots` and `clone_seq_slot`, especially scratch-row offsets and live-position use.
+4. `Qwen4DFlash2` ring allocation and `Qwen4Cuda::reset`.
+5. The CUDA stream/synchronization API used by `copy_dtod_async`.
+6. `CudaGraph` routing and the existing single-slot fast path.
+7. The repository’s build/run/model documentation and the GB10-061/GB10-062/GB10-037 scripts.
+
+Overall: the draft is strong on motivation, data-state inventory, and test imagination. The biggest gaps are not arithmetic; they are **scheduling semantics, exact state layout, synchronization, and the routing/compatibility contract**. I would resolve the blockers before writing cross-slot GPU code, while starting the no-GPU planner and arithmetic test as soon as Q02 and Q09 are answered.

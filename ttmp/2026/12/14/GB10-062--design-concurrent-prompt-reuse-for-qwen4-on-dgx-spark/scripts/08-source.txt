@@ -1,0 +1,551 @@
+# Repository follow-up review
+
+Read-only pass completed. I did not edit files or run code. I could not inspect `.git` or run `git`, so I could not independently confirm the checkout’s exact commit against `159392e`/`f5cb7a4`; the line references below are to the files as they exist in this checkout. I used the tracked source, tests, README/AGENTS, and the public GB10-031/037/061/062 baselines.
+
+## 1. What is existing implementation, what is proposed, what is still empirical
+
+| Category | Status |
+|---|---|
+| Single-slot Qwen4 `PromptCache` with `boundary` and `end` checkpoints | Existing. Implemented in `crates/cuda/src/qwen4_runner.rs`. |
+| Restore only on slot 0, single slot, no tensor-parallel endpoint | Existing. `chat_stream` and `eval_logits` explicitly gate caching. |
+| Exact-duplicate multi-slot prefill and `clone_seq_slot` | Existing. `prefill_ragged_slots` groups exact equal prompts. |
+| Per-slot checkpoint ownership, historical cross-slot restore, fork checkpoint, `published` record, admission planner, per-request `Admission` result | Proposed. Not present in the source. |
+| `cached_out` per HTTP request | Existing. Only the single-request fast path stores the engine count; the CUDA multi-slot path does not. |
+| “Follower counts its full prompt as reused” | Proposed. Current clone path returns no hit count. |
+| Exact per-request/global usage semantics for followers | Open design/accounting question. |
+| Active donor reuse, fork lifetime, least-cost replacement | Proposed; no production implementation. |
+| Draft-ring slicing, slot-local draft reset | Proposed; current cache uses whole draft rings and global reset. |
+| Numerical tolerance beyond exact replay | Open; current tests use exact equality for controlled replay and only print the cold-workload delta. |
+| Copy-time savings, active-donor safety, shared-shortlist influence on proposals | Open empirical questions. |
+
+---
+
+## 2. Question-by-question resolution
+
+### Q01 — Checkpoint representation
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:396-400` (`PromptCheckpoint`), `:2426-2443` (`checkpoint_regions`), `:2446-2456` (`copy_checkpoint`), `:2458-2476` (`save_prompt`), `:2479-2494` (`begin_prompt`).
+
+**Established:** A `PromptCheckpoint` contains `ids: Vec<u32>`, `previous: [Option<u32>; 2]`, and `state: Option<DeviceBuffer>`. The packed buffer is an ordered concatenation of:
+
+1. the hidden row (`cfg.hidden_size * 2` bytes) at the supplied pointer;
+2. the full `ple_hist` buffer;
+3. for each GDN layer: `ssm_state`, then `conv_state`;
+4. for each QSA layer: `idx_k_tail`;
+5. if drafting: every DFlash2 `k_rings` buffer, then every `v_rings` buffer, in full.
+
+It does **not** include `k_cache`, `v_cache`, `kv_scales`, `idx_k_pool_and_sc`, or completed index pools. Those stay in the slot. `save_prompt` also saves `slots[0].ple_prev`.
+
+**Cannot infer / correction:** The draft’s shorthand “saved values and access to earlier values” is directionally right, but the packed buffer is a byte-concatenation with no header; its meaning depends entirely on the current `checkpoint_regions` order. Also, current `checkpoint_regions` hardcodes `self.slots[0]` and captures whole DFlash ring allocations, not per-slot slices. So the current snapshot is single-slot-shaped even though the types look general.
+
+**Teaching fix:** Put the minimal sentence at first use in §1: “A checkpoint is IDs + host previous-token IDs + a packed rolling-state snapshot. KV rows and completed pools stay in the owning slot. Current code stores whole draft rings and is slot-0-specific.” Full layout belongs in §7.
+
+**Type:** Improvement, first-read teaching fix.
+
+---
+
+### Q02 — What is an admission wave?
+
+**Lookup:** `crates/serve/src/lib.rs:1650-1691` (`drain_generation_queue` coalescing), `:1914-1928` (per-iteration admission while slots free), `:1964-1975` (active state). Public simulation: `ttmp/.../GB10-062.../scripts/01-checkpoints.py:26-45`; its stated assumption is “Each request in this example stays busy until all peers are admitted.”
+
+**Established:** The current server has no formal “wave.” It has a short coalescing window when idle: up to eight 2 ms ticks, stopping early when the queue reaches `max_slots` or becomes quiet (`lib.rs:1669-1689`). The multi-slot loop then admits whatever is in the queue whenever a slot is free (`lib.rs:1917-1928`). Requests can join between decode iterations. The Python experiment invents a wave by holding all four requests active until admission, but the server does not expose that definition.
+
+**Cannot infer:** When a request’s peer set for fork selection is frozen; whether a request arriving after the shared prefix has begun prefilling may use a fork; whether `A` must finish before `B` can restore. The draft’s row totals are realizable in the simulation, but the production scheduling contract is absent.
+
+**Proposed change:** Define wave as a server admission epoch, not an HTTP batch. Say exactly when peers are sampled, whether late arrivals are peers, and what happens if the queue drains between peers. Move this before §5. Add a timeline where A is already prefilling when B arrives.
+
+**Type:** Blocker.
+
+---
+
+### Q03 — Eligibility and the actual route matrix
+
+**Lookup:** `crates/serve/src/lib.rs:1661-1716` (fast-path condition), `:1695-1705` (`sampled_cuda`), `:1894-1928` (CUDA multi-slot branch), `:45-218` (`CudaGraph` dispatch), `crates/cli/src/lib.rs:77-104` (CLI options). Scoring bypass: `crates/serve/src/http.rs:2447-2455` and `crates/serve/src/decisions.rs:1321-1371`.
+
+**Established:** For a CUDA server:
+
+- `max_slots <= 1` → fast path.
+- Front request has multimodal content (`front_is_mm`) → fast path for that item.
+- `q_len == 1` and the front request is **greedy** → fast path, even when `--slots > 1`.
+- `q_len == 1` and sampled CUDA, or `q_len > 1` → CUDA multi-slot branch.
+- `Qwen4HfTp2` cannot use the multi-slot `prefill_ragged_slots`/`step_batched_slots` path; the dispatch bails (`lib.rs:186`, `:199`).
+- `/v1/decisions` and `/v1/systemone` do not enter the queue; they lock the engine and call `eval_logits`.
+
+**Cannot infer:** The draft’s proposed “eligible text request” set. Tool definitions and reasoning effort are rendered before tokenization, so they do not change eligibility by themselves; but multimodal, TP2, scoring, and lone-greedy routing clearly do. The draft does not give a table.
+
+**Proposed change:** Add one explicit route table. At minimum: one slot/many slots, greedy/sampled, streaming/nonstreaming, multimodal, Qwen4Hf vs TP2, native HF vs GGUF, chat vs scoring, draft on/off. If the first implementation routes lone greedy requests through multi-slot admission, state that this is a deliberate loss of the single-stream fast path.
+
+**Type:** Blocker.
+
+---
+
+### Q04 — Why `ids.len() + 2 < slot_ctx_cap`?
+
+**Lookup:** `crates/serve/src/lib.rs:1924` multi-slot admission; `crates/cuda/src/qwen4_runner.rs:2595` single prefill check; `lib.rs:2024` and `:2056` generation-limit checks.
+
+**Established:** The multi-slot admission rejects when `ids.len() + 2 >= slot_ctx_cap`. The single path checks `prompt.len() < slot_ctx_cap`, and decode loops use `pos + 2 < slot_ctx_cap` or `pos + 1 >= slot_ctx_cap`. The `+2` is an existing conservative capacity guard, not part of prefix matching.
+
+**Cannot infer:** The exact reason is not commented. It plausibly reserves room for the first generated token and one next position, but I cannot confirm that from comments. It is also not the same expression as the fast-path check.
+
+**Teaching fix:** At first use: “This is the existing capacity guard; it is not part of the cache-key rule. The fast path has a slightly different check.” Add boundary tests at `cap-2`, `cap-1`, and `cap`.
+
+**Type:** Improvement.
+
+---
+
+### Q05 — Trust boundary and side channel
+
+**Lookup:** `crates/serve/src/http.rs:164-177` (`SrvCtx` has one engine, one queue, one model), `:179-206` (`SrvCtx::new`), no tenant/session isolation in the code. The draft’s only mitigation is prose in §2.
+
+**Established:** All HTTP clients share one `SrvCtx`, one queue, and one engine. There is no per-client partition. Prefix timing and `cached_tokens` are visible to clients through normal usage telemetry. The server does not attempt to hide cross-request reuse.
+
+**Cannot infer:** Whether timing/hit leakage is acceptable for the intended deployment. The draft says “one trusted group,” but does not define a threat model or a non-goal for cross-tenant isolation.
+
+**Proposed change:** State at first use that reuse is only for a single trust domain; timing and hit counts are observable; separate processes are the isolation boundary. This is already in the draft but should be near the first “shared by every request” statement.
+
+**Type:** Improvement.
+
+---
+
+### Q06 — Current batch `cached_out` gap
+
+**Lookup:** `crates/serve/src/http.rs:948-970` (counter created and attached), `crates/serve/src/lib.rs:1778-1780` (single fast path stores engine count), `:1955-1975` (multi-slot prefill sends first tokens but no `cached_out` store), `crates/cuda/src/qwen4_runner.rs:3099-3134` (exact duplicate grouping and clone). Public evidence: `ttmp/.../GB10-037.../scripts/01-http.txt:65-69` shows two identical `code-37` requests in wave 3, both admitted, both reporting `"cached_tokens":0`.
+
+**Established:** The draft’s claim is correct. The single path stores `cached` from `chat_tokens_with_opts`; the CUDA multi-slot path does not store anything. Exact duplicate prompts in a multi-slot wave are grouped and cloned by `prefill_ragged_slots`, so a real copy can coexist with a zero usage field. The GB10-037 trace confirms the observable zero, though I cannot prove from the trace alone exactly which clone happened.
+
+**Proposed change:** Add a baseline regression before changing behavior: send two identical sampled requests in one wave, assert the clone path is exercised, and record current usage. Then add the per-request store.
+
+**Type:** Improvement, confirmed factual gap.
+
+---
+
+### Q07 — Hidden-row indexing and scratch
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:2513-2545` (`prefill_body`), `:2458-2476` (`save_prompt`), `:2479-2494` (`begin_prompt`), `:3122-3124` (`prefill_ragged_slots` last-row pointer).
+
+**Established:** `prefill_body` sets `hidden = mixed_bf16 + (m - 1) * hidden_size * 2` after each chunk. Thus a checkpoint saved with length `pos` contains hidden row `pos - 1`. `begin_prompt` restores into `scratch.mixed_bf16.ptr()` (row 0) and sets `slot.pos = saved.ids.len()`. On an empty suffix, `prefill_body` returns the base pointer. `prefill_ragged_slots` recomputes the leader row using `last_m = ((ids.len() - 1) % chunk) + 1`; that is correct for a cold leader but would be wrong after an exact restore whose hidden row is at scratch base.
+
+**Cannot infer:** Whether `mixed_bf16` is always exclusively scratch-owned for the current prompt; the draft warns it is shared, and the code uses it as shared scratch. The exact lifetime relative to follower sampling is visible but should be stated.
+
+**Teaching fix:** Add a small index table: checkpoint length `k` → hidden row `k-1`; restore destination row 0; prefill suffix starts at absolute position `k`.
+
+**Type:** Improvement.
+
+---
+
+### Q08 — What exactly is the compatibility key?
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:403-433` (`PromptCache` fields and `lookup`), `:2479-2494` (`begin_prompt(ids, scoring, draft)`), `:2550-2561` (`eval_logits`), `:2753-2762` (`chat_stream`).
+
+**Established:** The current single-runner cache key is exactly the token IDs plus two booleans: `scoring` and `draft`. `lookup` invalidates if either mode changes. The engine lifetime implicitly fixes weights, tokenizer, config, quantization, and TP mode. The cache is used only when `n_slots == 1` and `tp_ep.is_none()`; multi-slot calls `reset()` and bypasses it.
+
+**Cannot infer:** What “operation mode” means beyond `scoring` and `draft`. The draft’s proposed compatibility tuple is not specified for: template/tokenizer revision, model/quantization, context capacity, chunk size, TP, adapters, or draft model identity. If the engine is rebuilt these disappear, but runtime mode changes can still occur.
+
+**Proposed change:** Define a compatibility record: engine generation, model/tokenizer identity, scoring mode, draft mode, and any runtime flags that change state layout. State that current code only checks `(scoring, draft)` and IDs. This is a blocker before cross-slot sharing.
+
+**Type:** Blocker.
+
+---
+
+### Q09 — Selection, fallback, and ownership of the free list
+
+**Lookup:** `crates/serve/src/lib.rs:1908-1928` (free slots created, pop, reset), `:1964-1975` (active state), `crates/cuda/src/qwen4_runner.rs:3099-3134` (exact grouping), `ttmp/.../GB10-062.../scripts/01-checkpoints.py:26-45` (simulation policy).
+
+**Established:** There is no production prefix-selection policy. The worker pops the lowest-numbered free slot, resets it, and passes all admitted requests to `prefill_ragged_slots`. The runner groups exact identical prompts in input order; it does not choose among historical records. The Python simulation uses: highest score, prefer free owner, tie-break lowest slot; if the selected source is not free, choose the free slot with shortest recorded IDs, then lowest slot. That is not quite the prose’s “least costly idle replacement” and should be reconciled.
+
+**Cannot infer:** What “least costly” means in bytes, state, or eviction risk. The draft also says both “keep the free-list policy in the worker” and “the runner selects among those numbers”; the exact split is not implemented.
+
+**Proposed change:** Define one deterministic algorithm and state ownership. A workable split: worker supplies the ordered free slot set and reservation; runner returns a selected slot and hit length; worker validates and commits. Use the same algorithm in the Python simulation and production code.
+
+**Type:** Blocker.
+
+---
+
+### Q10 — Active donor safety
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:393-395` (comment: KV rows and completed pools stay in slot 0; rolling state and hidden row can be overwritten), `:3003-3091` (`clone_seq_slot`), `:2426-2443` (`checkpoint_regions`), `:2483-2492` (`begin_prompt`).
+
+**Established:** Current cloning is a **live** clone: it reads `slots[src].pos` and copies KV rows `[0, pos)`, completed pools, full index tail, full PLE/GDN state, and the live DFlash rings. It is designed for a leader that has just prefetched and not yet decoded. The ordinary checkpoint mechanism snapshots only the rolling state; it relies on earlier KV rows and completed pools staying in slot 0. There is no publication marker, no per-region immutability proof, and no test of restoring from an active donor.
+
+**Cannot infer:** Whether an active donor’s earlier rows are safe for the entire proposed lifetime, especially near context capacity, pool capacity, or draft-ring wrap. The code comments support the narrow case, not the general case.
+
+**Proposed change:** State a per-region invariant: “append-only until capacity; never reset while published; draft rings only through snapshot; tail only through snapshot.” If any region cannot satisfy it, exclude the donor and prefill normally. Add the interference test from §10 with A advanced while B restores.
+
+**Type:** Blocker for active cross-slot reuse; idle donor reuse is less risky.
+
+---
+
+### Q11 — Exact packed checkpoint layout
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:2426-2443`, `:2446-2456`, `:2458-2476`, `:2479-2494`.
+
+**Established:** The packed buffer order is exactly the list in Q01. `copy_checkpoint` simply walks regions and appends/copies by `len`; there is no per-region metadata. `save_prompt` sets `saved.previous = slots[0].ple_prev`. `begin_prompt` restores `ple_prev` from the record. `save_prompt` can allocate a larger capacity for draft rings even when saving a non-draft record.
+
+**Cannot infer:** Any padding/alignment beyond each `DeviceBuffer.len()`, and whether the buffer is intended to be portable across slots. Current code hardcodes slot 0 and whole draft rings, so it is not portable as written.
+
+**Proposed change:** Add a packed-region table with offset, length formula, source/destination owner, and whether it is copied or referenced. Point directly to `checkpoint_regions` and say “the order is the ABI.” This is the minimum needed to implement cross-slot copy.
+
+**Type:** Blocker.
+
+---
+
+### Q12 — Publication and synchronization
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:2458-2476` (`save_prompt` queues async copies and returns), `:2499-2510` (`prime_prefix` synchronizes after saving), `:2363-2423` (`sample_logits_gpu` synchronizes before reading output), `:3122-3134` (`prefill_ragged_slots` computes the leader row after prefill). There is no `published` flag in `PromptCache`.
+
+**Established:** The existing safety argument is same-stream ordering plus synchronization at selected points. `save_prompt` itself does not synchronize. `prime_prefix` explicitly calls `self.stream.synchronize()` after `save_prompt`. `sample_logits_gpu` synchronizes before the host reads sampled tokens. `prefill_body` may enqueue checkpoint copies during prefill and continue. The current engine mutex serializes the single worker, so there is no concurrent reader.
+
+**Cannot infer:** The exact point at which a proposed fork record becomes visible to admission, especially while the leader is still prefilling. The draft’s lifetime diagram says “active, prompt record available” after first-token computation, but §6 says the fork is saved during prefill. Those are different publication points.
+
+**Proposed change:** Name the synchronization call and give a publication point per record kind. For example: “fork becomes visible only after the chunk ending at `k` has completed and `stream.synchronize()` or an event wait has confirmed all writes; boundary/end similarly.” Add a reader-visible flag updated under the engine mutex.
+
+**Type:** Blocker.
+
+---
+
+### Q13 — Usage accounting for followers and batches
+
+**Lookup:** `crates/serve/src/http.rs:948-970` (per-request atomic initialized to zero), `crates/serve/src/lib.rs:1778-1780` (single-path store), `:1955-1975` (batch path no store), `crates/cuda/src/qwen4_runner.rs:2497` (`last_prefix_hit` is one runner-wide field), `http.rs:1620`, `:1639`, `:1707` (acquire loads).
+
+**Established:** Usage is per HTTP request through `cached_out`. The single path writes the engine’s count with release ordering; HTTP reads with acquire. The multi-slot path does not write. `last_prefix_hit()` cannot represent a batch where A hits zero and B hits eight. The GB10-037 trace shows duplicate prompts in one wave with `cached_tokens:0`.
+
+**Cannot infer:** Whether a same-wave follower’s `cached_tokens` should equal its full prompt length. That is a reasonable API choice, but it is not implemented, and “sum of reported hits agrees with avoided rows” needs a precise definition: per-request avoided rows versus globally executed rows are different ledgers.
+
+**Proposed change:** Define two counters: per-request `cached_tokens` (state reused for that request, including clone followers) and global `rows_executed` per admission wave. Give one leader + two follower example. Then implement per-request `Admission` publication.
+
+**Type:** Blocker for observable behavior.
+
+---
+
+### Q14 — Fork policy and lifetime
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:403-406` (`PromptCache` has only `boundary` and `end`), `:2538-2542` (`prefill_body` saves only when `ids.len() - pos < chunk`), `ttmp/.../GB10-062.../scripts/01-checkpoints.py:26-45`.
+
+**Established:** There is no `Fork` record in production. `prefill_body` does **not** save every chunk; it saves only the last complete chunk and the terminal end. The Python script models an optional fork and chooses it from remaining peers. The draft’s “saves those records” is ambiguous and can be read as saving every boundary; the code does not.
+
+**Cannot infer:** How one fork serves several peers, which peer’s cut wins on ties, or exactly when the fork can be retired. The script retires/replaces per request; production has no lifecycle.
+
+**Proposed change:** Clarify that current code saves only the last boundary and terminal. Add a fork lifecycle section: save once at `fork`, publish, allow N restores, retire only when no remaining peer can use it or the slot is re-admitted. State the tie-break.
+
+**Type:** Improvement and an important correction.
+
+---
+
+### Q15 — Reproducing the no-GPU experiment
+
+**Lookup:** `ttmp/.../GB10-062.../scripts/01-checkpoints.py:15-76`, `scripts/01-results.txt`, `reference/02-experiment-log-and-review-results.md:17-23` (Python 3.11.3, assumptions).
+
+**Established:** The script models each token as a byte, uses equality only, defines `Record.hit`, wave admission, and policies `cold`, `local`, `last`, `fork`. It asserts the fork totals and all 24 permutations. It prints the table values. It does not model GPU operations, copy bytes, sampling, eviction pressure, or transport.
+
+**Cannot infer:** There is no `--check` mode or expected-output assertion beyond the internal asserts. A reader can run it and compare, but a short expected-output block would help.
+
+**Proposed change:** Add the exact expected output and a note that `last` is the “other slots’ last boundary” policy. No structural change needed.
+
+**Type:** Improvement.
+
+---
+
+### Q16 — DFlash2 ring mapping, dtype, and reset
+
+**Lookup:** `crates/cuda/src/qwen4_dflash2.rs:53-89` (fields), `:220` (`max_slots` clamp), `:304-305` (`max_slots * sliding_window * kv_dim * 2`), `:610-680` (`commit_context_batch`, `ring_slot_bytes`, `slot_offset`), `:510-517` (`reset` zeros all rings); `crates/cuda/src/qwen4_runner.rs:3077-3088` (`clone_seq_slot` ring slices), `:1108-1115` (`Qwen4Cuda::reset` calls draft global reset), `:1118-1136` (`reset_seq_slot` does not reset draft rings), `:3238-3251` (`slot_ids < df2.max_slots`).
+
+**Established:** The ring is BF16/16-bit, one slice per physical draft slot. `ring_slot_bytes = sliding_window * num_key_value_heads * head_dim * 2`. `commit_context_batch` uses `slot_offset` for the target slot, and `clone_seq_slot` uses the same byte offset. `Qwen4Cuda::reset` calls `df2.reset`, which zeros every ring. There is no slot-local draft reset in `reset_seq_slot`.
+
+**Cannot infer:** Whether the draft “window positions” in the guide means `sliding_window` capacity (it does in code) or live window length. The guide should say capacity. Also, current `checkpoint_regions` captures the whole ring allocation, not a slice.
+
+**Proposed change:** State the formula exactly as code, and add “current snapshot is whole-ring; proposed cross-slot slice is per physical slot.” Add a slot-local reset helper or explicitly exclude draft from cross-slot restore until it exists.
+
+**Type:** Blocker.
+
+---
+
+### Q17 — Shared draft vocabulary shortlist
+
+**Lookup:** `crates/cuda/src/qwen4_dflash2.rs:521-604` (`note_tokens_async` updates dynamic shortlist and LM-head rows), `crates/cuda/src/qwen4_runner.rs:2596-2601` (prefill calls it with full prompt before `begin_prompt`), `:2806-2808` (first generated token, single-spark path), `:2927-2928` (accepted speculative tokens).
+
+**Established:** `note_tokens_async` is not positional ring state; it updates the dynamic candidate ring and gathers LM-head rows. In the single-stream path it is called on the full prompt before cache restore, then on generated/accepted tokens. The batched spec path does not visibly call it per accepted token in `step_batched_spec_slots`.
+
+**Cannot infer:** Whether a cross-slot restore should replay the full prompt, only the suffix, or rely on the shared object already containing the tokens. The draft says “keep the existing prompt update for each distinct leader, including a full hit,” which matches current single-stream behavior, but there is no implementation for cross-slot followers and no empirical test of proposal quality.
+
+**Proposed change:** State the existing call points, then specify the proposed rule separately. Add a cold/warm proposal test; do not claim correctness from target-output equality alone.
+
+**Type:** Improvement, open empirical.
+
+---
+
+### Q18 — Speculative re-entry after ordinary batched decode
+
+**Lookup:** `crates/serve/src/lib.rs:1995-2040` (spec branch then ordinary branch), `crates/cuda/src/qwen4_runner.rs:3168-3234` (`step_batched_slots` does not call `commit_context_batch`), `:3238-3251` (`can_batched_spec` only checks shape/positions), `:3356-3372` (spec verification commits DFlash context), `:3423-3555` (`step_batched_spec_slots`).
+
+**Established:** This is a real existing risk, not merely a hypothetical. `step_batched_slots` runs `forward_body` with `capture_df2_taps = false` and performs no DFlash `commit_context_batch`. `can_batched_spec` can later return true based only on slot count and position. There is no per-slot draft-validity flag in `CudaSlotState`. So after an ordinary batched step, the loop can re-enter speculation with draft rings that were not advanced for that step.
+
+**Cannot infer:** Whether current production ever hits the exact transition in practice; it depends on `all_greedy`, cooldown, and positions. The draft’s warning is confirmed by code inspection. The conservative proposed policy is implementable, but not present.
+
+**Proposed change:** Add a per-slot `draft_valid` flag. Set it false on any ordinary batched step or any path that does not commit draft context; require true before `can_batched_spec`. Add a mixed greedy/sampled and batch-shrink test.
+
+**Type:** Blocker for the proposed multi-slot + draft behavior; also a high-priority existing-risk fix.
+
+---
+
+### Q19 — Scoring invalidation scope
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:2550-2561` (`eval_logits` caches only single-slot, calls `begin_prompt(prompt, true, false)`), `:408-423` (`lookup` invalidates on `scoring`/`draft` mismatch), `:1108-1115` (`reset` resets slot 0 and all draft rings), `crates/serve/src/decisions.rs:1363-1371` (`prime_prefix` for multi-question text), `:1457-1464` (per-question `eval_logits`).
+
+**Established:** A scoring call uses `scoring=true, draft=false`; this invalidates a chat cache that used `scoring=false, draft=true`. On a miss, `eval_logits` calls `reset()`, which resets slot 0 and zeros all draft rings. For multi-slot, `eval_logits` does not use the cache at all; it resets. `prime_prefix` only primes text prefixes with at least two questions. So the existing behavior is broad invalidation, not a per-record “affected cache identities” policy.
+
+**Cannot infer:** Which records the draft wants to keep after scoring. The proposed “invalidate all affected identities” is underspecified.
+
+**Proposed change:** State the current broad invalidation and propose a per-slot/per-engine invalidation set. At minimum, do not offer chat records to scoring; decide whether chat records survive a scoring call. Add a test with scoring between chat waves.
+
+**Type:** Improvement.
+
+---
+
+### Q20 — Feature toggle and rollback
+
+**Lookup:** `crates/serve/src/lib.rs:1695-1716` (routing), `crates/cuda/src/runner.rs:1582` (`INK_NO_PREFIX_CACHE` for Inkling only), `crates/cuda/src/qwen4_runner.rs` has `Q4_NO_GRAPH`, `Q4_NO_BATCH_SPEC`, `Q4_NO_W16`, etc., but no Qwen4 prefix-reuse toggle. CLI options: `crates/cli/src/lib.rs:77-104`.
+
+**Established:** There is no Qwen4 `reuse off / local / shared` configuration. The existing flags are implementation escape hatches, not a three-mode policy switch. `--slots` controls the multi-slot path; `--no-draft` disables draft, not prefix reuse.
+
+**Cannot infer:** How the draft’s three qualification modes will be selected and compared. This is necessary for the benchmark.
+
+**Proposed change:** Add a concrete config flag or env, e.g. `Q4_PREFIX_REUSE=off|local|shared`, and state that off must preserve current single-slot fast path. Add the exact build/run matrix.
+
+**Type:** Improvement, practical blocker for evaluation.
+
+---
+
+### Q21 — Memory baseline and actual deployment profile
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:836-867` (`max_ctx_fit`, `tail_bytes`, `fixed_per_slot`, `scratch_reserve`, `slot_ctx_cap`, `max_pools`), `:887-891` (KV/pool allocations), `:1106` (`vram_used_bytes`), `:2460-2471` (lazy checkpoint buffer); public GB10-061 `10-deploy.txt` and `11-live.txt` show `max_model_len:32768` for `q4`.
+
+**Established:** The runner computes `slot_ctx_cap` from free memory after weights, reserves about 1.5 GB for scratch/driver, and allocates per-slot KV, tail, pools, GDN, PLE, and presence. The draft’s formula matches the code’s key geometry, but the actual q4 checkpoint/draft weights are not in this checkout, and no measured VRAM for four 262K slots is present. `GET /v1/models` reports the effective `max_model_len`, as the draft says.
+
+**Cannot infer:** The actual weight footprint and high-water mark for the specific deployed q4 target. The 10.4 GiB figure is only growing state, not total.
+
+**Proposed change:** Add a measured table for the actual target: weights, draft, fixed per-slot state, KV/pool high-water, snapshots, scratch, host mappings, and measured free VRAM. Keep the current formula as an estimate.
+
+**Type:** Improvement.
+
+---
+
+### Q22 — Numerical acceptance criterion
+
+**Lookup:** `crates/cuda/tests/tp2_qwen4_hf_parity.rs:303-322`; public GB10-061 `scripts/08-build5.txt` and `reference/02-experiment-log-and-numerical-results.md:47`.
+
+**Established:** `native_prompt_restore` asserts exact equality for repeated chat, branch-after-reset, cold-vs-cold after same scoring workload, and primed-vs-reference. It **prints** the post-chat versus post-scoring cold max delta `0.0028719902` but does not assert a tolerance. There is no formal pass/fail beyond exact equality.
+
+**Cannot infer:** What to do when a cold reference is not stable. The draft says “locate the first differing layer,” but no per-layer logit hook exists; only final logits are exposed. A new test cannot implement that instruction as written without adding instrumentation.
+
+**Proposed change:** Define two tiers: exact equality for controlled replay; for cold-variation cases, a documented maximum logit delta and first-token policy, plus a diagnostic path. Do not call 0.0028719902 a tolerance.
+
+**Type:** Blocker for new GPU tests.
+
+---
+
+### Q23 — GPU test skip behavior and logit hooks
+
+**Lookup:** `crates/cuda/tests/tp2_qwen4_hf_parity.rs:287-289` (`if init().is_err() || Device::count().unwrap_or(0) == 0 { return Ok(()) }`), `crates/cuda/src/qwen4_runner.rs:2550-2574` (`eval_logits` returns final vocabulary vector only).
+
+**Established:** The existing test silently returns success when no CUDA device is available. There is no explicit skip marker or environment gate. Logits are available only at the final projection; there is no public per-layer logit accessor.
+
+**Cannot infer:** Whether CI will treat a no-GPU run as a pass. The draft says to check the printed diagnostic and device, but a test runner cannot enforce that automatically.
+
+**Proposed change:** Add an explicit `Q4_REQUIRE_CUDA=1` / skip feature, fail when a GPU is expected, and record device/slot count in output. For “first differing layer,” add a debug tap or change the text to “first differing final-logit position.”
+
+**Type:** Blocker for CI/acceptance.
+
+---
+
+### Q24 — First test fixture
+
+**Lookup:** `crates/cuda/src/qwen4_runner.rs:438-453` (`native_qwen4_prefix_tracks_only_live_tokens`), `:456-463` (`SeqSlot` has no `PromptCache` field).
+
+**Established:** The existing host test instantiates `PromptCache` directly and checks the destructive lookup behavior. It does not create slot-owned caches. `SeqSlot` currently contains PLE/GDN/QSA state, `ple_prev`, `pos`, and `suffix`, but no `PromptCache`. The proposed first test therefore requires a structural change before it can be written as described.
+
+**Cannot infer:** The exact proposed planner type or helper names. The draft’s test idea is sound but not directly executable against current types.
+
+**Proposed change:** Add the new planner as a host-only type first, or add `PromptCache` to `SeqSlot` in a preparatory change. Put the test next to the existing one and include the exact expected `(slot, kind, k)` tuple.
+
+**Type:** Improvement.
+
+---
+
+### Q25 — Physical-slot/batch test matrix
+
+**Lookup:** `crates/cuda/tests/tp2_qwen4_hf_parity.rs:287-323` (single Qwen4 runner), `crates/cuda/tests/mtp_spec.rs:409-453` (Inkling multi-slot `prefill_ragged_slots`, duplicate `clone_seq_slot`, batched decode). There is no Qwen4 multi-slot test in the checkout.
+
+**Established:** The Qwen4 replay fixture is single-slot. The closest multi-slot clone test is for Inkling, not Qwen4. It shows the test shape: separate single-slot reference, multi-slot prefill, duplicate prompt, batched decode, compare sequences. It does not exercise Qwen4’s checkpoint layout or DFlash rings.
+
+**Cannot infer:** Whether Qwen4 multi-slot clone/restore is numerically correct. It is untested here.
+
+**Proposed change:** Add a Qwen4-specific matrix: same/different physical slots, local/cross-slot restore, source idle/active, batch size 1/2, exact duplicate, prefix-only, and draft on/off.
+
+**Type:** Improvement, high priority.
+
+---
+
+### Q26 — Service benchmark harness
+
+**Lookup:** `ttmp/.../GB10-061.../scripts/01-matrix.py:9-41` (sequential warm/repeat/append/miss/append_cold/edit), `ttmp/.../GB10-037.../scripts/01-seeds.py:1-49` (barrier + ThreadPoolExecutor waves), `01-http.txt` (recorded trace). The 062 reference `02-experiment-log-and-review-results.md:75` notes the more useful driver is `01-seeds.py`.
+
+**Established:** The sequential client measures SSE first visible text/reasoning, prompt tokens, cached tokens, completion tokens, and digest. The concurrent driver starts paired requests with a barrier, records wave/admission/reply, and uses `07-stream.py` for the HTTP client. The trace shows actual admissions and usage. The draft’s pointer to `01-http.txt` as a “recorded trace” is correct, but the driver is `01-seeds.py`, not the trace file.
+
+**Cannot infer:** The new late-arrival and mixed repeat/extension harness does not exist. No command is given for running it.
+
+**Proposed change:** Cite both files explicitly: `01-seeds.py` is the driver; `01-http.txt` is evidence. Add the new harness spec and exact metrics.
+
+**Type:** Improvement and navigation correction.
+
+---
+
+### Q27 — How to run and smoke-test the server
+
+**Lookup:** `README.md:102-118` (CUDA build), `README.md:121-217` (serve examples), `README.md:229-232` (chat curl), `AGENTS.md:45-68` (budget check and server readiness poll), `AGENTS.md:119-120` (streaming usage and prefix telemetry), `crates/cli/src/lib.rs:77-104` (serve options), public GB10-061 `scripts/01-run.sh` (q4/draft launch, `--tp 1 --slots 1 --ctx 32768`).
+
+**Established:** There is enough repository documentation to build on DGX Spark and launch a server, but the draft itself omits it. The actual q4 weights/draft paths are deployment-specific and not in the checkout. The public launcher shows the expected q4/draft pattern and a 32K context.
+
+**Cannot infer:** The exact q4 model path on your machine, and whether the current checkout contains the same binary hash as GB10-061. The draft’s baseline is a public build, not a local build recipe.
+
+**Proposed change:** Add a short quickstart before §3: build command, model path placeholder, `serve` command, `/v1/models` poll, chat curl with `stream_options.include_usage`, and where to read logs. Link `AGENTS.md` and README rather than duplicating all options.
+
+**Type:** Blocker for independent start; likely resolved by repository README once the intern has access, but the guide should point to it.
+
+---
+
+### Q28 — Glossary, acronyms, and overloaded names
+
+**Lookup:** `crates/cuda/src/qwen4_config.rs:9-36`, `:177-183`, `:306-335` (QSA/GDN/PLE fields and `qsa_kv_dim`); `crates/cuda/cu/qwen4_qsa.cu:1-8` (QSA header); `crates/cuda/src/qwen4_dflash2.rs:53-89` (DFlash2); `README.md` feature list for GGUF/Inkling. `CudaGraph::Engine` is the non-Qwen4 CUDA path at `crates/serve/src/lib.rs:45-49`.
+
+**Established:** The code names are consistent with the draft, but “cache” is overloaded across KV cache, `PromptCache`, `cached_tokens`, and cache identities; “slot” is target slot, batch row, and draft ring slice; “state” is live state, checkpoint snapshot, and recurrent state. `QSA` means Qwen Sparse Attention, `GDN` Gated DeltaNet, `PLE` per-layer embedding; `GGUF`, `Inkling`, `DFlash2`, and `TP2` need short definitions. `TP2` appears only in the test filename.
+
+**Teaching fix:** Add a glossary/notation box before §1 and define “local” as same physical slot, “remote” as cross-slot, “row” as batch row or token row depending on context. Minimal answer at first use; full details can stay in §4/§7.
+
+**Type:** Improvement.
+
+---
+
+### Q29 — Source-map placement
+
+**Lookup:** Design doc §11 `ttmp/.../GB10-062.../design-doc/01-concurrent-prompt-reuse-for-qwen4-on-dgx-spark.md:542-550`; actual symbols as listed there.
+
+**Established:** The source map is accurate in symbol names and order. It appears after all design and testing material. The new intern needs it before §3.
+
+**Proposed change:** Move a shortened version to the start of §3 and keep the full six-step map as an appendix. Add exact line ranges (as above) so the reader can jump.
+
+**Type:** Improvement.
+
+---
+
+### Q30 — Prerequisites
+
+**Lookup:** `crates/serve/src/http.rs:17`, `:948-970` (atomics, queues), `crates/serve/src/lib.rs:1650-1692` (worker/engine mutex, coalescing), `crates/cuda/src/qwen4_runner.rs:629-630` (stream/context), `:2363-2423` (host synchronization after GPU work), `:3168-3234` (batched slot tables), `:3238-3251` (spec eligibility).
+
+**Established:** The actual implementation requires more than functions, arrays, and loops: Rust ownership/borrowing across short borrow scopes, `Arc<AtomicUsize>`/`AtomicBool` with acquire/release, a Tokio-side queue and blocking worker, CUDA stream ordering, host/device synchronization, and batched slot tables. The draft’s “ordinary programming” promise is too weak for the code pass.
+
+**Proposed change:** Add a short prerequisites section: Rust borrowing/atomics, CUDA stream ordering, host/device memory, and what “batched row” means. Keep the paper example for everyone, but mark §7 as requiring CUDA/async background.
+
+**Type:** Improvement.
+
+---
+
+## 3. Claims I could not confirm
+
+- **Exact checkout revision.** I could not run `git`; the source matches the symbols in the draft, but I cannot verify SHA `159392e` or `f5cb7a4` from this read-only pass.
+- **Actual installed q4 config.** The test config and defaults confirm 10 QSA / 30 GDN, 2 KV heads, 256 head dimension, and `indexer_budget=2048` (`qwen4_config.rs:177-183`, `:640-678`). The actual RadixArk q4 weights are not in this checkout, so the 166 MiB / 10.4 GiB figures are configuration-derived, not measured for the deployed checkpoint.
+- **Current duplicate clone producing `cached_tokens:0` live.** The code path and the GB10-037 trace both support it; I did not run a new experiment. The trace’s two identical wave-3 requests both report zero, which is strong evidence.
+- **Active-donor safety.** No test in the checkout restores from a donor that has continued decoding. The comments support the narrow case only.
+- **Fork policy.** Only the Python simulation exists; no production fork code.
+- **Follower usage.** No implementation; it is a proposed API semantic.
+- **Numerical tolerance.** The only observed cold delta is a diagnostic. No acceptance threshold exists.
+- **Actual memory footprint.** No measured q4 four-slot high-water mark in the checkout.
+- **Shared-shortlist effect on proposal quality.** No test isolates it.
+- **Privacy/timing side channel.** No enforcement or test.
+
+---
+
+## 4. Errors and corrections discovered
+
+1. **`prefill_body` does not save every chunk boundary.** It saves only when `ids.len() - pos < self.chunk`, i.e. the last complete chunk and the terminal end (`qwen4_runner.rs:2538-2542`). The draft’s “visits chunks and saves those records” is ambiguous enough to mislead. It should say “saves the last complete boundary and the terminal hidden row.”
+2. **“Follower counts its full prompt as reused” is not current behavior.** `prefill_ragged_slots` clones the leader and returns first tokens, but stores no hit count (`qwen4_runner.rs:3099-3134`). The GB10-037 trace shows zero usage for duplicate wave-3 requests. This is proposed, not existing.
+3. **“Can sample separately” is conditional.** If both leader and follower are greedy, the follower reuses the leader’s first token; separate sampling occurs only when at least one sample is non-greedy (`qwen4_runner.rs:3126-3132`). The draft should say that.
+4. **The concurrent driver is `01-seeds.py`; `01-http.txt` is the trace.** The draft says to reuse “concurrent scheduling examples in GB10-037, `scripts/01-http.txt`.” The useful executable driver is `01-seeds.py`; the trace is evidence. The 062 reference already notes this.
+5. **CLI help says `--draft` is “CUDA, TP=1, one slot”**, while `Qwen4DFlash2` is loaded with `n_slots` and the multi-slot draft path exists (`crates/cli/src/lib.rs:83`, `:144`; `qwen4_runner.rs:823-824`, `:3238-3251`). This is a documentation inconsistency outside the draft but relevant to the draft’s draft-enabled multi-slot claims.
+6. **The existing speculative re-entry risk is real.** `step_batched_slots` does not commit DFlash context, while `can_batched_spec` can later return true. This confirms the draft’s warning and should be treated as an existing high-priority bug/risk, not only a proposed safeguard.
+7. **`checkpoint_regions` stores whole DFlash rings, not per-slot slices.** It appends each `k_rings`/`v_rings` buffer in full (`qwen4_runner.rs:2438-2441`). The existing single-slot cache is safe; the proposed multi-slot snapshot is not. The draft says to slice, which is correct, but the current implementation is not reusable as-is.
+
+---
+
+## 5. What is already clear and should stay
+
+- The single-slot cache is real and tested: `native_qwen4_prefix_tracks_only_live_tokens` and `native_prompt_restore` demonstrate boundary/end, exact repeat, branch, reset, and scoring transitions.
+- The code confirms the boundary/end rule: `lookup` accepts a boundary only for prefixes and an end only for exact IDs (`qwen4_runner.rs:408-433`).
+- The checkpoint region inventory is accurate, and `copy_checkpoint` is a simple concatenation walk.
+- Exact duplicate multi-slot prefill/clone is real and correctly described as `prefill_ragged_slots` + `clone_seq_slot`.
+- `cached_out` is per request in the single path and absent in the batch path; the GB10-037 trace shows zero for duplicates.
+- The routing matrix in Q03 is discoverable and should be written down as a table.
+- The DFlash2 ring formula, global reset, and slot-offset behavior match the draft.
+- The speculative transition warning is confirmed by code inspection.
+- The GB10-061 measurements are public and internally consistent; the repeat/follow-up/cold numbers are one observation each.
+- The synthetic fixture is a good control: 65 tokens at chunk 64, exact logit assertions, and a printed cold-workload delta.
+- The source map is useful; it just belongs earlier.
+
+---
+
+## 6. Later answer versus never explained
+
+**Answered later, but too late for first reading:**
+
+- Checkpoint contents and slot ownership: first described vaguely in §1, answered by `PromptCheckpoint`/`checkpoint_regions`/`save_prompt`/`begin_prompt` in §4/§7.
+- “Published” and active-donor rules: introduced in §5, but the code has no publication flag; details only appear in §7.
+- The batch `cached_out` gap: introduced in §3, but observable consequences and per-request publishing only appear in §8.
+- Fork checkpoint: introduced in §6 after the complete-chunk rule; the code has no fork, and the script is the only concrete policy.
+- Source map: excellent, but last.
+
+**Never fully explained in the draft; now partly answered by code:**
+
+- Formal wave boundary and late-arrival behavior: Q02.
+- Exact eligibility/routing predicate: Q03.
+- “Least costly” replacement and worker/runner ownership of selection: Q09.
+- Exact packed-buffer layout and byte offsets: Q11.
+- Exact publication synchronization point: Q12.
+- Per-request versus global follower usage: Q13.
+- Numerical tolerance beyond exact replay: Q22.
+- Explicit GPU skip/fail policy and per-layer logit access: Q23.
+- Feature toggle for reuse off/local/shared: Q20.
+- Actual measured memory baseline: Q21.
+
+---
+
+## 7. Recommended source reading order
+
+1. `crates/serve/src/http.rs:794-990` — `prepare_prompt`, `Job`, `enqueue_prepared`, `cached_out`.
+2. `crates/serve/src/http.rs:1500-1715` — `chat_completions`, nonstreaming/streaming usage, `sse_openai`.
+3. `crates/serve/src/lib.rs:1632-1779` — `QueuedGenReq`, coalescing, single-request fast path, single-path `cached_out`.
+4. `crates/serve/src/lib.rs:1894-2062` — CUDA multi-slot admission, `CudaSlotState`, speculative/ordinary branches.
+5. `crates/cuda/src/qwen4_runner.rs:396-463` — `PromptCheckpoint`, `PromptCache`, `lookup`, existing host test, `SeqSlot`.
+6. `crates/cuda/src/qwen4_runner.rs:1108-1136` — `reset`, `reset_seq_slot`, slot-local state and the missing draft reset.
+7. `crates/cuda/src/qwen4_runner.rs:2426-2610` — `checkpoint_regions`, `save_prompt`, `begin_prompt`, `prefill_body`, `prefill_first`.
+8. `crates/cuda/src/qwen4_runner.rs:3003-3135` — `clone_seq_slot`, `prefill_ragged_slots`, exact duplicate grouping.
+9. `crates/cuda/src/qwen4_runner.rs:3168-3260`, `:3423-3555` — ordinary vs speculative batched decode, `can_batched_spec`, `step_batched_spec_slots`.
+10. `crates/cuda/src/qwen4_dflash2.rs:53-89`, `:304-305`, `:510-604`, `:610-680` — ring allocation, reset, shortlist, commit offsets.
+11. `crates/cuda/cu/qwen4_qsa.cu:195-251` — raw tail write and pool completion.
+12. `crates/cuda/src/qwen4_config.rs:177-183`, `:306-335` — QSA/GDN/PLE geometry.
+13. `crates/cuda/tests/tp2_qwen4_hf_parity.rs:287-323` — `native_prompt_restore`.
+14. `crates/cuda/tests/mtp_spec.rs:409-453` — multi-slot clone/decode test pattern, but for Inkling.
+15. `README.md:102-118`, `:121-232`; `AGENTS.md:45-68`, `:119-120` — build, serve, poll, curl, usage telemetry.
+16. `ttmp/.../GB10-061.../scripts/01-matrix.py`, `11-live.txt`, `08-build5.txt` — measured baseline and numerical diagnostic.
+17. `ttmp/.../GB10-062.../scripts/01-checkpoints.py`, `01-results.txt` — simulation; then `01-seeds.py` and `01-http.txt` — concurrent driver and trace.
+
+---
+
+## 8. Highest-priority fixes
+
+1. **Separate existing facts from proposals in the text.** Specifically: follower usage, fork records, `published`, per-slot caches, and slot-local draft reset are not current behavior.
+2. **Define the admission epoch and route matrix before the planner.** Add the `max_slots`/greedy/sampled/mm/TP2/chat/scoring table and the late-arrival rule.
+3. **Specify the checkpoint ABI and publication protocol.** Give the region order, byte formulas, which regions are copied vs referenced, and the exact stream synchronization point.
+4. **Fix or fence the speculative draft-validity gap.** `step_batched_slots` does not advance DFlash rings; `can_batched_spec` can re-enter. Add a per-slot validity flag and test before enabling multi-slot sharing with draft.
+5. **Add a Qwen4 multi-slot test, not just Inkling.** Use `mtp_spec.rs` as the pattern but exercise Qwen4 `prefill_ragged_slots`, `clone_seq_slot`, local/cross-slot restore, and active donor.
+6. **Define usage accounting.** One counter for per-request reused tokens; one global metric for forward rows actually executed. Do not use a single runner-wide hit.
+7. **Add a real quickstart and feature toggle.** Point to `README.md`/`AGENTS.md`, give the q4-style serve command, and define `off|local|shared`.
+8. **Correct the navigation and small text errors.** `01-seeds.py` is the concurrent driver; `01-http.txt` is the trace. `prefill_body` saves only the last boundary and terminal. The CLI’s “one slot” draft wording is stale.

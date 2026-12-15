@@ -77,3 +77,51 @@ Start at enqueue_prepared, drain_generation_queue and Qwen4Cuda::prefill_ragged_
 ### Technical details
 
 Checkpoint selection operates on synthetic byte values representing token IDs. No timing, device buffers, edits to the runtime or production requests are involved.
+
+## Step 2: Let a first-time reader identify gaps before looking at the code
+
+I froze the teaching draft in `7def246` after the baseline notes and simulator in `53ee63a`. I gave Pi DeepSeek the complete text without tools and then resumed the same review with repository reads enabled. The second reading addressed every question raised by the first. The revised guide incorporates the answers and marks what still requires a hardware test.
+
+### Prompt Context
+
+See the verbatim requests in Step 1. The user wanted the reviewer to raise all the questions an intern would ask, including definitions and the order in which concepts appear. Repository access belonged to the second reading.
+
+### What I did
+
+I supplied the full draft with `scripts/02-reader.txt` and saved the first answer before providing `03-source.txt`. I audited tool counts, pinned the cited code and reviewed the actual reset, clone, prefill, eligibility and sampling paths. I added a frontend-to-runner walkthrough, a request timeline, a memory calculation, a worked scratch-offset counterexample, setup instructions and a test plan. The experiment log maps Q01 through Q30 to the final text.
+
+### Why
+
+A first pass with tools could fill missing definitions from code and understate the difficulty for a new reader. The second pass had to say which questions have answers in this checkout and where to find them.
+
+### What worked
+
+The first pass used zero tools. The second used 90 read-only calls. The two saved reviews contain 5,987 and 6,301 words respectively. I checked all linked source ranges and verified the target and draft dimensions against the Spark.
+
+### What didn't work
+
+The original draft underexplained who reserves a slot and when a second leader can read the first one's work. It also left a reader to infer the difference between a reusable hidden row and the last row of the old chunk. A one-row tail hides the offset error. The ten-ID example exposes it.
+
+### What I learned
+
+The duplicate prefill path can reuse the first token when both requests are greedy. Its return value cannot describe a separate hit for each request. A change in accounting must preserve first-token behavior and the client's own settings.
+
+### What was tricky to build
+
+Determining whether a draft ring is current after an ordinary step requires following worker and runner branches together. I found no commit in the ordinary batched path corresponding to the speculative commit. I kept this as a testable hypothesis. The guide includes a two-greedy, one-sampled transition.
+
+### What warrants a second pair of eyes
+
+Review the pack order and draft slice sizes, the release of the free list borrow, and the interpretation of the mixed batch. Check the proposed limits of one trust domain and one target device before using this in a deployment.
+
+### What should be done in the future
+
+Start a separate implementation ticket with the metadata-only planner and matched cold tests. Treat cross-slot copies and workload evaluation as later milestones. No running service changed.
+
+### Code review instructions
+
+Start with the two answers in `scripts/06-reader.txt` and `scripts/08-source.txt`, then review P03 of the experiment record. Compare `7def246` with the revised guide. Run the article checks from the checkout root.
+
+### Technical details
+
+Both Pi passes exited zero. `scripts/05-verify.py` checked the matching question lists, 25 fenced blocks, 13 file paths, 16 pinned ranges, both examples, the retained simulation and layout results. P04 lists the read-only configuration probe. Raw session internals remain in the ignored directory.

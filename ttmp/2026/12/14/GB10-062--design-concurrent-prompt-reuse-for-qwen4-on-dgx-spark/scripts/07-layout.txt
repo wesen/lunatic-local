@@ -1,0 +1,10 @@
+slots=1 ctx=32768 chunk=4096 hidden=4096 ple=147456 gdn=64389120 tail=20986880 rings=10485760 snap=96013312
+growing 348815360 per slot; 332.6562 MiB total
+fixed listed tensors 96009216 per slot; 91.5615 MiB total
+all snapshot buffers 192026624 per slot; 183.1309 MiB total
+token ID upper bound on host 262144 per slot; 0.25 MiB total
+slots=4 ctx=262144 chunk=2048 hidden=4096 ple=147456 gdn=32931840 tail=10501120 rings=10485760 snap=54070272
+growing 2790522880 per slot; 10645.0 MiB total
+fixed listed tensors 54066176 per slot; 206.2461 MiB total
+all snapshot buffers 162210816 per slot; 618.7852 MiB total
+token ID upper bound on host 3145728 per slot; 12.0 MiB total
