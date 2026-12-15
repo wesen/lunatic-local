@@ -1,7 +1,7 @@
 ---
 Title: Size Qwen4 CUDA scratch for the actual verification batch
 Ticket: GB10-043
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,8 +10,8 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Ensure the native CUDA runner accommodates batched DFlash2 even with small prefill chunks, and reduce excess allocations for small services."
-LastUpdated: 2026-12-14T13:11:24.213014112-05:00
+Summary: Ensure the native CUDA runner accommodates batched DFlash2 even with small prefill chunks, and reduce excess allocations for small services.
+LastUpdated: 2026-12-14T19:32:52.107402472-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

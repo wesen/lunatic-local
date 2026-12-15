@@ -191,3 +191,7 @@ Completed GB10-045. Both external controls reproduced the scoring results. The r
 ## 2026-12-14
 
 Completed GB10-039. 9bc8650 verified on 68 exact GPU cases. AIME-15 at 16384 improved 10.18% at equal IDs. Reversing the JSONL run reduced the pooled change to +0.35%. Vault report 7c0cc1dea.
+
+## 2026-12-14
+
+Completed GB10-043. 3a33c26 across 4352 verification rows and 2026 matching returned IDs at the default chunk. Two slots save 1736935680 verification bytes. Vault report 1dd443e40.

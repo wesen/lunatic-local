@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "digest": "1a9ca572acb0b76529e5de8c4684649271039ebc067cfb2ede34e12264959122",
+  "request": {
+    "ticket": "GB10-043",
+    "status": "complete",
+    "intent": "",
+    "entry": "3a33c26 across 4352 verification rows and 2026 matching returned IDs at the default chunk. Two slots save 1736935680 verification bytes. Vault report 1dd443e40."
+  },
+  "receipt": {
+    "sequence": 1,
+    "operation_id": "close-e078bd90779f44a51a76abedc59337ad",
+    "state": "committed",
+    "created_at": "2026-12-15T00:32:52.107458283Z",
+    "changed_paths": [
+      "changelog.md",
+      "index.md"
+    ],
+    "before": {
+      "changelog.md": "4647fed4610113b765fcaa00ed85105cc748ecea33da21360e1ee74bcd6019dc",
+      "index.md": "8a27f69f67da4401b0591e32baa341108db3e292e324e181b51459406aee16dc"
+    },
+    "after": {
+      "changelog.md": "118c395567da7eab6cb5035f588a582e7e81750d3b67e07a5a8167b417909403",
+      "index.md": "2be5b7f4b7105859c06657f959a10595518024dbee589f1bf1ba5424e201206a"
+    }
+  },
+  "changes": [
+    {
+      "path": "changelog.md",
+      "before": "4647fed4610113b765fcaa00ed85105cc748ecea33da21360e1ee74bcd6019dc",
+      "after": "IyBDaGFuZ2Vsb2cKCiMjIDIwMjYtMTItMTQKCi0gSW5pdGlhbCB3b3Jrc3BhY2UgY3JlYXRlZAoKIyMgMjAyNi0xMi0xNAoKRGVyaXZlIGEgY29tbW9uIHJvdyBjYXBhY2l0eSBpbiAzYTMzYzI2IGFuZCBib3VuZCBERmxhc2gyIGNvbW1pdHMgYW5kIGxvZ2l0IGJhdGNoZXMuCgojIyAyMDI2LTEyLTE0CgpDb25maXJtIGFsbCBoZWxkLWNodW5rIGFsbG9jYXRpb24gY29udHJvbHMuIFNlcGFyYXRlIHR3byBtaW5pbXVtLWNodW5rIGRpc2NyZXBhbmNpZXMgYXQgaWRlbnRpY2FsIHByb3Bvc2FscyBhbmQgdHJhY2UgdGhlbSB0byBIQyBkb3duIHJlZHVjdGlvbiBpbiBHQjEwLTA1OC4KCiMjIDIwMjYtMTItMTQKCjNhMzNjMjYgYWNyb3NzIDQzNTIgdmVyaWZpY2F0aW9uIHJvd3MgYW5kIDIwMjYgbWF0Y2hpbmcgcmV0dXJuZWQgSURzIGF0IHRoZSBkZWZhdWx0IGNodW5rLiBUd28gc2xvdHMgc2F2ZSAxNzM2OTM1NjgwIHZlcmlmaWNhdGlvbiBieXRlcy4gVmF1bHQgcmVwb3J0IDFkZDQ0M2U0MC4K"
+    },
+    {
+      "path": "index.md",
+      "before": "8a27f69f67da4401b0591e32baa341108db3e292e324e181b51459406aee16dc",
+      "after": "LS0tClRpdGxlOiBTaXplIFF3ZW40IENVREEgc2NyYXRjaCBmb3IgdGhlIGFjdHVhbCB2ZXJpZmljYXRpb24gYmF0Y2gKVGlja2V0OiBHQjEwLTA0MwpTdGF0dXM6IGNvbXBsZXRlClRvcGljczoKICAgIC0gYXJjaGl0ZWN0dXJlCiAgICAtIGludGVybi1ndWlkZQpEb2NUeXBlOiBpbmRleApJbnRlbnQ6IGxvbmctdGVybQpPd25lcnM6IFtdClJlbGF0ZWRGaWxlczogW10KRXh0ZXJuYWxTb3VyY2VzOiBbXQpTdW1tYXJ5OiBFbnN1cmUgdGhlIG5hdGl2ZSBDVURBIHJ1bm5lciBhY2NvbW1vZGF0ZXMgYmF0Y2hlZCBERmxhc2gyIGV2ZW4gd2l0aCBzbWFsbCBwcmVmaWxsIGNodW5rcywgYW5kIHJlZHVjZSBleGNlc3MgYWxsb2NhdGlvbnMgZm9yIHNtYWxsIHNlcnZpY2VzLgpMYXN0VXBkYXRlZDogMjAyNi0xMi0xNFQxOTozMjo1Mi4xMDc0MDI0NzItMDU6MDAKV2hhdEZvcjogIiIKV2hlblRvVXNlOiAiIgotLS0KCiMgU2l6ZSBRd2VuNCBDVURBIHNjcmF0Y2ggZm9yIHRoZSBhY3R1YWwgdmVyaWZpY2F0aW9uIGJhdGNoCgpBIG5hdGl2ZSBiYXRjaCBjYW4gdmVyaWZ5IG1vcmUgcm93cyB0aGFuIGEgdXNlciByZXF1ZXN0cyBpbiBhIHByZWZpbGwgY2h1bmsuIFNvbWUgc2NyYXRjaCBhcnJheXMgY3VycmVudGx5IHNpemUgZnJvbSB0aGF0IGNodW5rIGFsb25lLiBPdGhlcnMgdW5jb25kaXRpb25hbGx5IGFsbG9jYXRlIHRoZSBtYXhpbXVtIHZlcmlmaWNhdGlvbiBzaXplLiBGb2xsb3cgYm90aCByZXF1ZXN0IHR5cGVzIGZyb20gQ1VEQSBsb2FkaW5nIHRocm91Z2ggdGhlIHByb3Bvc2FsLCB2ZXJpZmljYXRpb24gYW5kIGNvbW1pdCBwYXRocywgdGhlbiBtZWFzdXJlIHRoZSBzbWFsbGVzdCBzdWZmaWNpZW50IGNvbW1vbiBib3VuZC4gVXNlIHNoYXBlIHRlc3RzIHRvIGV4cG9zZSB0aGUgb3JpZ2luYWwgaXNzdWUgd2l0aG91dCBsYXVuY2hpbmcgYWdhaW5zdCB1bmRlcnNpemVkIGFsbG9jYXRpb25zLgo="
+    }
+  ]
+}

@@ -243,3 +243,60 @@ Read B04 for byte counts, then the opposite controls in B06. Check `3a33c26` sep
 ### Technical details
 
 Trials used a 46-token prompt, verification widths 8, 16 and 8, configured slot counts 2, 8 and 64, and active groups 2, 8, 5, 9, 16, 32 and 64.
+
+## Step 4: Publish the Qwen4 verification capacity study
+
+The go-go-parc report brings the engineering result and its limits together. The ticket retains the runnable procedures and machine-readable evidence.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> after each ticket completed,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Present the Qwen4 verification capacity investigation in a form a new engineer can review independently.
+
+**Inferred user intent** — Retain the inputs, comparison method and follow-up criteria for future work.
+
+### What I did
+
+I related the batch dimensions to the draft commit and target scratch buffers, reconstructed the measured bytes and documented the round following the forced extension.
+
+I wrote `Projects/2026/12/14/PROJECT REPORT - GB10-043 - Sizing Qwen4 verification buffers from reachable batch shapes.md`, checked the vault diff, committed the named note and verified the pushed branch.
+
+### Why
+
+Separate the explanation needed to interpret the experiments from the logs needed to repeat them.
+
+### What worked
+
+Vault commit `1dd443e40a13a01ac8ddcb1417f0db4be9c6bac9` reached origin/main. The article text, metadata, file links and diagrams passed the local checks.
+
+### What didn't work
+
+The first cross-chunk discrepancy was retained and separated from the same-chunk memory result.
+
+### What I learned
+
+Configured capacity and launch shape affect different allocation terms. Both must enter the proof.
+
+### What was tricky to build
+
+The older target could not safely execute every minimum-chunk combination. The comparison uses a common feasible capacity and an independent static enumeration.
+
+### What warrants a second pair of eyes
+
+Check that the maximum batch formula reaches 1024 rows at 64 slots and keeps the single-sequence stride. The byte counts exclude the KV cache.
+
+### What should be done in the future
+
+Use the independent GB10-058 comparison for the cross-chunk numerical question.
+
+### Code review instructions
+
+Start with `analysis/01-how-qwen4-sizes-batched-speculative-rows-and-controls-peak-memory.md`. Follow the experiment record and inspect the cited raw results. In go-go-parc, use `git show 1dd443e40`.
+
+### Technical details
+
+Vault HEAD and the remote main reference agreed at verification. Only the named report entered the vault commit.
