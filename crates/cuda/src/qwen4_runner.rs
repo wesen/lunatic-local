@@ -33,11 +33,12 @@ fn verification_rows(slots: usize, has_draft: bool) -> usize {
 }
 
 // Four-way HC split-K was selected through 512 rows at the usual GB10
-// prefill chunk (2048). Keep that reduction for a batch at every chunk.
+// prefill chunk (2048). Multi-slot requests prefill their lead slot
+// before verification. Use that reduction for both phases.
 const HC_FOUR_WAY_ROWS: usize = 512;
 
-fn hc_batch_limit(chunk: usize, verify_rows: usize, spark: bool) -> usize {
-    if spark { 4 * verify_rows.min(HC_FOUR_WAY_ROWS) } else { chunk }
+fn hc_split_limit(chunk: usize, verify_rows: usize, spark: bool) -> usize {
+    if spark { 4 * chunk.max(verify_rows).min(HC_FOUR_WAY_ROWS) } else { chunk }
 }
 
 fn hc_down_splits(m: usize, partial_rows: usize) -> u32 {
@@ -56,9 +57,16 @@ fn native_qwen4_batch_hc_preserves_default_reduction() {
         for draft in [false, true] {
             let rows = verification_rows(slots, draft);
             let widths: &[usize] = if draft { &[1, 8, 16] } else { &[1] };
-            for chunk in [64, 2048, 4096] {
-                assert_eq!(hc_batch_limit(chunk, rows, false), chunk);
-                let limit = hc_batch_limit(chunk, rows, true);
+            // The first prefill beyond the minimum verifier capacity
+            // needs partial storage for 65 rows even with only two slots.
+            for chunk in [64, 65, 2048, 4096] {
+                assert_eq!(hc_split_limit(chunk, rows, false), chunk);
+                let limit = hc_split_limit(chunk, rows, true);
+                for m in 1..=chunk {
+                    let splits = hc_down_splits(m, limit);
+                    assert_eq!(splits, hc_down_splits(m, 2048), "prefill m={m}, chunk={chunk}");
+                    assert!(m * splits as usize <= chunk.max(rows).max(limit));
+                }
                 for active in 1..=slots {
                     for &width in widths {
                         let m = active * width;
@@ -497,7 +505,7 @@ pub struct Qwen4Cuda {
     pub opts: CudaOpts,
     pub ctx_cap: usize,
     pub chunk: usize,
-    hc_batch_limit: usize,
+    hc_split_limit: usize,
     pub n_slots: usize,
     pub slot_ctx_cap: usize,
     device_name: String,
@@ -867,8 +875,8 @@ impl Qwen4Cuda {
         let max_spec_m = verification_rows(n_slots, dflash2.is_some());
         let max_m = eff_chunk.max(max_spec_m);
         let spark_batch = sm == Sm::Sm121a && tp_ep.is_none() && n_slots > 1;
-        let hc_batch_limit = hc_batch_limit(eff_chunk, max_spec_m, spark_batch);
-        let hc_partial_rows = max_m.max(16 * 8).max(MAX_VERIFY_W * 2).max(hc_batch_limit);
+        let hc_split_limit = hc_split_limit(eff_chunk, max_spec_m, spark_batch);
+        let hc_partial_rows = max_m.max(16 * 8).max(MAX_VERIFY_W * 2).max(hc_split_limit);
         // Keep the existing 256-row greedy tile limit when the batch can reach it.
         let logits_cap = max_spec_m.min(256);
         let h = cfg.hidden_size;
@@ -998,7 +1006,7 @@ impl Qwen4Cuda {
             opts,
             ctx_cap: slot_ctx_cap,
             chunk: eff_chunk,
-            hc_batch_limit,
+            hc_split_limit,
             n_slots,
             slot_ctx_cap,
             device_name,
@@ -1501,7 +1509,7 @@ impl Qwen4Cuda {
         };
         let state_is_bf16 = self.n_slots > 1 || env_flag("Q4_SSM_BF16");
 
-        let hc_splits = hc_down_splits(m, if batched { self.hc_batch_limit } else { self.chunk });
+        let hc_splits = hc_down_splits(m, self.hc_split_limit);
 
         if let Some(ep) = &self.tp_ep {
             ep.launch_begin_step(&self.kernels, &self.stream)?;
