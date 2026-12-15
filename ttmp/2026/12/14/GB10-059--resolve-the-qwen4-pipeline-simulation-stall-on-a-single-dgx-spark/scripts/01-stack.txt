@@ -1,0 +1,135 @@
+Tue Dec 15 12:11:16 AM UTC 2026
+6df17b295a6d8f6e00a1257cb61b62eba22633d2c897401e6ed665a92bf009ac  crates/cuda/src/engine.rs
+e7e1a09198bb507b3f4e4b5350bf11e09328c04ae5ad7284fc21eb52c9533d3b  crates/cuda/tests/pp_qwen4_parity.rs
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/fix54/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 3.96s
+  Executable tests/pp_qwen4_parity.rs (target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b)
+f27f365dc6e5bc3a051155eca7745414f7bafba2540e05930cf22953a30f61d0  target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b
+Tue Dec 15 12:11:20 AM UTC 2026
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... [PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+
+Thread 1 "pp_qwen4_parity" received signal SIGINT, Interrupt.
+syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+warning: 38	../sysdeps/unix/sysv/linux/aarch64/syscall.S: No such file or directory
+
+Thread 220 (Thread 0xfffff42690e0 (LWP 787738) "lunatic-q4-pp2-"):
+#0  0x0000ffffea778e7c in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#1  0x0000ffffea57eedc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#2  0x0000ffffea5b8f64 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#3  0x0000ffffeb273dac in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#4  0x0000ffffeb2741c8 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#5  0x0000ffffea589cfc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#6  0x0000ffffea63a274 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#7  0x0000ffffeb23e87c in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#8  0x0000ffffea6d65a4 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#9  0x0000ffffea6cf274 in cuStreamSynchronize () from /lib/aarch64-linux-gnu/libcuda.so
+#10 0x0000aaaaaab2db70 in <cuda::runtime::Stream>::synchronize ()
+#11 0x0000aaaaaab70f88 in <cuda::qwen4::Qwen4Cuda>::prefill_sampled_with_mtp ()
+#12 0x0000aaaaaabffec0 in std::sys::backtrace::__rust_begin_short_backtrace::<<cuda::engine::PpTpQwen4>::spawn::{closure#0}, ()> ()
+#13 0x0000aaaaaab8e514 in <std::thread::lifecycle::spawn_unchecked<<cuda::engine::PpTpQwen4>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} ()
+#14 0x0000aaaaaac6dd14 in <std::sys::thread::unix::Thread>::new::thread_start ()
+#15 0x0000fffff7d8582c in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#16 0x0000fffff7debb4c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:76
+
+Thread 219 (Thread 0xffffe970f0e0 (LWP 787737) "lunatic-q4-pp1-"):
+#0  0x0000ffffea778e20 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#1  0x0000ffffea57eedc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#2  0x0000ffffea5b8f64 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#3  0x0000ffffeb273dac in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#4  0x0000ffffeb2741c8 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#5  0x0000ffffea589cfc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#6  0x0000ffffea63a274 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#7  0x0000ffffeb23e87c in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#8  0x0000ffffea6d65a4 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#9  0x0000ffffea6cf274 in cuStreamSynchronize () from /lib/aarch64-linux-gnu/libcuda.so
+#10 0x0000aaaaaab2db70 in <cuda::runtime::Stream>::synchronize ()
+#11 0x0000aaaaaab70f88 in <cuda::qwen4::Qwen4Cuda>::prefill_sampled_with_mtp ()
+#12 0x0000aaaaaabffec0 in std::sys::backtrace::__rust_begin_short_backtrace::<<cuda::engine::PpTpQwen4>::spawn::{closure#0}, ()> ()
+#13 0x0000aaaaaab8e514 in <std::thread::lifecycle::spawn_unchecked<<cuda::engine::PpTpQwen4>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} ()
+#14 0x0000aaaaaac6dd14 in <std::sys::thread::unix::Thread>::new::thread_start ()
+#15 0x0000fffff7d8582c in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#16 0x0000fffff7debb4c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:76
+
+Thread 218 (Thread 0xffffe9f4f0e0 (LWP 787736) "lunatic-q4-pp0-"):
+#0  0x0000ffffea778e4c in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#1  0x0000ffffea57eedc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#2  0x0000ffffea5b8f64 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#3  0x0000ffffeb273dac in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#4  0x0000ffffeb2741c8 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#5  0x0000ffffea589cfc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#6  0x0000ffffea63a274 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#7  0x0000ffffeb23e87c in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#8  0x0000ffffea6d65a4 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#9  0x0000ffffea6cf274 in cuStreamSynchronize () from /lib/aarch64-linux-gnu/libcuda.so
+#10 0x0000aaaaaab2db70 in <cuda::runtime::Stream>::synchronize ()
+#11 0x0000aaaaaab70f88 in <cuda::qwen4::Qwen4Cuda>::prefill_sampled_with_mtp ()
+#12 0x0000aaaaaabffec0 in std::sys::backtrace::__rust_begin_short_backtrace::<<cuda::engine::PpTpQwen4>::spawn::{closure#0}, ()> ()
+#13 0x0000aaaaaab8e514 in <std::thread::lifecycle::spawn_unchecked<<cuda::engine::PpTpQwen4>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} ()
+#14 0x0000aaaaaac6dd14 in <std::sys::thread::unix::Thread>::new::thread_start ()
+#15 0x0000fffff7d8582c in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#16 0x0000fffff7debb4c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:76
+
+Thread 169 (Thread 0xfffff5caa0e0 (LWP 787673) "cuda-EvtHandlr"):
+#0  0x0000fffff7de0bdc in __GI___poll (fds=..., nfds=..., timeout=...) at ../sysdeps/unix/sysv/linux/poll.c:41
+#1  0x0000ffffea65ec90 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#2  0x0000ffffea70cd90 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#3  0x0000ffffea64d968 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#4  0x0000fffff7d8582c in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#5  0x0000fffff7debb4c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:76
+
+Thread 3 (Thread 0xfffff7a5f0e0 (LWP 787190) "cuda00001400006"):
+#0  0x0000fffff7de0bdc in __GI___poll (fds=..., nfds=..., timeout=...) at ../sysdeps/unix/sysv/linux/poll.c:41
+#1  0x0000ffffea65ec90 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#2  0x0000ffffea70cd90 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#3  0x0000ffffea64d968 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#4  0x0000fffff7d8582c in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#5  0x0000fffff7debb4c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:76
+
+Thread 2 (Thread 0xfffff7cff0e0 (LWP 787189) "qwen38_flash_ne"):
+#0  0x0000ffffea72adb0 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#1  0x0000ffffeb2740a4 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#2  0x0000ffffea589cfc in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#3  0x0000ffffea63a274 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#4  0x0000ffffeb23e87c in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#5  0x0000ffffea6d65a4 in ?? () from /lib/aarch64-linux-gnu/libcuda.so
+#6  0x0000ffffea6cf274 in cuStreamSynchronize () from /lib/aarch64-linux-gnu/libcuda.so
+#7  0x0000aaaaaab2ed1c in <cuda::runtime::DeviceBuffer>::write ()
+#8  0x0000aaaaaab6f71c in <cuda::qwen4::Qwen4Cuda>::launch_async_ple_prefill ()
+#9  0x0000aaaaaab70b3c in <cuda::qwen4::Qwen4Cuda>::prefill_sampled_with_mtp ()
+#10 0x0000aaaaaab8348c in <cuda::engine::CudaEngine>::generate_stream ()
+#11 0x0000aaaaaaae3f84 in <pp_qwen4_parity::qwen38_flash_next_pp_tp_end_to_end_parity::{closure#0} as core::ops::function::FnOnce<()>>::call_once ()
+#12 0x0000aaaaaaae98f0 in test::__rust_begin_short_backtrace::<core::result::Result<(), alloc::string::String>, fn() -> core::result::Result<(), alloc::string::String>> ()
+#13 0x0000aaaaaaaf541c in test::run_test::{closure#0} ()
+#14 0x0000aaaaaaaefdc8 in std::sys::backtrace::__rust_begin_short_backtrace::<test::run_test::{closure#1}, ()> ()
+#15 0x0000aaaaaaaf78e4 in <std::thread::lifecycle::spawn_unchecked<test::run_test::{closure#1}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} ()
+#16 0x0000aaaaaac6dd14 in <std::sys::thread::unix::Thread>::new::thread_start ()
+#17 0x0000fffff7d8582c in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#18 0x0000fffff7debb4c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone3.S:76
+
+Thread 1 (Thread 0xfffff7ff2020 (LWP 787185) "pp_qwen4_parity"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/aarch64/syscall.S:38
+#1  0x0000aaaaaac5a498 in <std::thread::thread::Thread>::park ()
+#2  0x0000aaaaaaaf5f18 in <std::sync::mpmc::list::Channel<test::event::CompletedTest>>::recv::{closure#1} ()
+#3  0x0000aaaaaaaff220 in <std::sync::mpmc::list::Channel<test::event::CompletedTest>>::recv ()
+#4  0x0000aaaaaab08d1c in test::console::run_tests_console ()
+#5  0x0000aaaaaaaf8bc0 in test::test_main_inner ()
+#6  0x0000aaaaaaaf94bc in test::test_main_env_args ()
+#7  0x0000aaaaaaadca8c in pp_qwen4_parity::main ()
+#8  0x0000aaaaaaad6328 in std::sys::backtrace::__rust_begin_short_backtrace::<fn() -> std::process::ExitCode, std::process::ExitCode> ()
+#9  0x0000aaaaaaad6340 in std::rt::lang_start::<std::process::ExitCode>::{closure#0} ()
+#10 0x0000aaaaaac656fc in std::rt::lang_start_internal ()
+#11 0x0000aaaaaaae6120 in main ()
+EXIT 124
+Tue Dec 15 12:12:05 AM UTC 2026
