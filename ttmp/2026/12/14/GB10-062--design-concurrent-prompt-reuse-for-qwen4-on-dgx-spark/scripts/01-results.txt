@@ -1,0 +1,11 @@
+toy: first wave 0/8 hits, reversed replay and append 9/8
+4096 cold first hits [0, 0, 0, 0] rows 90000 append rows 90004
+4096 local first hits [0, 0, 0, 0] rows 90000 append rows 8084
+4096 last first hits [0, 0, 0, 0] rows 90000 append rows 8084
+4096 fork first hits [0, 16384, 16384, 16384] rows 40848 append rows 8084
+4096 24 orders agree; staggered no fork and first-ID edits miss
+2048 cold first hits [0, 0, 0, 0] rows 90000 append rows 90004
+2048 local first hits [0, 0, 0, 0] rows 90000 append rows 3988
+2048 last first hits [0, 0, 0, 0] rows 90000 append rows 3988
+2048 fork first hits [0, 18432, 18432, 18432] rows 34704 append rows 3988
+2048 24 orders agree; staggered no fork and first-ID edits miss
