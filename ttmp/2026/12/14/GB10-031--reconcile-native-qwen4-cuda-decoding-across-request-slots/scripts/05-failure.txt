@@ -1,0 +1,336 @@
+Mon Dec 14 11:58:46 PM UTC 2026
+f208b4c7c213278c2b93d44ab7a14eed83ced3b0
+BEGIN base build
+adf0268e505fe2108e38997bcbdbefd0d8fbfcbbe82e976b262ea907112598b5  precision31/ttmp/2026/12/13/GB10-024--seeded-speculative-qwen4-sampling-on-gb10/scripts/00-build.sh
+cdd1ec7c40ee59d77efcf48723ac1d611d89290884193fc8844aa5d20a1cb073  /tmp/lunatic-gb10-dev.lxr1jNC4/precision31/ttmp/2026/12/14/GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/scripts/00-probe.rs
+378555648c30fbb29929a7c4ee781a074f5ff78c193bc875dd97b04b00797d87  precision31/crates/cuda/src/qwen4_runner.rs.31
+378555648c30fbb29929a7c4ee781a074f5ff78c193bc875dd97b04b00797d87  precision31/crates/cuda/src/qwen4_runner.rs
+5face93726d527b1940010831c2ce367fde17b0a9edd1c359b92e83cf29e70f9  precision31/crates/cuda/cu/qwen4_qsa.cu
+3e81064ed024ab10343f592ac2f96353770cd6ab44179659c2240b1349d29560  precision31/crates/cuda/cu/qwen4_gdn.cu
+0dcc89229766ef9f17a7218d618e77c010e67c8215583bbe522ca1df8f618272  precision31/crates/cuda/cu/qwen4_hc_ple.cu
+Mon Dec 14 11:58:46 PM UTC 2026
+bd000e018dd3ee2b855f2f461ac9f8e7d2041add997c4a1499a1363045c23359  crates/cli/src/bin/perf_qwen4_cuda.rs
+378555648c30fbb29929a7c4ee781a074f5ff78c193bc875dd97b04b00797d87  crates/cuda/src/qwen4_runner.rs
+67b4c42ccbb944bc9c6d791afdf575c4ac9d40db9cadc7311e6529abd86bb005  crates/cuda/src/qwen4_dflash2.rs
+f4393d413b9c966bae0b79c2f088d6b2a2c492ecc9b18b50c97dd1c5c786a8fe  crates/cuda/src/params.rs
+e6886adbc0f63118746337c574cc5a2d48f4fd17b6a20074b39528889a2db511  crates/cuda/cu/inkling2_mtp.cu
+0f03cc9adb7acf165eee6e19e4bc4da35cd8d0e042c6a624c2ce597c89653bdf  crates/cuda/cu/qwen4_dflash2.cu
+0988142e844c5fa2650c453de1a951547ed41c0527c7a55c59452ef2a8b136fc  crates/cli/src/bin/perf_qwen4_cuda.rs
+00b0dc4fb1e8b4d8bfbaddfa1277ac0fca3c2b6ae20944c186a53311295d38ec  /tmp/lunatic-gb10-dev.lxr1jNC4/precision31/ttmp/2026/12/14/GB10-031--reconcile-native-qwen4-cuda-decoding-across-request-slots/scripts/request.txt
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling itoa v1.0.19
+   Compiling zerocopy v0.8.63
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling bytes v1.12.2
+   Compiling serde_json v1.0.154
+   Compiling httparse v1.10.1
+   Compiling pin-project-lite v0.2.18
+   Compiling cudarc v0.19.10
+   Compiling regex-syntax v0.8.12
+   Compiling futures-core v0.3.34
+   Compiling bit-vec v0.8.0
+   Compiling serde v1.0.229
+   Compiling libloading v0.9.1
+   Compiling smallvec v1.16.6
+   Compiling httpdate v1.0.3
+   Compiling bit-set v0.8.0
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/cuda)
+   Compiling atomic-waker v1.1.2
+   Compiling http v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling generic-array v0.14.7
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling regex-automata v0.4.19
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+   Compiling memmap2 v0.9.12
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling sha2 v0.10.9
+   Compiling gguf v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/gguf)
+   Compiling fancy-regex v0.14.0
+   Compiling tokenizer v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/tokenizer)
+   Compiling zerocopy-derive v0.8.63
+   Compiling tokio-macros v2.7.2
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling hyper v1.13.0
+   Compiling bytemuck v1.25.2
+   Compiling hyper-util v0.1.21
+   Compiling half v2.7.1
+   Compiling quant v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/quant)
+   Compiling sidecar v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/sidecar)
+   Compiling model v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/model)
+   Compiling serve v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/serve)
+   Compiling lunatic-local v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/precision31/crates/cli)
+error[E0609]: no field `cfg` on type `Runner`
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:127:37
+    |
+127 |                 let budget = runner.cfg.indexer_budget;
+    |                                     ^^^ unknown field
+
+error[E0609]: no field `n_slots` on type `Runner`
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:135:72
+    |
+135 | ...nk={} draft={}",runner.n_slots,runner.slot_ctx_cap(),runner.chunk,ru...
+    |                           ^^^^^^^ unknown field
+
+error[E0609]: no field `chunk` on type `Runner`
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:135:109
+    |
+135 | ...r.slot_ctx_cap(),runner.chunk,runner.has_draft());
+    |                            ^^^^^ unknown field
+
+error[E0599]: no method named `has_draft` found for enum `Runner` in the current scope
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:135:122
+    |
+ 60 | ...   enum Runner {
+    |       ----------- method `has_draft` not found for this enum
+...
+135 | ...       println!("WORKER slots={} ctx={} chunk={} draft={}",runner.n_slots,runner.slot_ctx_cap(),runner.chunk,runner.has_draft());
+    |                                                                                                                        ^^^^^^^^^ method not found in `Runner`
+
+error[E0609]: no field `n_slots` on type `Runner`
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:190:26
+    |
+190 |             let n=runner.n_slots;
+    |                          ^^^^^^^ unknown field
+
+error[E0599]: no method named `has_draft` found for enum `Runner` in the current scope
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:191:24
+    |
+ 60 |         enum Runner {
+    |         ----------- method `has_draft` not found for this enum
+...
+191 |             if !runner.has_draft() {
+    |                        ^^^^^^^^^ method not found in `Runner`
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:192:41
+    |
+192 |                 for k in 0..2 {ordinary(&mut runner,k)?;}
+    |                                -------- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                                |
+    |                                arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:143:29
+    |
+143 | ...   let ordinary = |r: &mut cuda::Qwen4Cuda, k: usize| -> Result<()> {
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:196:23
+    |
+196 |                 batch(&mut runner,"solo0",&[(0,0)],false)?;
+    |                 ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                 |
+    |                 arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:197:23
+    |
+197 |                 batch(&mut runner,"solo1",&[(1,0)],false)?;
+    |                 ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                 |
+    |                 arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:199:19
+    |
+199 |             batch(&mut runner,"pair",&[(0,0),(1,1)],false)?;
+    |             ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |             |
+    |             arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:201:23
+    |
+201 |                 batch(&mut runner,"swapped",&[(1,0),(0,1)],false)?;
+    |                 ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                 |
+    |                 arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:202:23
+    |
+202 |                 batch(&mut runner,"order",&[(1,1),(0,0)],false)?;
+    |                 ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                 |
+    |                 arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:203:23
+    |
+203 |                 batch(&mut runner,"clone",&[(0,0),(1,0)],false)?;
+    |                 ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                 |
+    |                 arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `has_draft` found for enum `Runner` in the current scope
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:205:23
+    |
+ 60 |         enum Runner {
+    |         ----------- method `has_draft` not found for this enum
+...
+205 |             if runner.has_draft() && !verify_sampled && !has("--long") {
+    |                       ^^^^^^^^^ method not found in `Runner`
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:206:23
+    |
+206 |                 batch(&mut runner,"spec",&[(0,0),(1,1)],true)?;
+    |                 ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                 |
+    |                 arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:208:27
+    |
+208 |                     batch(&mut runner,"specorder",&[(1,1),(0,0)],true)?;
+    |                     ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                     |
+    |                     arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:209:27
+    |
+209 |                     batch(&mut runner,"specclone",&[(0,0),(1,0)],true)?;
+    |                     ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                     |
+    |                     arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:216:27
+    |
+216 |                     batch(&mut runner,&format!("b{b}"),&pairs,false)?;
+    |                     ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                     |
+    |                     arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `has_draft` found for enum `Runner` in the current scope
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:217:31
+    |
+ 60 |         enum Runner {
+    |         ----------- method `has_draft` not found for this enum
+...
+217 |                     if runner.has_draft() && !verify_sampled {
+    |                               ^^^^^^^^^ method not found in `Runner`
+
+error[E0308]: mismatched types
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:218:31
+    |
+218 |                         batch(&mut runner,&format!("df{b}"),&pairs,true)?;
+    |                         ----- ^^^^^^^^^^^ expected `&mut Qwen4Cuda`, found `&mut Runner`
+    |                         |
+    |                         arguments to this function are incorrect
+    |
+    = note: expected mutable reference `&mut cuda::Qwen4Cuda`
+               found mutable reference `&mut Runner`
+note: closure parameter defined here
+   --> crates/cli/src/bin/perf_qwen4_cuda.rs:151:26
+    |
+151 | ...   let batch = |r: &mut cuda::Qwen4Cuda, name: &str, pairs: &[(usize...
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0308, E0599, E0609.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `lunatic-local` (bin "perf_qwen4_cuda") due to 20 previous errors
+warning: build failed, waiting for other jobs to finish...

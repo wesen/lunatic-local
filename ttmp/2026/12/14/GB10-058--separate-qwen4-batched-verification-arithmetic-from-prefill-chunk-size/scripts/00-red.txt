@@ -1,0 +1,27 @@
+
+running 2 tests
+test native_qwen4_batch_hc_preserves_default_reduction ... FAILED
+test native_qwen4_verification_covers_active_slots ... ok
+
+failures:
+
+---- native_qwen4_batch_hc_preserves_default_reduction stdout ----
+
+thread 'native_qwen4_batch_hc_preserves_default_reduction' panicked at <anon>:44:25:
+assertion `left == right` failed: m=32, chunk=64
+  left: 1
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native_qwen4_batch_hc_preserves_default_reduction
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Traceback (most recent call last):
+  File "/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/01-host.py", line 14, in <module>
+    subprocess.run([str(test)],check=True)
+  File "/home/manuel/.pyenv/versions/3.11.3/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/14/GB10-043--size-qwen4-cuda-scratch-for-the-actual-verification-batch/scripts/tmphi6tg03o/shapes']' returned non-zero exit status 101.

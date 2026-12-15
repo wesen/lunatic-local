@@ -105,3 +105,9 @@ Under `both` only the two duplicated code rows in `verify specclone` differed in
 ## M10 · 23:25 UTC · Register controls against the integrated code
 
 The GB10-054 merge changed the runner. Use `bash precision31/$D/scripts/05-paired.sh precision31` on the isolated `f208b4c7c213278c2b93d44ab7a14eed83ced3b0` tree, with the ticket probe, the GB10-024 build script and GB10-022 inputs. [The controller](../scripts/05-paired.sh) compares the original and the narrow combined intervention on primary, sampled, long-partner and sweep inputs. The extra controls disable W16, the small MoE implementation or graphs individually on the same combined build. The expected section order is explicit in `03-reduce.py --paired`. Replaying both archival reductions with the extended script produced identical output. Do not infer a shipping policy before the paired checks.
+
+## M11 · December 14 23:58:46 UTC · Rebuild the probe for the upstream runner
+
+[First attempt](../scripts/05-failure.txt) failed before any inference. The v0.4.8 `crates/cli/src/bin/perf_qwen4_cuda.rs` dispatcher now opens an enum with `Tp1` and `Tp2` variants. Injecting the old direct-worker experiment yielded 20 compile errors, including E0609 on `cfg`, `n_slots` and `chunk`. The benchmark was accessing fields of the outer enum. The application still compiled.
+
+Use [05-run.sh](../scripts/05-run.sh) instead, invoking `bash precision31/$D/scripts/05-run.sh precision31` on the same archive. It creates a disposable copy of the probe in the ticket and applies [05-tp1.py](../scripts/05-tp1.py) before the usual injection. A refutable Rust pattern selects the existing single-device worker, so the direct probe uses the same object as it did at v0.4.7. This is a test-only choice. The production CLI retains its multi-GPU interface. GB10-058 uses the same helper to inject its own worker experiment. Its successful compilation is an independent check of the insertion site.

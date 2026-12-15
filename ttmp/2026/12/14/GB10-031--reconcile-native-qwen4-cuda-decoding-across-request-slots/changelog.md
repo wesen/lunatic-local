@@ -19,3 +19,7 @@ Record 174 direct API rows, including stable fixed-shape permutations and effect
 ## 2026-12-14
 
 M09–M10. Recorded the 64-row precision cost and queued the integrated controls.
+
+## 2026-12-14
+
+M11 records the new benchmark worker type, the failed direct injection and a TP1 test-only extraction for the rebased probes.

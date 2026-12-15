@@ -383,3 +383,67 @@ Run both archival reductions as in M08. The new `--paired` branch must leave bot
 ### Technical details
 
 Timing excludes prefill and counts only intervals after each first generated ID. The 64-row policy is an experiment and stays outside the runtime.
+
+## Step 5: Follow the v0.4.8 CLI worker selection in the batch probe
+
+The integration introduced another device configuration in the benchmark. The private verifier experiment failed to compile against the new command-line type. I preserved the failed build before updating its injection point.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Rerun the isolated batch controls against the new CLI and runner definitions.
+
+**Inferred user intent** — Attribute any batch differences to a measured execution change.
+
+### What I did
+
+I compared the compiler diagnostics to `Runner::open` and moved selection of the direct TP1 worker into the temporary probe. The same script serves the GB10-058 probe against the new code.
+
+### Why
+
+Both experiments access worker internals and allocate only one real device. Dispatching through a different runner would invalidate the historical comparison.
+
+### What worked
+
+The GB10-058 control and treatment both built, and the crate ran both sizing tests on the device host. The earlier script is unchanged for the older commit.
+
+### What didn't work
+
+The initial batch probe failed with 20 errors because it treated the new outer enum as the former worker.
+
+### What I learned
+
+An upstream API change can invalidate evidence collection while leaving the normal build intact.
+
+### What was tricky to build
+
+The source replacement occurs inside the parity branch and must leave all other benchmark behavior intact. The selector asserts a unique insertion point.
+
+### What warrants a second pair of eyes
+
+Check that no test using the TP2 launcher relies on the private selector.
+
+### What should be done in the future
+
+Complete the paired matrix including the graph, width and MoE controls. Keep any policy contingent on the ordinary reference and service rate.
+
+### Code review instructions
+
+Inspect `05-failure.txt`, `05-tp1.py` and the unmodified v0.4.8 `perf_qwen4_cuda.rs` in that order.
+
+### Technical details
+
+The failing tree is `f208b4c7c213278c2b93d44ab7a14eed83ced3b0`. The Rust pattern opens only `Runner::Tp1`. No production symbol or compatibility layer was added.
