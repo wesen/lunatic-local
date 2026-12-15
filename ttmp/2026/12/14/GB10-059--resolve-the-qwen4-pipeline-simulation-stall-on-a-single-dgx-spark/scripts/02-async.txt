@@ -1,0 +1,26 @@
+Tue Dec 15 12:22:44 AM UTC 2026
+5e0154079dd4e7c7a3417e1c75f8fb1610f239fad359a570f44c6bb004f2998a  crates/cuda/src/qwen4.rs
+e7e1a09198bb507b3f4e4b5350bf11e09328c04ae5ad7284fc21eb52c9533d3b  crates/cuda/tests/pp_qwen4_parity.rs
+6ae0b632d89153204c8c5027e5f8a17cf18ebf6c78743189257a5d72e006d13f  crates/cuda/src/qwen4.rs
+   Compiling cuda v0.4.8 (/tmp/lunatic-gb10-dev.lxr1jNC4/fix54/crates/cuda)
+    Finished `test` profile [optimized] target(s) in 3.47s
+  Executable tests/pp_qwen4_parity.rs (target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b)
+8bb45004a1deb84c7c8c117fe7825c9d9d76ab5fb46834a0cc2c9cfc8a36e550  target/debug/build/cuda/00e55438a824be0b/out/pp_qwen4_parity-00e55438a824be0b
+Tue Dec 15 12:22:47 AM UTC 2026
+MODE async NO_GRAPH 0
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... [PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+EXIT 124
+Tue Dec 15 12:24:18 AM UTC 2026
+Tue Dec 15 12:24:18 AM UTC 2026
+MODE async NO_GRAPH 1
+
+running 1 test
+test qwen38_flash_next_pp_tp_end_to_end_parity ... [PP=2xTP=1 ple=GpuVram] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=2xTP=1 ple=CpuPread] (cuda PP=2xTP=1 (2x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=HostPread, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+[PP=4xTP=1 ple=GpuVram] (cuda PP=4xTP=1 (4x NVIDIA GB10), qwen4exp mtp n_draft=2, ple=VramSharded, kv=f16) eval_logits cos=1.000000 argmax=40 (ref=40)
+EXIT 124
+Tue Dec 15 12:25:48 AM UTC 2026
