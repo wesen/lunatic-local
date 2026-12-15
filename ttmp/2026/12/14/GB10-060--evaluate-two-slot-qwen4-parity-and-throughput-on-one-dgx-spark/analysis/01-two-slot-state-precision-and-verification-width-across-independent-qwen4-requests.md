@@ -8,9 +8,13 @@ Topics:
 DocType: analysis
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cuda/src/qwen4_runner.rs
+      Note: Single-worker and batched verification paths
+    - Path: repo://crates/serve/src/qwen4_chat.rs
+      Note: Shared role and reasoning template
 ExternalSources: []
-Summary: "Test whether the narrow GB10-031 improvement generalizes to other prompts without changing the ordinary single-user path."
+Summary: Test whether the narrow GB10-031 improvement generalizes to other prompts without changing the ordinary single-user path.
 LastUpdated: 2026-12-14T19:21:40.497188583-05:00
 WhatFor: ""
 WhenToUse: ""

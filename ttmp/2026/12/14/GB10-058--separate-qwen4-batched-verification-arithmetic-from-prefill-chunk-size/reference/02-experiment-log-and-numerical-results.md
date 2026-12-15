@@ -51,3 +51,22 @@ The first reduction required a newline after `ENDTEST` that the section splitter
 ## H04 · December 15 00:10 UTC · Complete the factorial experiment
 
 Run [03-cross.sh](../scripts/03-cross.sh) after H02 with `bash reduce58/$D/scripts/03-cross.sh reduce58`. Keep the 46-token prompt and chunk 64, reuse the two fixed buffers and change just the test selecting a split. The prompt-only control uses the default criterion in the unbatched prefill. The joint control uses it in both phases. The largest new partial use for prefill is 184 rows, below the 256-row minimum HC capacity in this specific experiment. The same dispatch would not by itself cover a larger prompt. A production correction needs to size the partials for all reachable prompt sizes.
+
+## H05 · December 15 00:20:17–00:22:43 UTC · Joint dispatch restores both protocols
+
+[Raw second half](../scripts/03-cross.txt.gz) uncompressed SHA-256 `026a8c02856341769c87dfc5f96cd4a48213ef8e32e61c5451a380ed96ae7648`. Run `python3 03-cross.py 01-trial.txt.gz 03-cross.txt.gz >03-comparison.txt`. [Factorial table and first differing IDs](../scripts/03-comparison.txt). Each cell counts complete matches against the ordinary 2,048 control at identical active and configured slots. A match requires the same prompt anchor, accepted tokens, per-round widths and end positions. The underlying Rust test checks every member of a duplicate group before printing one row.
+
+| Default-equivalent prefill | Default-equivalent verification | Forced pass count | Natural pass count |
+| --- | --- | ---: | ---: |
+| No | No | 4/7 | 1/7 |
+| No | Yes | 1/7 | 1/7 |
+| Yes | No | 4/7 | 0/7 |
+| Yes | Yes | **7/7** | **7/7** |
+
+The initial partial fix was insufficient. Changing only the lead state can even make all seven natural groups disagree. For this fixed prompt, reserving partial rows for both stages is the first intervention that reproduces every original result. Cross-slot equality to a single-user oracle is a different property and remains the subject of GB10-031 and GB10-060.
+
+## H06 · December 15 00:19:32–00:24:02 UTC · Cover longer prompt shapes in the actual allocation
+
+Extend `native_qwen4_batch_hc_preserves_default_reduction` to visit every prompt length through the selected capacity. The [original capacity](../scripts/04-red.txt) failed at 65 positions for a chunk of 65. The first two-slot verifier needs only 64 rows, which cannot cover a prompt of 65 rows at four partials each. The fixed rule is `4 * min(max(C,V),512)`. For a reachable M the inequality `4*M <= 4*min(max(C,V),512)` holds exactly through M=512. This applies to lead-slot prefill as well as batched work. Rowwise reductions and unsplit rows retain their original buffer minima. The Rust [shape tests](../scripts/04-green.txt) passed and Rustfmt parsed the production file. Commit `1336786b4e3f19ff38d4f692e91c4de0d623f7be` replaces the partial fix from H01. The runner source blob is `9e1833920596ba709329a3dbb4466c4ac223a66d`.
+
+A minimal Rust probe confirmed that cycling a token vector and applying the explicit length produces exactly 513 IDs. [04-replay.sh](../scripts/04-replay.sh) takes `reduce58` and applies [04-joint.patch.gz](../scripts/04-joint.patch.gz) to the original `8b837d6` source. It reruns the native shape tests and all sixteen treatment launches, then compares additional two-slot prompts of lengths 65, 512 and 513 at the matching chunk and at the original default. Each prompt fits in one chunk. Splitting a longer prompt across chunks changes the mathematical execution shape, which is a separate experiment.

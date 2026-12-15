@@ -79,3 +79,67 @@ Read H01 and the red and green transcripts. Then compare the inverse patch and t
 ### Technical details
 
 HC uses 260 float values per partial on this model. The ceiling costs at most 2,129,920 bytes of storage, including the part that already existed.
+
+## Step 2: Complete the four combinations of lead-slot and batched arithmetic
+
+The batch-only correction failed on six out of seven active sizes in each protocol. The lead slot still used the chunk-dependent arithmetic during prefill. Changing both stages recovered every tested group.
+
+### Prompt Context
+
+**User prompts (verbatim)**
+
+> commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> also make sure to rebase or so, then continue
+>
+> ok, and also look at what changes we got when rebasing and how that influences our optimization work / if there are things we can learn or need to address
+>
+> where are we at, and what's the current benchmarks / results
+>
+> ok, what is needed before we call this done?
+>
+> how much until we're good enough?
+
+**Assistant interpretation** — Follow the device mismatch into the prompt processing that initializes every duplicate slot.
+
+**Inferred user intent** — Require an exact repeat of returned answers before accepting a resource optimization.
+
+### What I did
+
+I retained both red controls, tested the other two combinations without changing the prompt, then expanded the Rust shape test. I committed the two-phase change as `1336786` and queued direct checks around the new boundaries.
+
+### Why
+
+Arithmetic at the first lead-slot call affects the entire hidden history shared by the group. Equality of candidate tokens at the last call does not repair a different prompt state.
+
+### What worked
+
+All seven active sizes matched with either third-round policy under the joint correction. The extended host tests passed once the largest prompt size entered the capacity calculation.
+
+### What didn't work
+
+With only the initial fix I observed 1/7 matches in each protocol. The first amended unit test showed a one-split versus four-split difference at 65 prompt rows. A reducer initially missed a section closing line and was fixed before interpreting the data.
+
+### What I learned
+
+Two changes that each leave discrepancies can jointly remove them when successive phases share state.
+
+### What was tricky to build
+
+Capacity for the prompt can exceed the verifier limit and the reverse is also possible. The code computes their maximum before bounding the four-way projection.
+
+### What warrants a second pair of eyes
+
+Review the treatment of lengths greater than 512 against the old default and check that larger prompt buffers still cover unsplit rows.
+
+### What should be done in the future
+
+Require all boundary checks on the real model. Keep different prompt partitionings and comparison to single-slot arithmetic outside this conclusion.
+
+### Code review instructions
+
+Run `03-cross.py` on both archives. Inspect the existing `prefill_ragged_slots` and the updated `hc_split_limit` before reviewing the later strict run.
+
+### Technical details
+
+The full Cartesian comparison used 40 launches in H03–H05. The independent final replay adds sixteen treatment cases and three paired lengths.

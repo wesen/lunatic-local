@@ -34,13 +34,23 @@ def parse(path):
         rows=max(64,slots*16)
         target=max(rows,cap)
         assert alloc[2:6]==[target,target,rows,min(rows,256)],alloc
-        expected=max(target,16*8,4*min(rows,512) if version!="old" else 0)
+        expected=max(target,16*8,4*min(target,512) if version!="old" else 0)
         assert hc[2:]==[expected*260*4,260],(key,hc,expected)
         batches=[slots] if slots<64 else [5,9,16,32,64]
         assert list(ids)==batches
+        declared=[int(x.split()[1]) for x in rest.splitlines() if x.startswith("LENGTH ")]
+        plen=int(mode[3:]) if mode.startswith("len") else 46
+        if declared or mode.startswith("len"):
+            assert declared==[plen]
+        assert plen<=cap
         assert [(n,w) for n,w,_,_ in steps]==[(n,w) for n in batches for w in [8,16,8]]
         for n,answer in ids.items():
             assert answer[1:]==sum((v for a,_,_,v in steps if a==n),[])
+            consumed=plen
+            for a,_,pos,tokens in steps:
+                if a==n:
+                    consumed+=len(tokens)
+                    assert consumed==pos
         assert all(w*n<=min(alloc[2:5]) and 0<len(t)<=w for n,w,pos,t in steps)
         cases[key]=(steps,ids,hc[2],alloc[6])
     return cases

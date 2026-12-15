@@ -1,0 +1,3 @@
+PASS equal fixture in all twelve comparisons. 32 intervals in 32 seconds per pooled group.
+PASS changed token detected by both the ordinary and swapped-slot comparisons.
+PASS truncated pair rejected.

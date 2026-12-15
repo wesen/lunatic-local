@@ -1,0 +1,16 @@
+CASE long_decode_aime26_01 aime ['user'] 7632647173703958409
+CASE long_decode_aime26_15 aime ['user'] 7632647173703958409
+CASE long_decode_aime26_30 aime ['user'] 7632647173703958409
+CASE scenario_code_cuda code ['system', 'user'] 7632647173703958409
+CASE scenario_code_python code ['system', 'user'] 7632647173703958409
+CASE scenario_code_typescript code ['system', 'user'] 7632647173703958409
+CASE scenario_story_zh_scifi story ['system', 'user'] 7632647173703958409
+CASE scenario_story_en_mystery story ['system', 'user'] 7632647173703958409
+CASE scenario_story_zh_dialogue story ['system', 'user'] 7632647173703958409
+CASE scenario_translation_zh_en translation ['user'] 7632647173703958409
+CASE scenario_translation_en_zh translation ['user'] 7632647173703958409
+CASE scenario_translation_markdown translation ['user'] 7632647173703958409
+CASE scenario_structured_jsonl structured ['user'] 7632647173703958409
+CASE scenario_structured_csv structured ['user'] 7632647173703958409
+CASE scenario_structured_sql structured ['user'] 7632647173703958409
+GENERATED c248fff4cea97627c428a977120b67e94add133aebec7018b0853af43e8cc491 19404
