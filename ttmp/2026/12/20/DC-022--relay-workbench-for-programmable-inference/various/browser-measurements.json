@@ -1,0 +1,316 @@
+[
+  {
+    "mode": "Trace@48",
+    "permission": "ask",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 512
+    },
+    "tools": [
+      "read_file",
+      "edit_file",
+      "run_command"
+    ],
+    "events": 47,
+    "widths": [
+      4,
+      8,
+      16
+    ],
+    "completions": [
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15151411200,
+          "replays": 496,
+          "requests": 37,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "tool_calls",
+        "id": "37",
+        "mode_revision": 48,
+        "queue_us": 609,
+        "run_us": 400212,
+        "seq": 11,
+        "sequence": 37,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 25,
+          "prompt_tokens": 799,
+          "total_tokens": 824
+        }
+      },
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15151693824,
+          "replays": 520,
+          "requests": 38,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "tool_calls",
+        "id": "38",
+        "mode_revision": 48,
+        "queue_us": 446,
+        "run_us": 813190,
+        "seq": 27,
+        "sequence": 38,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 59,
+          "prompt_tokens": 850,
+          "total_tokens": 909
+        }
+      },
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15151693824,
+          "replays": 530,
+          "requests": 39,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "tool_calls",
+        "id": "39",
+        "mode_revision": 48,
+        "queue_us": 448,
+        "run_us": 485033,
+        "seq": 13,
+        "sequence": 39,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 30,
+          "prompt_tokens": 925,
+          "total_tokens": 955
+        }
+      },
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15151693824,
+          "replays": 535,
+          "requests": 40,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "stop",
+        "id": "40",
+        "mode_revision": 48,
+        "queue_us": 456,
+        "run_us": 362198,
+        "seq": 34,
+        "sequence": 40,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 27,
+          "prompt_tokens": 988,
+          "total_tokens": 1015
+        }
+      }
+    ],
+    "matched": 101,
+    "evaluated": 304
+  },
+  {
+    "mode": "Trace@51",
+    "permission": "read",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 512
+    },
+    "tools": [
+      "show_widget"
+    ],
+    "events": 31,
+    "widths": [
+      4,
+      8,
+      16
+    ],
+    "completions": [
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15144136704,
+          "replays": 564,
+          "requests": 41,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "tool_calls",
+        "id": "41",
+        "mode_revision": 51,
+        "queue_us": 420,
+        "run_us": 916790,
+        "seq": 32,
+        "sequence": 41,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 65,
+          "prompt_tokens": 803,
+          "total_tokens": 868
+        }
+      },
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15144136704,
+          "replays": 566,
+          "requests": 42,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "stop",
+        "id": "42",
+        "mode_revision": 51,
+        "queue_us": 420,
+        "run_us": 243740,
+        "seq": 9,
+        "sequence": 42,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 5,
+          "prompt_tokens": 880,
+          "total_tokens": 885
+        }
+      }
+    ],
+    "matched": 41,
+    "evaluated": 172
+  },
+  {
+    "mode": "TraceFour@52",
+    "permission": "read",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 512
+    },
+    "tools": [
+      "show_widget"
+    ],
+    "events": 31,
+    "widths": [
+      4
+    ],
+    "completions": [
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15144136704,
+          "replays": 595,
+          "requests": 43,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "tool_calls",
+        "id": "43",
+        "mode_revision": 52,
+        "queue_us": 444,
+        "run_us": 884596,
+        "seq": 33,
+        "sequence": 43,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 65,
+          "prompt_tokens": 803,
+          "total_tokens": 868
+        }
+      },
+      {
+        "execution": {
+          "cached_tokens": 512,
+          "captured_variants": [],
+          "captures": 3,
+          "direct": 0,
+          "evictions": 0,
+          "free_bytes": 15144136704,
+          "replays": 597,
+          "requests": 44,
+          "resident_configs": 1,
+          "resident_graphs": 3,
+          "retired_graphs": 0,
+          "switches": 0,
+          "total_bytes": 130660978688
+        },
+        "finish_reason": "stop",
+        "id": "44",
+        "mode_revision": 52,
+        "queue_us": 445,
+        "run_us": 230853,
+        "seq": 10,
+        "sequence": 44,
+        "type": "inference.complete",
+        "usage": {
+          "cached_tokens": 512,
+          "completion_tokens": 5,
+          "prompt_tokens": 880,
+          "total_tokens": 885
+        }
+      }
+    ],
+    "matched": 40,
+    "evaluated": 124
+  }
+]
