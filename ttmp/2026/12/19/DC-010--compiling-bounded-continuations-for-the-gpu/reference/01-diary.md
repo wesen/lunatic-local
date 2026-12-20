@@ -8,9 +8,13 @@ Topics:
 DocType: reference
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cli/src/bin/perf_qwen4_cuda/gaps.rs
+      Note: Matched warm order and cancellation
+    - Path: repo://ttmp/2026/12/19/DC-010--compiling-bounded-continuations-for-the-gpu/scripts/02-bound.py
+      Note: E4 feasibility test
 ExternalSources: []
-Summary: "Experiment design and reproducibility notes."
+Summary: Experiment design and reproducibility notes.
 LastUpdated: 2026-12-19T22:29:58.982128631-05:00
 WhatFor: ""
 WhenToUse: ""
@@ -140,3 +144,113 @@ Cloud receipt from `remarquee upload bundle` with a depth-two table of contents.
 ```text
 OK: uploaded DC-010 Compiling bounded continuations for the GPU.pdf -> /ai/2026/12/19/DC-010
 ```
+
+## Step 3: Mark producer readiness and graph dispatch
+
+I instrumented the existing single-slot DFlash loop and ran matched graph, direct and profiler trials. Cold and warmed runs require separate comparisons.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> ok, impement the remaining tickets, use subagents if appropriate, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Implement and measure DC-010, preserving enough evidence for independent review.
+
+**Inferred user intent** — Complete the remaining program and research work and keep an auditable record of what was qualified.
+
+**Commit (code)** — 3475b07
+
+### What I did
+
+Added optional preallocated CUDA events in round_timing.rs and a --study-gaps experiment in perf_qwen4_cuda. Each request records the graph lookup result, binding mode, launch and synchronization boundaries, callback times, token IDs and actual shape sequence. The Nsight probe `nsys profile --sample=none --trace=cuda --cuda-graph-trace=graph --export=sqlite -o dc10-probe /bin/true` produced a readable export.
+
+### Why
+
+An iteration timer includes useful execution. Timed events on the actual stream delimit the whole interval which could contain host delay. A CUPTI graph trace measures actual dispatch in a single clock domain. I retained an unmarked control for each timed request.
+
+### What worked
+
+The release experiment on bling produced 374 graph launches. The SQLite export matched each launch to a cuGraphLaunch call. All warmed sequences matched within a prompt and across direct and graph launches.
+
+### What didn't work
+
+`cargo build --release --locked --offline --no-default-features --features cuda -p lunatic-local --bin lunatic-local --bin perf_qwen4_cuda` captured a concurrent module edit and emitted `error[E0583]: file not found for module activation`. I rebuilt a snapshot of just this ticket. The first `./perf_qwen4_cuda --model ../q4 --draft ../draft --ctx 4096 --chunk 512 --study-gaps --iters 64` stopped with `Error: different decisions or outputs at code/forward`. The original comparison used a cold reference. The corrected experiment records every case, adds a prime pass, and checks equality within the actual measurement population.
+
+### What I learned
+
+The raw token sequences match even where the cold and warm verification shapes differ. The dynamic shortlist and the prefix cache have different lifetimes. A cold shape mismatch cannot support a claim about recurring control cost.
+
+### What was tricky to build
+
+Event creation and elapsed-time queries occur outside measured execution. The initial marker is recorded before the existing draft synchronization. Later intervals start at the predecessor end marker. No additional stream fence runs between successor decisions.
+
+### What warrants a second pair of eyes
+
+Review the scope of the upper bound. It covers per-round host control on warmed graph launches. It cannot predict savings from rewriting GPU kernels.
+
+### What should be done in the future
+
+Reduce the ordered event and profiler traces independently and apply the E4 criterion before any device-side continuation work.
+
+### Code review instructions
+
+Inspect `crates/cuda/src/round_timing.rs` and `crates/cli/src/bin/perf_qwen4_cuda/gaps.rs`. Compare the three raw traces in scripts and review the launch join in 01-intervals.py.
+
+### Technical details
+
+Nsight Systems 2025.3.2.474 and driver 580.178.04 on GB10. The 64-token budget matches the DC-009 and DC-012 fixture. The two orderings expose drift without implying a confidence interval. Cancellation occurs at the first callback from the first verification block.
+
+## Step 4: Apply the feasibility gate to matched launch traces
+
+Stopped at the E4 feasibility gate. Retained warmed graphs and published the raw and reduced evidence.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-010, preserving enough evidence for independent review.
+
+**Inferred user intent** — Complete the remaining program and research work and keep an auditable record of what was qualified.
+
+**Commit (code)** — e28ee5c6
+
+### What I did
+
+Joined the CUDA runtime and graph activity by correlation ID, checked stream order and matched the token and action signatures across all three executions. Replayed `python3 02-bound.py | diff - results.txt` in scripts.
+
+### Why
+
+To improve rate by 3% on a fixed token count, even a cost-free change has to eliminate 3/103 of elapsed time. Attribution to the host is unnecessary if charging all gaps already fails that test.
+
+### What worked
+
+All 374 launches joined. Among the 244 warmed intervals, 5.301 ms of 6361.072 ms gives 0.0833%. CUDA events give 0.0495%. Charging each prompt the highest measured gap sum over its fastest unmarked time still gives less than 0.10%.
+
+### What didn't work
+
+The 3% objective fails on all three cases. The independent handoff qualification from DC-013 remains a barrier to promotion. No new device shape was built.
+
+### What I learned
+
+The host can queue work while the GPU is active. Only exposed intervals can contribute to the estimate. The 4.597 ms before submission accounts for part of the conservative charge.
+
+### What was tricky to build
+
+The first runnable graph depends on draft preparation. Use the last recorded activity end on the same stream as its boundary. Subsequent starts use the preceding graph completion.
+
+### What warrants a second pair of eyes
+
+The bound assumes unchanged GPU work and fixed decisions. Another process on this machine can affect queueing. This study does not establish global device utilization.
+
+### What should be done in the future
+
+Reopen for a materially different serving schedule or a controller with longer observed delays. Keep the state-equivalence issue separate.
+
+### Code review instructions
+
+Read `scripts/00-run.sh` and inspect the stream and dispatch assertions in both Python files. Compare the first two IDs of each cancellation against the full output.
+
+### Technical details
+
+No profiler database is required to recheck the numerical bound. The extracted per-launch table preserves the timestamps needed for the calculation. Profiling itself requires Nsight Systems with CUDA graph tracing.

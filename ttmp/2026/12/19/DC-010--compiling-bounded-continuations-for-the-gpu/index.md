@@ -1,7 +1,7 @@
 ---
 Title: Compiling bounded continuations for the GPU
 Ticket: DC-010
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -18,8 +18,8 @@ RelatedFiles:
     - Path: repo://ttmp/2026/12/19/DC-008--programmable-gpu-execution-and-expert-routing/scripts/02-compare.py
       Note: Graph parity checks
 ExternalSources: []
-Summary: "Measure the removable delay in the existing DFlash graph before building GPU-resident control. Make a negative result a complete E4 outcome."
-LastUpdated: 2026-12-19T22:29:34.088779579-05:00
+Summary: Measure the removable delay in the existing DFlash graph before building GPU-resident control. Make a negative result a complete E4 outcome.
+LastUpdated: 2026-12-19T23:59:10.094328645-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
@@ -51,3 +51,11 @@ If the opportunity survives, lower only a bounded choice among prepared continua
 [Implementation guide](design-doc/01-implementation-guide-for-compiling-bounded-continuations-for-the-gpu.md)
 
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)
+
+## E4 decision on GB10
+
+Stop after measurement. Even charging the entire delay from producer completion to graph start, the largest within-prompt sensitivity estimate of removable time was 0.099%. This is well below 2.91%. The necessary condition for compiling a device continuation failed. Retain warmed replay. No new execution shape needs qualification. The separate DC-013 state-equivalence failure remains open.
+
+The [reduction](scripts/02-bound.py) requires exact IDs and matching positions, widths, decisions, accepted counts and delivery. It checks both orderings with and without GPU markers on three 64-token prompts. Preceding cold and prime passes isolate shortlist changes. Among 244 warmed graph intervals, the [profiler](scripts/intervals.jsonl) charges 5.301 ms out of 6361.072 ms of post-first-token time. The independent event estimate is 1.571 ms out of 3175.627 ms for the marked subset. The gap includes launch, queueing and any other stalls on this stream. It cannot measure device-wide idleness in the presence of other clients.
+
+Unmarked direct and graph throughput were 117.59 and 118.94 tokens/s, respectively. The pooled p95 callback gaps were 29.08 and 29.13 ms. Markers changed measured graph time by −0.077%. This is a sensitivity check at this workload and device, with no service-wide confidence claim. In cancellation trials the first verification block left 3, 2 and 5 computed tokens undelivered. No later block launched. See [results](scripts/results.txt) and [reproduction commands](scripts/00-run.sh).
