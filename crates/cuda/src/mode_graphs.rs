@@ -280,7 +280,7 @@ mod tests {
         }
         let log = Rc::new(RefCell::new(Vec::new()));
         let catalog = Catalog::new(Default::default(), 1);
-        let mut cache = ModeGraphs::new();
+        let mut cache = ModeGraphs::<Marker, Marker>::new();
         let mut compiles = 0;
         let variant = Variant::Verify(4, true, VerifyHead::Program, false);
         // Distinct source lines and revisions. Identical operations must hit.
@@ -294,6 +294,16 @@ mod tests {
             }]))?;
             let (mut req, _) = catalog.bind(Selection::Programs(members), 1, 1, 0.)?;
             let (_, map) = req.programs().logit_map().unwrap();
+            // A and B are resident. A failed attempt at C must not retire B.
+            if id == 3 {
+                let err = cache
+                    .select(A, None, Some(map), |_| anyhow::bail!("compile failed"))
+                    .unwrap_err();
+                assert_eq!(err.to_string(), "compile failed");
+                assert_eq!(cache.stats.evictions, 0);
+                assert!(log.borrow().is_empty());
+                assert_eq!(cache.get(variant).unwrap().0, 11);
+            }
             let reused = cache.select(A, None, Some(map), |_| {
                 compiles += 1;
                 Ok(Marker(id, log.clone()))

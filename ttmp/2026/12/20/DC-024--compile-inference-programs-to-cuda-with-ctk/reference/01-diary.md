@@ -291,7 +291,7 @@ A graph records a particular function and argument layout. An identical shape ca
 
 ### What worked
 
-Four graph policy tests passed locally, including compilation failure before eviction and graph destruction before code release. The integrated release binary built on bling. Both device tests passed again. The exact fixture checked 198,144 words.
+Four graph policy tests passed locally, including graph destruction before code release. The integrated release binary built on bling. Both device tests passed again. The exact fixture checked 198,144 words.
 
 ### What didn't work
 
@@ -380,3 +380,7 @@ From the root run `python3 ttmp/2026/12/20/DC-024--compile-inference-programs-to
 ### Technical details
 
 The fixed-input map changes 3.0 to 1.5. I copied the original data before each event pair and checked the first result after each series. The measured graph medians at 1, 4, 8, 12 and 16 rows were 4.064, 8.576, 14.336, 29.632 and 55.424 µs. The series record 31 samples after warmup for a central observation and two equal halves. Full trace data use synthetic prompts. No bearer value or weights were saved.
+
+### Qualification follow-up
+
+I rechecked the step 6 description against the tests after `15303ff`. The Rust GPU test had deliberately failed an NVRTC input, but the cache test had exercised only successful compilations and eviction. I corrected that earlier description and injected a failed compilation of C while A and B were resident. The assertions check the returned message, zero evictions, no releases and continued access to the selected graph. The first check gave `E0282` on the marker field because its type was inferred later in the test. An explicit `ModeGraphs::<Marker, Marker>` resolved it. All four graph tests and the formatting check passed. The change affects only host tests.
