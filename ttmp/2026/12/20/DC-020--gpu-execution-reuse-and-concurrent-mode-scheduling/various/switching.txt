@@ -1,0 +1,41 @@
+ttmp/2026/12/20/DC-020--gpu-execution-reuse-and-concurrent-mode-scheduling/various/graph.jsonl captured jobs 114 after first {'requests': 113, 'switches': 46, 'captures': 11, 'replays': 1184, 'direct': 0, 'evictions': 8, 'retired_graphs': 8}
+control (mode, captures, evictions, cached) [('A', 1, 1, 0), ('B', 1, 1, 36), ('A', 0, 0, 36), ('C', 1, 1, 0), ('D', 0, 0, 0), ('D', 0, 0, 36), ('B', 1, 1, 0)]
+recaptures 5 of 12 captures incl first device free bytes range 16507039744 16729133056
+cache panel pairs jobs queue_mean_ms run_mean_ms first_text_median_ms wall_mean_ms pooled_tokens_s
+warm fixed-a 2 4 0.234 243.854 4.598 245.59 130.268
+warm fixed-b 2 4 0.266 246.591 4.634 248.411 128.788
+warm alternating 2 4 0.101 245.129 4.189 246.692 129.696
+warm compatible 2 4 0.217 243.812 4.52 245.386 130.387
+warm concurrent-a 2 4 122.402 244.137 127.007 368.53 130.546
+warm concurrent-b 2 4 123.353 246.351 127.583 370.994 129.503
+warm concurrent-mixed 2 4 123.513 244.821 127.802 369.906 130.163
+warm concurrent-compatible 2 4 121.761 249.889 126.449 373.523 127.56
+cold fixed-a 2 4 0.258 304.415 57.115 305.908 104.59
+cold fixed-b 2 4 0.114 298.813 57.974 302.764 105.671
+cold alternating 2 4 0.119 296.717 57.446 298.382 107.211
+cold compatible 2 4 0.163 295.384 56.903 297.273 107.626
+cold concurrent-a 2 4 150.621 297.874 207.041 450.223 107.066
+cold concurrent-b 2 4 149.947 298.397 207.184 449.77 106.913
+cold concurrent-mixed 2 4 151.391 299.625 205.708 452.525 106.533
+cold concurrent-compatible 2 4 147.963 294.731 205.494 444.646 108.147
+ttmp/2026/12/20/DC-020--gpu-execution-reuse-and-concurrent-mode-scheduling/various/direct.jsonl direct jobs 114 after first {'requests': 113, 'switches': 46, 'captures': 0, 'replays': 0, 'direct': 1195, 'evictions': 8, 'retired_graphs': 0}
+control (mode, captures, evictions, cached) [('A', 0, 1, 0), ('B', 0, 1, 36), ('A', 0, 0, 36), ('C', 0, 1, 0), ('D', 0, 0, 0), ('D', 0, 0, 36), ('B', 0, 1, 0)]
+recaptures 0 of 0 captures incl first device free bytes range 16526241792 16901570560
+cache panel pairs jobs queue_mean_ms run_mean_ms first_text_median_ms wall_mean_ms pooled_tokens_s
+warm fixed-a 2 4 0.107 249.908 4.282 251.81 127.057
+warm fixed-b 2 4 0.106 250.364 4.279 251.884 127.02
+warm alternating 2 4 0.115 248.419 4.374 250.04 127.953
+warm compatible 2 4 0.086 246.925 4.177 248.764 128.609
+warm concurrent-a 2 4 123.797 249.838 128.007 375.277 127.676
+warm concurrent-b 2 4 125.059 250.11 129.229 376.49 127.532
+warm concurrent-mixed 2 4 123.456 248.583 127.501 373.827 128.308
+warm concurrent-compatible 2 4 125.052 249.867 127.514 376.445 127.583
+cold fixed-a 2 4 0.1 298.626 57.404 300.53 106.462
+cold fixed-b 2 4 0.107 301.945 57.901 303.083 105.567
+cold alternating 2 4 0.134 302.851 57.402 304.305 105.143
+cold compatible 2 4 0.271 298.069 57.866 300.124 106.606
+cold concurrent-a 2 4 149.137 298.531 206.699 449.448 106.838
+cold concurrent-b 2 4 151.583 302.071 208.968 454.934 105.621
+cold concurrent-mixed 2 4 150.381 300.158 207.651 452.034 106.302
+cold concurrent-compatible 2 4 149.209 298.01 206.126 448.592 107.081
+Matched raw token IDs, rendered digests, verification widths, probe values and aggregates
