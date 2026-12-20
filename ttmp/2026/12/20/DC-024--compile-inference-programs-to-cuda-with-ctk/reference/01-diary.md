@@ -1,0 +1,156 @@
+---
+Title: Diary
+Ticket: DC-024
+Status: active
+Topics:
+    - architecture
+    - analysis
+DocType: reference
+Intent: long-term
+Owners: []
+RelatedFiles: []
+ExternalSources: []
+Summary: "Source trace, isolated CTK and GB10 experiments, review and delivery."
+LastUpdated: 2026-12-20T15:45:22.051750591-05:00
+WhatFor: "Keep the integration assumptions and the exact limits of the measurements visible."
+WhenToUse: "Read alongside the design before changing the GPU runner."
+---
+
+# Diary
+
+## Step 1. Establish where compilation ends today
+
+I followed the compiler output from the typed source to the target draw. A host program can request an edit to a token by ID, but the first code to inspect an entire row of scores is a CUDA kernel. I chose a pure per-score operation to demonstrate real device code generation without changing the model or its sampler.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Yes, can you create a docmgr ticket for that, and Create  a detailed analysis / design / implementation guide that is for a new intern, explaining all the parts of the system needed to understand what it is, with prose paragraphs and bullet point sand pseudocode and diagrams and api references and file references. It should be very clear and technical. Store in the ticket and the nupload to remarkable.
+
+**Assistant interpretation** — Design the CTK GPU backend discussed after tracing the existing CUDA dispatch. Deliver the guide, leaving engine work open.
+
+**Inferred user intent** — Give the next developer a concrete starting point for programmable GPU inference and a readable offline copy.
+
+### What I did
+
+- Located the repository at `476d622a5e399d61cb0d2d351315c650e4de4f38` and the toolkit at `77ed3c7d9e241c78129c1a7efa9f8ce2c9ae08b4`. Existing untracked GB10 directories predate this ticket.
+- `docmgr status --summary-only` selected a sibling project. `docmgr status --root "$PWD/ttmp" --summary-only` identified the 23 prior decoding tickets. Created DC-024 in that root and used exact paths for task operations.
+- Read the language and SDK guides, both CTK compilation paths, the Rust loader and catalog, Qwen4 call sites, programmed sampling kernel, runtime and graph cache. Checked DC-010's measured delay and DC-013's qualification limits.
+
+### Why
+
+A general device scheduler would need evidence of exposed waiting time. A function of the actual logit is already useful as a capability test. The existing host hook cannot read that value.
+
+### What worked
+
+The pinned Node compiler tests passed 9 cases with `node tools/decoding-compiler/inference.test.mjs`. The two filtered commands below each passed 3 tests. The mode graph run printed existing unused-code warnings in `cpu_lane`.
+
+```sh
+cargo test --offline --locked -p inference-programs --lib catalog::tests
+cargo test --offline --locked -p cuda --lib mode_graphs::tests
+```
+
+### What didn't work
+
+- `cat ttmp/vocabulary.yaml` reported `cat: ttmp/vocabulary.yaml: No such file or directory`. The local documents use shared vocabulary. Used the same topics as DC-010.
+- `nvcc --version` locally gave `zsh:1: command not found: nvcc`. The first sandboxed `ssh -o BatchMode=yes -o ConnectTimeout=5 bling` hardware query returned `ssh: Could not resolve hostname bling: Name or service not known`. The approved network retry reached the GB10. Its login shell also reported `bash: line 1: nvcc: command not found`. The shared library listing showed `libnvrtc.so.13`. This experiment does not rebuild the engine.
+- A shell glob for `crates/serve/src/*infer*` reported `zsh:1: no matches found: crates/serve/src/*infer*`. Searching the tree located `http/inference.rs`. A stale path variable in a read-only inspection also yielded `zsh:1: no matches found: async(n,s)=`. Re-read the guide by its explicit path.
+
+### What I learned
+
+The runner already has a context-bound module wrapper and a two-configuration graph cache. The latter currently distinguishes sampling heads but has no way to distinguish functions generated for two different logit maps.
+
+### What was tricky to build
+
+The first prompt draw, ordinary loop and speculative path enter the sampling head differently. The program-presence test also controls whether the greedy branch bypasses that head. Following only verification would miss two paths.
+
+### What warrants a second pair of eyes
+
+Review graph ownership across eviction, prompt reuse after a mode change, and the ordering of grammar masks relative to clipping.
+
+### What should be done in the future
+
+Use a controlled, same-shape comparison before making any performance or output-equivalence claim.
+
+### Code review instructions
+
+Start with `generate_inner` and `generate_pinned` in `crates/cuda/src/qwen4_runner.rs`. Follow `launch_sampled_head` into `sample_rows_f32<true>` and inspect `ModeGraphs::select`.
+
+### Technical details
+
+`Program::run` uses f64 registers. The GPU receives f32 plans plus mapped masks. A new typed score map needs explicit f32 semantics, including literal encoding, independent from the scalar interpreter.
+
+## Step 2. Run a bounded compiler experiment
+
+I built two CTK modules for the same score expression with different multipliers. The Spark compiled them through NVRTC and launched A, B and A with fresh input each time. A's second launch used the cached function. The model server was not involved.
+
+### Prompt Context
+
+**User prompt** — See Step 1. **Assistant interpretation** — Verify the design's most important dependency. **Inferred user intent** — Distinguish a usable compiler route from a hypothetical API.
+
+### What I did
+
+- Probed `tk.ir` and `tk.lower` with Node v24.18.0. A one-operation module produced `[0.5]`. An empty CUDA kernel compiled with NVRTC 13.0 for `sm_121` and produced a 5,016-byte cubin.
+- Used [the CTK fixture](../scripts/01-lower.mjs) and [the Python driver](../scripts/02-spark.py). The exact commands are in the guide. The saved [JSON lines](../scripts/03-spark.jsonl) contain the operation bits, measurements and representative outputs.
+- Ran `cargo check --offline` with a temporary package under this ticket against `cudarc =0.19.10`, features `driver,dynamic-loading,cuda-13000,std,nvrtc`, defaults off. Type-checked references to `result::{create_program,compile_program::<String>,destroy_program,get_program_log}` and `sys::{nvrtcVersion,nvrtcGetCUBINSize,nvrtcGetCUBIN,is_culib_present}` with Cargo 1.88.0. The temporary package was scoped to that check. No workspace manifest changed.
+
+### Why
+
+A source-level experiment alone would miss architecture targeting, symbol lookup, argument layout and reuse. An isolated launch exercises all four without submitting a live model request.
+
+### What worked
+
+The NVIDIA GB10 reported compute capability 12.1 and driver 580.178.04. All 514 score words and the guard matched on every launch. Two 5,608-byte cubins took 60,379 and 18,479 microseconds to produce. The corresponding module load and lookup times were 77 and 81 microseconds.
+
+### What didn't work
+
+No compilation or launch errors in the probe. The measurements cannot estimate inference latency, Rust integration cost, graph replay or the steady-state distribution of compile times.
+
+### What I learned
+
+An actual architecture target yields an image the engine's existing cubin loader can accept. Reusing A requires no second compilation in the isolated process. The Rust feature probe establishes binding availability at compile time only.
+
+### What was tricky to build
+
+Two equal-sized binaries export the same name. Keying by either would confuse their behavior. This experiment keys by exact generated source and compares against an independent fixed expected formula. The guide uses validated operations as the persistent identity within one runner.
+
+### What warrants a second pair of eyes
+
+Test a captured graph with distinct functions under the same launch dimensions and inspect module retirement after cancellation. A direct launch cannot establish either property.
+
+### What should be done in the future
+
+Implement the open [tasks](../tasks.md) in order. Preserve the measured fixtures as a starting point.
+
+### Code review instructions
+
+Inspect the generated Python before running it. Only the committed, fixed examples are intended inputs. The program uses a private stream, one allocation with a guard, and releases its own module and context references.
+
+### Technical details
+
+Host elapsed time covers creation through destruction of the NVRTC program, including cubin extraction. The next interval covers module load and symbol lookup. Context initialization, source construction, launch and synchronization lie outside these intervals.
+
+## Step 3. Review and deliver the guide
+
+I reviewed the first draft from the perspective of an intern who has the document and a source checkout. The second pass added the actual per-element CUDA arithmetic, clarified that the grammar combination is a kernel test, corrected the ordering of device completion and host readback, and connected the SDK to workbench publication and revision checks.
+
+### Prompt Context
+
+**User prompt** — See Step 1. **Assistant interpretation** — Deliver the guide in the ticket and on reMarkable. **Inferred user intent** — Enable both repository navigation and offline reading.
+
+### Evidence and commits
+
+- [Review notes](../various/01-guide-review.txt) precede the edits. Rechecked the diagrams against the revised control flow, the CTK-generated operation list against the JSON sample, the Python example syntax, local links and the measured values against the saved receipt.
+- `docmgr doctor --root "$PWD/ttmp" --ticket DC-024 --stale-after 30 --fail-on warning` reported all checks passed.
+- The bundle contained the design guide with a depth-two table of contents. The upload result was `OK: uploaded DC-024 From CTK to GPU Code for Qwen4 Inference.pdf -> /ai/2026/12/20/DC-024`.
+
+### Noteworthy decisions or failures
+
+The receipt establishes cloud delivery. The physical device's local synchronization was not observed.
+
+The initial `git add -- ttmp/2026/12/20/DC-024--compile-inference-programs-to-cuda-with-ctk` reported `fatal: Unable to create '/home/manuel/code/others/llms/lunatic-local/.git/index.lock': Read-only file system`. The same scoped staging command succeeded with the approved Git permission. The staged list contained only DC-024 files.
+
+### Remaining requirements and next action
+
+Implementation tasks 7cxk, 5qlx, 7oco and p7jd remain open. Start with the typed contract and its Rust admission fixture. There are no changes to the inference engine in this ticket checkpoint.

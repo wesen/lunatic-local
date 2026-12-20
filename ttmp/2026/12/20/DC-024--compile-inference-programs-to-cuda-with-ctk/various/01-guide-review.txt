@@ -1,0 +1,18 @@
+DC-024 first-draft review, 20 December 2026
+
+Reader questions
+
+* Section 1 jumps from a score to the word "draw". Explain sampling, temperature and the meaning of a logit row before using them. Define the relation between Half, Quarter and the probe labels on first use.
+* Section 3 says "first command" but begins with cd. Clarify the working directory and the two-host dependencies. State that the raw results are from the Python harness. Add the actual snippet of generated CUDA so the paper edition explains what becomes machine code without following a link.
+* Section 5 uses block and thread indices before defining the CUDA grid. Add one sentence connecting the index formula to the flat matrix.
+* Section 7 begins with public endpoints but omits the workbench publish function. Explain how the user's changed source reaches the same API and why the previous request keeps its old mode.
+* Section 7's checkpoint 1 wording "masked-in scalar edit" is unclear. Name the JSON operation being rejected.
+
+Technical corrections
+
+* Sections 1 and 7 could imply that a grammar and the new catalog program are currently selectable together in chat. Distinguish a kernel fixture from an API entry point. Only specify finite scores compatible with the downstream sampler.
+* Section 6's diagram says readout before the fence. The host reads after synchronization. Label the optional device-side acceptance, synchronization and host readout in order. Explicitly show the programmed-head branch at first draw.
+* Section 6's cache table should identify C and both evictions. Give the shape tuple and include the row of the A/B/A case where the wrong cache is detectable. Explain how an entry can retain the generated Function in CPU-only cache tests.
+* Section 7 mixes existent HTTP calls with proposed validation. Call out that the artifact is rejected today. Link the actual projection used by the workbench and show where to verify completion metadata. Clarify which host checks exercise this proposed code (none).
+* Section 7's identity comparison can overstate memory traffic. Use a precomputed input that changes under a non-identity expression for the bandwidth test, reserving identity for overhead only.
+* Use the exact experiment output for the receipt and the documented folder path for the offline copy. Verify example operation values and relative links after revision.

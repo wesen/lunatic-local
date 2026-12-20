@@ -1,0 +1,4 @@
+{"nvrtc": [13, 0], "arch": "sm_121", "cases": [[{"mul_bits": 1056964608}, {"clamp_bits": [3221225472, 1073741824]}], [{"mul_bits": 1048576000}, {"clamp_bits": [3221225472, 1073741824]}], [{"mul_bits": 1056964608}, {"clamp_bits": [3221225472, 1073741824]}]]}
+{"program": "A", "hit": false, "cubin_bytes": 5608, "compile_us": 60379, "load_and_lookup_us": 77, "checked": 514, "guard": "unchanged", "scores": [-2.0, -2.0, -2.0, -1.5, -0.5, -0.0, 0.0, 0.5, 1.5, 2.0, 2.0, 2.0]}
+{"program": "B", "hit": false, "cubin_bytes": 5608, "compile_us": 18479, "load_and_lookup_us": 81, "checked": 514, "guard": "unchanged", "scores": [-2.0, -2.0, -1.0, -0.75, -0.25, -0.0, 0.0, 0.25, 0.75, 1.0, 2.0, 2.0]}
+{"program": "A", "hit": true, "checked": 514, "guard": "unchanged", "scores": [-2.0, -2.0, -2.0, -1.5, -0.5, -0.0, 0.0, 0.5, 1.5, 2.0, 2.0, 2.0]}
