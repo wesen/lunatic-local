@@ -6,6 +6,7 @@
 
 mod activation;
 use activation::{Phase, Point};
+use crate::mode_graphs::{ModeGraphs, ModeStats, Variant, VerifyHead};
 use crate::params::*;
 use crate::qwen4_config::{DFlash2Config, Qwen4HfConfig};
 use crate::qwen4_dflash2::Qwen4DFlash2;
@@ -26,13 +27,6 @@ use std::sync::Arc;
 
 const SAMPLE_STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 const BATCH_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
-
-#[derive(Clone, Copy, Hash, PartialEq, Eq)]
-enum VerifyHead {
-    Greedy,
-    Sample,
-    Program,
-}
 
 fn sample_seed(seed: u64, position: usize) -> u64 {
     seed.wrapping_add(SAMPLE_STEP.wrapping_mul(position as u64))
@@ -325,7 +319,6 @@ struct Qwen4Scratch {
 struct RouteHooks {
     // Flags are (ranking bias, dispatch counts).
     active: (bool,bool),
-    graph_mode: (bool,bool,bool),
     label_launch: bool,
     footprint: Option<HostMappedBuffer>,
     loaded: Option<u64>,
@@ -335,6 +328,8 @@ struct RouteHooks {
 }
 
 pub struct Qwen4Cuda {
+    // Drop executables before the runner-owned buffers bound into them.
+    graphs: ModeGraphs<GraphExec>,
     routes: RouteHooks,
     activations: activation::Hooks,
     pub full_cfg: Qwen4HfConfig,
@@ -357,12 +352,9 @@ pub struct Qwen4Cuda {
     scratch: Qwen4Scratch,
     tp_ep: Option<TpRankEndpoints>,
     persistent_grid: u32,
-    graph_m1_short: Option<GraphExec>,
-    graph_m1_long: Option<GraphExec>,
     // Captured proposal kernels bind either a null or a stable output pointer.
     sample_plans: Option<HostMappedBuffer>,
     draft_confidence: Option<HostMappedBuffer>,
-    graph_df2: std::collections::HashMap<(usize, bool, VerifyHead, bool), GraphExec>,
     graph_batch_short: [Option<GraphExec>; 6], // B in [2, 4, 8, 16, 32, 64]
     graph_batch_spec: std::collections::HashMap<(usize, usize, bool), GraphExec>, // (B, W, short_ctx)
     graph_batch_df2: std::collections::HashMap<usize, GraphExec>, // B in {8, 16, 32, 64}
@@ -947,13 +939,11 @@ impl Qwen4Cuda {
             scratch,
             tp_ep,
             persistent_grid,
-            graph_m1_short: None,
-            graph_m1_long: None,
+            graphs: ModeGraphs::new(),
             routes: RouteHooks::default(),
             activations: activation::Hooks::new(target),
             sample_plans: None,
             draft_confidence: None,
-            graph_df2: std::collections::HashMap::new(),
             graph_batch_short: [None, None, None, None, None, None],
             graph_batch_spec: std::collections::HashMap::new(),
             graph_batch_df2: std::collections::HashMap::new(),
@@ -971,6 +961,17 @@ impl Qwen4Cuda {
     pub fn num_slots(&self) -> usize { self.n_slots }
     pub fn slot_ctx_cap(&self) -> usize { self.slot_ctx_cap }
     pub fn vram_used_bytes(&self) -> usize { self.vram_used }
+
+    /// Operator snapshot requested by the worker before admitting the next job.
+    /// Query memory only here, never inside the timed decoding loop.
+    pub fn mode_stats(&self) -> Result<ModeStats> {
+        let (free_bytes, total_bytes) = self.ctx.mem_info()?;
+        let mut stats = self.graphs.stats.clone();
+        stats.cached_tokens = self.last_prefix_hit();
+        stats.free_bytes = free_bytes;
+        stats.total_bytes = total_bytes;
+        Ok(stats)
+    }
 
     pub fn reset(&mut self) -> Result<()> {
         self.ctx.bind()?;
@@ -2620,12 +2621,10 @@ impl Qwen4Cuda {
         Ok(tok0)
     }
 
-    fn ensure_graph_m1(&mut self, short_ctx: bool) -> Result<()> {
-        if env_flag("Q4_NO_GRAPH") {
-            return Ok(());
-        }
-        if (short_ctx && self.graph_m1_short.is_some()) || (!short_ctx && self.graph_m1_long.is_some()) {
-            return Ok(());
+    fn ensure_graph_m1(&mut self, short_ctx: bool) -> Result<bool> {
+        let variant = Variant::Decode(short_ctx);
+        if self.graphs.get(variant).is_some() {
+            return Ok(false);
         }
         let cap = Graph::begin_capture_relaxed(&self.stream)?;
         self.forward_body(Phase::Decode, 0, self.scratch.verify_toks_host.ptr(), 1, 0, self.scratch.d_pos.ptr(), false, false, false, short_ctx)?;
@@ -2634,29 +2633,31 @@ impl Qwen4Cuda {
         let exec = g.instantiate(0)?;
         exec.upload(&self.stream)?;
         self.stream.synchronize()?;
-        if short_ctx {
-            self.graph_m1_short = Some(exec);
-        } else {
-            self.graph_m1_long = Some(exec);
-        }
-        Ok(())
+        self.graphs.captured(variant, exec);
+        Ok(true)
     }
 
     fn run_df2_round(&mut self, plan: DflashRound, head: VerifyHead, confidence: u64) -> Result<()> {
         let DflashRound { width: w, short_ctx, .. } = plan;
         if !matches!(w, 4 | 8 | 12 | 16) || env_flag("Q4_NO_GRAPH") {
-            return self.launch_df2_round(w, short_ctx, head, confidence);
+            self.launch_df2_round(w, short_ctx, head, confidence)?;
+            self.graphs.stats.direct += 1;
+            return Ok(());
         }
-        let key = (w, short_ctx, head, confidence != 0);
-        if !self.graph_df2.contains_key(&key) {
+        let key = Variant::Verify(w, short_ctx, head, confidence != 0);
+        if let Some(exec) = self.graphs.get(key) {
+            exec.launch(&self.stream)?;
+            self.graphs.stats.replays += 1;
+        } else {
             let cap = Graph::begin_capture_relaxed(&self.stream)?;
             self.launch_df2_round(w, short_ctx, head, confidence)?;
             let exec = cap.end()?.instantiate(0)?;
             exec.upload(&self.stream)?;
             self.stream.synchronize()?;
-            self.graph_df2.insert(key, exec);
+            exec.launch(&self.stream)?;
+            self.graphs.captured(key, exec);
         }
-        self.graph_df2[&key].launch(&self.stream)
+        Ok(())
     }
 
     fn launch_df2_round(&self, w: usize, short_ctx: bool, head: VerifyHead, confidence: u64) -> Result<()> {
@@ -2955,13 +2956,6 @@ impl Qwen4Cuda {
             // the existing round fence. Captured pointers live with the runner.
             self.routes.footprint=Some(HostMappedBuffer::alloc_zeroed(&self.ctx, layers*6*size_of::<u32>())?);
         }
-        let key=(mode.0,mode.1,label);
-        if self.routes.graph_mode != key {
-            self.graph_m1_short = None;
-            self.graph_m1_long = None;
-            self.graph_df2.clear();
-            self.routes.graph_mode = key;
-        }
         self.routes.label_launch = label;
         self.routes.active = mode;
         Ok(())
@@ -3036,17 +3030,28 @@ impl Qwen4Cuda {
     ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
         let mut programs = inference_programs::Session::begin();
-        self.bind_routes(&mut programs)?;
-        if let Err(error) = self.bind_activations(&programs) {
+        if let Err(error) = self.bind_routes(&mut programs).and_then(|_| self.bind_activations(&programs)) {
             self.routes.active = (false, false);
+            self.stream.synchronize()?;
             return Err(error);
         }
+        // Select after BOTH bindings have resolved. Program revisions remain
+        // separate prompt identity checks in begin_prompt, even on graph hits.
+        self.graphs.select(
+            (self.routes.active.0, self.routes.active.1, self.routes.label_launch),
+            programs.activation().map(|(_, plan)| &plan.spec),
+        );
         let result = self.generate_pinned(prompt, max_new, sample, prediction_tokens,
             sink, cache, study, &mut programs);
         let count = self.routes.active.1 && programs.wants("expert_dispatch");
         self.routes.active = (false,false);
         self.finish_activations(&mut programs, result.is_ok())?;
-        if count { self.collect_routes(&mut programs)?; }
+        if result.is_err() {
+            self.stream.synchronize()?;
+            self.prefix.invalidate();
+        } else if count {
+            self.collect_routes(&mut programs)?;
+        }
         result
     }
 
@@ -3264,7 +3269,7 @@ impl Qwen4Cuda {
                     if let Some(t) = &mut timeline {
                         let mode = if !matches!(w,4|8|12|16) || env_flag("Q4_NO_GRAPH") {
                             "direct"
-                        } else if self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) {
+                        } else if self.graphs.get(Variant::Verify(w, short_ctx, head, confidence != 0)).is_some() {
                             "replay"
                         } else { "capture_upload" };
                         t.dispatch(&self.stream,mode)?;
@@ -3290,7 +3295,7 @@ impl Qwen4Cuda {
                     last_launch=self.launch_footprint(programs,position,w);
                 }
                 if programs.wants("verify_end") {
-                    let graph=self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) && !env_flag("Q4_NO_GRAPH");
+                    let graph=self.graphs.get(Variant::Verify(w, short_ctx, head, confidence != 0)).is_some() && !env_flag("Q4_NO_GRAPH");
                     programs.observe("verify_end", &[("position",position as f64),("width",w as f64),
                         ("requested",requested as f64),("produced",produced as f64),
                         ("matched",(produced-1) as f64),("graph",f64::from(graph))]);
@@ -3332,7 +3337,7 @@ impl Qwen4Cuda {
                         position, remaining: max_new - before, ema: previous_ema,
                         available: if forced { requested } else { ext_w },
                         requested, width: w, short_ctx, forced,
-                        graph: self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) && !env_flag("Q4_NO_GRAPH"),
+                        graph: self.graphs.get(Variant::Verify(w, short_ctx, head, confidence != 0)).is_some() && !env_flag("Q4_NO_GRAPH"),
                         matched: n_acc, produced, delivered: emitted - before,
                         // Physical device advance can exceed delivery on a terminal round.
                         retained_inputs: new_pos - position, anchor: out_toks[produced - 1],
@@ -3379,9 +3384,8 @@ impl Qwen4Cuda {
         let t_dec = std::time::Instant::now();
         while emitted < max_new && self.slots[0].pos + 2 < self.slot_ctx_cap {
             let short_ctx = self.slots[0].pos + 1 <= self.cfg.indexer_budget;
-            if greedy {
-                self.ensure_graph_m1(short_ctx)?;
-            }
+            let use_graph = greedy && !env_flag("Q4_NO_GRAPH");
+            let captured = use_graph && self.ensure_graph_m1(short_ctx)?;
             self.fill_ple_host_seq(0, &[cur_tok], true);
             {
                 let hs: &mut [i32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
@@ -3391,12 +3395,13 @@ impl Qwen4Cuda {
             self.scratch.d_pos.write_async(0, bytemuck::cast_slice(&pos_arr), &self.stream)?;
 
             let next_tok = if greedy {
-                let g_opt = if short_ctx { &self.graph_m1_short } else { &self.graph_m1_long };
-                if let Some(g) = g_opt {
-                    g.launch(&self.stream)?;
+                if use_graph {
+                    self.graphs.get(Variant::Decode(short_ctx)).unwrap().launch(&self.stream)?;
+                    if !captured { self.graphs.stats.replays += 1; }
                 } else {
                     self.forward_body(Phase::Decode, 0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
                     self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), 1, self.scratch.out_toks.ptr())?;
+                    self.graphs.stats.direct += 1;
                 }
                 self.stream.synchronize()?;
                 let mut raw = [0i32; 1];
@@ -3404,6 +3409,7 @@ impl Qwen4Cuda {
                 raw[0] as u32
             } else {
                 self.forward_body(Phase::Decode, 0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
+                self.graphs.stats.direct += 1;
                 if programmed {
                     self.prepare_sample_rows(programs, sample, emitted, &[cur_tok])?;
                     self.program_token(self.scratch.mixed_bf16.ptr())?

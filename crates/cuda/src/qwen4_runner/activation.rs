@@ -31,11 +31,9 @@ const BYTES: usize = 3 * SITES * STAGES * RECORD;
 pub(super) struct Hooks {
     target: Option<Arc<Target>>,
     active: Option<(u64, Plan)>,
-    graph_revision: Option<u64>,
     pub prefix_revision: Option<u64>,
     buffers: Option<(DeviceBuffer, HostMappedBuffer)>,
     vector: Option<DeviceBuffer>,
-    graph_resets: usize,
 }
 
 impl Hooks {
@@ -52,8 +50,9 @@ impl Hooks {
 }
 
 impl Qwen4Cuda {
+    /// Counts retired activation configurations that owned executables.
     pub fn activation_graph_resets(&self) -> usize {
-        self.activations.graph_resets
+        self.graphs.activation_resets
     }
     pub fn activation_transfer_bytes(&self) -> usize {
         BYTES
@@ -88,14 +87,6 @@ impl Qwen4Cuda {
                 BYTES,
                 &self.stream,
             )?;
-        }
-        let revision = binding.map(|(r, _)| r);
-        if hooks.graph_revision != revision {
-            self.graph_m1_short = None;
-            self.graph_m1_long = None;
-            self.graph_df2.clear();
-            hooks.graph_revision = revision;
-            hooks.graph_resets += 1;
         }
         hooks.active = binding.map(|(revision, plan)| (revision, plan.clone()));
         Ok(())
@@ -147,11 +138,11 @@ impl Qwen4Cuda {
         let mut args = Q4ActivationArgs {
             values,
             ids: if routed { s.moe_ids.ptr() } else { 0 },
-            vector: self
-                .activations
-                .vector
-                .as_ref()
-                .map_or(0, DeviceBuffer::ptr),
+            vector: if plan.vector.is_some() {
+                self.activations.vector.as_ref().unwrap().ptr()
+            } else {
+                0
+            },
             records: self.activations.buffers.as_ref().unwrap().0.ptr() + offset as u64,
             rows: rows.try_into()?,
             width: width.try_into()?,

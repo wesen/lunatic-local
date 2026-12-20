@@ -4,6 +4,8 @@ include!(concat!(env!("OUT_DIR"), "/cubins.rs"));
 
 pub mod config;
 pub mod host;
+#[cfg(any(feature = "cuda", test))]
+mod mode_graphs;
 pub mod nemochonk_config;
 pub mod qwen4_config;
 pub mod safetensors;
@@ -82,6 +84,8 @@ pub use qwen35::{Qwen35Cuda, Qwen35CudaConfig};
 pub use qwen4::{PleModePref, Qwen4Cuda as Qwen4QscCuda, Qwen4CudaConfig};
 #[cfg(feature = "cuda")]
 pub use qwen4_runner::Qwen4Cuda;
+#[cfg(feature = "cuda")]
+pub use mode_graphs::ModeStats;
 #[cfg(feature = "cuda")]
 pub use runner::{CudaOpts, CudaSampleCfg, CudaSpecStats, InklingCuda};
 #[cfg(feature = "cuda")]
