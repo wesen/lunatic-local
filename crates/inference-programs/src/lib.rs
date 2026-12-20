@@ -605,6 +605,11 @@ impl Session {
     pub fn wants(&self, hook: &str) -> bool {
         self.0.iter().any(|(p, _)| p.handler(hook).is_some())
     }
+    /// The CUDA producer and the width_decision observer must agree about
+    /// whether the selector requested draft probabilities.
+    pub fn needs_proposal_scores(&self) -> bool {
+        self.reads("select_verify_width", &["confidence", "distinct", "groups", "p_min"])
+    }
     pub fn reads(&self, hook: &str, keys: &[&str]) -> bool {
         self.0.iter().any(|(p, _)| {
             p.handler(hook).is_some_and(|file| {
@@ -664,7 +669,7 @@ impl Session {
         if hook == "select_verify_width" && self.wants("width_decision") {
             // A disabled feature is represented by zero in the selector view.
             // Observing the view must never request extra GPU feature work.
-            let features = self.reads(hook, &["confidence", "distinct", "groups"]);
+            let features = self.needs_proposal_scores();
             let (proposal, revision) = active.unwrap_or(("native", 0));
             let mut view = fields.to_vec();
             view.extend_from_slice(&[

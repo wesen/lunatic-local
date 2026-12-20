@@ -154,3 +154,29 @@ fn observe_width_without_computing_features_or_overriding_the_menu() {
     );
     assert!(registry.inspect("trace").unwrap()["execution_ns"].is_number());
 }
+
+#[test]
+fn minimum_confidence_enables_scores_only_for_a_selector() {
+    let reg = Registry::default();
+    let observer = handler(
+        "width_decision",
+        json!([{"field":[0,"features"]},{"emit":[0]}]),
+    );
+    reg.attach("trace", &serde_json::to_vec(&observer).unwrap(), None)
+        .unwrap();
+    let mut idle = reg.snapshot();
+    assert!(!idle.needs_proposal_scores());
+    idle.select("select_verify_width", &[("p_min", 0.)], "4", &["4"]);
+    let policy = handler(
+        "select_verify_width",
+        json!([{"field":[0,"p_min"]},{"pick":"4"}]),
+    );
+    reg.attach("policy", &serde_json::to_vec(&policy).unwrap(), None)
+        .unwrap();
+    let mut active = reg.snapshot();
+    assert!(active.needs_proposal_scores());
+    active.select("select_verify_width", &[("p_min", 0.5)], "4", &["4"]);
+    let page = reg.drain("trace").unwrap();
+    assert_eq!(page["events"][0]["values"], json!([0.]));
+    assert_eq!(page["events"][1]["values"], json!([1.]));
+}

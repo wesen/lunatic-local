@@ -3139,7 +3139,7 @@ impl Qwen4Cuda {
 
             let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
             let programmable = programs.wants("select_verify_width") || programs.wants("width_decision");
-            let needs_scores = programs.reads("select_verify_width",&["confidence","distinct","groups","p_min"]);
+            let needs_scores = programs.needs_proposal_scores();
             let compiled = programs.reads("select_verify_width",&["compiled"]);
             let mut last_launch=[0.;3];
             if needs_scores && self.draft_confidence.is_none() {

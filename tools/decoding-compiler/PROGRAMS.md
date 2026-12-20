@@ -283,3 +283,53 @@ including waiting for statistics access and excluding external collection.
 Inspect the capture's final loss delta and revision before relying on replay.
 The layer-zero filter is deliberate. All-layer expert emission can exceed
 the queue within a single completion even with a concurrent reader.
+
+## Proposal and expert measurements
+
+On single-slot Qwen4 CUDA with DFlash2, a `select_verify_width` handler can
+read `p_min`, the minimum over the first four draft probabilities. A selector
+read enables proposal scores. The `features` flag in `width_decision`
+reports this even when only the minimum is read. A width observer alone
+does not enable the producer.
+
+The fields `last_distinct`, `last_groups` and `last_width` describe the
+preceding resolved verification launch. The first two sum layer counts
+over its first `min(width, 8)` rows, and the third gives that prefix length.
+The first decision has zero history. Requesting history enables device
+counting. For a width-only baseline, keep the preceding width in a state cell
+updated at `round_end`. The [paired experiment](../../ttmp/2026/12/19/DC-011--evaluating-adaptive-speculation-and-expert-cost/scripts/04-held-out-results.md)
+compares both choices.
+
+`expert_launch` reports totals for the first four and first eight rows,
+clipped to actual width. Because each token routes to eight distinct experts,
+every expert in either prefix occupies one eight-row group. `expert_layer`
+also exposes full-launch distinct experts, groups, assignments and errors
+for each layer. Both hooks run after the existing verification fence. Count
+loss before joining records, especially when collecting all layers.
+
+Only enable `delivery_id` for a trusted operator on an approved workload.
+The event contains the raw token ID and zero-based send index. Use the
+ordinary `delivery` hook for timing without recording reconstructible content.
+
+## GPU activation summaries
+
+On a single-slot Qwen4 CUDA engine, use the private program socket and the
+[operator example](../../ttmp/2026/12/19/DC-016--gpu-activation-probes-and-model-interventions/scripts/02-operator-example.py) to
+generate a version 1 `activation_summary` artifact. Its `activation` member
+specifies the canonical model path, layer and operation. A probe can select
+`mlp_input`, `projected_block`, a QSA head or an expert. Only summaries
+leave the device. Read the example for the field order, then inspect and
+drain the attached revision with the usual programs commands.
+
+A model edit requires a separate startup option,
+`--activation-policy /private/policy.json`. The operator owns this regular
+file. Keep it inaccessible to group and world writers. The vector is part
+of the policy. An attachment selects its name and an approved scale.
+`zero_head`, `zero_expert` and `zero_layer_updates` require explicit
+ablation permission. Changes affect subsequent requests using the revision.
+Edits invalidate prompt reuse on revision changes and detach. Any probe
+change invalidates captured launch graphs that depend on the binding.
+
+The [matched study](../../ttmp/2026/12/19/DC-016--gpu-activation-probes-and-model-interventions/index.md) includes the
+control runs and the difference between prefill, generation and verification.
+Summaries of verification include rows whose tokens were never committed.
