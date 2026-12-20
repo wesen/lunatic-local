@@ -27,7 +27,12 @@ fn generate(
     Ok((out, stats.cached_tokens))
 }
 
-pub fn qualify(runner: &mut Qwen4Cuda, ids: &[u32], sampled: (&CudaSampleCfg, u64)) -> Result<()> {
+pub fn qualify(
+    policy: cuda::host::RoundPolicy,
+    runner: &mut Qwen4Cuda,
+    ids: &[u32],
+    sampled: (&CudaSampleCfg, u64),
+) -> Result<()> {
     let budget = runner.cfg.indexer_budget;
     ensure!(
         budget > 3 && runner.slot_ctx_cap() > budget + cuda::host::MAX_VERIFY_W + 18,
@@ -47,7 +52,10 @@ pub fn qualify(runner: &mut Qwen4Cuda, ids: &[u32], sampled: (&CudaSampleCfg, u6
             let (oracle, _) = generate(runner, prompt, 18, sample, None, &mut plain)?;
             ensure!(oracle.len() == 18, "ordinary replay truncated");
             runner.reset()?;
-            let mut study = RoundStudy::default();
+            let mut study = RoundStudy {
+                policy,
+                ..Default::default()
+            };
             let (cold, hit) = generate(runner, prompt, 18, sample, None, &mut study)?;
             ensure!(
                 hit == 0 && cold == oracle && !study.rounds.is_empty(),

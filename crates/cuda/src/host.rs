@@ -265,6 +265,54 @@ pub fn hc_down_splits(m: usize, partial_rows: usize) -> u32 {
     }
 }
 
+#[cfg(any(feature = "cuda", test))]
+mod generated;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RoundPolicy {
+    #[default]
+    Native,
+    Observe,
+    Compiled,
+}
+
+#[cfg(any(feature = "cuda", test))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct DflashRound {
+    pub requested: usize,
+    pub width: usize,
+    pub short_ctx: bool,
+}
+
+#[cfg(any(feature = "cuda", test))]
+impl DflashRound {
+    pub(crate) fn new(requested: usize, pos: usize, budget: usize) -> Self {
+        let (width, short_ctx) = verify_span(pos, requested, budget);
+        Self { requested, width, short_ctx }
+    }
+
+    pub(crate) fn choose(policy: RoundPolicy, ready: usize, ema: f32, pos: usize, budget: usize) -> anyhow::Result<Self> {
+        if policy == RoundPolicy::Compiled {
+            return Ok(generated::plan(ready, ema, pos, budget));
+        }
+        let w = if ready >= 16 {
+            16
+        } else if ready >= 12 {
+            12
+        } else if ema < 2.15 {
+            4
+        } else {
+            8
+        };
+        let native = Self::new(w, pos, budget);
+        if policy == RoundPolicy::Observe {
+            let candidate = generated::plan(ready, ema, pos, budget);
+            anyhow::ensure!(candidate == native, "policy disagreement at {pos}: {native:?} vs {candidate:?}");
+        }
+        Ok(native)
+    }
+}
+
 pub fn verify_span(pos: usize, width: usize, budget: usize) -> (usize, bool) {
     if pos < budget {
         (width.min(budget - pos), true)
@@ -340,5 +388,29 @@ impl PromptCacheKeys {
         let use_boundary = self.end.is_empty();
         self.hit = if use_boundary { self.boundary.len() } else { self.end.len() };
         (self.hit != 0).then_some((use_boundary, self.hit))
+    }
+}
+
+#[cfg(test)]
+mod round_tests {
+    use super::*;
+
+    #[test]
+    fn compiled_width_matches_source_and_native() {
+        let vectors = include_str!("host/vectors.txt");
+        assert_eq!(vectors.lines().count(), 264);
+        for line in vectors.lines() {
+            let mut v = line.split_whitespace();
+            let ready = v.next().unwrap().parse::<usize>().unwrap().max(8);
+            let ema = f32::from_bits(v.next().unwrap().parse().unwrap());
+            let expected: usize = v.next().unwrap().parse().unwrap();
+            for pos in 0..=33 {
+                let plan = DflashRound::choose(RoundPolicy::Observe, ready, ema, pos, 32).unwrap();
+                assert_eq!(plan.requested, expected);
+                assert!(plan.requested <= ready);
+                assert_eq!(plan, DflashRound::choose(RoundPolicy::Compiled, ready, ema, pos, 32).unwrap());
+                assert_eq!((plan.width, plan.short_ctx), verify_span(pos, expected, 32));
+            }
+        }
     }
 }

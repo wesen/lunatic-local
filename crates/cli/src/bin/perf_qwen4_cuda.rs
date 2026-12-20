@@ -124,7 +124,15 @@ fn main() -> Result<()> {
         if has("--qualify-rounds") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("qualification requires --tp 1") };
             let ids = render("Write a Python function that returns the squares of the first ten positive integers.", "off")?;
-            return rounds::qualify(r, &ids, sampled);
+            use cuda::host::RoundPolicy;
+            let policy = match flag_str("--round-policy").as_deref().unwrap_or("native") {
+                "native" => RoundPolicy::Native,
+                "observe" => RoundPolicy::Observe,
+                "compiled" => RoundPolicy::Compiled,
+                _ => anyhow::bail!("expected --round-policy native, observe or compiled"),
+            };
+            println!("POLICY {policy:?}");
+            return rounds::qualify(policy, r, &ids, sampled);
         }
         if verify_parity {
             let sample = verify_sampled.then_some(sampled);

@@ -1,0 +1,10 @@
+{
+  "name": "decoding-compiler",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.18"},
+  "scripts": {
+    "generate": "node compile.mjs",
+    "test": "node calculus/test.ts && node compile.mjs --check"
+  }
+}

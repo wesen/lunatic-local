@@ -16,7 +16,7 @@ use crate::tp::{Tp2Comm, TpRankEndpoints, TP2_DEFAULT_SYNCS_PER_STEP};
 use crate::weights::DevExperts;
 use anyhow::{bail, ensure, Result};
 use crate::host::{
-    hc_down_splits, hc_split_limit, propose_periodic_history, verification_rows, verify_span,
+    hc_down_splits, hc_split_limit, propose_periodic_history, verification_rows, DflashRound, RoundPolicy,
     PromptCacheKeys, MAX_BATCH_SLOTS, MAX_BATCH_VERIFY_W, MAX_VERIFY_W,
 };
 use std::path::Path;
@@ -363,6 +363,7 @@ pub struct RoundTrace {
     pub width: usize,
     pub short_ctx: bool,
     pub graph: bool,
+    pub forced: bool,
     pub matched: usize,
     pub produced: usize,
     pub delivered: usize,
@@ -377,6 +378,7 @@ pub struct RoundTrace {
 /// The target still evaluates it, including any deliberate mismatch.
 #[derive(Default)]
 pub struct RoundStudy {
+    pub policy: RoundPolicy,
     pub ordinary: bool,
     pub first_drafts: Vec<u32>,
     pub rounds: Vec<RoundTrace>,
@@ -2490,7 +2492,8 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn run_df2_round(&mut self, w: usize, short_ctx: bool, head: VerifyHead) -> Result<()> {
+    fn run_df2_round(&mut self, plan: DflashRound, head: VerifyHead) -> Result<()> {
+        let DflashRound { width: w, short_ctx, .. } = plan;
         if !matches!(w, 4 | 8 | 12 | 16) || env_flag("Q4_NO_GRAPH") {
             return self.launch_df2_round(w, short_ctx, head);
         }
@@ -2751,21 +2754,15 @@ impl Qwen4Cuda {
                 };
                 let override_ids = study.as_ref().filter(|s| stats.rounds == 0 && !s.first_drafts.is_empty())
                     .map(|s| s.first_drafts.as_slice());
-                let w = if let Some(ids) = override_ids {
+                let plan = if let Some(ids) = override_ids {
                     block[0] = cur_tok;
                     block[1..=ids.len()].copy_from_slice(ids);
-                    ids.len() + 1
-                } else if ext_w >= 16 {
-                    16
-                } else if ext_w >= 12 {
-                    12
-                } else if ema_acc < 2.15 {
-                    4
+                    DflashRound::new(ids.len() + 1, position, self.cfg.indexer_budget)
                 } else {
-                    8
+                    let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
+                    DflashRound::choose(policy, ext_w, ema_acc, position, self.cfg.indexer_budget)?
                 };
-                let requested = w;
-                let (w, short_ctx) = verify_span(position, requested, self.cfg.indexer_budget);
+                let DflashRound { requested, width: w, short_ctx } = plan;
                 let control_ns = start.map_or(0, |t| t.elapsed().as_nanos() as u64);
                 if override_ids.is_some() || periodic || w > 8 {
                     let hs: &mut [u32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
@@ -2780,7 +2777,7 @@ impl Qwen4Cuda {
                     }
                     self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..w]), &self.stream)?;
                 }
-                self.run_df2_round(w, short_ctx, head)?;
+                self.run_df2_round(plan, head)?;
                 self.stream.synchronize()?;
 
                 let (produced, out_toks, new_pos) = {
@@ -2824,7 +2821,7 @@ impl Qwen4Cuda {
                     study.rounds.push(RoundTrace {
                         position, remaining: max_new - before, ema: previous_ema,
                         available: if forced { requested } else { ext_w },
-                        requested, width: w, short_ctx,
+                        requested, width: w, short_ctx, forced,
                         graph: self.graph_df2.contains_key(&(w, short_ctx, head)) && !env_flag("Q4_NO_GRAPH"),
                         matched: n_acc, produced, delivered: emitted - before,
                         // Physical device advance can exceed delivery on a terminal round.
