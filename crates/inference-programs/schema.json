@@ -1,5 +1,6 @@
 {
   "request_start": ["prompt","limit","temperature"],
+  "delivery_id": ["index","token_id"],
   "delivery": ["index","elapsed_ns"],
   "request_end": ["sent","elapsed_us","outcome"],
   "prefill_end": ["prompt","cached","elapsed_us"],
@@ -10,7 +11,9 @@
   "sample_end": ["index","sampled"],
   "before_route": ["layer","experts"],
   "expert_dispatch": ["layer","expert","hits","groups","rows","split_rows","revision","errors"],
-  "select_verify_width": ["available","ema","position","budget","confidence","distinct","groups"],
+  "expert_launch": ["position","width","distinct4","distinct8","groups4","groups8","errors"],
+  "expert_layer": ["position","width","layer","distinct4","distinct8","distinct","groups","hits","errors"],
+  "select_verify_width": ["available","ema","position","budget","confidence","distinct","groups","compiled","p_min","last_distinct","last_groups","last_width"],
   "select_batch": ["size","eligible"],
   "select_proposer": ["available","can_burst","can_dflash","can_mtp"],
   "round_end": ["width","requested","matched","produced","callback_count","position","next_position","remaining","retained_inputs","short_ctx","graph","elapsed_us","control_ns"]

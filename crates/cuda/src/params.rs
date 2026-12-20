@@ -2274,6 +2274,7 @@ pub struct Q4RouteCountArgs {
     pub offsets: DPtr,
     pub dst2src: DPtr,
     pub totals: DPtr,
+    pub footprint: DPtr,
     pub rows: i32,
     pub experts: i32,
     pub packed_one: i32,

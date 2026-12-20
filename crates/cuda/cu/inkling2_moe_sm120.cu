@@ -5885,9 +5885,13 @@ struct Q4RouteCountArgs {
     const int32_t* offsets;
     const int32_t* dst2src;
     uint64_t* totals;
+    uint32_t* footprint;
     int32_t rows, experts, packed_one, split;
 };
 LF_KERNEL(q4_route_count, Q4RouteCountArgs) {
+    // First-four, first-eight and whole-launch distinct counts, groups and hits.
+    __shared__ uint32_t footprint[5];
+    if (a.footprint && threadIdx.x<5) footprint[threadIdx.x]=0;
     __shared__ uint32_t hits[512]; // Same bound as ink2_moe_build_offsets.
     __shared__ uint32_t bad;
     const int e = a.experts, t = threadIdx.x;
@@ -5900,6 +5904,14 @@ LF_KERNEL(q4_route_count, Q4RouteCountArgs) {
             int p=r*8+j, id=a.ids[p];
             if ((unsigned)id >= (unsigned)e) { atomicOr(&bad,1u); continue; }
             atomicAdd(&hits[id],1u);
+            if (a.footprint && r<8) {
+                bool first=true;
+                for (int k=0;k<p;++k) first &= a.ids[k]!=id;
+                if (first) {
+                    if (r<4) atomicAdd(&footprint[0],1u);
+                    atomicAdd(&footprint[1],1u);
+                }
+            }
             for (int k=0; k<j; ++k) {
                 if (a.ids[r*8+k]==id) atomicOr(&bad,2u);
             }
@@ -5918,6 +5930,11 @@ LF_KERNEL(q4_route_count, Q4RouteCountArgs) {
     __syncthreads();
     for (int id=t; id<e; id+=blockDim.x) {
         int n=hits[id];
+        if (a.footprint && n) {
+            atomicAdd(&footprint[2],1u);
+            atomicAdd(&footprint[3],(unsigned)(n+7)/8);
+            atomicAdd(&footprint[4],(unsigned)n);
+        }
         a.totals[id]+=n;
         a.totals[e+id]+=(n+7)/8;
         if (!a.packed_one) {
@@ -5935,5 +5952,9 @@ LF_KERNEL(q4_route_count, Q4RouteCountArgs) {
         a.totals[2*e]+=a.rows;
         if (a.split) a.totals[2*e+1]+=a.rows;
         a.totals[2*e+2]|=bad;
+        if (a.footprint) {
+            for(int i=0;i<5;++i) a.footprint[i]=footprint[i];
+            a.footprint[5]=bad;
+        }
     }
 }

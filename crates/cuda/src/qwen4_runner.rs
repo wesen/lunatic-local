@@ -323,7 +323,9 @@ struct Qwen4Scratch {
 struct RouteHooks {
     // Flags are (ranking bias, dispatch counts).
     active: (bool,bool),
-    graph_mode: (bool,bool),
+    graph_mode: (bool,bool,bool),
+    label_launch: bool,
+    footprint: Option<HostMappedBuffer>,
     loaded: Option<u64>,
     prefix_revision: Option<u64>,
     bias: Option<DeviceBuffer>,
@@ -1386,6 +1388,9 @@ impl Qwen4Cuda {
                 dst2src: self.scratch.moe_dst2src.ptr(),
                 totals: self.routes.totals.as_ref().unwrap().0.ptr()
                     + (layer * (2*e+3) * size_of::<u64>()) as u64,
+                footprint: if self.routes.label_launch {
+                    self.routes.footprint.as_ref().unwrap().ptr() + (layer * 6 * size_of::<u32>()) as u64
+                } else { 0 },
                 rows: m as i32,
                 experts: e as i32,
                 packed_one: i32::from(use_m8 && m==1),
@@ -2876,7 +2881,9 @@ impl Qwen4Cuda {
     // a new revision and recapture only when the set of bound pointers changes.
     fn bind_routes(&mut self, programs: &mut inference_programs::Session) -> Result<()> {
         let revision = programs.selector_revision("before_route");
-        let count = programs.wants("expert_dispatch");
+        let label = programs.wants("expert_launch") || programs.wants("expert_layer")
+            || programs.reads("select_verify_width", &["last_distinct","last_groups","last_width"]);
+        let count = programs.wants("expert_dispatch") || label;
         let mode = (revision.is_some(), count);
         let e = self.cfg.num_experts;
         let layers = self.weights.layers.len();
@@ -2902,14 +2909,51 @@ impl Qwen4Cuda {
             }
             crate::runtime::memset_zero_async(self.routes.totals.as_ref().unwrap().0.ptr(), bytes, &self.stream)?;
         }
-        if self.routes.graph_mode != mode {
+        if label && self.routes.footprint.is_none() {
+            // One six-word record per layer. Its last writer completes before
+            // the existing round fence. Captured pointers live with the runner.
+            self.routes.footprint=Some(HostMappedBuffer::alloc_zeroed(&self.ctx, layers*6*size_of::<u32>())?);
+        }
+        let key=(mode.0,mode.1,label);
+        if self.routes.graph_mode != key {
             self.graph_m1_short = None;
             self.graph_m1_long = None;
             self.graph_df2.clear();
-            self.routes.graph_mode = mode;
+            self.routes.graph_mode = key;
         }
+        self.routes.label_launch = label;
         self.routes.active = mode;
         Ok(())
+    }
+
+    // Read labels only after resolution. An active selector sees the preceding
+    // launch at the earliest, and the first decision starts with empty history.
+    fn launch_footprint(&self, programs:&mut inference_programs::Session, position:usize, width:usize) -> [f64;3] {
+        let rows:&[u32]=bytemuck::cast_slice(self.routes.footprint.as_ref().unwrap().host_slice());
+        let mut d4=0;
+        let mut d8=0;
+        let mut errors=0;
+        let per_layer=programs.wants("expert_layer");
+        for (layer,row) in rows.chunks_exact(6).enumerate() {
+            d4+=row[0];
+            d8+=row[1];
+            let bad=row[5] | (u32::from(row[4] as usize != width * 8) << 7);
+            errors|=bad;
+            if per_layer {
+                programs.observe("expert_layer",&[
+                    ("position",position as f64),("width",width as f64),("layer",layer as f64),
+                    ("distinct4",row[0].into()),("distinct8",row[1].into()),("distinct",row[2].into()),
+                    ("groups",row[3].into()),("hits",row[4].into()),("errors",bad.into())
+                ]);
+            }
+        }
+        // With eight unique experts per token, each expert in a prefix of
+        // at most eight tokens occupies exactly one eight-row group.
+        programs.observe("expert_launch",&[
+            ("position",position as f64),("width",width as f64),("distinct4",d4.into()),
+            ("distinct8",d8.into()),("groups4",d4.into()),("groups8",d8.into()),("errors",errors.into())
+        ]);
+        if errors==0 { [d8.into(),d8.into(),width.min(8) as f64] } else { [0.;3] }
     }
 
     fn collect_routes(&self, programs: &mut inference_programs::Session) -> Result<()> {
@@ -2954,7 +2998,7 @@ impl Qwen4Cuda {
         self.bind_routes(&mut programs)?;
         let result = self.generate_pinned(prompt, max_new, sample, prediction_tokens,
             sink, cache, study, &mut programs);
-        let count = self.routes.active.1;
+        let count = self.routes.active.1 && programs.wants("expert_dispatch");
         self.routes.active = (false,false);
         if count { self.collect_routes(&mut programs)?; }
         result
@@ -3048,7 +3092,9 @@ impl Qwen4Cuda {
 
             let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
             let programmable = programs.wants("select_verify_width") || programs.wants("width_decision");
-            let needs_scores = programs.reads("select_verify_width",&["confidence","distinct","groups"]);
+            let needs_scores = programs.reads("select_verify_width",&["confidence","distinct","groups","p_min"]);
+            let compiled = programs.reads("select_verify_width",&["compiled"]);
+            let mut last_launch=[0.;3];
             if needs_scores && self.draft_confidence.is_none() {
                 self.draft_confidence=Some(HostMappedBuffer::alloc_zeroed(&self.ctx,7*size_of::<f32>())?);
             }
@@ -3125,16 +3171,23 @@ impl Qwen4Cuda {
                 };
                 let plan = if programmable && override_ids.is_none() {
                     let mut scores=[0f32;3];
+                    let mut minimum=0f32;
                     if needs_scores {
                         let probs=bytemuck::cast_slice(self.draft_confidence.as_ref().unwrap().host_slice());
                         ensure!(probs.iter().all(|&p|p>0. && p<=1.),"invalid proposal confidence");
+                        minimum=probs[..4].iter().copied().fold(1.,f32::min);
                         for (out,mode) in scores.iter_mut().zip([RoundPolicy::Confidence,RoundPolicy::Distinct,RoundPolicy::Groups]) {
                             *out=DflashRound::score(mode,&block,probs);
                         }
                     }
                     let widths=["4","8","12","16"];
                     let menu=&widths[..(ext_w/4).min(widths.len())];
+                    let generated=if compiled {
+                        DflashRound::choose(RoundPolicy::Compiled,ext_w,ema_acc,position,self.cfg.indexer_budget)?.requested
+                    } else {0};
                     let selected=programs.select("select_verify_width",&[
+                        ("compiled",generated as f64),("p_min",minimum.into()),
+                        ("last_distinct",last_launch[0]),("last_groups",last_launch[1]),("last_width",last_launch[2]),
                         ("available",ext_w as f64),("ema",ema_acc.into()),("position",position as f64),
                         ("budget",self.cfg.indexer_budget as f64),("confidence",scores[0].into()),
                         ("distinct",scores[1].into()),("groups",scores[2].into())
@@ -3184,6 +3237,9 @@ impl Qwen4Cuda {
                 if study.is_some() {
                     ensure!(block[0] == cur_tok && block[1..produced] == out_toks[..produced-1],
                         "invalid verification prefix");
+                }
+                if self.routes.label_launch {
+                    last_launch=self.launch_footprint(programs,position,w);
                 }
                 if programs.wants("verify_end") {
                     let graph=self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) && !env_flag("Q4_NO_GRAPH");
