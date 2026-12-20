@@ -105,3 +105,62 @@ The sandbox denied the initial Git index write with `index.lock': Read-only file
 ### Remaining requirements and next action
 
 Use [the task list](../tasks.md) to start the implementation. Keep these checks separate from future live device qualification.
+
+## Step 3: Implement a projected sampling rule and compare against ordinary generation
+
+I tested the archived min-p discrepancy again after routing deterministic FP32 verification through the same draw as ordinary generation. I then implemented the programmable target and qualified the first token, verification rows and ordinary steps on the Spark.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After each ticket, wri write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Implement and test DC-007, commit the change and publish a technical report.
+
+**Inferred user intent** — Make live inference programmable with measured, reviewable behavior.
+
+**Commit (code)** — b202fed
+
+### What I did
+
+Added pure edit operations and compile tests. Built the FP32 target API and a dedicated specialization of the existing CUDA sampler. Added stable mapped plan storage, a distinct graph key, and positional seeds. Preserved HTTP parameters until program admission.
+
+### Why
+
+A speculative row has a hypothetical previous token. Reading that token directly from the verification block permits previous-token penalties without advancing any persistent map. One accepted draw determines both equality and the correction.
+
+### What worked
+
+The filter probe reported `excluded=0` for 100,000 draws. Twelve filtered model tests, seven runtime checks, JS tests and the HTTP sample parser test passed. On bling three suites each passed 192 forced cases with 88 partial first rounds. All 24 draft versus ordinary length comparisons matched.
+
+### What didn't work
+
+The initial square fixture produced `67c4221caab43061` at incoming temperature zero and `04efeb01b4118115` at 0.8 despite replacing temperature in both cases. `sample_of` dropped the greedy request seed. Delaying that filter through enqueue restored the second hash in both modes. The updated driver asserts this equality.
+
+### What I learned
+
+A parameter transform can turn a greedy request into a stochastic request. Head selection and seed retention must follow the effective contract. A mask that breaks draft agreement can make speculation slower than plain execution.
+
+### What was tricky to build
+
+The score edit happens before argmax and the square operation follows top-p. Applying an exponent to all logits earlier would change membership. Reused the existing kernel body as a template to keep native callers on their own specialization.
+
+### What warrants a second pair of eyes
+
+Review mapped buffer lifetime between synchronized launches and input validation at the program boundary. `sample_end.sampled` identifies use of the sampling head, including a program that ultimately chooses the argmax.
+
+### What should be done in the future
+
+Longer history needs explicit prefix projection. Qualify FP16 and multiple slots separately. Compare costs with balanced prompt order and fixed GPU contention.
+
+### Code review instructions
+
+Read `program_sample.rs`, `sample.rs`, `prepare_sample_rows`, `launch_sampled_head` and `sample_rows_f32`. Run `cargo test --locked --offline -p model --no-default-features --lib sample` and `scripts/live7.py` with compiled fixtures on a private operator socket. Run DC-001's checker on each `qual7*.log`.
+
+### Technical details
+
+The three-run greedy mask median was 1434.16 ms with drafts and 1051.16 ms plain. The CPU and CUDA candidate limits differ. The Spark comparison always uses the same backend and sampling rule on both sides.

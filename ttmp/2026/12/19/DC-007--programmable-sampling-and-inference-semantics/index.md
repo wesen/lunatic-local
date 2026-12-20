@@ -1,7 +1,7 @@
 ---
 Title: Programmable sampling and inference semantics
 Ticket: DC-007
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Define programmable target sampling and verify the same rules across ordinary and speculative generation."
-LastUpdated: 2026-12-19T20:54:12.985084567-05:00
-WhatFor: "A custom sampler runs for the first token and later draws, respects masks and advances request state only for the resolved prefix."
-WhenToUse: "Build on DC-004 through DC-006. Use the point-proposal semantics and exact examples in DC-002."
+Summary: Define programmable target sampling and verify the same rules across ordinary and speculative generation.
+LastUpdated: 2026-12-19T22:05:11.926016127-05:00
+WhatFor: A custom sampler runs for the first token and later draws, respects masks and advances request state only for the resolved prefix.
+WhenToUse: Build on DC-004 through DC-006. Use the point-proposal semantics and exact examples in DC-002.
 ---
 
 # Programmable sampling and inference semantics
