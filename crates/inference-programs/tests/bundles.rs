@@ -1,0 +1,109 @@
+use inference_programs::Registry;
+use serde_json::{Value, json};
+
+fn handler(hook: &str, ops: Value) -> Value {
+    let code = ops
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|op| json!({"line":7,"op":op}))
+        .collect::<Vec<_>>();
+    json!({"version":1,"hook":hook,"code":code})
+}
+
+fn bundle(handlers: Vec<Value>) -> Vec<u8> {
+    serde_json::to_vec(&json!({"version":2,"handlers":handlers})).unwrap()
+}
+
+fn selector() -> Value {
+    handler(
+        "select_verify_width",
+        json!([{"load":[0,"seen"]},{"const":[1,0]},{"binary":[2,">",0,1]},{"jump_false":[2,5]},{"pick":"4"}]),
+    )
+}
+fn publisher() -> Value {
+    handler("round_end", json!([{"const":[0,1]},{"store":["seen",0]}]))
+}
+#[test]
+fn bound_history_and_atomic_replacement() {
+    let reg = Registry::default();
+    let done = handler("request_end", json!([{"load":[0,"seen"]},{"emit":[0]}]));
+    let bytes = bundle(vec![publisher(), selector(), done]);
+    let rev = reg.attach("p", &bytes, None).unwrap();
+    let mut a = reg.snapshot();
+    let mut b = reg.snapshot();
+    let choose = |s: &mut inference_programs::Session| {
+        s.select("select_verify_width", &[], "8", &["4", "8"])
+    };
+    assert_eq!(choose(&mut a), "8");
+    a.clone().observe("verify_end", &[]); // private suffix
+    assert_eq!(choose(&mut a), "8");
+    a.clone().observe("round_end", &[]);
+    assert_eq!(choose(&mut a), "4");
+    assert_eq!(choose(&mut b), "8");
+    a.observe("request_end", &[]);
+    b.observe("request_end", &[]);
+    let page = reg.drain("p").unwrap();
+    assert_eq!(page["events"][0]["values"], json!([1.]));
+    assert_eq!(page["events"][1]["values"], json!([0.]));
+    assert_ne!(page["events"][1]["request"], page["events"][0]["request"]);
+    assert!(reg.attach("q", &bytes, None).is_err());
+    assert!(
+        reg.attach("p", &bundle(vec![publisher(), publisher()]), Some(rev))
+            .is_err()
+    );
+    assert_eq!(reg.list()[0]["revision"], rev);
+    let next = reg.attach("p", &bytes, Some(rev)).unwrap();
+    assert_eq!(a.selector_revision("select_verify_width"), Some(rev));
+    assert_eq!(choose(&mut a), "4");
+    assert_eq!(choose(&mut reg.snapshot()), "8");
+    reg.detach("p", next).unwrap();
+    assert_eq!(choose(&mut a), "4");
+}
+
+#[test]
+fn untrusted_flows_and_total_budget() {
+    let r = Registry::default();
+    for hook in [
+        "verify_end",
+        "draft_end",
+        "sample_end",
+        "select_verify_width",
+        "select_batch",
+        "before_sample",
+    ] {
+        let mut h = publisher();
+        h["hook"] = json!(hook);
+        let bytes = bundle(vec![
+            h,
+            handler("request_end", json!([{"load":[0,"seen"]}])),
+        ]);
+        assert!(r.attach("bad", &bytes, None).is_err(), "{hook}");
+    }
+    let code = json!(vec![json!({"const":[0,0]}); 129]);
+    let bytes = bundle(vec![
+        handler("round_end", code.clone()),
+        handler("request_start", code),
+    ]);
+    assert!(r.attach("bad", &bytes, None).is_err());
+    assert!(r.attach("bad", &bundle(vec![]), None).is_err());
+}
+
+#[test]
+fn completion_after_cancel_and_slot_reuse() {
+    use inference_programs::{Request, Session};
+    let bytes = bundle(vec![publisher(), selector()]);
+    Registry::install_for_study(&bytes).unwrap();
+    let pick = || Session::begin().select("select_verify_width", &[], "8", &["4", "8"]);
+    let mut a = Request::queued(1, 4, 0.);
+    {
+        let _bound = a.enter();
+        Session::begin().observe("round_end", &[]);
+        assert_eq!(pick(), "4");
+    }
+    a.finish(1, true, false);
+    drop(a);
+    let b = Request::queued(1, 4, 0.);
+    let _bound = b.enter();
+    assert_eq!(pick(), "8");
+}

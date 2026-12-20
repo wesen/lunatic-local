@@ -25,7 +25,7 @@ lunatic-local programs --socket private/control.sock detach widths
 ```
 
 Run the TypeScript form only from a trusted checkout. The input is parsed,
-never imported. The compiler accepts one on() handler, named counters, a
+never imported. The compiler accepts on() and shadow() handlers, named counters, a
 counterMap indexed by an event expression, and state("name") cells starting
 at zero per request. State assignment uses the DSL's const binding as a cell.
 Operators are +, -, *, ordered comparisons, ==, != and if/else. Numbers in
@@ -40,6 +40,29 @@ counter keys plus the cost of revisions pinned by active requests. The
 register array takes 256 bytes. These are conservative deployment budgets,
 not latency guarantees. The admission tests cover rejected jumps, undefined
 registers, field access, stale versions and full maps.
+
+## Request history
+
+Declare maps once above the handlers. The compiler emits one version-1
+handler or a version-2 object with a handlers array. The instruction budget
+applies across all handlers. A hook occurs once within a revision. One active
+selector or transform owns each action across revisions. The registry validates
+and replaces the whole object atomically.
+
+In a bundle, request_start and round_end can load and store numeric cells.
+select_verify_width and request_end can read them. All other hooks have no
+access to these cells. Pure transforms also cannot emit events or update maps.
+A selector sees only previous resolutions. A failed delivery can end the request
+before all produced tokens were sent. Shared cells follow the admission binding
+through completion and are released with the last clone. Counters, histograms
+and the event queue belong to the revision. Each event identifies its hook.
+
+Compile programs/feedback.ts and pass the JSON path to
+`cargo run --release -p inference-programs --example feedback -- PATH`
+with the DC-001 dc1-qual.log on stdin. The example checks each decision
+against a Rust controller and reconciles exact latency bins including drops.
+The replay follows recorded resolutions even if its answer differs from the
+original governor. Live behavior requires a fresh server request.
 
 ## Live observations
 

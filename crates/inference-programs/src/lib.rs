@@ -58,6 +58,59 @@ struct File {
     code: Vec<Instruction>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Bundle {
+    version: u32,
+    handlers: Vec<File>,
+}
+
+fn decode(bytes: &[u8]) -> Result<Vec<File>> {
+    let value: Value = serde_json::from_slice(bytes)?;
+    let handlers = if value["version"] == 2 {
+        let bundle: Bundle = serde_json::from_value(value)?;
+        ensure!(
+            bundle.version == 2 && !bundle.handlers.is_empty(),
+            "empty bundle"
+        );
+        bundle.handlers
+    } else {
+        vec![serde_json::from_value(value)?]
+    };
+    let mut hooks = std::collections::BTreeSet::new();
+    ensure!(
+        handlers.iter().map(|f| f.code.len()).sum::<usize>() <= MAX_OPS,
+        "instruction budget exceeded"
+    );
+    for file in &handlers {
+        file.check()?;
+        ensure!(hooks.insert(&file.hook), "duplicate hook");
+        // A single handler has no channel to another hook. Bundles share a
+        // request frame, so restrict the entire cross-hook information flow.
+        if handlers.len() > 1 {
+            let writer = matches!(file.hook.as_str(), "request_start" | "round_end");
+            let reader =
+                writer || matches!(file.hook.as_str(), "select_verify_width" | "request_end");
+            for ins in &file.code {
+                match ins.op {
+                    Op::Load(..) => ensure!(
+                        reader,
+                        "line {}: shared state is not visible here",
+                        ins.line
+                    ),
+                    Op::Store(..) => ensure!(
+                        writer,
+                        "line {}: only admission and resolution may publish state",
+                        ins.line
+                    ),
+                    _ => {}
+                }
+            }
+        }
+    }
+    Ok(handlers)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Ty {
     Scalar,
@@ -248,13 +301,14 @@ impl Stats {
 #[derive(Serialize)]
 struct Event {
     request: u64,
+    hook: String,
     sequence: u64,
     values: Vec<f64>,
 }
 
 struct Program {
     revision: u64,
-    file: File,
+    handlers: Vec<File>,
     stats: Mutex<Stats>,
 }
 #[derive(Default, Clone)]
@@ -264,13 +318,30 @@ struct Frame {
 }
 type Fields<'a> = &'a [(&'a str, f64)];
 impl Program {
-    fn run(&self, frame: &mut Frame, fields: Fields, request: u64) -> Option<&str> {
+    fn handler(&self, hook: &str) -> Option<&File> {
+        self.handlers.iter().find(|f| f.hook == hook)
+    }
+    fn describe(&self, name: &str) -> Value {
+        let mut info = json!({"name":name,"revision":self.revision,
+            "hooks":self.handlers.iter().map(|f| &f.hook).collect::<Vec<_>>()});
+        if let [f] = self.handlers.as_slice() {
+            info["hook"] = json!(f.hook);
+        }
+        info
+    }
+    fn run<'a>(
+        &self,
+        file: &'a File,
+        frame: &mut Frame,
+        fields: Fields,
+        request: u64,
+    ) -> Option<&'a str> {
         let mut stats = self.stats.lock().unwrap();
         stats.calls = stats.calls.saturating_add(1);
         frame.edits.clear();
         let mut r = [0.0; REGISTERS];
         let mut pc = 0;
-        while let Some(ins) = self.file.code.get(pc) {
+        while let Some(ins) = file.code.get(pc) {
             pc += 1;
             match &ins.op {
                 Op::Field(dst, key) => {
@@ -316,6 +387,7 @@ impl Program {
                     } else {
                         stats.events.push_back(Event {
                             request,
+                            hook: file.hook.clone(),
                             sequence,
                             values: ids.iter().map(|i| r[*i as usize]).collect(),
                         })
@@ -343,7 +415,7 @@ pub struct Registry {
 }
 static ACTIVE: OnceLock<Arc<Registry>> = OnceLock::new();
 #[derive(Default, Clone)]
-pub struct Session(Vec<(Arc<Program>, Frame)>, u64);
+pub struct Session(Vec<(Arc<Program>, Arc<Mutex<Frame>>)>, u64);
 static REQUEST: AtomicU64 = AtomicU64::new(1);
 thread_local! {static BOUND:std::cell::RefCell<Option<Session>>=const{std::cell::RefCell::new(None)};}
 pub struct Request {
@@ -415,21 +487,21 @@ impl Session {
             .unwrap_or_else(|| ACTIVE.get().map_or_else(Self::default, |r| r.snapshot()))
     }
     pub fn wants(&self, hook: &str) -> bool {
-        self.0.iter().any(|(p, _)| p.file.hook == hook)
+        self.0.iter().any(|(p, _)| p.handler(hook).is_some())
     }
     pub fn reads(&self, hook: &str, keys: &[&str]) -> bool {
         self.0.iter().any(|(p, _)| {
-            p.file.hook == hook
-                && p.file
-                    .code
+            p.handler(hook).is_some_and(|file| {
+                file.code
                     .iter()
                     .any(|i| matches!(&i.op,Op::Field(_,k) if keys.contains(&k.as_str())))
+            })
         })
     }
     pub fn selector_revision(&self, hook: &str) -> Option<u64> {
         self.0
             .iter()
-            .find(|(p, _)| p.file.hook == hook && !p.file.shadow)
+            .find(|(p, _)| p.handler(hook).is_some_and(|f| !f.shadow))
             .map(|(p, _)| p.revision)
     }
     /// Resolve immediately while the caller has exclusive access to the slot.
@@ -442,26 +514,28 @@ impl Session {
     ) -> &'a str {
         let mut chosen = native;
         for (p, f) in &mut self.0 {
-            if p.file.hook != hook {
+            let Some(file) = p.handler(hook) else {
                 continue;
-            }
-            let proposed = p.run(f, fields, self.1).unwrap_or("native");
+            };
+            let proposed = p
+                .run(file, &mut f.lock().unwrap(), fields, self.1)
+                .unwrap_or("native");
             let candidate = if proposed == "native" {
                 Some(native)
             } else {
                 menu.iter().copied().find(|a| *a == proposed)
             };
-            let applied = if p.file.shadow {
+            let applied = if file.shadow {
                 native
             } else {
                 candidate.unwrap_or(native)
             };
-            if !p.file.shadow {
+            if !file.shadow {
                 chosen = applied;
             }
             let reason = if candidate.is_none() {
                 "ineligible"
-            } else if p.file.shadow {
+            } else if file.shadow {
                 "shadow"
             } else {
                 "live"
@@ -473,8 +547,8 @@ impl Session {
     }
     pub fn observe(&mut self, hook: &str, fields: Fields) {
         for (p, f) in &mut self.0 {
-            if p.file.hook == hook {
-                p.run(f, fields, self.1);
+            if let Some(file) = p.handler(hook) {
+                p.run(file, &mut f.lock().unwrap(), fields, self.1);
             }
         }
     }
@@ -507,11 +581,14 @@ impl Session {
         if let Some((p, f)) = self
             .0
             .iter_mut()
-            .find(|(p, _)| p.file.hook == "before_route")
+            .find(|(p, _)| p.handler("before_route").is_some())
         {
+            let file = p.handler("before_route").unwrap();
+            let mut f = f.lock().unwrap();
             for (layer, row) in values.chunks_mut(experts).enumerate() {
                 p.run(
-                    f,
+                    file,
+                    &mut f,
                     &[("layer", layer as f64), ("experts", experts as f64)],
                     self.1,
                 );
@@ -555,9 +632,11 @@ impl Session {
         if let Some((p, f)) = self
             .0
             .iter_mut()
-            .find(|(p, _)| p.file.hook == "before_sample")
+            .find(|(p, _)| p.handler("before_sample").is_some())
         {
-            p.run(f, &fields, self.1);
+            let file = p.handler("before_sample").unwrap();
+            let mut f = f.lock().unwrap();
+            p.run(file, &mut f, &fields, self.1);
             for (name, x, y) in &f.edits {
                 let x = *x;
                 let y = *y as f32;
@@ -631,7 +710,7 @@ impl Registry {
                 .read()
                 .unwrap()
                 .values()
-                .map(|p| (p.clone(), Frame::default()))
+                .map(|p| (p.clone(), Arc::default()))
                 .collect(),
             REQUEST.fetch_add(1, Ordering::Relaxed),
         )
@@ -639,8 +718,7 @@ impl Registry {
     pub fn attach(&self, name: &str, artifact: &[u8], expected: Option<u64>) -> Result<u64> {
         ensure!(valid_name(name), "invalid attachment name");
         ensure!(artifact.len() <= MAX_BYTES, "artifact too large");
-        let file: File = serde_json::from_slice(artifact)?;
-        file.check()?;
+        let handlers = decode(artifact)?;
         let mut live = self.live.write().unwrap();
         ensure!(
             live.get(name).map(|p| p.revision) == expected,
@@ -650,23 +728,25 @@ impl Registry {
             expected.is_some() || live.len() < MAX_PROGRAMS,
             "attachment budget exceeded"
         );
-        if (file.hook.starts_with("select_")
-            || matches!(file.hook.as_str(), "before_sample" | "before_route"))
-            && !file.shadow
-        {
-            ensure!(
+        for file in &handlers {
+            if (file.hook.starts_with("select_")
+                || matches!(file.hook.as_str(), "before_sample" | "before_route"))
+                && !file.shadow
+            {
+                ensure!(
                 !live
                     .iter()
-                    .any(|(n, p)| n != name && p.file.hook == file.hook && !p.file.shadow),
+                    .any(|(n, p)| n != name && p.handler(&file.hook).is_some_and(|f| !f.shadow)),
                 "selector already attached"
             );
+            }
         }
         let rev = self.revision.fetch_add(1, Ordering::Relaxed) + 1;
         live.insert(
             name.into(),
             Arc::new(Program {
                 revision: rev,
-                file,
+                handlers,
                 stats: Mutex::default(),
             }),
         );
@@ -687,7 +767,7 @@ impl Registry {
                 .read()
                 .unwrap()
                 .iter()
-                .map(|(name, p)| json!({"name":name,"revision":p.revision,"hook":p.file.hook}))
+                .map(|(name, p)| p.describe(name))
                 .collect(),
         )
     }
@@ -715,9 +795,12 @@ impl Registry {
             .context("unknown attachment")?
             .clone();
         let s = p.stats.lock().unwrap();
-        Ok(
-            json!({"name":name,"revision":p.revision,"hook":p.file.hook,"counts":s.counts,"queued":s.events.len(),"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated}),
-        )
+        let mut info = p.describe(name);
+        let mut counters = json!({"counts":s.counts,"queued":s.events.len(),"generated":s.sequence,"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated});
+        info.as_object_mut()
+            .unwrap()
+            .append(counters.as_object_mut().unwrap());
+        Ok(info)
     }
 }
 

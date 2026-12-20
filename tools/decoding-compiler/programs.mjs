@@ -60,9 +60,17 @@ export function compile(source, name='input.ts') {
   const line = n => 1 + file.getLineAndCharacterOfPosition(n.getStart(file)).line
   const fail = (n,msg) => { throw Error(name + ':' + line(n) + ': ' + msg) }
   if (file.parseDiagnostics.length) fail(file, 'invalid TypeScript syntax')
+  const start = file.statements.findIndex(s => !ts.isVariableStatement(s))
+  if (start < 0) fail(file, 'expected on(hook, handler)')
+  const statements = file.statements.slice(0,start)
+  const handlers = file.statements.slice(start).map(stmt => handler(stmt, statements, file, line, fail))
+  if (new Set(handlers.map(h => h.hook)).size !== handlers.length) fail(file,'duplicate hook')
+  return handlers.length===1 ? handlers[0] : {version:2,handlers}
+
+}
+
+function handler(last, statements, file, line, fail) {
   const vars = new Map()
-  const statements = [...file.statements]
-  const last = statements.pop()
   const call = last && ts.isExpressionStatement(last) && last.expression
   if (!call || !ts.isCallExpression(call) || !['on','shadow'].includes(call.expression.getText()) ||
       call.arguments.length !== 2 || !ts.isStringLiteral(call.arguments[0])) fail(file,'expected on(hook, handler)')
