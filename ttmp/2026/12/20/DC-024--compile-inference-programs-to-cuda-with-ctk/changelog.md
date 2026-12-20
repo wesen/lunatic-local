@@ -24,3 +24,7 @@ Implemented CTK logit lowering and bounded Rust admission, including specializat
 ## 2026-12-20
 
 Verified the generated CUDA module and existing programmed sampler in direct and graphed GB10 launches.
+
+## 2026-12-20
+
+Integrated generated kernels into Qwen4 first-token, decode and verification draws and verified graph ownership, reuse and retirement.

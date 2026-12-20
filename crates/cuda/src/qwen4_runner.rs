@@ -6,7 +6,8 @@
 
 mod activation;
 use activation::{Phase, Point};
-use crate::mode_graphs::{ModeGraphs, ModeStats, Variant, VerifyHead};
+use crate::logit_jit::LogitKernel;
+use crate::mode_graphs::{LogitStats, ModeGraphs, ModeStats, Variant, VerifyHead};
 use crate::params::*;
 use crate::qwen4_config::{DFlash2Config, Qwen4HfConfig};
 use crate::qwen4_dflash2::Qwen4DFlash2;
@@ -329,7 +330,7 @@ struct RouteHooks {
 
 pub struct Qwen4Cuda {
     // Drop executables before the runner-owned buffers bound into them.
-    graphs: ModeGraphs<GraphExec>,
+    graphs: ModeGraphs<GraphExec, LogitKernel>,
     routes: RouteHooks,
     activations: activation::Hooks,
     pub full_cfg: Qwen4HfConfig,
@@ -2316,16 +2317,19 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn program_token(&self, hidden: u64) -> Result<u32> {
+    fn program_token(&mut self, hidden: u64) -> Result<u32> {
         self.launch_sampled_head(hidden, 1, true)?;
         self.stream.synchronize()?;
         self.check_sample_rows(1)?;
+        self.graphs.completed_head(1);
         let mut id = [0u32];
         self.scratch.out_toks.read(0, bytemuck::cast_slice_mut(&mut id))?;
         Ok(id[0])
     }
 
     fn launch_sampled_head(&self, x_ptr: u64, m: usize, programmed: bool) -> Result<()> {
+        let scores = &self.scratch.logits_f32;
+        let mut args = LogitMapArgs::checked(scores.ptr(), scores.len(), m, self.weights.local_vocab)?;
         self.weights.lm_head.as_ref().gemm_f32(
             &self.kernels,
             &self.stream,
@@ -2335,6 +2339,12 @@ impl Qwen4Cuda {
             self.weights.local_vocab,
             self.full_cfg.hidden_size,
         )?;
+        // Sparse edits and grammar masks must follow the dense map.
+        if programmed {
+            if let Some(kernel) = self.graphs.kernel() {
+                unsafe { kernel.launch(&self.kernels, &self.stream, &mut args)?; }
+            }
+        }
         let mut sa = Ink2VocabRedArgs {
             logits: self.scratch.logits_f32.ptr(),
             draft_logits: 0,
@@ -3018,6 +3028,30 @@ impl Qwen4Cuda {
         Ok(())
     }
 
+    fn bind_execution(&mut self, programs: &mut inference_programs::Session) -> Result<()> {
+        self.bind_routes(programs)?;
+        self.bind_activations(programs)?;
+        let binding = programs.logit_map();
+        // The preceding request fenced its last head, including cancellation.
+        // Code identity is independent of the pinned publication revision.
+        let reused = self.graphs.select(
+            (self.routes.active.0, self.routes.active.1, self.routes.label_launch),
+            programs.activation().map(|(_, plan)| &plan.spec),
+            binding.map(|(_, map)| map),
+            |map| LogitKernel::compile(&self.ctx, map),
+        )?;
+        if let Some((revision, _)) = binding {
+            let kernel = self.graphs.kernel().expect("bound logit kernel");
+            self.graphs.stats.logit_map = Some(LogitStats {
+                revision, reused, cubin_bytes: kernel.bytes,
+                compile_us: if reused { 0 } else { kernel.compile_us },
+                load_us: if reused { 0 } else { kernel.load_us },
+                ..Default::default()
+            });
+        }
+        Ok(())
+    }
+
     fn generate_inner(
         &mut self,
         prompt: &[u32],
@@ -3030,17 +3064,12 @@ impl Qwen4Cuda {
     ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
         let mut programs = inference_programs::Session::begin();
-        if let Err(error) = self.bind_routes(&mut programs).and_then(|_| self.bind_activations(&programs)) {
+        if let Err(error) = self.bind_execution(&mut programs) {
             self.routes.active = (false, false);
+            self.finish_activations(&mut programs, false)?;
             self.stream.synchronize()?;
             return Err(error);
         }
-        // Select after BOTH bindings have resolved. Program revisions remain
-        // separate prompt identity checks in begin_prompt, even on graph hits.
-        self.graphs.select(
-            (self.routes.active.0, self.routes.active.1, self.routes.label_launch),
-            programs.activation().map(|(_, plan)| &plan.spec),
-        );
         let result = self.generate_pinned(prompt, max_new, sample, prediction_tokens,
             sink, cache, study, &mut programs);
         let count = self.routes.active.1 && programs.wants("expert_dispatch");
@@ -3072,7 +3101,7 @@ impl Qwen4Cuda {
             return Ok(stats);
         }
         let handoff = study.as_ref().map_or(Handoff::Normal, |s| s.handoff);
-        let programmed = programs.wants("before_sample") || programs.cursor().is_some();
+        let programmed = self.graphs.kernel().is_some() || programs.wants("before_sample") || programs.cursor().is_some();
         if programmed {
             ensure!(self.n_slots == 1 && self.tp_ep.is_none(), "sampling programs need a single device and slot");
             if self.sample_plans.is_none() {
@@ -3278,7 +3307,10 @@ impl Qwen4Cuda {
                     if let Some(t) = &mut timeline { t.submitted(&self.stream)?; }
                     self.stream.synchronize()?;
                     if let Some(t) = &mut timeline { t.synced(); }
-                    if programmed { self.check_sample_rows(w)?; }
+                    if programmed {
+                        self.check_sample_rows(w)?;
+                        self.graphs.completed_head(w);
+                    }
                     let rh: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
                     let mut toks = [0u32; MAX_VERIFY_W];
                     for i in 0..(rh[0] as usize).min(w) {

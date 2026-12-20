@@ -265,3 +265,58 @@ Run the command above in a CUDA checkout on the Spark. Inspect `params.rs` for l
 ### Technical details
 
 The score fixture covers widths 1, 2, 4, 8, 12 and 16 with 255, 256 and 257 columns. Inputs include signed zero, FP32 subnormals and maximum finite values. Timing fields become live in the next checkpoint.
+
+
+## Step 6. Bind code and CUDA graphs to the same execution configuration
+
+Starting with `a6b40e0` I moved from a synthetic buffer to the actual Qwen4 target head. The execution configuration now owns the compiled module for as long as any of its graphs can call it.
+
+### Prompt Context
+
+**User prompt** — See Step 4.
+
+**Assistant interpretation** — Implement and measure DC-024, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+- Extended `ModeGraphs` with a typed kernel owner and a fallible compiler closure. Equality uses the ordered map operations together with the route and activation configuration.
+- Added per-request map statistics and updated the programmed predicate, first-token draw, ordinary decode and verification completion paths.
+- Built the release binary in the isolated DC-024 Spark checkout and repeated the CUDA tests.
+
+### Why
+
+A graph records a particular function and argument layout. An identical shape can refer to different arithmetic. Publication revision is important to the caller but would invalidate an executable when the same code is republished.
+
+### What worked
+
+Four graph policy tests passed locally, including compilation failure before eviction and graph destruction before code release. The integrated release binary built on bling. Both device tests passed again. The exact fixture checked 198,144 words.
+
+### What didn't work
+
+An initial full-file edit of `qwen4_runner.rs` failed with `Argument list too long (os error 7)` before changing the file. I applied focused patches to the runner.
+
+### What I learned
+
+A one-row draw ends at `program_token`. DFlash verification completes outside the graph capture closure. Updating the counters at these two fences records actual work including replays.
+
+### What was tricky to build
+
+The activation and route bindings have to be resolved first. The new error path also finishes activation binding and synchronizes the stream. The optional map has to turn on the programmed head even for a greedy request without a host sampler hook.
+
+### What warrants a second pair of eyes
+
+Inspect the field order of `Entry` and the graph owner in `Qwen4Cuda`. The function must outlive all executable graphs. Check that routes and activations cannot switch between a graph lookup and launch.
+
+### What should be done in the future
+
+Exercise these lifetimes with real publications, a disconnect and redispatch, then measure warm execution independently of compilation.
+
+### Code review instructions
+
+Read `crates/cuda/src/mode_graphs.rs`, then `bind_execution`, `launch_sampled_head` and both calls to `completed_head` in `qwen4_runner.rs`. Run `cargo test --locked --offline -p cuda --lib mode_graphs::tests`.
+
+### Technical details
+
+The server was built with `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin lunatic-local`. The selected and previous entries share the existing runner context. Map hits report zero compile and load time. Captured variants remain request-local while the capture, replay and eviction counters accumulate.
