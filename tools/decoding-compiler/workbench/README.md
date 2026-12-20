@@ -56,11 +56,18 @@ The tab strip and gutters use Relay's dock. Drag a tab onto an edge for a split 
 Choose **Metrics** under an answer. Keep **All calls** or select one invocation, then click **Export…** in the Metrics toolbar or right-click the Metrics tab.
 
 - **HTML** saves a standalone, interactive Relay report. Hover over graphs, sort tables, or expand a call to read its program events, highlighted YAML results, and GPU usage. The report carries the loss warnings and the captured status. A running answer can have unfinished calls.
+- **HTML with chat turn** also includes the prompt, the selected response and displayed tool inputs. It omits other branches, earlier messages, tool outputs and project diffs. For older multi-call chats, choose **All calls** to include paragraphs saved without a call ID. Restored tool inputs can be shortened by Relay's storage limits.
 - **Choose panels…** puts the checked panels together in one HTML file. It includes their underlying display data and scope, without the raw invocation records.
 - **JSON** saves the summary, settings, loss notices and the scoped invocation records. **Events CSV** provides one row per program event, with separate columns for each event field.
 - Each panel has its own **Export…** next to **↗ tile**. A chart can be saved as HTML, CSV, SVG, PNG, Markdown or PDF. Tables and generation statistics also support CSV. The static HTML option embeds no script.
 
-The snapshot uses the measurements available when you opened the export menu. A graph export uses all recorded points in the selected scope, even when the live caption says **last 500**. The export never traverses the chat or artifact library. Review custom program output before sharing, since a program can put sensitive information into a measurement.
+The snapshot uses the measurements available when you opened the export menu. A graph export uses all recorded points in the selected scope, even when the live caption says **last 500**. Plain HTML omits the chat transcript. Review custom program output before sharing, since a program can put sensitive information into a measurement.
+
+### Capture exact output IDs
+
+For private test prompts, select **TraceTokens** before sending. This mode records reconstructible output token IDs in the workspace and full HTML, JSON and event CSV exports. Use **Trace** if you only want verification statistics. Choose **HTML with chat turn** to see the response next to the measurements. Expand **Delivered token IDs** under each model call.
+
+The delivery hook records each sent output token's zero-based index. The round hook records the first callback index as the original generation allowance minus the remaining allowance, plus the callback count. The first generated token precedes verification. A stop callback can end a round without delivering an ID. The report joins by the actual output index and leaves gaps if records are missing. It reports neither prompt token IDs nor rejected draft candidates. Saved Trace sessions cannot acquire IDs retroactively.
 
 ### JavaScript
 

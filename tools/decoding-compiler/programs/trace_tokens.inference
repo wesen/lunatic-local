@@ -1,0 +1,40 @@
+// Opt in only for a private workload. Token IDs can reconstruct model output.
+// The first output precedes verification. Each subsequent round reports a
+// callback interval. A terminal stop callback might not send an ID.
+program TokenTrace {
+  state budget: u32 = 0
+  counter evaluated
+  counter accepted
+
+  on request_start(r) {
+    budget = r.limit
+  }
+
+  on delivery_id(t) {
+    emit token { index: t.index, token_id: t.token_id }
+  }
+
+  on round_end(r) {
+    evaluated += r.width
+    accepted += r.matched
+    emit round {
+      first: budget - r.remaining,
+      callbacks: r.callback_count,
+      position: r.position,
+      width: r.width,
+      matched: r.matched,
+      elapsed: r.elapsed_us
+    }
+  }
+  on request_end(r) {
+    return {evaluated, accepted}
+  }
+}
+
+mode TraceTokens {
+  use TokenTrace
+  output text stream
+  output token stream
+  output round stream
+  output metrics final
+}

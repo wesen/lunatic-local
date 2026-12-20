@@ -382,10 +382,12 @@ function pickMetricPanels(panels, save) {
   document.body.append(dialog);
   dialog.showModal();
 }
-function metricExports(report, panels) {
+function metricExports(report, panels, turn) {
   const { mode, scope, invocations } = report;
   const title = 'Metrics · ' + mode + ' · ' + scope, base = slug(title);
-  const save = job('HTML', async (chosen) => {
+  const tokens = invocations.some(i => i.events.some(e => e.hook === 'delivery_id'));
+  const coverage = tokens ? ' · includes output token IDs' : '';
+  const save = job('HTML', async (chosen, includeTurn = false) => {
     const subset = Array.isArray(chosen);
     const widgets = [], warnings = [];
     for (const panel of subset ? chosen : panels) {
@@ -393,16 +395,17 @@ function metricExports(report, panels) {
       catch (error) { warnings.push(panel.title + ' unavailable · ' + error.message); }
     }
     if (subset && !widgets.length) throw Error(warnings.join(' · '));
-    const metrics = subset ? { mode, scope } : report;
+    const metrics = subset ? { mode, scope } : includeTurn ? { ...report, turn } : report;
     const html = await metricHtml(title, { ...metrics, losses: [...report.losses, ...warnings] }, widgets);
-    if (html) await saveFile(base + (subset ? '-panels' : '') + '.html', html);
+    if (html) await saveFile(base + (subset ? '-panels' : includeTurn ? '-turn' : '') + '.html', html);
   });
   const items = [
-    { label: 'HTML', ext: 'html', sub: scope + ' · interactive panels, events and results', on: () => save() },
+    { label: 'HTML', ext: 'html', sub: scope + ' · interactive panels, events and results' + coverage, on: () => save() },
+    { label: 'HTML with chat turn', ext: 'html', sub: 'Includes your prompt, reply and generated tool input' + coverage, on: () => save(undefined, true) },
     { label: 'Choose panels…', ext: '…', sub: 'One HTML file with selected graphs and tables', on: () => pickMetricPanels(panels, save) },
-    { label: 'JSON', ext: 'json', sub: scope + ' · summary and complete invocation records',
+    { label: 'JSON', ext: 'json', sub: scope + ' · summary and complete invocation records' + coverage,
       on: job('JSON', () => saveFile(base + '.json', JSON.stringify(report, null, 2))) },
-    { label: 'Events CSV', ext: 'csv', sub: 'One row per program event in this scope', on: job('CSV', () => {
+    { label: 'Events CSV', ext: 'csv', sub: 'One row per program event in this scope' + coverage, on: job('CSV', () => {
       const events = invocations.flatMap(i => i.events);
       const fields = [...new Set(events.flatMap(e => Object.keys(e.value ?? {})))];
       const columns = ['id', 'seq', 'program', 'revision', 'channel', 'hook', 'sequence'];

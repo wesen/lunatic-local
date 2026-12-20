@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Activity, Settings2, RotateCcw } from "lucide-react"
-import { publishWidget } from "./workspace"
+import { chatTurn, publishWidget } from "./workspace"
 const { normalizeWidget } = RelayCore
 import type { Answer } from "./run"
 import { bind, field, instruments } from "./metrics"
@@ -116,7 +116,7 @@ export function Inspector({ answer }: { answer?: Answer }) {
         .map((d: Definition) => ({ ...d, props: bind(d.props, data) }))
     : []
   // Capture once when a menu opens. The next token can mutate the invocation
-  // while the user is choosing a format. Never include answer.parts or chat.
+  // while the user is choosing a format. Chat content is opt-in and kept separate.
   function capture() {
     return structuredClone({
       mode: answer!.mode,
@@ -130,7 +130,7 @@ export function Inspector({ answer }: { answer?: Answer }) {
   }
   useLayoutEffect(() => {
     if (!data) return
-    EXPORTS.metrics = () => metricExports(capture(), panels)
+    EXPORTS.metrics = () => metricExports(capture(), panels, chatTurn(answer!, selected?.id))
     return () => {
       delete EXPORTS.metrics
     }

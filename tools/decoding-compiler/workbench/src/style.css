@@ -183,6 +183,18 @@
   font-size: 14px;
   margin: 10px 0;
 }
+.metrics-report .deliveries td:last-child {
+  color: var(--series-1);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.metrics-report .deliveries table {
+  width: 100%;
+}
+.metrics-report .export-turn {
+  border-block: 1px solid var(--hair);
+  padding-bottom: 12px;
+}
 .metrics-report small {
   font-weight: 400;
   color: var(--ink-2);

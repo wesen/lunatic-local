@@ -39,5 +39,5 @@ declare function on(name: string, fn: (v?: any) => void): () => void
 declare function diffLines(a: string, b: string): string[][]
 declare function hl(code: string, lang: string): string
 declare function exportMenuFor(tab: { view: string }, anchor: HTMLElement): void
-declare function metricExports(report: object, panels: object[]): object[]
+declare function metricExports(report: object, panels: object[], turn: object): object[]
 declare function exportMetricPanel(anchor: HTMLElement, panel: object, mode: string, call?: string): void

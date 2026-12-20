@@ -478,7 +478,7 @@
       const finished = /SegmentFinished$/.test(name);
       if (!part) {
         if (finished && !(p.content || p.text)) return false;
-        part = kind === 'think' ? { t: 'think', text: '', t0: this.now(), done: false } : { t: 'text', md: '', live: true };
+        part = kind === 'think' ? { t: 'think', text: '', t0: this.now(), done: false } : { t: 'text', md: '', live: true, invocationId: p.messageId };
         this.segs.set(id, part); this.parts.push(part); this.hooks.newPart(part);
         this.hooks.log('content_block_start', p, kind === 'think' ? 'thinking' : 'text', kind === 'think' ? 'thinking' : 'text');
       }

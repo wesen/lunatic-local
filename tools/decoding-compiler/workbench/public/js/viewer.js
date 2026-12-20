@@ -19,6 +19,59 @@ function tabMenu(t, tile) {
   return items;
 }
 
+// Delivery order and verification order have different units. Use explicit
+// zero-based indices, so dropped observations cannot shift later rows.
+function deliveryTable(invocation) {
+  const ids = new Map(), rounds = [];
+  for (const e of invocation.events) {
+    const v = e.value;
+    if (e.hook === 'delivery_id' && Number.isInteger(v.index) && Number.isInteger(v.token_id))
+      ids.set(v.index, v.token_id);
+    if (e.hook === 'round_end' && Number.isInteger(v.first) && Number.isInteger(v.callbacks)) rounds.push(v);
+  }
+  if (!ids.size) return null;
+  const total = invocation.complete?.usage.completion_tokens;
+  const details = h('details', { class: 'deliveries' }, h('summary', null,
+    'Delivered token IDs · ' + ids.size + (total == null ? '' : ' of ' + total) + ' recorded'));
+  details.addEventListener('toggle', () => {
+    if (!details.open || details.querySelector('table')) return;
+    const table = h('table', { class: 'rt' }, h('thead', null, h('tr', null,
+      ['Position', 'Output index', 'Width', 'Matched', 'Token IDs'].map(l => h('th', null, l)))));
+    const body = h('tbody');
+    table.append(body);
+    let k = 0, prev, row;
+    for (const [index, id] of ids) {
+      while (k < rounds.length && index >= rounds[k].first + rounds[k].callbacks) k++;
+      const r = rounds[k]?.first <= index ? rounds[k] : null;
+      if (!row || r !== row.round || prev + 1 !== index) {
+        const range = h('td', null, index), values = h('td', null, h('code', null, id));
+        row = { start: index, round: r, range, values };
+        body.append(h('tr', null, h('td', null, r?.position ?? (index === 0 ? 'First' : '—')),
+          range, h('td', null, r?.width ?? '—'), h('td', null, r?.matched ?? '—'), values));
+      } else {
+        row.range.textContent = row.start + '–' + index;
+        row.values.firstChild.append(' ', String(id));
+      }
+      prev = index;
+    }
+    details.append(h('p', { class: 'dim' }, 'Zero-based output indices. A dash indicates no recorded verification round.'), table);
+  });
+  return details;
+}
+function chatTurnView(turn) {
+  const section = h('section', { class: 'export-turn' }, h('h2', null, 'Chat turn'),
+    h('div', { class: 'msg user' }, h('div', { class: 'who' }, 'You'), h('div', { class: 'ut' }, turn.prompt)));
+  const reply = h('div', { class: 'msg agent' }, h('div', { class: 'who' }, 'Relay'));
+  section.append(reply);
+  if (!turn.parts.length) reply.append(h('div', { class: 'dim' }, 'No saved response parts for this call.'));
+  for (const p of turn.parts) {
+    if (p.t === 'text') reply.append(mdEl(p.md, false));
+    else if (p.t === 'tool') reply.append(h('details', null, h('summary', null, p.name, ' · ', p.state),
+      h('pre', { class: 'src', html: hl(p.input || '', p.lang || 'text') })));
+  }
+  return section;
+}
+
 // Standalone instrumentation uses the same chart, table and YAML renderers
 // as the live dock. Expand raw events on demand for long traces.
 if (DATA.metrics) {
@@ -31,6 +84,7 @@ if (DATA.metrics) {
       h('div', { class: 'lede' }, mode, ' · ', scope,
         invocations ? ' · ' + status + ' · ' + invocations.reduce((n, i) => n + i.events.length, 0) + ' events' : ' · selected panels'));
     if (losses?.length) body.append(h('div', { class: 'error' }, losses.join(' · ')));
+    if (DATA.metrics.turn) body.append(chatTurnView(DATA.metrics.turn));
     for (const w of S.objs.values()) {
       const section = h('section', null, h('h2', null, w.title,
         w.props.rows ? h('small', null, ' · ' + w.props.rows.length + (w.props.rows.length === 1 ? ' row' : ' rows')) : null));
@@ -51,6 +105,7 @@ if (DATA.metrics) {
       body.append(h('h2', null, 'Calls and results'), record('Generation settings', settings));
       for (const i of invocations) {
         body.append(h('section', null, h('h3', null, 'Call ' + i.id),
+          deliveryTable(i),
           record('Mode & programs', i.start),
           i.results.map(r => record(r.program + ' @' + r.revision, r)),
           i.complete ? record('Usage & GPU execution', i.complete) : h('p', null, 'No completion at export time.'),

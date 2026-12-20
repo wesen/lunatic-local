@@ -185,6 +185,31 @@ function runs(): Answer[] {
     o.type === "chat" ? o.msgs.flatMap((m: any) => m.runs ?? []) : [],
   )
 }
+// Only the chosen answer branch. File diffs, tool results, uploaded images
+// and the other messages in this conversation never enter a metrics export.
+export function chatTurn(answer: Answer, call?: string) {
+  let prompt = ""
+  for (const o of S.objs.values()) {
+    if (o.type !== "chat") continue
+    const message = o.msgs.find((m: any) => m.runs?.includes(answer))
+    if (message) {
+      prompt = message.prompt || ""
+      break
+    }
+  }
+  const parts = []
+  for (const p of answer.parts) {
+    if (p.t === "text") {
+      // Earlier Relay versions saved paragraphs without their invocation ID.
+      if (!call || p.invocationId === call || answer.invocations.length === 1)
+        parts.push({ t: "text", md: p.md, invocationId: p.invocationId })
+    } else if (p.t === "tool" && (!call || p.callId?.startsWith("call_" + call + "_"))) {
+      parts.push({ t: "tool", name: p.name, input: p.input, lang: p.lang, state: p.state, callId: p.callId })
+    }
+  }
+  return { prompt, parts }
+}
+
 export function snapshot() {
   return {
     runs: runs().map((a) => ({ id: a.id, mode: a.mode, status: a.status, ...instruments(a) })),
