@@ -1134,10 +1134,21 @@ impl Kernels {
     /// # Safety
     /// Caller guarantees `args` pointers are valid on `self.ctx` for the duration of kernel execution / graph replay.
     pub unsafe fn launch<A: KernelArgs>(&self, name: &str, cfg: &LaunchConfig, args: &mut A) -> Result<()> {
+        unsafe { self.launch_function(self.function(name)?, name, cfg, args) }
+    }
+
+    /// # Safety
+    /// The function must take A by value. Retain its module and all referenced
+    /// allocations until stream completion and retirement of any captured graph.
+    pub(crate) unsafe fn launch_function<A: KernelArgs>(
+        &self, f: &Function, name: &str, cfg: &LaunchConfig, args: &mut A,
+    ) -> Result<()> {
         if cfg.grid.contains(&0) || cfg.block.contains(&0) {
             bail!("zero grid/block dim for {name}: grid={:?} block={:?}", cfg.grid, cfg.block);
         }
-        let f = self.function(name)?;
+        if f._mod.ctx.raw() != self.ctx.raw() || cfg.stream.context().raw() != self.ctx.raw() {
+            bail!("different CUDA contexts for {name}");
+        }
         let mut attrs = Vec::with_capacity(2);
         if cfg.pdl && self.sm.has_pdl() {
             let mut a: sys::CUlaunchAttribute = unsafe { std::mem::zeroed() };

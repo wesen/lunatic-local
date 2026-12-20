@@ -212,3 +212,56 @@ Run `node tools/decoding-compiler/inference.test.mjs` and the Rust test command 
 ### Technical details
 
 The probe model uses multiplier 0.5 or 0.25, then clamps to [-2,2]. The fixture compares the complete serialized deployment. The Rust tests consume the same file. No CUDA library is needed for admission.
+
+
+## Step 5. Compile and launch an actual cubin
+
+After the language checkpoint `bdcbcff`, I enabled cudarc's NVRTC bindings in the CUDA feature. The emitter writes one statement per checked operation and supplies the argument layout and bounds check. The function is loaded with the same `Module` wrapper the engine uses for its offline kernels.
+
+### Prompt Context
+
+**User prompt** — See Step 4.
+
+**Assistant interpretation** — Implement and measure DC-024, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+Built the release binary in a separate tmux session on bling. Extracted the driver launch body into `Kernels::launch_function` so static and generated kernels use the same launch configuration. Added Rust GPU checks under `logit_jit/tests.rs`.
+
+### Why
+
+A kernel must take the existing by-value parameter block. An engine-owned template fixes indexing, options and entry name. The wire representation cannot supply executable source. The compile log uses a numbered pseudo-file for operations.
+
+### What worked
+
+`cargo test --offline --locked --release -p cuda --features cuda --lib logit_jit -- --include-ignored --nocapture` passed 2 tests on GB10 with NVRTC 13.0. All 198,144 score words and both guards agreed for direct and captured A, B, A. The precomputed control, direct and graphed programmed sampler returned IDs [3,1,0,3] and error words [0,0,1,0]. The third row deliberately has empty support.
+
+### What didn't work
+
+The first device test reported `map_logit.cu(3): error: identifier "__builtin_offsetof" is undefined`. A separate NVRTC probe returned `catastrophic error: could not open source file "stddef.h" (no directories in search list)`. Size and alignment assertions compiled. Rust checks the offsets, and the ordered fields exhaust all 16 bytes. The Spark also lacked rg (`bash: line 1: rg: command not found`). I used grep there. `target/release/lunatic-local info ../q4 --ctx 4096 --slots 1` reported `Error: No such device (os error 19)` on the HF directory as in DC-023. The Spark reported 91 GiB available before our test, and DC-020 used this exact model and context.
+
+### What I learned
+
+A CUDA-enabled Rust build only checks the embedded string as Rust data. The NVRTC test is necessary even when the release build passes.
+
+### What was tricky to build
+
+The sample kernel mutates its input. Each launch restores the input and the grammar error header. The test compares the same sampler against independently computed transformed scores.
+
+### What warrants a second pair of eyes
+
+The dynamically loaded NVRTC library and module must outlive their users. Check the error log and make sure the compiler's opaque program is destroyed before its source is dropped.
+
+### What should be done in the future
+
+Bind the kernel at the mode configuration boundary and test retirement.
+
+### Code review instructions
+
+Run the command above in a CUDA checkout on the Spark. Inspect `params.rs` for layout and `runtime.rs` for context checks.
+
+### Technical details
+
+The score fixture covers widths 1, 2, 4, 8, 12 and 16 with 255, 256 and 257 columns. Inputs include signed zero, FP32 subnormals and maximum finite values. Timing fields become live in the next checkpoint.

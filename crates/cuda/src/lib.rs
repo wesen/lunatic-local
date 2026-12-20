@@ -20,6 +20,8 @@ pub mod engine;
 #[cfg(feature = "cuda")]
 pub mod flint;
 #[cfg(feature = "cuda")]
+mod logit_jit;
+#[cfg(feature = "cuda")]
 pub mod mtp;
 #[cfg(feature = "cuda")]
 pub mod nemochonk_runner;

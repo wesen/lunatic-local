@@ -15,6 +15,21 @@ macro_rules! impl_kargs {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
+pub(crate) struct LogitMapArgs {
+    pub scores: DPtr,
+    pub rows: u32,
+    pub vocab: u32,
+}
+impl_kargs!(LogitMapArgs);
+const _: () = {
+    assert!(std::mem::size_of::<LogitMapArgs>() == 16);
+    assert!(std::mem::offset_of!(LogitMapArgs, scores) == 0);
+    assert!(std::mem::offset_of!(LogitMapArgs, rows) == 8);
+    assert!(std::mem::offset_of!(LogitMapArgs, vocab) == 12);
+};
+
+#[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Ink2EmbedArgs {
     pub tokens: DPtr,       // const i32* [T]
