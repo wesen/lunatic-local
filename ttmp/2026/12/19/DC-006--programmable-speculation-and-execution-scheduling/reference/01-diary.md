@@ -98,3 +98,64 @@ The sandbox denied the initial Git index write with `index.lock': Read-only file
 ### Remaining requirements and next action
 
 Use [the task list](../tasks.md) to start the implementation. Keep these checks separate from future live device qualification.
+
+## Step 3: Apply selectors in the engine and qualify decisions on Spark
+
+I implemented synchronous selectors with a per-request revision and a backend-owned set of legal choices. I tested width, proposal and grouped execution separately. Greedy grouped output changed when forcing the ordinary path. This limits the claims that can be made about scheduling.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After each ticket, wri write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Implement and test DC-006, commit the change and publish a technical report.
+
+**Inferred user intent** — Make live inference programmable with measured, reviewable behavior.
+
+**Commit (code)** — 65e7a27
+
+### What I did
+
+- Added `pick`, `native`, `has` and `shadow` to the frontend and action checks, revision uniqueness and decision accounting to the runtime.
+- Moved scoring into a reusable method and wired CUDA proposal and width, model-side proposer and compatible multi-slot decisions.
+- Added a study loader, fixtures and replay plus the Spark logs in `scripts`.
+
+### Why
+
+Host code knows the initialized rows, slot versions and cache lifetime. Invoking the policy while holding exclusive access removes any asynchronous action lifetime.
+
+### What worked
+
+The Node test and six Rust checks passed. Replayed 111 natural decisions. The loaded CUDA baseline passed the 192 forced cases. DC-002 compared 196 cases and 303 rounds successfully, including 88 partial first rounds. The two-slot policy executed 126 live overrides on the repeated test.
+
+### What didn't work
+
+Local Vulkan check first lacked glslc. A temporary Ubuntu glslc 2023.8 installation ran, then failed to compile `gemv_l4t` because `GL_EXT_integer_dot_product` was unsupported. No physical model-side Burst/MTP run. Two grouped queries produced different hashes under plain steps. See `batch.log`.
+
+### What I learned
+
+The speculative width policy preserved greedy messages on the tested request. That result does not generalize to the group scheduler. Control timing and batch membership also matter.
+
+### What was tricky to build
+
+Keep raw picks distinct from effective widths at a boundary. Compute confidence and routing inputs only if a program reads those fields. A shadow program must leave the native action in force.
+
+### What warrants a second pair of eyes
+
+Review `can_batched_spec`, prefix state, precision and group formation at the first divergent token. Avoid claiming equivalence of batch modes. Model-side flush order needs testing on supporting hardware.
+
+### What should be done in the future
+
+Trace divergence under fixed batch membership. Run Burst/MTP on a compatible Vulkan machine. Expand the single prompt timings before recommending a policy.
+
+### Code review instructions
+
+Run `node tools/decoding-compiler/programs.test.mjs` and `cargo test --locked --offline -p inference-programs`. See `PROGRAMS.md` for replay. Run the DC-001 checker on `qual.log` and compare with `dc1-qual.log` using DC-002. Read the live and batch drivers for the exact prompts.
+
+### Technical details
+
+In three warm 64-token requests native took 505.29 ms median. Confidence, distinct and grouped estimates took 437.25, 436.14 and 439.05 ms with identical width counts to each other. Plain took 1086.25 ms. These are HTTP durations on bling and include server overhead.

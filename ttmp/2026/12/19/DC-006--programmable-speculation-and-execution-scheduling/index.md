@@ -1,7 +1,7 @@
 ---
 Title: Programmable speculation and execution scheduling
 Ticket: DC-006
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Let verified programs select eligible proposals, verification widths and scheduling actions with reproducible decision records."
-LastUpdated: 2026-12-19T20:53:51.860581696-05:00
-WhatFor: "The loaded baseline reproduces the recorded choices and passes device stop and replay tests. Policy swaps preserve request state."
-WhenToUse: "Requires DC-004 and the event definitions in DC-005. Compare against DC-001 through DC-003."
+Summary: Let verified programs select eligible proposals, verification widths and scheduling actions with reproducible decision records.
+LastUpdated: 2026-12-19T21:54:45.641471589-05:00
+WhatFor: The loaded baseline reproduces the recorded choices and passes device stop and replay tests. Policy swaps preserve request state.
+WhenToUse: Requires DC-004 and the event definitions in DC-005. Compare against DC-001 through DC-003.
 ---
 
 # Programmable speculation and execution scheduling
