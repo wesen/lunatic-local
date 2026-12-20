@@ -48,9 +48,10 @@ fn tokio_main(
     addr: std::net::SocketAddr,
     default_effort: Option<String>,
     engine: std::sync::Arc<std::sync::Mutex<serve::Engine>>,
+    profiles: Option<String>,
 ) -> Result<()> {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
-    rt.block_on(serve::http::serve_with_opts(engine, addr, default_effort))
+    rt.block_on(serve::http::serve_with_opts(engine, addr, default_effort, profiles))
 }
 
 fn main() -> Result<()> {
@@ -379,6 +380,10 @@ fn main() -> Result<()> {
             #[cfg(unix)]
             let _programs = flag_str("--program-socket")
                 .map(|s| inference_programs::control::serve(Path::new(&s))).transpose()?;
+            #[cfg(unix)]
+            if let Some(path) = flag_str("--activation-policy") {
+                inference_programs::activation::install_policy(Path::new(&path))?;
+            }
             let model_str = positional.get(1).context("model path required")?;
             let model_path = Path::new(model_str);
             let host_str = flag_str("--host").unwrap_or_else(|| "127.0.0.1".to_string());
@@ -457,7 +462,7 @@ fn main() -> Result<()> {
                 "serving on {bind_addr} (ctx {ctx}, {summary}{}; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)",
                 if has_vision { ", vision=mmproj" } else { "" },
             );
-            tokio_main(bind_addr, default_effort, engine)?;
+            tokio_main(bind_addr, default_effort, engine, flag_str("--decoding-profiles"))?;
         }
         #[cfg(any(feature = "cuda", feature = "vulkan"))]
         Some("transcribe") => {

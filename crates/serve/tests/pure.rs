@@ -369,6 +369,83 @@ fn make_test_tokenizer(qwen4: bool) -> tokenizer::Tokenizer {
 }
 
 #[test]
+fn profile_authorization_revision_and_partial_delivery() {
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    let tok = make_test_tokenizer(true);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("profiles.json");
+    let key = format!("{:x}", Sha256::digest(b"synthetic"));
+    let mut document = json!({
+        "model":"q4", "max_work": 6, "max_pinned_profiles": 2,
+        "access":{(key):["text"]}, "profiles":{"text":{"outputs":["é"]}}
+    });
+    std::fs::write(&path, document.to_string()).unwrap();
+    let catalog = serve::profiles::Profiles::load(path.clone(), "q4", &tok).unwrap();
+    let resolve = |credential, name| catalog.resolve("q4", &tok, credential, name, None);
+    assert!(resolve("Bearer unknown", "text").is_err());
+    assert!(resolve("Bearer synthetic", "other").is_err());
+    let first = resolve("Bearer synthetic", "text").unwrap();
+    assert!(first.queue(1, 1, 0.).is_err());
+    let mut queued = first.queue(1, 2, 0.).unwrap();
+    document["profiles"]["text"]["outputs"] = json!(["B"]);
+    std::fs::write(&path, document.to_string()).unwrap();
+    let second = resolve("Bearer synthetic", "text").unwrap();
+    assert_ne!(first.revision, second.revision);
+    let _binding = queued.enter();
+    let mut active = inference_programs::Session::begin();
+    assert!(active.deliver(0xc3, &mut |_| true).unwrap());
+    assert!(!active.deliver(0xa9, &mut |_| true).unwrap());
+    assert!(!queued.completion().unwrap().complete());
+    queued.finish(2, false, false);
+    assert!(queued.completion().unwrap().complete());
+    drop(_binding);
+    let mut later = second.queue(1,1,0.).unwrap();
+    assert!(!later.programs().deliver(b'B' as u32, &mut |_| false).unwrap());
+    later.finish(0, true, false);
+    assert!(!later.completion().unwrap().complete());
+    assert!(inference_programs::Session::begin().cursor().is_none());
+}
+
+#[test]
+fn profile_tool_requires_special_ids_and_typed_arguments() {
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    let tok = make_test_tokenizer(true);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("profiles.json");
+    let key = format!("{:x}", Sha256::digest(b"synthetic"));
+    let tools = json!([{"type":"function","function":{"name":"lookup","parameters":{
+        "properties":{"urgent":{"type":"boolean"}},"required":["urgent"]
+    }}}]);
+    let body = "\n<function=lookup>\n<parameter=urgent>\ntrue\n</parameter>\n</function>\n";
+    let mut doc = json!({
+        "model":"q4","max_work":2*body.len(),"max_pinned_profiles":2,
+        "access":{(key):["tool"]}, "profiles":{"tool":{"tools":tools,
+          "calls":[{"name":"lookup","arguments":{"urgent":true}}]}}
+    });
+    std::fs::write(&path, doc.to_string()).unwrap();
+    let catalog = serve::profiles::Profiles::load(path.clone(),"q4",&tok).unwrap();
+    assert!(catalog.resolve("q4",&tok,"Bearer synthetic","tool",None).is_err());
+    let profile = catalog.resolve("q4",&tok,"Bearer synthetic","tool",Some(&tools)).unwrap();
+    let mut req = profile.queue(1,body.len()+2,0.).unwrap();
+    let session = req.programs();
+    assert!(session.deliver(b'<' as u32, &mut |_| true).is_err());
+    assert!(session.deliver(261, &mut |_| true).unwrap());
+    for id in body.bytes() {
+        assert!(session.deliver(id.into(), &mut |_| true).unwrap());
+    }
+    assert!(!req.completion().unwrap().complete());
+    assert!(!req.programs().deliver(262, &mut |_| true).unwrap());
+    req.finish(body.len()+2,false,false);
+    assert!(req.completion().unwrap().complete());
+    doc["profiles"]["tool"]["calls"][0]["arguments"]["urgent"] = json!("true");
+    doc["profiles"]["tool"]["tools"][0]["function"]["parameters"]["properties"]["urgent"]["type"] = json!("string");
+    std::fs::write(&path, doc.to_string()).unwrap();
+    assert!(serve::profiles::Profiles::load(path,"q4",&tok).is_err());
+}
+
+#[test]
 fn resolve_model_name_falls_back_on_generic_model_or_missing() {
     use std::path::Path;
     let p = Path::new("/home/admin/models/Qwen4-35B-A3B-abliterated-Mix-33G.gguf");
@@ -1129,7 +1206,7 @@ fn issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation() -> a
         drop(probe);
         let srv_eng = shared.clone();
         let srv_handle = tokio::spawn(async move {
-            let _ = serve::http::serve_with_opts(srv_eng, addr, None).await;
+            let _ = serve::http::serve_with_opts(srv_eng, addr, None, None).await;
         });
         // Wait for server bind
         for _ in 0..50 {

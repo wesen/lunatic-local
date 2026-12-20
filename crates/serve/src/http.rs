@@ -172,6 +172,7 @@ struct SrvCtx {
     decision_only: bool,
     is_qwen4: bool,
     extra_stops: Vec<u32>,
+    profiles: Option<crate::profiles::Profiles>,
     default_effort: Option<String>,
     queue: Mutex<VecDeque<QueuedGenReq>>,
     worker_active: AtomicBool,
@@ -180,7 +181,7 @@ struct SrvCtx {
 }
 
 impl SrvCtx {
-    fn new(engine: SharedEngine, default_effort: Option<String>) -> Arc<Self> {
+    fn new(engine: SharedEngine, default_effort: Option<String>, profiles: Option<crate::profiles::Profiles>) -> Arc<Self> {
         let (tok, model_name, max_model_len, dialect, supports_vision, decision_only, is_qwen4, extra_stops) = {
             let eng = engine.lock().unwrap_or_else(|p| p.into_inner());
             (
@@ -205,6 +206,7 @@ impl SrvCtx {
             decision_only,
             is_qwen4,
             extra_stops,
+            profiles,
             default_effort,
             queue: Mutex::new(VecDeque::new()),
             worker_active: AtomicBool::new(false),
@@ -234,16 +236,27 @@ fn clamp_max_tokens(raw: u64, max_model_len: u32) -> usize {
 }
 
 pub async fn serve(engine: SharedEngine, port: u16) -> anyhow::Result<()> {
-    serve_with_opts(engine, std::net::SocketAddr::from(([127, 0, 0, 1], port)), None).await
+    serve_with_opts(engine, std::net::SocketAddr::from(([127, 0, 0, 1], port)), None, None).await
 }
 
 pub async fn serve_with_opts(
     engine: SharedEngine,
     addr: std::net::SocketAddr,
     default_effort: Option<String>,
+    profiles: Option<String>,
 ) -> anyhow::Result<()> {
+    let profiles = if let Some(path) = profiles {
+        anyhow::ensure!(addr.ip().is_loopback(), "decoding profiles require loopback HTTP");
+        let eng = engine.lock().unwrap_or_else(|p| p.into_inner());
+        #[cfg(feature = "cuda")]
+        let supported = matches!(&eng.backend, crate::Backend::Cuda { graph: crate::CudaGraph::Qwen4Hf(r), .. } if r.num_slots() == 1);
+        #[cfg(not(feature = "cuda"))]
+        let supported = false;
+        anyhow::ensure!(supported, "decoding profiles require single-slot Qwen4 CUDA");
+        Some(crate::profiles::Profiles::load(path.into(), &eng.model_name, &eng.tok)?)
+    } else { None };
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    let ctx = SrvCtx::new(engine, default_effort);
+    let ctx = SrvCtx::new(engine, default_effort, profiles);
     eprintln!(
         "lunatic-local serve: http://{addr} (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)"
     );
@@ -347,6 +360,7 @@ async fn handle(ctx: Arc<SrvCtx>, req: Request<Incoming>) -> Result<Response<Bod
 }
 
 async fn handle_request(ctx: Arc<SrvCtx>, req: Request<Incoming>) -> Result<Response<Body>, Infallible> {
+    let authorization = req.headers().get(hyper::header::AUTHORIZATION).cloned();
     let method = req.method().clone();
     let path = req.uri().path().to_string();
     let content_type = req
@@ -384,7 +398,7 @@ async fn handle_request(ctx: Arc<SrvCtx>, req: Request<Incoming>) -> Result<Resp
             ctx.decision_only,
         ))),
         ("POST", "/v1/completions") => completions(ctx, &body).await,
-        ("POST", "/v1/chat/completions") => chat_completions(ctx, &body).await,
+        ("POST", "/v1/chat/completions") => chat_completions(ctx, &body, authorization).await,
         ("POST", "/v1/responses") | ("POST", "/responses") => responses_openai(ctx, &body).await,
         ("POST", "/v1/messages") => messages(ctx, &body).await,
         ("POST", "/v1/messages/count_tokens") => messages_count_tokens(ctx, &body).await,
@@ -1172,6 +1186,7 @@ pub fn prepare_prompt(
 }
 
 struct Job {
+    completion: Option<inference_programs::application::Completion>,
     max_new: usize,
     prompt_tokens: usize,
     cached_tokens: Arc<AtomicUsize>,
@@ -1192,11 +1207,13 @@ fn enqueue_prepared(
     prepared: PreparedPrompt,
     max_new: usize,
     sample: Option<(model::sample::SampleCfg, u64)>,
+    profile: Option<inference_programs::Request>,
 ) -> (Arc<Job>, mpsc::UnboundedReceiver<u32>) {
     let (tx, rx) = mpsc::unbounded_channel::<u32>();
     let cached_tokens = Arc::new(AtomicUsize::new(0));
     let cancel = Arc::new(AtomicBool::new(false));
     let job = Arc::new(Job {
+        completion: profile.as_ref().and_then(|p| p.completion()),
         max_new,
         prompt_tokens: prepared.ids.len(),
         cached_tokens: cached_tokens.clone(),
@@ -1214,9 +1231,9 @@ fn enqueue_prepared(
         drop(tx);
         return (job, rx);
     }
-    let programs = inference_programs::Request::queued(
+    let programs = profile.unwrap_or_else(|| inference_programs::Request::queued(
         prepared.ids.len(), max_new, sample.as_ref().map_or(0., |(c,_)| c.temp),
-    );
+    ));
     let sample = sample.filter(|(cfg,_)| cfg.temp > 0. || programs.revision("before_sample").is_some());
     ctx.queue.lock().unwrap().push_back(QueuedGenReq {
         programs,
@@ -2055,7 +2072,7 @@ async fn completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<
     let mut stop_ids = vec![ctx.tok.eos()];
     stop_ids.extend_from_slice(&ctx.extra_stops);
     let prepared = PreparedPrompt { ids, mm: None, stops: stop_ids, qwen4_thinking_open: false, inkling_thinking_open: false, prediction_tokens: None, shadow_views: Vec::new() };
-    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, requested_sampling(&v));
+    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, requested_sampling(&v), None);
     let id = format!("cmpl-{}", rand_id());
     let model = job.model.clone();
 
@@ -2196,7 +2213,7 @@ pub async fn collect_anthropic_text_message(
     })
 }
 
-async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<Body>> {
+async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes, authorization: Option<hyper::header::HeaderValue>) -> anyhow::Result<Response<Body>> {
     if ctx.decision_only {
         return Ok(err_resp(
             "this model is a decision-only model; use /v1/decisions or /v1/systemone",
@@ -2207,6 +2224,22 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         Ok(v) => v,
         Err(e) => return Ok(err_resp(&format!("bad json: {e}"), StatusCode::BAD_REQUEST)),
     };
+    let profile = if let Some(name) = v.get("decoding_profile") {
+        let Some(name) = name.as_str() else {
+            return Ok(err_resp("expected decoding_profile name", StatusCode::BAD_REQUEST));
+        };
+        let owner = ctx.clone();
+        let name = name.to_owned();
+        let tools = v.get("tools").cloned();
+        let authorized = tokio::task::spawn_blocking(move || {
+            let credential = authorization.as_ref()?.to_str().ok()?;
+            owner.profiles.as_ref()?.resolve(&owner.model_name, &owner.tok, credential, &name, tools.as_ref()).ok()
+        }).await?;
+        let Some(profile) = authorized else {
+            return Ok(err_resp("decoding profile unavailable or unauthorized", StatusCode::FORBIDDEN));
+        };
+        Some(profile)
+    } else { None };
     let (msgs, images) = match parse_messages_mm(&v["messages"]) {
         Ok(x) => x,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
@@ -2251,11 +2284,27 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
-    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample);
+    let revision = profile.as_ref().map(|p| p.revision);
+    let pinned = if let Some(profile) = profile {
+        if prepared.mm.is_some() || prepared.qwen4_thinking_open || !stop_seqs.is_empty() || v.get("prediction").is_some() {
+            return Ok(err_resp("profile requires text, reasoning off and no stop or prediction", StatusCode::BAD_REQUEST));
+        }
+        let room = (ctx.max_model_len as usize).saturating_sub(prepared.ids.len() + 1);
+        let limit = req.max_new.min(room);
+        let temp = req.sample.as_ref().map_or(0., |(c,_)| c.temp);
+        match profile.queue(prepared.ids.len(), limit, temp) {
+            Ok(request) => Some(request),
+            Err(e) => return Ok(err_resp(&e.to_string(), StatusCode::BAD_REQUEST)),
+        }
+    } else { None };
+    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, pinned);
     let id = format!("chatcmpl-{}", rand_id());
     let model = job.model.clone();
     if stream {
-        let (sx, resp) = sse_channel(job.cancel.clone());
+        let (sx, mut resp) = sse_channel(job.cancel.clone());
+        if let Some(revision) = revision {
+            resp.headers_mut().insert("x-decoding-profile-revision", revision.into());
+        }
         let j = job.clone();
         let id2 = id.clone();
         let model2 = model.to_string();
@@ -2282,6 +2331,9 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
             }
         }
         guard.disarm();
+        if job.completion.as_ref().is_some_and(|c| !c.complete()) {
+            return Ok(err_resp("incomplete decoding profile", StatusCode::INTERNAL_SERVER_ERROR));
+        }
         let mut parsed =
             crate::qwen4_chat::parse_qwen4_generated_ids(&job.tok, &ids, job.qwen4_thinking_open);
         if !stop_seqs.is_empty() {
@@ -2294,7 +2346,7 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
                 }
             }
         }
-        let finish = if matched_stop { "stop" } else if ids.len() >= job.max_new { "length" } else { "stop" };
+        let finish = if matched_stop || revision.is_some() { "stop" } else if ids.len() >= job.max_new { "length" } else { "stop" };
         let mut msg = json!({"role": "assistant", "content": parsed.content});
         if let Some(rc) = parsed.reasoning_content {
             if !rc.is_empty() {
@@ -2323,7 +2375,7 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
             finish
         };
         let cached = job.cached_tokens.load(Ordering::Acquire);
-        Ok(full_json(json!({
+        let mut response = full_json(json!({
             "id": id,
             "object": "chat.completion",
             "created": unix_now(),
@@ -2332,7 +2384,11 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
             "usage": {"prompt_tokens": job.prompt_tokens, "completion_tokens": ids.len(),
                       "total_tokens": job.prompt_tokens + ids.len(),
                       "prompt_tokens_details": {"cached_tokens": cached}}
-        })))
+        }));
+        if let Some(revision) = revision {
+            response.headers_mut().insert("x-decoding-profile-revision", revision.into());
+        }
+        Ok(response)
     } else if job.is_inkling || job.is_mistral {
         use crate::inkling_chat::{InklingPhase, InklingStep};
         use crate::mistral_chat::{MistralPhase, MistralStep};
@@ -2473,6 +2529,7 @@ async fn sse_openai(
         return;
     }
     let sx_emit = sx.clone();
+    let mut pending_tool = None;
     let (n, finish, _) = drive_openai_chat_stream_inner(
         &job.tok,
         job.split_reasoning,
@@ -2499,6 +2556,10 @@ async fn sse_openai(
                     }]
                 }),
             };
+            if job.completion.is_some() && delta.get("tool_calls").is_some() {
+                pending_tool = Some(delta);
+                return true;
+            }
             sx_emit.queue(format!("data: {}\n\n", chunk(delta, None)))
         },
     )
@@ -2506,6 +2567,16 @@ async fn sse_openai(
     if sx.tx.is_closed() {
         return;
     }
+    let finish = if let Some(completion) = &job.completion {
+        if !completion.complete() {
+            let _ = sx.send_now("data: {\"error\":{\"message\":\"incomplete decoding profile\"}}\n\n".into()).await;
+            return;
+        }
+        if let Some(tool) = pending_tool {
+            if !sx.send_now(format!("data: {}\n\n", chunk(tool, None))).await { return; }
+            "tool_calls"
+        } else { "stop" }
+    } else { finish };
     let _ = sx.send_now(format!("data: {}\n\n", chunk(json!({}), Some(finish)))).await;
     if include_usage {
         let cached = job.cached_tokens.load(Ordering::Acquire);
@@ -2611,7 +2682,7 @@ async fn responses_openai(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
-    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample);
+    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, None);
     let id = format!("resp_{}", rand_id());
     let model = job.model.clone();
     if stream {
@@ -2966,7 +3037,7 @@ async fn messages(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<Bod
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
-    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample);
+    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, None);
     let id = format!("msg_{}", rand_id());
     let model = job.model.clone();
     if stream {

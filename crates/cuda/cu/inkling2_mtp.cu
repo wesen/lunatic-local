@@ -5568,6 +5568,14 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
 
     const float* plan = Programmed ? a.part_vals + (int64_t)row * a.num_parts : nullptr;
     if constexpr (Programmed) {
+        // Qwen4 supplies a mapped header, per-row error words and dense bitsets.
+        // A row after the first impossible proposal can never be delivered.
+        const int live = a.part_idxs ? a.part_idxs[0] : 0;
+        if (live && row >= live) {
+            if (tid == 0) a.out_tok[row] = 0;
+            lf_pdl_launch();
+            return;
+        }
         if (tid == 0) {
             float* scores = const_cast<float*>(lrow); // Qwen4 private FP32 scratch
             for (int i = 0; i < (int)plan[5]; ++i) {
@@ -5576,6 +5584,16 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
             }
         }
         __syncthreads();
+        if (live) {
+            const uint32_t* mask = reinterpret_cast<const uint32_t*>(a.part_idxs + 1 + a.rows)
+                                  + (int64_t)row * ((V + 31) / 32);
+            float* scores = const_cast<float*>(lrow);
+            for (int i = tid; i < V; i += blockDim.x) {
+                if (!(mask[i >> 5] & (1u << (i & 31))) || !isfinite(scores[i]))
+                    scores[i] = -INFINITY;
+            }
+            __syncthreads();
+        }
     }
     float best_v = -INFINITY;
     int32_t best_i = INT32_MAX;
@@ -5600,6 +5618,19 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
         }
     }
     int32_t greedy_tok = ink2_cta_argmax(best_v, best_i, s_val, s_idx);
+    if constexpr (Programmed) {
+        // Only warp zero receives the argmax. Broadcast failure before indexing.
+        if (tid == 0) s_done = greedy_tok < 0;
+        __syncthreads();
+        if (s_done) {
+            if (tid == 0) {
+                if (a.part_idxs) a.part_idxs[1 + row] = 1;
+                a.out_tok[row] = 0;
+            }
+            lf_pdl_launch();
+            return;
+        }
+    }
     if (greedy_tok < 0) greedy_tok = 0;
     if (tid == 0) s_val[0] = lrow[greedy_tok];
     __syncthreads();
@@ -5636,6 +5667,7 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
     float my_exp = 0.f;
     for (int i = tid; i < V; i += 256) {
         const float lv = lrow[i];
+        if (Programmed && lv == -INFINITY) continue;
         if ((top_k <= 0 || top_k > 256) && lv >= min_p_cut)
             my_exp += expf((lv - max_l) * inv_temp);
         if (lv >= floor_l) {
@@ -5658,7 +5690,7 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
             for (int j = tid; j < count; j += 256) {
                 const int i = compact ? s_ids[j] : j;
                 const float lv = lrow[i];
-                if (lv < floor_l) continue;
+                if (lv < floor_l || (Programmed && lv == -INFINITY)) continue;
                 const uint64_t key = ink2_candidate_key(lv, i);
                 if ((key & mask) == prefix)
                     atomicAdd(&s_hist[(key >> shift) & 255u], 1u);
@@ -5688,6 +5720,7 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
         for (int j = tid; j < count; j += 256) {
             const int i = compact ? s_ids[j] : j;
             const float lv = lrow[i];
+            if (Programmed && lv == -INFINITY) continue;
             if (lv >= floor_l && ink2_candidate_key(lv, i) >= prefix) {
                 const uint32_t pos = atomicAdd(&s_cnt, 1u);
                 if (pos < 256) {

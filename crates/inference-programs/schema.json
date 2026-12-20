@@ -11,6 +11,7 @@
   "sample_end": ["index","sampled"],
   "before_route": ["layer","experts"],
   "expert_dispatch": ["layer","expert","hits","groups","rows","split_rows","revision","errors"],
+  "activation_summary": ["layer","site","stage","phase","revision","rows","selected","finite","zeros","nonfinite","sum","squares","maximum"],
   "expert_launch": ["position","width","distinct4","distinct8","groups4","groups8","errors"],
   "expert_layer": ["position","width","layer","distinct4","distinct8","distinct","groups","hits","errors"],
   "select_verify_width": ["available","ema","position","budget","confidence","distinct","groups","compiled","p_min","last_distinct","last_groups","last_width"],

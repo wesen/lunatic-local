@@ -33,6 +33,74 @@ fn maybe_gpu() -> Option<(Device, Context, Stream, Kernels)> {
 }
 
 #[test]
+fn qwen4_activation_summaries_and_selected_writes() -> Result<()> {
+    use cuda::params::Q4ActivationArgs;
+    let Some((_dev, ctx, stream, kernels)) = maybe_gpu() else { return Ok(()) };
+    println!("activation fixture executing on {:?}", kernels.sm);
+    assert_eq!(std::mem::size_of::<Q4ActivationArgs>(), 64);
+    assert_eq!(std::mem::offset_of!(Q4ActivationArgs, records), 24);
+    assert_eq!(std::mem::offset_of!(Q4ActivationArgs, scale), 60);
+    let upload = |data: &[u8]| -> Result<DeviceBuffer> {
+        let buf = DeviceBuffer::alloc(&ctx, data.len())?;
+        buf.write(0, data)?;
+        Ok(buf)
+    };
+    let stats = DeviceBuffer::alloc(&ctx, 2 * 64)?;
+    let launch = |mut args: Q4ActivationArgs| -> Result<[u64; 16]> {
+        stats.zero()?;
+        args.records = stats.ptr();
+        let cfg = LaunchConfig::new([1, 1, 1], [128, 1, 1], &stream);
+        unsafe { kernels.launch("q4_activation", &cfg, &mut args)? };
+        stream.synchronize()?;
+        let mut record = [0u64; 16];
+        stats.read(0, bytemuck::cast_slice_mut(&mut record))?;
+        Ok(record)
+    };
+    // The second steering vector changes individual values while preserving
+    // every aggregate. Sentinels outside the selected BF16 head must survive.
+    for (op, scale, d, expected) in [
+        (0, 0., 0., [3., 4., 0., 0.]),
+        (1, 0., -1., [3., 4., 0., 0.]),
+        (1, 1., -1., [4., 3., 0., 0.]),
+        (1, 1., 0., [4., 4., 0., 0.]),
+        (2, 0., 0., [0., 0., 0., 0.]),
+    ] {
+        let raw = [9., 3., 4., 0., 0., 8.].map(|x| bf16::from_f32(x).to_bits());
+        let values = upload(bytemuck::cast_slice(&raw))?;
+        let vector = upload(bytemuck::cast_slice(&[1f32, d, 0., 0.]))?;
+        let out = launch(Q4ActivationArgs {
+            values: values.ptr() + 2, vector: vector.ptr(), rows: 1, width: 4, stride: 6,
+            expert: -1, routes: 1, operation: op, scale, ..Default::default()
+        })?;
+        assert_eq!(&out[..5], &[1, 1, 4, 2, 0]);
+        assert_eq!([out[5], out[6], out[7]].map(f64::from_bits), [7., 25., 4.]);
+        if op == 0 { assert_eq!(&out[8..], &[0; 8]); }
+        else if op == 2 { assert_eq!(&out[8..], &[1, 1, 4, 4, 0, 0, 0, 0]); }
+        else if expected[1] == 4. && expected[0] == 4. {
+            assert_eq!([out[13], out[14], out[15]].map(f64::from_bits), [8., 32., 4.]);
+        } else { assert_eq!(&out[8..], &out[..8]); }
+        let mut got = [0u16; 6];
+        values.read(0, bytemuck::cast_slice_mut(&mut got))?;
+        assert_eq!([got[0], got[5]], [raw[0], raw[5]]);
+        assert_eq!(got[1..5], expected.map(|x| bf16::from_f32(x).to_bits()));
+    }
+    // The selected expert occupies different route slots in the two rows.
+    let ids = [0i32, 1, 2, 3, 4, 5, 6, 7, 4, 5, 6, 7, 0, 1, 2, 3];
+    let route_ids = upload(bytemuck::cast_slice(&ids))?;
+    let values = upload(bytemuck::cast_slice(&[1f32; 16]))?;
+    let out = launch(Q4ActivationArgs {
+        values: values.ptr(), ids: route_ids.ptr(), rows: 2, width: 1, stride: 1,
+        expert: 4, routes: 8, operation: 2, fp32: 1, ..Default::default()
+    })?;
+    let mut got = [0f32; 16];
+    values.read(0, bytemuck::cast_slice_mut(&mut got))?;
+    assert_eq!(got, ids.map(|id| if id == 4 { 0. } else { 1. }));
+    assert_eq!(&out[..5], &[2, 2, 2, 0, 0]);
+    assert_eq!(&out[8..13], &[2, 2, 2, 2, 0]);
+    Ok(())
+}
+
+#[test]
 fn qwen4_ops_cubin_is_embedded_for_each_build_target() -> Result<()> {
     let expected = [
         "q4_embed_broadcast_hc",

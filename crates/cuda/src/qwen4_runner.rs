@@ -4,6 +4,8 @@
 //!   - CUDA-Graphed `m = 1` plain decode (`--no-draft` or stochastic sampling)
 //!   - Multi-slot continuous batching (`--slots 2..64`) with on-GPU nucleus sampling
 
+mod activation;
+use activation::{Phase, Point};
 use crate::params::*;
 use crate::qwen4_config::{DFlash2Config, Qwen4HfConfig};
 use crate::qwen4_dflash2::Qwen4DFlash2;
@@ -334,6 +336,7 @@ struct RouteHooks {
 
 pub struct Qwen4Cuda {
     routes: RouteHooks,
+    activations: activation::Hooks,
     pub full_cfg: Qwen4HfConfig,
     pub cfg: Qwen4HfConfig,
     pub opts: CudaOpts,
@@ -916,6 +919,13 @@ impl Qwen4Cuda {
         let vram_used = total_vram.saturating_sub(free_end);
         let _ = free_before;
 
+        let target = if n_slots == 1 && tp_ep.is_none() && cfg.num_experts_per_tok == 8 {
+            inference_programs::activation::register_target(inference_programs::activation::Target {
+                model: dir.canonicalize()?.to_string_lossy().into_owned(),
+                qsa: weights.layers.iter().map(|l| matches!(l.mixer, Qwen4MixerWeights::Qsa(_))).collect(),
+                hidden: cfg.hidden_size, experts: cfg.num_experts, heads: cfg.num_attention_heads,
+            })?
+        } else { None };
         Ok(Self {
             full_cfg,
             cfg,
@@ -940,6 +950,7 @@ impl Qwen4Cuda {
             graph_m1_short: None,
             graph_m1_long: None,
             routes: RouteHooks::default(),
+            activations: activation::Hooks::new(target),
             sample_plans: None,
             draft_confidence: None,
             graph_df2: std::collections::HashMap::new(),
@@ -1476,6 +1487,7 @@ impl Qwen4Cuda {
     #[allow(clippy::too_many_arguments)]
     fn forward_body(
         &self,
+        phase: Phase,
         slot: usize,
         tok_ids_ptr: u64,
         m: usize,
@@ -2006,6 +2018,7 @@ impl Qwen4Cuda {
                     }
                     }
 
+                    self.activation_site(l, phase, Point::Head, m)?;
                     qw.o_proj.as_ref().gemm_bf16_ex(
                         &self.kernels,
                         &self.stream,
@@ -2038,6 +2051,7 @@ impl Qwen4Cuda {
                 )?;
             }
 
+            self.activation_site(l, phase, Point::Projected, m)?;
             // Fused Attn Combine + MLP HC Norm!
             let mut mna = Q4HcNormArgs {
                 res_hc: self.scratch.res_hc.ptr(),
@@ -2056,7 +2070,10 @@ impl Qwen4Cuda {
             unsafe { self.kernels.launch("q4_hc_combine_norm", &lcfg_mn, &mut mna)? };
 
             self.launch_hc_mix(&lw.mlp_hc, m, spec_verify && !batched, hc_splits, None, mxfp8_sc)?;
+            self.activation_site(l, phase, Point::Input, m)?;
             self.launch_moe_and_shexp(l, lw, m, mxfp8_sc)?;
+            self.activation_site(l, phase, Point::Routed, m)?;
+            self.activation_site(l, phase, Point::Shared, m)?;
 
             // Fused MoE Partials + Shared Expert + MLP Combine + next layer's Attn HC Norm (or final `head_hc.norm`)!
             let next_norm_ptr = if l + 1 < self.weights.layers.len() {
@@ -2268,9 +2285,22 @@ impl Qwen4Cuda {
         use inference_programs::SamplePlan;
         let (cfg, seed) = sample.map_or(([0.,1.,0.,0.], 0), |(c,s)| (sampling_row(c),s));
         let plans = self.sample_plans.as_mut().unwrap();
-        let values: &mut [f32] = bytemuck::cast_slice_mut(plans.host_slice_mut());
+        // Graphs retain the same addresses across requests. The mapped tail
+        // stores [live rows (0 for no grammar), errors[rows], masks].
+        let (plans, tail) = plans.host_slice_mut().split_at_mut(MAX_VERIFY_W * SamplePlan::STRIDE * size_of::<f32>());
+        let values: &mut [f32] = bytemuck::cast_slice_mut(plans);
+        let tail: &mut [u32] = bytemuck::cast_slice_mut(tail);
+        let rows = previous.len();
+        tail[..=rows].fill(0);
+        let live = if let Some(cursor) = session.cursor() {
+            let words = rows * self.weights.local_vocab.div_ceil(32);
+            let n = cursor.project(previous, self.weights.local_vocab, &mut tail[1 + rows..][..words])?;
+            ensure!(n > 0, "sampling after profile completion");
+            tail[0] = n as u32;
+            n
+        } else { rows };
         let mut seeds = [0u64; MAX_VERIFY_W];
-        for (i, &prev) in previous.iter().enumerate() {
+        for (i, &prev) in previous[..live].iter().enumerate() {
             let plan = session.sample_plan(index+i, prev, cfg, self.weights.local_vocab)?;
             plan.pack(&mut values[i*SamplePlan::STRIDE..][..SamplePlan::STRIDE]);
             seeds[i] = sample_seed(seed,index+i);
@@ -2278,9 +2308,17 @@ impl Qwen4Cuda {
         self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..previous.len()]), &self.stream)
     }
 
+    fn check_sample_rows(&self, rows: usize) -> Result<()> {
+        let values: &[u32] = bytemuck::cast_slice(self.sample_plans.as_ref().unwrap().host_slice());
+        let errors = &values[MAX_VERIFY_W * inference_programs::SamplePlan::STRIDE + 1..][..rows];
+        ensure!(errors.iter().all(|&x| x == 0), "empty allowed set");
+        Ok(())
+    }
+
     fn program_token(&self, hidden: u64) -> Result<u32> {
         self.launch_sampled_head(hidden, 1, true)?;
         self.stream.synchronize()?;
+        self.check_sample_rows(1)?;
         let mut id = [0u32];
         self.scratch.out_toks.read(0, bytemuck::cast_slice_mut(&mut id))?;
         Ok(id[0])
@@ -2313,6 +2351,7 @@ impl Qwen4Cuda {
         let kernel = if programmed {
             sa.part_vals = self.sample_plans.as_ref().unwrap().ptr();
             sa.num_parts = inference_programs::SamplePlan::STRIDE as i32;
+            sa.part_idxs = sa.part_vals + (MAX_VERIFY_W * sa.num_parts as usize * size_of::<f32>()) as u64;
             "q4_program_sample"
         } else { "ink2_sample_rows_f32" };
         unsafe {
@@ -2438,7 +2477,9 @@ impl Qwen4Cuda {
 
     fn begin_prompt(&mut self, ids: &[u32], scoring: bool, draft: bool) -> Result<usize> {
         let revision = if self.routes.active.0 { self.routes.loaded } else { None };
-        if self.routes.prefix_revision != revision {
+        let edit = self.activations.edit_revision();
+        if self.routes.prefix_revision != revision || self.activations.prefix_revision != edit {
+            self.activations.prefix_revision = edit;
             self.prefix.invalidate();
             self.routes.prefix_revision = revision;
         }
@@ -2491,7 +2532,7 @@ impl Qwen4Cuda {
             self.fill_ple_host_seq(slot, ch, true);
             let ch_i32: Vec<i32> = ch.iter().map(|&t| t as i32).collect();
             self.scratch.tok_ids.write_async(0, bytemuck::cast_slice(&ch_i32), &self.stream)?;
-            self.forward_body(slot, self.scratch.tok_ids.ptr(), m, pos, 0, false, false, feed_df2, pos + m <= self.cfg.indexer_budget)?;
+            self.forward_body(Phase::Prefill, slot, self.scratch.tok_ids.ptr(), m, pos, 0, false, false, feed_df2, pos + m <= self.cfg.indexer_budget)?;
             if feed_df2 {
                 if let Some(df2) = &self.dflash2 {
                     let mxfp8_sc = if m > 16 {
@@ -2587,7 +2628,7 @@ impl Qwen4Cuda {
             return Ok(());
         }
         let cap = Graph::begin_capture_relaxed(&self.stream)?;
-        self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, 0, self.scratch.d_pos.ptr(), false, false, false, short_ctx)?;
+        self.forward_body(Phase::Decode, 0, self.scratch.verify_toks_host.ptr(), 1, 0, self.scratch.d_pos.ptr(), false, false, false, short_ctx)?;
         self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), 1, self.scratch.out_toks.ptr())?;
         let g = cap.end()?;
         let exec = g.instantiate(0)?;
@@ -2621,7 +2662,7 @@ impl Qwen4Cuda {
     fn launch_df2_round(&self, w: usize, short_ctx: bool, head: VerifyHead, confidence: u64) -> Result<()> {
         let use_pdl = !env_flag("INK_NO_PDL");
         let n_gdn = self.cfg.num_gdn_layers();
-        self.forward_body(0, self.scratch.verify_toks_host.ptr(), w, 0, self.scratch.d_pos.ptr(), true, false, true, short_ctx)?;
+        self.forward_body(Phase::Verify, 0, self.scratch.verify_toks_host.ptr(), w, 0, self.scratch.d_pos.ptr(), true, false, true, short_ctx)?;
         let h = self.scratch.mixed_bf16.ptr();
         match head {
             VerifyHead::Greedy => self.launch_lm_head_greedy(h, w, self.scratch.out_toks.ptr())?,
@@ -2996,10 +3037,15 @@ impl Qwen4Cuda {
         self.ctx.bind()?;
         let mut programs = inference_programs::Session::begin();
         self.bind_routes(&mut programs)?;
+        if let Err(error) = self.bind_activations(&programs) {
+            self.routes.active = (false, false);
+            return Err(error);
+        }
         let result = self.generate_pinned(prompt, max_new, sample, prediction_tokens,
             sink, cache, study, &mut programs);
         let count = self.routes.active.1 && programs.wants("expert_dispatch");
         self.routes.active = (false,false);
+        self.finish_activations(&mut programs, result.is_ok())?;
         if count { self.collect_routes(&mut programs)?; }
         result
     }
@@ -3021,11 +3067,12 @@ impl Qwen4Cuda {
             return Ok(stats);
         }
         let handoff = study.as_ref().map_or(Handoff::Normal, |s| s.handoff);
-        let programmed = programs.wants("before_sample");
+        let programmed = programs.wants("before_sample") || programs.cursor().is_some();
         if programmed {
             ensure!(self.n_slots == 1 && self.tp_ep.is_none(), "sampling programs need a single device and slot");
             if self.sample_plans.is_none() {
-                let bytes = MAX_VERIFY_W * inference_programs::SamplePlan::STRIDE * size_of::<f32>();
+                let words = inference_programs::SamplePlan::STRIDE + 1 + self.weights.local_vocab.div_ceil(32);
+                let bytes = (1 + MAX_VERIFY_W * words) * size_of::<u32>();
                 self.sample_plans = Some(HostMappedBuffer::alloc_zeroed(&self.ctx, bytes)?);
             }
             if !matches!(handoff, Handoff::Fresh { .. }) {
@@ -3070,7 +3117,7 @@ impl Qwen4Cuda {
         let samples = programs.wants("sample_end");
         if !matches!(handoff, Handoff::Fresh { .. }) {
             if samples { programs.observe("sample_end", &[("index",0.),("sampled",f64::from(!greedy))]); }
-            if !sink(tok0) || max_new <= 1 {
+            if !programs.deliver(tok0, sink)? || max_new <= 1 {
                 return Ok(stats);
             }
         }
@@ -3226,6 +3273,7 @@ impl Qwen4Cuda {
                     if let Some(t) = &mut timeline { t.submitted(&self.stream)?; }
                     self.stream.synchronize()?;
                     if let Some(t) = &mut timeline { t.synced(); }
+                    if programmed { self.check_sample_rows(w)?; }
                     let rh: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
                     let mut toks = [0u32; MAX_VERIFY_W];
                     for i in 0..(rh[0] as usize).min(w) {
@@ -3271,7 +3319,7 @@ impl Qwen4Cuda {
                 }
                 for &t in &out_toks[..if finished { 0 } else { produced }] {
                     emitted += 1;
-                    if !sink(t) || emitted == max_new {
+                    if !programs.deliver(t, sink)? || emitted == max_new {
                         finished = true;
                         break;
                     }
@@ -3347,7 +3395,7 @@ impl Qwen4Cuda {
                 if let Some(g) = g_opt {
                     g.launch(&self.stream)?;
                 } else {
-                    self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
+                    self.forward_body(Phase::Decode, 0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
                     self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), 1, self.scratch.out_toks.ptr())?;
                 }
                 self.stream.synchronize()?;
@@ -3355,7 +3403,7 @@ impl Qwen4Cuda {
                 self.scratch.out_toks.read(0, bytemuck::cast_slice_mut(&mut raw))?;
                 raw[0] as u32
             } else {
-                self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
+                self.forward_body(Phase::Decode, 0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
                 if programmed {
                     self.prepare_sample_rows(programs, sample, emitted, &[cur_tok])?;
                     self.program_token(self.scratch.mixed_bf16.ptr())?
@@ -3367,7 +3415,7 @@ impl Qwen4Cuda {
 
             self.slots[0].pos += 1;
             if samples { programs.observe("sample_end",&[("index",emitted as f64),("sampled",f64::from(!greedy))]); }
-            if !sink(next_tok) {
+            if !programs.deliver(next_tok, sink)? {
                 break;
             }
             cur_tok = next_tok;
@@ -3534,7 +3582,7 @@ impl Qwen4Cuda {
         unsafe {
             self.kernels.launch("q4_mslot_bind", &LaunchConfig::new([1, 1, 1], [128, 1, 1], &self.stream), &mut bind_a)?;
         }
-        self.forward_body(0, self.scratch.tok_ids.ptr(), b, 0, 0, false, true, false, true)?;
+        self.forward_body(Phase::Decode, 0, self.scratch.tok_ids.ptr(), b, 0, 0, false, true, false, true)?;
         let g = cap.end()?;
         let exec = g.instantiate(0)?;
         exec.upload(&self.stream)?;
@@ -3594,7 +3642,7 @@ impl Qwen4Cuda {
             unsafe {
                 self.kernels.launch("q4_mslot_bind", &LaunchConfig::new([1, 1, 1], [128, 1, 1], &self.stream), &mut bind_a)?;
             }
-            self.forward_body(0, self.scratch.tok_ids.ptr(), b, 0, 0, false, true, false, short_ctx)?;
+            self.forward_body(Phase::Decode, 0, self.scratch.tok_ids.ptr(), b, 0, 0, false, true, false, short_ctx)?;
         }
 
         for (&sl, &p) in slot_ids.iter().zip(positions.iter()) {
@@ -3666,7 +3714,7 @@ impl Qwen4Cuda {
         unsafe { self.kernels.launch("q4_mslot_pos_expand", &lcfg_pe, &mut pe_a)? };
 
         // 2. Verify ALL `M = B * W` tokens in ONE Blackwell Tensor-Core target forward pass!
-        self.forward_body(0, self.scratch.verify_toks_host.ptr(), m, 0, 0, true, true, true, short_ctx)?;
+        self.forward_body(Phase::Verify, 0, self.scratch.verify_toks_host.ptr(), m, 0, 0, true, true, true, short_ctx)?;
         self.launch_lm_head_greedy(self.scratch.mixed_bf16.ptr(), m, self.scratch.out_toks.ptr())?;
 
         // 3. Accept + Commit ALL `B` slots in parallel on GPU!

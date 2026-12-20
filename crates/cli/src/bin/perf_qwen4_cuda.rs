@@ -5,6 +5,11 @@
 //!       [--iters 128] [--ctx 32768] [--chunk 1024] [--no-draft] [--bf16] [--kv-bf16]
 //!       [--sampled] [--print-ids] [--pp 4096] [--verify-parity | --verify-sampled] [--niah 65536]
 //!       [--qualify-handoff [--handoff-smoke] | --diagnose-batch (LUNATIC_SLOTS=2)]
+//!       [--study-activations --iters 8]
+
+#[cfg(feature = "cuda")]
+#[path = "perf_qwen4_cuda/activations.rs"]
+mod activations;
 
 #[cfg(any(feature = "cuda", test))]
 #[path = "perf_qwen4_cuda/rounds.rs"]
@@ -104,6 +109,8 @@ fn main() -> Result<()> {
         }
 
         let t0 = std::time::Instant::now();
+        let activation_study = has("--study-activations")
+            .then(inference_programs::Registry::activation_study).transpose()?;
         if let Some(file)=flag_str("--program") {
             inference_programs::Registry::install_for_study(&std::fs::read(file)?)?;
         }
@@ -128,6 +135,11 @@ fn main() -> Result<()> {
 
         let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0 };
         let sampled = (&cfg, 7632647173703958409u64);
+        if let Some(reg) = activation_study {
+            let Runner::Tp1(r) = &mut runner else { anyhow::bail!("activation study requires --tp 1") };
+            let prompt = render("Explain stable priority queues. Include a Python implementation, cancellation by handle, insertion order, deletion of stale entries, and a short unit test for equal priorities. State the time and memory costs of every operation.", "off")?;
+            return activations::run(r, &reg, &prompt, flag_usize("--iters", 8));
+        }
         if has("--diagnose-batch") || has("--qualify-handoff") {
             println!("REFERENCE {}", serde_json::json!({
                 "version":1, "state_version":1, "model":model_str, "draft":draft_str,

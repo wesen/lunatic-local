@@ -2281,3 +2281,22 @@ pub struct Q4RouteCountArgs {
     pub split: i32,
 }
 impl_kargs!(Q4RouteCountArgs);
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct Q4ActivationArgs {
+    pub values: DPtr,
+    pub ids: DPtr,
+    pub vector: DPtr,
+    pub records: DPtr,
+    pub rows: i32,
+    pub width: i32,
+    pub stride: i32,
+    pub expert: i32,
+    pub routes: i32,
+    pub fp32: i32,
+    pub operation: i32,
+    pub scale: f32,
+}
+const _: () = assert!(size_of::<Q4ActivationArgs>() == 64);
+impl_kargs!(Q4ActivationArgs);

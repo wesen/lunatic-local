@@ -228,6 +228,11 @@ OPTIONS:
                                   --n-draft 1..15 fixes the proposal limit and disables suffix bursts
   --n-draft <N>                   Draft tokens proposed per verification step
   --spec-margin <F>               Logit margin threshold for near-lossless speculative acceptance
+  --program-socket <PATH>         Private Unix socket for inference programs. Use an owner-only directory.
+  --activation-policy <FILE>      Allow specific single-slot Qwen4 CUDA activation edits on that socket.
+                                  Defaults to observations only. Supply an owner-controlled, regular JSON
+                                  file with the canonical model path, allow_ablation and optional steering
+                                  vector (id, layer, hidden-width values and allowed scales).
   --chunk <TOKENS>                Prefill chunk size override
   --bf16                          Prefer BF16 execution path
   --kv-bf16 | --kv-fp8            KV cache precision override

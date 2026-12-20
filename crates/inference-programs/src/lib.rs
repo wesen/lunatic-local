@@ -12,6 +12,8 @@ use std::{
 
 #[cfg(unix)]
 pub mod control;
+pub mod application;
+pub mod activation;
 
 pub const SCHEMA: &str = include_str!("../schema.json");
 fn schemas() -> &'static BTreeMap<String, Vec<String>> {
@@ -58,6 +60,8 @@ struct File {
     #[serde(default)]
     shadow: bool,
     code: Vec<Instruction>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    activation: Option<activation::Spec>,
 }
 
 #[derive(Deserialize)]
@@ -133,6 +137,7 @@ fn valid_name(s: &str) -> bool {
 impl File {
     fn contract(&self) -> Value {
         let role = match self.hook.as_str() {
+            "activation_summary" if self.activation.as_ref().is_some_and(|s| s.edit()) => "semantic_edit",
             "before_sample" | "before_route" => "semantic_edit",
             h if h.starts_with("select_") && !self.shadow => "schedule",
             _ => "observe",
@@ -149,6 +154,9 @@ impl File {
     }
 
     fn check(&self) -> Result<()> {
+        ensure!(self.activation.is_some() == (self.hook == "activation_summary"),
+            "activation_summary requires an activation descriptor on that hook only");
+        ensure!(self.activation.is_none() || !self.shadow, "activation descriptor cannot be shadowed");
         ensure!(self.version == 1, "unknown program version");
         let fields = schemas().get(&self.hook).context("unknown hook")?;
         let mut remembers = false;
@@ -380,6 +388,7 @@ struct Event {
 
 struct Program {
     revision: u64,
+    activation: Option<activation::Plan>,
     handlers: Vec<File>,
     stats: Mutex<Stats>,
 }
@@ -398,6 +407,9 @@ impl Program {
         let mut info = json!({"name":name,"revision":self.revision,
             "hooks":self.handlers.iter().map(|f| &f.hook).collect::<Vec<_>>(),
             "contract":{"version":1,"handlers":self.handlers.iter().map(File::contract).collect::<Vec<_>>()}});
+        if let Some(plan) = &self.activation {
+            info["activation"] = json!(plan.spec);
+        }
         if let [f] = self.handlers.as_slice() {
             info["hook"] = json!(f.hook);
         }
@@ -507,12 +519,14 @@ impl Program {
 
 #[derive(Default)]
 pub struct Registry {
+    activation_target: OnceLock<Arc<activation::Target>>,
+    activation_policy: OnceLock<activation::Policy>,
     live: RwLock<BTreeMap<String, Arc<Program>>>,
     revision: AtomicU64,
 }
 static ACTIVE: OnceLock<Arc<Registry>> = OnceLock::new();
 #[derive(Default, Clone)]
-pub struct Session(Vec<(Arc<Program>, Arc<Mutex<Frame>>)>, u64);
+pub struct Session(Vec<(Arc<Program>, Arc<Mutex<Frame>>)>, u64, Option<application::Cursor>);
 static REQUEST: AtomicU64 = AtomicU64::new(1);
 thread_local! {static BOUND:std::cell::RefCell<Option<Session>>=const{std::cell::RefCell::new(None)};}
 pub struct Request {
@@ -523,7 +537,9 @@ pub struct Request {
 }
 impl Request {
     pub fn queued(prompt: usize, limit: usize, temp: f32) -> Self {
-        let mut session = Session::begin();
+        Self::bound(Session::begin(), prompt, limit, temp)
+    }
+    fn bound(mut session: Session, prompt: usize, limit: usize, temp: f32) -> Self {
         session.observe(
             "request_start",
             &[
@@ -549,6 +565,9 @@ impl Request {
         Binding(BOUND.with(|s| s.replace(Some(self.session.clone()))))
     }
     pub fn finish(&mut self, sent: usize, cancelled: bool, failed: bool) {
+        if let Some(cursor) = &self.session.2 {
+            cursor.finish(!cancelled && !failed);
+        }
         self.sent = sent;
         self.status = if failed {
             3
@@ -839,12 +858,15 @@ impl Registry {
                 .map(|p| (p.clone(), Arc::default()))
                 .collect(),
             REQUEST.fetch_add(1, Ordering::Relaxed),
+            None,
         )
     }
     pub fn attach(&self, name: &str, artifact: &[u8], expected: Option<u64>) -> Result<u64> {
         ensure!(valid_name(name), "invalid attachment name");
         ensure!(artifact.len() <= MAX_BYTES, "artifact too large");
         let handlers = decode(artifact)?;
+        let activation = handlers.iter().find_map(|file| file.activation.as_ref())
+            .map(|spec| self.resolve_activation(spec)).transpose()?;
         let mut live = self.live.write().unwrap();
         ensure!(
             live.get(name).map(|p| p.revision) == expected,
@@ -856,7 +878,7 @@ impl Registry {
         );
         for file in &handlers {
             if (file.hook.starts_with("select_")
-                || matches!(file.hook.as_str(), "before_sample" | "before_route"))
+                || matches!(file.hook.as_str(), "before_sample" | "before_route" | "activation_summary"))
                 && !file.shadow
             {
                 ensure!(
@@ -873,6 +895,7 @@ impl Registry {
             Arc::new(Program {
                 revision: rev,
                 handlers,
+                activation,
                 stats: Mutex::default(),
             }),
         );

@@ -100,6 +100,15 @@ fn as_text(v: &Value) -> String {
     }
 }
 
+pub(crate) fn tool_body(tc: &Qwen4ToolCall) -> String {
+    let mut body = format!("<function={}>\n", tc.name);
+    for (k, v) in &tc.arguments {
+        body.push_str(&format!("<parameter={k}>\n{}\n</parameter>\n", as_text(v)));
+    }
+    body.push_str("</function>\n");
+    body
+}
+
 fn parse_tool_arguments(v: Option<&Value>) -> Vec<(String, Value)> {
     let Some(v) = v else { return Vec::new() };
     match v {
@@ -542,18 +551,7 @@ fn encode_qwen4_segments_impl(
                     }
                 }
                 for tc in &m.tool_calls {
-                    let mut body = String::new();
-                    body.push_str("<function=");
-                    body.push_str(&tc.name);
-                    body.push_str(">\n");
-                    for (k, v) in &tc.arguments {
-                        body.push_str("<parameter=");
-                        body.push_str(k);
-                        body.push_str(">\n");
-                        body.push_str(&as_text(v));
-                        body.push_str("\n</parameter>\n");
-                    }
-                    body.push_str("</function>\n");
+                    let body = tool_body(tc);
                     sp(&mut segs, &format!("{TOOL_CALL_O}\n"));
                     dt(&mut segs, &body);
                     sp(&mut segs, TOOL_CALL_C);

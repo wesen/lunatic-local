@@ -12,6 +12,7 @@ pub mod decisions;
 pub mod http;
 pub mod inkling_chat;
 pub mod mistral_chat;
+pub mod profiles;
 pub mod qwen4_chat;
 pub mod responses;
 
