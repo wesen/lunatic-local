@@ -1,7 +1,7 @@
 ---
 Title: Round contracts and differential state verification
 Ticket: DC-013
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -18,8 +18,8 @@ RelatedFiles:
     - Path: repo://ttmp/2026/12/19/DC-006--programmable-speculation-and-execution-scheduling/scripts/batch6.py
       Note: Multi-slot divergence reproducer
 ExternalSources: []
-Summary: "Specify the output and machine-state contract that qualifies each policy. Reproduce the two-slot discrepancy and identify the first transition where execution differs."
-LastUpdated: 2026-12-19T22:28:40.025689353-05:00
+Summary: Specify the output and machine-state contract that qualifies each policy. Reproduce the two-slot discrepancy and identify the first transition where execution differs.
+LastUpdated: 2026-12-19T23:18:43.003073116-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
@@ -54,3 +54,7 @@ The negative control looks at the draft. It keeps the coupled output on a one an
 [Implementation guide](design-doc/01-implementation-guide-for-round-contracts-and-differential-state-verification.md)
 
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md)
+
+## Results
+
+[Qualification report and reproduction instructions](scripts/qualification.md). The finite laws and uninterrupted single-slot continuations agreed. Fresh-prefill and two-slot equivalence failed.

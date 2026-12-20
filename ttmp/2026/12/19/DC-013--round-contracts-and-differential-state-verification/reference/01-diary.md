@@ -140,3 +140,111 @@ Cloud receipt from `remarquee upload bundle` with a depth-two table of contents.
 ```text
 OK: uploaded DC-013 Round contracts and differential state verification.pdf -> /ai/2026/12/19/DC-013
 ```
+
+## Step 3: Check three proposal laws against ordinary completion
+
+Added exact block verification to the existing finite checker.
+
+### Prompt Context
+
+**User prompt** — See Step 2.
+
+**Assistant interpretation** — Produce the DC-013 intern guide and deliver it to reMarkable. Implement and verify the ticket in the requested order.
+
+**Inferred user intent** — Give a new contributor enough evidence to reproduce the result and understand the limits of the runtime.
+
+**Commit (code)** — 4c920bc
+
+### What I did
+
+Derived draft conditionals from the mass of each three-token prefix and applied the capped likelihood ratio, correction law and longest successful test in Sun et al. Algorithm 2.
+
+### Why
+
+Candidate IDs give one realization. Block verification needs the conditional probability of alternatives, including correlations between successive drafts.
+
+### What worked
+
+All 19 calculus tests and the Rust matched-seed sample test passed. Both flow and final-law comparisons succeeded for all 62 entries per arm.
+
+### What didn't work
+
+A policy conditioned on the private proposal returned one with probability 3/4 instead of 1/2. A bare vector of draft IDs failed admission.
+
+### What I learned
+
+Block verification gives 167/48 expected outputs at the empty history, a gain of 1/16 over maximal coupling. This statistic excludes execution cost.
+
+### What was tricky to build
+
+Zero residual mass at a prefix with ratio one can be skipped only when a longer test succeeds with certainty. The enumeration weights the latest success before normalizing its correction row.
+
+### What warrants a second pair of eyes
+
+Review the zero-mass case, conditional draft normalization and the last reserved target draw.
+
+### What should be done in the future
+
+Require a trustworthy proposal law before considering block verification for an actual drafter.
+
+### Code review instructions
+
+Inspect tools/decoding-compiler/calculus/model.ts and test.ts, then rerun [the script](../scripts/01-coupling.mjs) from repository root.
+
+### Technical details
+
+Exact rational weights use the existing arithmetic. [Run evidence](../scripts/finite.txt) includes root length distributions, the invalid policy and the sampled Rust control.
+
+## Step 4: Measure physical handoff and isolate the two-slot disagreement
+
+Ran the versioned Spark diagnostics and restricted service batch choices to the native action.
+
+### Prompt Context
+
+**User prompt** — See Step 2.
+
+**Assistant interpretation** — Produce the DC-013 intern guide and deliver it to reMarkable. Implement and verify the ticket in the requested order.
+
+**Inferred user intent** — Give a new contributor enough evidence to reproduce the result and understand the limits of the runtime.
+
+**Commit (code)** — 0b1478a
+
+### What I did
+
+Added a consuming completion callback with cursor and width checks, contract metadata, a physical handoff exercise and a fixed-membership comparison. Reused the single-row decoder for live and independently reconstructed continuations.
+
+### Why
+
+An output prefix alone cannot establish that the next ordinary draw sees the same state. Replaying a prompt checkpoint also skips the physical handoff.
+
+### What worked
+
+All 182 live eight-token continuations matched ordinary generation. All 618 terminal discard and slot reuse checks passed. All 86 paired cold and restored state probes agreed. All ten retained-key corruptions were detected and restored.
+
+### What didn't work
+
+Both diagnostic commands intentionally exited with status 1. Forty suffixes differed after one fresh prefill and sixty after split prefill, with 72 in their union. Both slot shapes repeated their own outputs, then disagreed with each other at generated indices 7 and 17.
+
+### What I learned
+
+First mismatches in two slots had equal incoming IDs and inverted top-two rankings on reprojection. This localizes the decision. The first underlying numerical change is still unknown.
+
+### What was tricky to build
+
+The new anchor is held out during prefill and consumed once on the next step. A host rendezvous test held back the final writer. The production runner keeps exclusive access through the existing CUDA stream fence.
+
+### What warrants a second pair of eyes
+
+The probe samples the first GDN head of each layer and last retained KV row. The fused greedy head and reprojected logits may differ numerically. Review the remaining scope in the qualification report.
+
+### What should be done in the future
+
+Trace intermediate layer values at the first unequal prefix. Keep cross-prefill and multi-slot equivalence unqualified.
+
+### Code review instructions
+
+Read [the qualification report](../scripts/qualification.md), compare `scripts/results.txt` with `python3 reduce.py` in scripts, and inspect DflashRound::resolve and qualify_handoff.
+
+### Technical details
+
+The local no-default-feature checks passed five CUDA host tests, two perf binary tests and twelve registry tests. The Spark release used GB10, FP8 KV, context 4096 and chunk 512. The original tokenizer filename assumption failed. The actual tiktoken.model and configuration identities are recorded.

@@ -1,0 +1,6 @@
+a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7  ../q4/config.json
+d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c  ../q4/model.safetensors.index.json
+0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315  ../q4/tiktoken.model
+905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15  ../q4/tokenizer_config.json
+dacf3dea8f63a9bc102a4b87368266b19af6a5d1a15284921ce8e1f2902fe228  ../q4/hf_quant_config.json
+62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f  ../draft/config.json
