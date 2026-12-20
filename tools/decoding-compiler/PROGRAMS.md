@@ -132,6 +132,58 @@ Use Session::sample_plan and model::program_sample::{distribution,draw}
 to exercise the host path. The two backends have separate random streams.
 Multi-slot, TP2, FP16 and multimodal requests are outside this contract.
 
+## Request-scoped application profiles
+
+For a single-slot, single-device Qwen4 HF CUDA server, add
+`--host 127.0.0.1 --decoding-profiles private/profiles.json`. The operator
+owns this file. The feature is off by default. Keep bearer credentials private
+and use the lowercase SHA-256 hex digest of each credential as the key in
+`access`. Replace the placeholder and use the loaded model directory name.
+
+```json
+{
+  "model": "q4",
+  "max_work": 80,
+  "max_pinned_profiles": 2,
+  "access": {"<credential digest>": ["answer"]},
+  "profiles": {"answer": {"outputs": ["true", "false"]}}
+}
+```
+
+Send `Authorization: Bearer <credential>` and include
+`"decoding_profile": "answer"` and `"reasoning_effort": "none"` in a
+text-only `POST /v1/chat/completions` request. Omit stop strings and
+predictions. The response header `x-decoding-profile-revision` identifies
+the pinned catalog generation within this server. Replace the file atomically.
+The next admission reloads it. Previously queued jobs retain their own revision.
+Unprofiled calls continue to use the server defaults.
+
+- Supply nonempty prefix-free UTF-8 strings in `outputs`. Every whole token
+  must allow completion within the remaining generation and context budget.
+  The last required token ends generation immediately. A stream can expose a
+  prefix before cancellation. Only a successful finish establishes completion.
+- Alternatively, supply the exact request `tools` array and finite `calls`
+  such as `[{"name":"lookup","arguments":{"urgent":true}}]`. Each tuple
+  represents one permitted call. Registration checks declared arguments,
+  top-level types, required keys, enums and a Qwen4 tokenizer/parser round trip.
+  This is a finite tuple allowlist with no general JSON Schema evaluation.
+  The server emits a complete tool delta only after the closing control ID
+  and successful generation.
+- An optional `sampler` holds one compiled `before_sample` JSON program.
+  Omit `mask` operations and detach any other active sampling selector.
+  The grammar applies after bias edits and before ranking. For a host fixture
+  pass `Some(words)` as the mask to `distribution` or `draw`, one bit per ID
+  in increasing order in 32-bit words, or `None` for no grammar.
+- The file shares the 64 KiB artifact cap. Compilation charges `max_work`
+  one unit per substring byte examined and per matching token ID. With one
+  token per distinct byte string, the example needs at most 30 units for
+  `true` and 50 for `false`. Allow more for duplicate vocabulary entries.
+  Size `max_pinned_profiles` for the old and new catalogs plus any older
+  queued revisions. Two profiles cover one replacement of this example.
+
+See `ttmp/2026/12/19/DC-015*/scripts/live15.py` for a synthetic loopback
+exercise with ordinary decoding, DFlash-2, streaming, tools and cancellation.
+
 ## Measuring and changing expert selection
 
 Use single-slot Qwen4 CUDA with eight routed experts per row. Compile

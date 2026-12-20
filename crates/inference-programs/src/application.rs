@@ -155,6 +155,7 @@ impl Profile {
             "profile cannot finish within output budget"
         );
         if let Some(program) = &self.sampler {
+            ensure!(session.0.len() < super::MAX_PROGRAMS, "attachment budget exceeded");
             session.0.push((program.clone(), Arc::default()));
         }
         session.2 = Some(Cursor {
