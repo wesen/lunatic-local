@@ -256,3 +256,57 @@ Run `python3 -B ttmp/2026/12/19/DC-011*/scripts/test_paired.py`. Inspect `fit-pr
 ### Technical details
 
 `fit-programs.json` has SHA-256 `e7efcdb2787bc49b8cc54c097ad41541e2377d0bf967b629d977a65ef65b50f7`. The 4/8 tuner used 235 of 240 coincident positions. Five positions had another shape. The held-out join used 220 of 233 coincident positions. Thirteen had another shape. The recorded HTTP client used a distinct private socket to avoid the existing pilot socket path.
+
+## Step 5: Reduce the held-out HTTP comparison
+
+The held-out trial completed all 364 scheduled measurements. The fitted controller without route observations gave the highest pooled HTTP throughput. The estimated gain over native was 4.25%. Adding the previous expert footprint reduced that rate by 1.52%. The writing example also exhibited an 8.90% callback p95 regression under the best aggregate policy.
+
+These results support continued use of the native rule as the reference. The loaded equivalent tracked the same decisions closely enough to measure policy cost in this configuration. The proposal's adaptive and incremental gain targets remain unmet.
+
+### Prompt Context
+
+See Step 3 for the original implementation request and Step 4 for the proposal and training protocol.
+
+**Commit (code)** — `65568f6` supplied the engine and `9bba9a3` froze the workload, measurement code, fitted artifacts and probes. This entry archives the subsequent evaluation and reduction.
+
+### What I did
+
+- Collected the output of `python3 -B paired.py evaluate --socket private/operator11d.sock` from the Spark run. The setting was one Qwen4 DFlash2 slot on GB10 driver 580.178.04 with a 4,096-token context and 512-row prefill chunks.
+- Kept [the evaluation manifest](../scripts/evaluate-manifest.json), [every measured request](../scripts/evaluations.jsonl), [the machine-readable reduction](../scripts/report.json) and [the technical findings](../scripts/04-held-out-results.md) with the ticket.
+- Compared policy and observer invocation counts, token sequences, output digests, completion lengths, stop reasons and cache hits. Compared ordered width decisions with native and with the selected reference.
+
+### Why
+
+A predictor can change an action and still lose overall when generating its features costs more than it saves. A change in order can be invisible in a width histogram. The full service run captures both kinds of effects. The native and no-route comparisons answer separate questions.
+
+### What worked
+
+All measured calls reported a full cache hit and agreed with their own prime on message identity, length and finish reason. All 14 arms produced the same 1,554 delivered tokens over their 26 measurements. The generated-plan, loaded and emitting equivalent selectors matched every native decision. In the scripts directory, `python3 -B test_paired.py` passed five tests. `python3 -B paired.py report . | diff -u report.json -` reproduced the output exactly.
+
+### What didn't work
+
+The previous footprint changed only six ordered schedules in the 26 measurements and lost HTTP throughput relative to no-route. Training with shuffled features gave a similar loss. The best measured adaptation did not reach the proposed 5% gain. The earlier DC-013 cross-prefill discrepancy still limits qualification. No execution failures or lost records were observed in this HTTP panel.
+
+### What I learned
+
+The no-route rate rose from the native 110.87 to 115.58 HTTP tokens/s. The 95% paired interval for the relative difference was 0.95% to 8.17%. Adding the preceding footprint reduced the rate to 113.83 tokens/s with an interval for the change from −1.90% to −1.16%. The shuffled training arm produced 113.51 tokens/s. Retrospective marginal labels changed more choices than preceding labels yet supplied less than 1% extra replay rate in the fitted model.
+
+### What was tricky to build
+
+Client timings include streamed response handling. Server sends occur before some client chunks and include multiple token sends per speculative burst. Compute callback p95 from adjacent server send timestamps within each request. Exclude the first send and its token from the post-first-send estimate. Keep both orders of every question together throughout bootstrap resampling.
+
+### What warrants a second pair of eyes
+
+The 13 question families are a narrow category sample. The estimated callback tails on individual questions have only two passes per policy. Interpret the observation cost together with the induced shape changes. Equivalent output on these requests cannot settle the independent state-handoff question.
+
+### What should be done in the future
+
+Use the independent engine and dense controls for their respective execution scopes. Qualification of a new state path, sequential lookahead or tree-based expert routing requires its own tests and inputs.
+
+### Code review instructions
+
+Inspect `estimate.py` at `check_invocations`, `matched`, `comparisons` and `reduce`. Check that the two route variants use no-route for their denominator. Recompute the result with the commands in [the technical report](../scripts/04-held-out-results.md).
+
+### Technical details
+
+The 364 timed HTTP intervals sum to 207.44 seconds. Primer calls, attachment changes and drains are outside those windows. The report uses 3,900 family resamples and the frozen seed 42. The SHA-256 of `report.json` is `a02963fe1e645c6977b465921dedc8613c21f9e876ccff2ff2374ee1e31124a6`.
