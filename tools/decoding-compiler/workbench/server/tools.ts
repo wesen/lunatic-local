@@ -12,7 +12,18 @@ import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import { join, dirname } from "node:path"
 import { randomUUID } from "node:crypto"
-import { normalizeWidget, TOOL_SPECS } from "../src/relay/core.js"
+import "../public/js/core.js"
+type PageTool = {
+  name: string
+  description: string
+  writes: boolean
+  interactive?: boolean
+  inputSchema: object
+}
+export const { TOOL_SPECS: pageTools, SYSTEM: pageSystem } = (globalThis as any).RelayCore as {
+  TOOL_SPECS: PageTool[]
+  SYSTEM: string
+}
 import type { Call } from "../src/shared.ts"
 
 const exec = promisify(execFile)
@@ -153,7 +164,6 @@ const tool = (name: string, description: string, fields: string[]) => ({
     },
   },
 })
-const widget = TOOL_SPECS[0]
 export const tools = [
   tool("list_files", "List the available project files by relative path.", []),
   tool("read_file", "Read one project file. Use this before editing.", ["path"]),
@@ -168,19 +178,18 @@ export const tools = [
     "Run a shell command such as python3 -m unittest in an isolated copy. Writes are discarded.",
     ["command"],
   ),
-  {
+  ...pageTools.map(({ name, description, inputSchema }) => ({
     type: "function",
-    function: { name: widget.name, description: widget.description, parameters: widget.inputSchema },
-  },
+    function: { name, description, parameters: inputSchema },
+  })),
 ]
 export function inspect(root: string, call: Call) {
   const { name, arguments: a } = call
   if (!a || typeof a !== "object" || Array.isArray(a)) throw Error("Expected a tool arguments object")
-  if (name === "show_widget") {
-    const w = normalizeWidget(a.kind, a.props)
-    return { writes: false, run: async () => w.summary }
-  }
-  const spec = tools.find((s) => s.function.name === name)?.function
+  if (pageTools.some((p) => p.name === name)) throw Error("Expected a project tool")
+  const spec = tools.find((s) => s.function.name === name)?.function as
+    | { parameters: { required: string[] } }
+    | undefined
   if (!spec || !spec.parameters.required.every((key: string) => typeof a[key] === "string"))
     throw Error("Invalid tool or arguments")
   if (name === "list_files") return { writes: false, run: async () => projectFiles(root).join("\n") }

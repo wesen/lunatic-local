@@ -1,10 +1,12 @@
+import "../public/js/core.js"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { bind, instruments } from "../src/metrics.ts"
-import { reduceTurn, messages, type Answer } from "../src/run.ts"
+import { reduceTurn, type Answer } from "../src/run.ts"
 
 test("two calls share one answer and combine worker time and histogram samples", () => {
   const a: Answer = {
+    id: "r1",
     mode: "Trace@8",
     permission: "read",
     settings: { max_tokens: 512, temperature: 0, seed: 42 },
@@ -12,7 +14,10 @@ test("two calls share one answer and combine worker time and histogram samples",
     invocations: [],
     status: "running",
   }
-  const push = reduceTurn(a)
+  const push = reduceTurn(
+    a,
+    new (globalThis as any).RelayCore.RunReducer(a.parts, { newPart() {}, bump() {}, log() {} }),
+  )
   for (const id of ["1", "2"]) {
     const first = id === "1"
     push({ type: "inference.start", id })
@@ -44,5 +49,8 @@ test("two calls share one answer and combine worker time and histogram samples",
   })
   assert.equal(d.events.round[1].invocation, "2")
   assert.equal(bind("$summary.constructor", d), undefined)
-  assert.equal(messages([{ prompt: "q", answers: [a], index: 0 }]).at(-1)?.content, "First\n\nSecond")
+  assert.deepEqual(
+    a.parts.filter((p) => p.t === "text").map((p) => p.md),
+    ["First", "Second"],
+  )
 })

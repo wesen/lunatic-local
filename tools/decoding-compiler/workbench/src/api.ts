@@ -37,7 +37,11 @@ export const store = configureStore({
   reducer: { [api.reducerPath]: api.reducer },
   middleware: (get) => get().concat(api.middleware),
 })
-export async function stream(request: TurnRequest, signal: AbortSignal, apply: (event: Wire) => void) {
+export async function stream(
+  request: TurnRequest,
+  signal: AbortSignal,
+  apply: (event: Wire) => void | Promise<void>,
+) {
   const result = await fetch("/api/turn", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -56,7 +60,7 @@ export async function stream(request: TurnRequest, signal: AbortSignal, apply: (
     for (const line of rows) {
       const event = JSON.parse(line)
       if (event.type === "turn.error") throw Error(event.message)
-      apply(event)
+      await apply(event)
       if (event.type === "turn.done") return
     }
   }

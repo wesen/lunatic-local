@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<script>
+addEventListener("message",event=>{
+  if(event.source!==parent||!event.ports.length)return
+  const {prelude,env,code}=event.data
+  const port=event.ports[0]
+  const url=URL.createObjectURL(new Blob([prelude],{type:"text/javascript"}))
+  const worker=new Worker(url)
+  const done=result=>{worker.terminate();URL.revokeObjectURL(url);port.postMessage(result)}
+  worker.onmessage=e=>done(e.data)
+  worker.onerror=e=>done({ok:false,error:e.message||"Worker stopped",logs:[]})
+  worker.postMessage({env,code})
+},{once:true})
+</script>

@@ -18,6 +18,8 @@ export type Message = {
   tool_calls?: { type: "function"; id: string; function: { name: string; arguments: string } }[]
 }
 export type TurnRequest = {
+  workspace?: string
+  child?: boolean
   mode: string
   permission: Permission
   messages: Message[]

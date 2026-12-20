@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Activity, Settings2, RotateCcw } from "lucide-react"
-import { WIDGETS } from "./relay/views.js"
-import { normalizeWidget } from "./relay/core.js"
+import { publishWidget } from "./workspace"
+const { normalizeWidget } = RelayCore
 import type { Answer } from "./run"
 import { bind, field, instruments } from "./metrics"
 
@@ -64,7 +64,13 @@ export function Widget({ spec }: { spec: Definition }) {
   }, [key])
   return (
     <section className={"widget " + spec.kind + "Widget"}>
-      <strong>{String(spec.title ?? spec.kind)}</strong>
+      <div className="row">
+        <strong>{String(spec.title ?? spec.kind)}</strong>
+        <span className="grow" />
+        <button className="btn sm" onClick={() => publishWidget(spec)}>
+          ↗ tile
+        </button>
+      </div>
       <div ref={el} />
     </section>
   )

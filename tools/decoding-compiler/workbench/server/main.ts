@@ -6,7 +6,7 @@ import { parseArgs } from "node:util"
 import { Catalog } from "./catalog.ts"
 import { Engine } from "./engine.ts"
 import { projectFiles, read } from "./tools.ts"
-import { runTurn, decisions } from "./turn.ts"
+import { runTurn, decisions, results } from "./turn.ts"
 
 const { values } = parseArgs({
   options: {
@@ -96,7 +96,21 @@ const server = createServer(async (req, res) => {
     if (route === "GET /api/file") return send({ text: read(project, url.searchParams.get("path")!) })
     if (req.method === "GET") {
       const file = url.pathname === "/" ? "index.html" : url.pathname.slice(1)
-      if (!/^(index\.html|assets\/[A-Za-z0-9_.-]+)$/.test(file)) {
+      if (file === "evaluation.html" || file === "preview.html") {
+        const evaluation = file === "evaluation.html"
+        res.setHeader(
+          "Content-Security-Policy",
+          "sandbox allow-scripts; default-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; " +
+            (evaluation
+              ? "script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:"
+              : "script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:"),
+        )
+      }
+      if (
+        !/^(index\.html|preview\.html|evaluation\.html|style\.css|js\/[a-z]+\.js|vendor\/jspdf.umd.min.js|assets\/[A-Za-z0-9_.-]+)$/.test(
+          file,
+        )
+      ) {
         res.writeHead(404)
         res.end()
         return
@@ -123,6 +137,12 @@ const server = createServer(async (req, res) => {
     if (route === "POST /api/refresh") {
       await catalog.refresh(true)
       return send(snapshot())
+    }
+    if (route === "POST /api/page-result") {
+      const respond = results.get(body.id)
+      if (!respond || typeof body.output !== "string") throw Error("Invalid or expired page tool result")
+      respond({ ok: body.ok === true, output: body.output })
+      return send({ ok: true })
     }
     if (route === "POST /api/decision") {
       const respond = decisions.get(body.id)

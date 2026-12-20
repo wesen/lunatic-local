@@ -1,442 +1,301 @@
-import { useRef, useState, useLayoutEffect } from "react"
+import { useEffect, useReducer, useState, useRef, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { Provider } from "react-redux"
-import {
-  MessageSquare,
-  Plus,
-  FileCode2,
-  RefreshCw,
-  FolderOpen,
-  ArrowUp,
-  Square,
-  Trash2,
-  X,
-  Pin,
-  Radio,
-  SlidersHorizontal,
-  PanelLeft,
-  Layers3,
-} from "lucide-react"
-import { api, store, stream } from "./api"
-import { type Permission, type Snapshot } from "./shared"
-import { type Chat, type Answer, createChat, messages, reduceTurn } from "./run"
-import { Conversation } from "./Chat"
+import { api, store } from "./api"
 import { Program, type Draft } from "./Program"
 import { Inspector } from "./Inspector"
-import "./relay/widgets.css"
+import * as work from "./workspace"
+import { totals } from "./run"
 import "./style.css"
 
-function Workbench({ data }: { data: Snapshot }) {
-  const key = "relay.history." + data.projectId
-  const [chats, setChats] = useState<Chat[]>(
-    () => JSON.parse(localStorage.getItem(key) || "null") ?? [createChat()],
-  )
-  const [id, setId] = useState(chats[0].id)
-  const chat = chats.find((c) => c.id === id)!
-  const [warning, warn] = useState("")
-  const [permission, policy] = useState<Permission>("ask")
-  const [settings, configure] = useState({ temperature: 0, seed: 42, max_tokens: 4096 })
-  const [advanced, toggle] = useState(false)
-  const [collapse, hide] = useState(false)
-  const [active, select] = useState<Answer>()
-  const [prompt, type] = useState("")
-  const [busy, working] = useState(false)
-  const abort = useRef<AbortController | null>(null)
-  const log = useRef<HTMLDivElement>(null)
-  const bottom = useRef(true)
-  const [refresh] = api.useRefreshMutation()
-  const [save] = api.useSaveMutation()
+function Programs() {
+  const { data } = api.useStateQuery()
   const { data: paths } = api.useFilesQuery()
-  const [path, open] = useState("")
-  const project = api.useFileQuery(path, { skip: !path })
-  const [drafts, setDrafts] = useState<Record<string, Draft | undefined>>({})
-  const [pinned, pin] = useState("")
-  const [mode, pick] = useState(localStorage.getItem("relay.mode") ?? "trace.inference/Trace")
-  const options = data.files.flatMap(
-    (f) => f.live?.modes.map((m) => ({ ...m, file: f.name, key: f.name + "/" + m.name })) ?? [],
-  )
-  const available = data.files.flatMap((f) => [...(f.live?.modes ?? []), ...(f.previous?.modes ?? [])])
-  const choice = options.find((o) => o.key === mode) ?? options[0]
-  const ref = pinned || choice?.ref
-  const ready = available.some((m) => m.ref === ref)
-  const [filename, show] = useState(choice?.file)
-  const file = data.files.find((f) => f.name === filename) ?? data.files[0]
-  const last = chat.turns.at(-1)
-  const inspected = active ?? last?.answers[last.index]
-  useLayoutEffect(() => {
-    if (bottom.current && log.current) log.current.scrollTop = log.current.scrollHeight
-  })
-  function commit(next = chats) {
-    setChats([...next])
-    try {
-      localStorage.setItem(key, JSON.stringify(next))
-    } catch {
-      warn("Chat history exceeds local storage. Delete old chats to save.")
-    }
-  }
-  function navigate(c: Chat) {
-    setId(c.id)
-    select(undefined)
-    type("")
-    bottom.current = true
-  }
-  function add(c: Chat) {
-    commit([c, ...chats])
-    navigate(c)
-  }
-  async function createFile() {
-    const name = window.prompt("New program filename", "experiment.inference")
+  const [file, set] = useState("trace.inference")
+  const [drafts, update] = useState<Record<string, Draft | undefined>>({})
+  const [add] = api.useSaveMutation()
+  const [refresh] = api.useRefreshMutation()
+  useEffect(() => on("file", set), [])
+  const project = file.startsWith("project/")
+  const read = api.useFileQuery(file.slice(8), { skip: !project })
+  const source = data?.files.find((f) => f.name === file) ?? data?.files[0]
+  async function create() {
+    const name = prompt("Program filename", "experiment.inference")
     if (!name) return
-    const source =
-      file?.source
-        .replace(/\bmode (\w+)/g, "mode $1Copy")
-        .replace(/\buse (\w+)(?=\s+prompt\s*\{)/g, "use $1Copy") ?? ""
-    const res = await save({ name, source, hash: "" })
-    if (res.data) {
-      show(name)
-      open("")
-    } else warn((res.error as any)?.data?.error ?? "Could not add source")
-  }
-  async function send(retry = false) {
-    if (busy || !ready || (!retry && !prompt.trim())) return
-    bottom.current = true
-    const ctl = new AbortController()
-    abort.current = ctl
-    working(true)
-    if (!retry) {
-      if (!chat.turns.length) chat.title = prompt.trim().split("\n")[0]
-      chat.turns.push({ prompt: prompt.trim(), answers: [], index: 0 })
-      type("")
-    }
-    const turn = chat.turns.at(-1)!
-    const answer: Answer = { mode: ref, permission, parts: [], status: "running", invocations: [], settings }
-    turn.index = turn.answers.push(answer) - 1
-    select(answer)
-    const apply = reduceTurn(answer)
-    let frame = 0
-    try {
-      await stream(
-        {
-          mode: ref,
-          permission,
-          ...settings,
-          messages: [...messages(chat.turns.slice(0, -1)), { role: "user", content: turn.prompt }],
-        },
-        ctl.signal,
-        (e) => {
-          apply(e)
-          if (e.type === "tool.result") store.dispatch(api.util.invalidateTags(["Project"]))
-          if (!frame)
-            frame = requestAnimationFrame(() => {
-              setChats([...chats])
-              frame = 0
-            })
-        },
-      )
-    } catch (e: any) {
-      apply({ type: ctl.signal.aborted ? "turn.stopped" : "turn.error", message: e.message })
-    } finally {
-      cancelAnimationFrame(frame)
-      working(false)
-      abort.current = null
-      commit()
-    }
-  }
-  const remove = () => {
-    if (!window.confirm("Delete this conversation and its measurements?")) return
-    const rest = chats.filter((c) => c !== chat)
-    if (!rest.length) rest.push(createChat())
-    commit(rest)
-    navigate(rest[0])
+    const result = await add({
+      name,
+      hash: "",
+      source:
+        source?.source
+          .replace(/\bmode (\w+)/g, "mode $1Copy")
+          .replace(/\buse (\w+)(?=\s+prompt\s*\{)/g, "use $1Copy") ?? "",
+    })
+    if (result.data) set(name)
+    else toast((result.error as any)?.data?.error ?? "Unable to publish file", true)
   }
   return (
-    <div className={"workspace " + (collapse ? "compact" : "")}>
-      <header>
-        <button title="Toggle sidebar" onClick={() => hide(!collapse)}>
-          <PanelLeft size={18} />
+    <>
+      <div className="bar">
+        <select
+          aria-label="Source or project file"
+          value={project ? file : (source?.name ?? "")}
+          onChange={(e) => set(e.target.value)}
+        >
+          <optgroup label="Watched programs">
+            {data?.files.map((f) => (
+              <option key={f.name} value={f.name}>
+                {f.name}
+                {f.error ? " · error" : drafts[f.name] ? " *" : ""}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label={data?.project ?? "Project"}>
+            {paths?.map((p) => (
+              <option key={p} value={"project/" + p}>
+                {p}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+        <button className="btn sm" onClick={create}>
+          Duplicate
         </button>
-        <div className="brand">
-          <Layers3 size={24} />
-          Relay
-        </div>
-        <span className="subtitle">Inference workbench</span>
-        <span className="grow" />
-        <div className="status">
-          <i className={options.length ? "online" : ""} />
-          {options.length} modes · Qwen4
-        </div>
+        <span className="sp" />
         <button
-          title="Refresh project and retry publication"
+          className="btn sm"
           onClick={() => {
             refresh()
             store.dispatch(api.util.invalidateTags(["Project"]))
           }}
         >
-          <RefreshCw size={15} />
+          Refresh
         </button>
-      </header>
-      {!collapse && (
-        <aside>
-          <button className="new" disabled={busy} onClick={() => add(createChat())}>
-            <Plus size={17} />
-            New chat
-          </button>
-          <h5>Conversations</h5>
-          <nav>
-            {chats.map((c) => (
-              <button
-                key={c.id}
-                disabled={busy}
-                className={c === chat ? "active" : ""}
-                onClick={() => navigate(c)}
-              >
-                <MessageSquare size={15} />
-                <span>{c.title}</span>
-              </button>
-            ))}
-          </nav>
-          <h5>
-            Programs <span className="grow" />
-            <button title="Duplicate as new source" onClick={createFile}>
-              <Plus size={15} />
-            </button>
-          </h5>
-          <nav>
-            {data.files.map((f) => (
-              <button
-                key={f.name}
-                className={f === file && !path ? "active" : ""}
-                onClick={() => {
-                  show(f.name)
-                  open("")
-                }}
-              >
-                <FileCode2 size={15} />
-                <span>{f.name}</span>
-                {f.error || drafts[f.name] ? <i className="dot" /> : null}
-              </button>
-            ))}
-          </nav>
-          <h5>
-            <FolderOpen size={14} />
-            {data.project}
-          </h5>
-          <nav>
-            {paths?.map((p) => (
-              <button key={p} className={path === p ? "active" : ""} onClick={() => open(p)}>
-                <FileCode2 size={14} />
-                <span>{p}</span>
-              </button>
-            ))}
-          </nav>
-          <div className="grow" />
-          <div className="note">
-            <Radio size={16} />
-            Watching .inference files
-          </div>
-        </aside>
-      )}
-      <main>
-        <div className="bar">
-          <label>
-            Mode{" "}
-            <select
-              aria-label="Inference mode"
-              value={choice?.key ?? ""}
-              onChange={(e) => {
-                const m = options.find((o) => o.key === e.target.value)!
-                pin("")
-                pick(m.key)
-                localStorage.setItem("relay.mode", m.key)
-                show(m.file)
-                open("")
-              }}
-            >
-              {options.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.name}
-                  {options.some((o) => o.name === m.name && o.key !== m.key) ? " · " + m.file : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            className={"pin " + (pinned ? "fixed" : "")}
-            disabled={!ref}
-            title={pinned ? "Follow latest" : "Pin this revision"}
-            onClick={() => pin(pinned ? "" : ref)}
-          >
-            {pinned ? <Pin size={14} /> : <Radio size={14} />}
-            {pinned || "Live @" + (ref?.split("@")[1] ?? "—")}
-          </button>
-          {data.files.find((f) => f.name === choice?.file)?.error && <small>Last good</small>}
-          <span className="grow" />
-          <button title="Delete chat" onClick={remove} disabled={busy}>
-            <Trash2 size={15} />
-          </button>
-        </div>
-        {(!ready || warning || data.warning) && (
-          <div className="error" onClick={() => warn("")}>
-            {warning || data.warning || "Revision unavailable. Select a published mode."}
-          </div>
-        )}
-        <div
-          className="log"
-          ref={log}
-          onScroll={(e) => {
-            const el = e.currentTarget
-            bottom.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 2
-          }}
-        >
-          {!last && (
-            <div className="intro">
-              <Layers3 size={38} />
-              <h1>Test a mode in chat</h1>
-              <p>
-                Try a coding task in <b>{data.project}</b>. Inspect each model call and compare replies across
-                revisions.
-              </p>
-              {[
-                "Inspect the project and explain how to run the tests.",
-                "Run the tests, fix the bug, then verify the change.",
-                "Show a table of line counts per file using show_widget.",
-              ].map((s) => (
-                <button key={s} onClick={() => type(s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
-          {chat.turns.map((t, i) => (
-            <Conversation
-              key={chat.id + i}
-              turn={t}
-              selected={inspected}
-              inspect={select}
-              busy={busy}
-              last={last === t}
-              retry={() => send(true)}
-              choose={(j) => {
-                t.index = j
-                select(t.answers[j])
-                commit()
-              }}
-              branch={() =>
-                add({
-                  ...createChat(),
-                  title: "Branch · " + chat.title,
-                  turns: structuredClone(chat.turns.slice(0, i + 1)),
-                })
-              }
-            />
-          ))}
-        </div>
-        <div className="composer">
-          {advanced && (
-            <div className="settings">
-              {Object.entries(settings).map(([k, v]) => (
-                <label key={k}>
-                  {k}
-                  <input
-                    type="number"
-                    step="any"
-                    value={v}
-                    onChange={(e) => configure({ ...settings, [k]: Number(e.target.value) })}
-                  />
-                </label>
-              ))}
-            </div>
-          )}
-          <textarea
-            aria-label="Chat message"
-            placeholder="Ask Relay to inspect, edit or test code…"
-            rows={3}
-            value={prompt}
-            onChange={(e) => type(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                void send()
-              }
-            }}
-          />
-          <div className="row">
-            <select
-              title="Tool permission"
-              value={permission}
-              onChange={(e) => policy(e.target.value as Permission)}
-              disabled={busy}
-            >
-              <option value="ask">Ask before tools</option>
-              <option value="read">Read-only</option>
-              <option value="auto">Auto-approve</option>
-            </select>
-            <button
-              title="Generation settings"
-              className={advanced ? "selected" : ""}
-              onClick={() => toggle(!advanced)}
-            >
-              <SlidersHorizontal size={16} />
-            </button>
-            <span className="grow" />
-            <small>{busy ? "Running " + last?.answers[last.index].mode : "↵ Send"}</small>
-            {busy ? (
-              <button className="submit" title="Stop" onClick={() => abort.current?.abort()}>
-                <Square size={16} />
-              </button>
-            ) : (
-              <button
-                className="submit"
-                title="Send"
-                disabled={!ready || !prompt.trim()}
-                onClick={() => send()}
-              >
-                <ArrowUp size={20} />
-              </button>
-            )}
-          </div>
-        </div>
-      </main>
-      <div className="lab">
-        {path ? (
-          <section className="program">
-            <div className="filebar">
-              {path}
-              <span className="grow" />
-              Project file
-              <button onClick={() => open("")}>
-                <X size={16} />
-              </button>
-            </div>
-            <pre className="project">
-              {project.currentData?.text ?? (project.error ? "Cannot read file" : "Loading…")}
-            </pre>
-          </section>
-        ) : file ? (
-          <Program
-            key={file.name}
-            file={file}
-            draft={drafts[file.name]}
-            change={(d) => setDrafts((old) => ({ ...old, [file.name]: d }))}
-          />
-        ) : (
-          <div className="empty">Add a .inference file to get started.</div>
-        )}
-        <Inspector answer={inspected} />
       </div>
+      {data?.warning && <div className="error">{data.warning}</div>}
+      {project ? (
+        <pre className="sc">
+          {read.currentData?.text ?? (read.error ? "Could not load file" : "Loading…")}
+        </pre>
+      ) : source ? (
+        <Program
+          key={source.name}
+          file={source}
+          draft={drafts[source.name]}
+          change={(d) => update((old) => ({ ...old, [source.name]: d }))}
+        />
+      ) : (
+        <p>No programs</p>
+      )}
+    </>
+  )
+}
+
+function useTopic(topic: string) {
+  const [, tick] = useReducer((x) => x + 1, 0)
+  useEffect(() => on(topic, () => tick()), [topic])
+}
+function Measurements() {
+  useTopic("metrics")
+  return <Inspector answer={work.current()} />
+}
+function Eval() {
+  const [code, change] = useState(
+    () =>
+      localStorage.getItem("relay.scratch") ??
+      'const rows = env.inference.events("round")\nconsole.log(rows.length, "rounds")\nreturn env.inference.current()?.summary ?? env.artifacts.list()',
+  )
+  const [result, set] = useState<any>(null)
+  const [running, start] = useState<AbortController>()
+  async function evaluate() {
+    if (running) return
+    localStorage.setItem("relay.scratch", code)
+    const ctl = new AbortController()
+    start(ctl)
+    try {
+      set(await runInWorker(code, await workspaceSnapshot(), ctl.signal))
+    } catch (e: any) {
+      set({ ok: false, error: e.message })
+    } finally {
+      start(undefined)
+    }
+  }
+  const tile = () => {
+    const v = result.value
+    if (v?.kind && v.props) return work.publishWidget(v)
+    const rows = Array.isArray(v) ? v : [v]
+    work.publishWidget({
+      title: "Evaluation result",
+      kind: "table",
+      props: { rows: rows.map((x) => (x && typeof x === "object" ? x : { value: String(x) })) },
+    })
+  }
+  return (
+    <>
+      <div className="bar">
+        <b>JavaScript</b>
+        <span className="dim">Isolated worker · Ctrl+Enter</span>
+        <span className="sp" />
+        {result?.ok && (
+          <button className="btn sm" onClick={tile}>
+            ↗ tile
+          </button>
+        )}
+        <button className="btn pri sm" onClick={running ? () => running.abort() : evaluate}>
+          {running ? "Stop" : "Run"}
+        </button>
+      </div>
+      <textarea
+        className="scratchcode"
+        aria-label="JavaScript"
+        spellCheck={false}
+        value={code}
+        onChange={(e) => change(e.target.value)}
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") evaluate()
+        }}
+      />
+      <details className="help">
+        <summary>Workspace API</summary>
+        <pre>{`env.inference.list() / get(id) / current() / events(channel)
+env.artifacts.list() / get(idOrTitle)
+env.docs.list() / get(idOrTitle)
+env.chats.list() / images.list() / widgets.list()
+Return { kind, title, props } to create a widget tile.`}</pre>
+      </details>
+      <pre className={"sc evaluation " + (result && !result.ok ? "error" : "")}>
+        {result
+          ? [
+              ...(result.logs ?? []),
+              result.ok ? (JSON.stringify(result.value, null, 2) ?? "undefined") : result.error,
+            ].join("\n")
+          : "Run JavaScript over a copy of the workspace."}
+      </pre>
+    </>
+  )
+}
+function Comparison() {
+  useTopic("compare")
+  const host = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const pair = S.comparison
+    if (!pair || !host.current) return
+    const { c, m } = pair
+    host.current.replaceChildren()
+    for (const [i, parts] of m.branches.entries()) {
+      const a = m.runs[i],
+        t = totals(a)
+      const b = h(
+        "button",
+        {
+          class: "btn sm",
+          onclick: () => {
+            work.select(a)
+            openTab("metrics", null, { side: true })
+          },
+        },
+        a.mode + " · " + t.tokens + " tokens · " + t.rate.toFixed(1) + " tok/s",
+      )
+      const head = h(
+        "p",
+        { class: "dim" },
+        a.permission +
+          " · T " +
+          a.settings.temperature +
+          " · seed " +
+          a.settings.seed +
+          " · limit " +
+          a.settings.max_tokens,
+      )
+      host.current.append(
+        h("div", { class: "version" }, b, head, ...parts.map((p: any) => renderPart(c, m, p))),
+      )
+    }
+  }, [S.comparison])
+  return (
+    <div className="versions sc" ref={host}>
+      {!S.comparison && "Select Compare on a regenerated answer."}
     </div>
   )
 }
-function App() {
-  const { data, error } = api.useStateQuery()
-  return data ? (
-    <Workbench data={data} />
-  ) : (
-    <p>{error ? "Cannot reach the workbench" : "Loading programs…"}</p>
-  )
+
+function view(node: ReactNode) {
+  return () => {
+    const el = h("div", { class: "view local" })
+    const root = createRoot(el)
+    root.render(<Provider store={store}>{node}</Provider>)
+    return { el, destroy: () => root.unmount() }
+  }
 }
-createRoot(document.getElementById("root")!).render(
-  <Provider store={store}>
-    <App />
-  </Provider>,
-)
+async function boot() {
+  Object.assign(globalThis, { ST: work.storage, Workbench: work })
+  Object.assign(VIEWS, {
+    programs: view(<Programs />),
+    metrics: view(<Measurements />),
+    scratch: view(<Eval />),
+    comparison: view(<Comparison />),
+  })
+  Object.assign(GLYPH, { programs: "⌘", metrics: "∿", scratch: "ƒ", comparison: "⇆" })
+  Object.assign(VIEWNAME, {
+    programs: "Programs",
+    metrics: "Metrics",
+    scratch: "eval()",
+    comparison: "Compare",
+  })
+  const query = store.dispatch(api.endpoints.state.initiate())
+  const data = await query.unwrap()
+  await work.restore(data)
+  let previous = data
+  work.updateCatalog(data)
+  const get = api.endpoints.state.select()
+  store.subscribe(() => {
+    const { data } = get(store.getState())
+    if (data && data !== previous) {
+      previous = data
+      work.updateCatalog(data)
+    }
+  })
+  const c = [...S.objs.values()].reverse().find((o) => o.type === "chat") ?? mkChat()
+  const last = c.msgs.at(-1)
+  work.select(last?.runs?.[last.bi])
+  if (!S.tree) {
+    const chat = mkTile([tabFor("chat", c.id).key])
+    const programs = mkTile([tabFor("programs").key, tabFor("scratch").key, tabFor("library").key])
+    S.tree = mkSplit("row", [chat, mkSplit("col", [programs, mkTile([tabFor("metrics").key])])], [1.12, 1])
+    S.focus = chat.id
+  }
+  initHeader()
+  setSidebar(S.sidebar)
+  renderSidebar()
+  on("objs", renderSidebarList)
+  on("focus", renderSidebarList)
+  on("dock", work.save)
+  for (const k of ["programs", "metrics", "scratch"])
+    document.getElementById(k)!.onclick = () => openTab(k, null, { side: true })
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault()
+      openPalette()
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
+      e.preventDefault()
+      setSidebar(!S.sidebar)
+    }
+    if (e.key === "Escape") closeMenu()
+  })
+  let mobile = narrow()
+  addEventListener("resize", () => {
+    if (mobile !== narrow()) {
+      mobile = narrow()
+      if (mobile) setSidebar(false)
+      renderDock()
+    }
+  })
+  document.getElementById("dock")!.addEventListener("pointerdown", () => {
+    if (narrow()) setSidebar(false)
+  })
+  renderDock()
+}
+boot().catch((e) => {
+  console.error(e)
+  toast("Could not load the local workspace", true)
+})

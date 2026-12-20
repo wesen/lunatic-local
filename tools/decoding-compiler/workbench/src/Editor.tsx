@@ -24,7 +24,7 @@ const language = StreamLanguage.define({
     if (s.match(/^[\w]+/)) {
       const w = s.current()
       if (words.includes(w)) return "keyword"
-      if (Object.hasOwn(hooks, w)) return "function(variableName)"
+      if (Object.hasOwn(hooks, w)) return "variableName.function"
       if (/^(u32|f32|bool|[A-Z])/.test(w)) return "typeName"
       return "variableName"
     }

@@ -19,9 +19,7 @@
     "lucide-react": "^0.545.0",
     "react": "^19",
     "react-dom": "^19",
-    "react-markdown": "^10",
-    "react-redux": "^9",
-    "remark-gfm": "^4"
+    "react-redux": "^9"
   },
   "devDependencies": {
     "@types/node": "^24",

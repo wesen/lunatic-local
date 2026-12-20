@@ -1,8 +1,8 @@
-import { RunReducer, partsText } from "./relay/core.js"
-import type { Message, Wire } from "./shared"
+import type { Wire } from "./shared"
 
 export type Invocation = { id: string; start: Wire; events: Wire[]; results: Wire[]; complete?: Wire }
 export type Answer = {
+  id: string
   mode: string
   permission: string
   parts: any[]
@@ -10,18 +10,6 @@ export type Answer = {
   status: string
   settings: { max_tokens: number; temperature: number; seed: number }
   error?: string
-}
-export type Exchange = { prompt: string; answers: Answer[]; index: number }
-export type Chat = { id: string; title: string; turns: Exchange[] }
-export const createChat = (): Chat => ({ id: crypto.randomUUID(), title: "New conversation", turns: [] })
-export function messages(turns: Exchange[]): Message[] {
-  return turns.flatMap((t) => {
-    const text = partsText({ branches: t.answers.map((a) => a.parts), bi: t.index })
-    return [
-      { role: "user", content: t.prompt },
-      ...(text ? [{ role: "assistant", content: text }] : []),
-    ] as Message[]
-  })
 }
 export function totals(answer: Answer) {
   let tokens = 0,
@@ -47,8 +35,7 @@ export function totals(answer: Answer) {
     rate: run ? (tokens * 1e6) / run : 0,
   }
 }
-export function reduceTurn(answer: Answer) {
-  const run = new RunReducer(answer.parts, { newPart() {}, bump() {}, log() {} })
+export function reduceTurn(answer: Answer, run: any) {
   let current: Invocation
   const event = (name: string, payload: any = {}) => run.apply({ name, payload })
   const actions = new Map<string, any>()
@@ -86,7 +73,8 @@ export function reduceTurn(answer: Answer) {
       case "tool.proposed": {
         const card = run.tools.get(e.call_id)
         actions.set(e.id, card)
-        card.id = e.id
+        card.actionId = e.id
+        card.writes ||= ["run_command", "edit_file", "create_file"].includes(card.name)
         break
       }
       case "tool.ask":
@@ -101,6 +89,7 @@ export function reduceTurn(answer: Answer) {
       case "tool.result": {
         const card = byId(e.id)
         card.output = e.output
+        card.ms = card.tr ? performance.now() - card.tr : 0
         run.advance(card, e.state)
         break
       }

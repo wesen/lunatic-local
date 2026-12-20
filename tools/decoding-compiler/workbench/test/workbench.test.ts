@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { Catalog } from "../server/catalog.ts"
 import { inspect } from "../server/tools.ts"
 import { runTurn, decisions } from "../server/turn.ts"
-import { normalizeWidget, diffCounts } from "../src/relay/core.js"
+const { normalizeWidget, diffCounts } = (globalThis as any).RelayCore
 import type { TurnRequest, Wire } from "../src/shared.ts"
 
 function temp(t: any) {
