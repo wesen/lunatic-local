@@ -114,3 +114,27 @@ fn menu_and_shadow() {
         }
     }
 }
+
+#[test]
+fn sampling_recomputes_hypothetical_prefixes() {
+    let reg = Registry::default();
+    let attach = |ops| {
+        let mut body: serde_json::Value = serde_json::from_slice(&program(ops)).unwrap();
+        body["hook"] = json!("before_sample");
+        reg.attach("target", &serde_json::to_vec(&body).unwrap(), None)
+    };
+    assert!(attach(json!([{"const":[0,1]},{"store":["state",0]}])).is_err());
+    assert!(attach(json!([{"const":[0,1]},{"emit":[0]}])).is_err());
+    attach(json!([{"field":[0,"previous_id"]},{"edit":["mask",0,0]}])).unwrap();
+    let mut s = reg.snapshot();
+    let cfg = [1., 1., 0., 2.];
+    for prev in [0, 1, 0] {
+        let plan = s.sample_plan(1, prev, cfg, 2).unwrap();
+        assert_eq!(plan.edits, [(prev, f32::NEG_INFINITY)]);
+        let mut row = [0.; inference_programs::SamplePlan::STRIDE];
+        plan.pack(&mut row);
+        assert_eq!(row[5..8], [1., prev as f32, f32::NEG_INFINITY]);
+    }
+    assert!(s.sample_plan(1, 2, cfg, 2).is_err());
+    assert!(s.sample_plan(1, 0, cfg, 1).is_err());
+}

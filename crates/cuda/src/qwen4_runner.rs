@@ -29,6 +29,7 @@ const BATCH_BUCKETS: [usize; 6] = [2, 4, 8, 16, 32, 64];
 enum VerifyHead {
     Greedy,
     Sample,
+    Program,
 }
 
 fn sample_seed(seed: u64, position: usize) -> u64 {
@@ -342,6 +343,7 @@ pub struct Qwen4Cuda {
     graph_m1_short: Option<GraphExec>,
     graph_m1_long: Option<GraphExec>,
     // Captured proposal kernels bind either a null or a stable output pointer.
+    sample_plans: Option<HostMappedBuffer>,
     draft_confidence: Option<HostMappedBuffer>,
     graph_df2: std::collections::HashMap<(usize, bool, VerifyHead, bool), GraphExec>,
     graph_batch_short: [Option<GraphExec>; 6], // B in [2, 4, 8, 16, 32, 64]
@@ -894,6 +896,7 @@ impl Qwen4Cuda {
             persistent_grid,
             graph_m1_short: None,
             graph_m1_long: None,
+            sample_plans: None,
             draft_confidence: None,
             graph_df2: std::collections::HashMap::new(),
             graph_batch_short: [None, None, None, None, None, None],
@@ -2192,7 +2195,30 @@ impl Qwen4Cuda {
         }
     }
 
-    fn launch_sampled_head(&self, x_ptr: u64, m: usize) -> Result<()> {
+    fn prepare_sample_rows(&mut self, session: &mut inference_programs::Session,
+        sample: Option<(&CudaSampleCfg,u64)>, index: usize, previous: &[u32]) -> Result<()> {
+        use inference_programs::SamplePlan;
+        let (cfg, seed) = sample.map_or(([0.,1.,0.,0.], 0), |(c,s)| (sampling_row(c),s));
+        let plans = self.sample_plans.as_mut().unwrap();
+        let values: &mut [f32] = bytemuck::cast_slice_mut(plans.host_slice_mut());
+        let mut seeds = [0u64; MAX_VERIFY_W];
+        for (i, &prev) in previous.iter().enumerate() {
+            let plan = session.sample_plan(index+i, prev, cfg, self.weights.local_vocab)?;
+            plan.pack(&mut values[i*SamplePlan::STRIDE..][..SamplePlan::STRIDE]);
+            seeds[i] = sample_seed(seed,index+i);
+        }
+        self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..previous.len()]), &self.stream)
+    }
+
+    fn program_token(&self, hidden: u64) -> Result<u32> {
+        self.launch_sampled_head(hidden, 1, true)?;
+        self.stream.synchronize()?;
+        let mut id = [0u32];
+        self.scratch.out_toks.read(0, bytemuck::cast_slice_mut(&mut id))?;
+        Ok(id[0])
+    }
+
+    fn launch_sampled_head(&self, x_ptr: u64, m: usize, programmed: bool) -> Result<()> {
         self.weights.lm_head.as_ref().gemm_f32(
             &self.kernels,
             &self.stream,
@@ -2216,8 +2242,13 @@ impl Qwen4Cuda {
             unpadded_vocab: self.weights.local_vocab as i32,
             num_parts: 0,
         };
+        let kernel = if programmed {
+            sa.part_vals = self.sample_plans.as_ref().unwrap().ptr();
+            sa.num_parts = inference_programs::SamplePlan::STRIDE as i32;
+            "q4_program_sample"
+        } else { "ink2_sample_rows_f32" };
         unsafe {
-            self.kernels.launch("ink2_sample_rows_f32", &LaunchConfig::new([m as u32, 1, 1], [256, 1, 1], &self.stream), &mut sa)?;
+            self.kernels.launch(kernel, &LaunchConfig::new([m as u32, 1, 1], [256, 1, 1], &self.stream), &mut sa)?;
         }
         Ok(())
     }
@@ -2270,7 +2301,7 @@ impl Qwen4Cuda {
             }
             self.scratch.sample_temps.write_async(0, bytemuck::cast_slice(&params[..m]), &self.stream)?;
             self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..m]), &self.stream)?;
-            self.launch_sampled_head(x_ptr, m)?;
+            self.launch_sampled_head(x_ptr, m, false)?;
         } else {
             self.launch_lm_head_greedy(x_ptr, m, self.scratch.out_toks.ptr())?;
         }
@@ -2444,7 +2475,7 @@ impl Qwen4Cuda {
         sample: Option<(&CudaSampleCfg, u64)>,
         feed_df2: bool,
     ) -> Result<u32> {
-        self.prefill_first(slot, prompt, sample, feed_df2, false)
+        self.prefill_first(slot, prompt, sample, feed_df2, false, false)
     }
 
     fn prefill_first(
@@ -2454,6 +2485,7 @@ impl Qwen4Cuda {
         sample: Option<(&CudaSampleCfg, u64)>,
         feed_df2: bool,
         cache: bool,
+        programmed: bool,
     ) -> Result<u32> {
         self.ctx.bind()?;
         if !cache && slot == 0 {
@@ -2469,6 +2501,7 @@ impl Qwen4Cuda {
         let hit = if cache { self.begin_prompt(prompt, false, feed_df2)? } else { 0 };
         let last_h_ptr = self.prefill_body(slot, &prompt[hit..], feed_df2, cache.then_some(prompt))?;
         self.slots[slot].suffix.push_tokens(prompt);
+        if programmed { return self.program_token(last_h_ptr); }
         let tok0 = self.sample_logits_gpu(last_h_ptr, 1, &[sample.map(|(c, s)| (*c, s))])?[0];
         Ok(tok0)
     }
@@ -2519,7 +2552,8 @@ impl Qwen4Cuda {
         let h = self.scratch.mixed_bf16.ptr();
         match head {
             VerifyHead::Greedy => self.launch_lm_head_greedy(h, w, self.scratch.out_toks.ptr())?,
-            VerifyHead::Sample => self.launch_sampled_head(h, w)?,
+            VerifyHead::Sample => self.launch_sampled_head(h, w, false)?,
+            VerifyHead::Program => self.launch_sampled_head(h, w, true)?,
         }
 
         let mut acc_a = Q4Df2SelectArgs {
@@ -2682,7 +2716,16 @@ impl Qwen4Cuda {
         if max_new == 0 {
             return Ok(stats);
         }
-        let greedy = sample.is_none_or(|(c, _)| c.temp <= 0.0);
+        let programmed = programs.wants("before_sample");
+        if programmed {
+            ensure!(self.n_slots == 1 && self.tp_ep.is_none(), "sampling programs need a single device and slot");
+            if self.sample_plans.is_none() {
+                let bytes = MAX_VERIFY_W * inference_programs::SamplePlan::STRIDE * size_of::<f32>();
+                self.sample_plans = Some(HostMappedBuffer::alloc_zeroed(&self.ctx, bytes)?);
+            }
+            self.prepare_sample_rows(&mut programs, sample, 0, &[*prompt.last().ok_or_else(|| anyhow::anyhow!("empty prompt"))?])?;
+        }
+        let greedy = !programmed && sample.is_none_or(|(c, _)| c.temp <= 0.0);
         let single_spark = self.sm == Sm::Sm121a && self.n_slots == 1 && self.tp_ep.is_none();
         let eligible = self.dflash2.is_some() && (greedy || single_spark)
             && !study.as_ref().is_some_and(|s| s.ordinary);
@@ -2691,7 +2734,7 @@ impl Qwen4Cuda {
             "dflash",&["plain","dflash"])=="dflash";
 
         let t_pf = std::time::Instant::now();
-        let tok0 = self.prefill_first(0, prompt, sample, use_df2, cache)?;
+        let tok0 = self.prefill_first(0, prompt, sample, use_df2, cache, programmed)?;
         if cache {
             stats.cached_tokens = self.prefix.keys.hit;
         }
@@ -2707,7 +2750,7 @@ impl Qwen4Cuda {
         let mut emitted = 1usize;
         let mut cur_tok = tok0;
         let sampling = sample.filter(|(cfg, _)| cfg.temp > 0.0);
-        let head = if sampling.is_some() { VerifyHead::Sample } else { VerifyHead::Greedy };
+        let head = if programmed { VerifyHead::Program } else if sampling.is_some() { VerifyHead::Sample } else { VerifyHead::Greedy };
         let room_for_round = |pos: usize, cap: usize| pos + MAX_VERIFY_W + 2 < cap;
 
         if use_df2 && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
@@ -2822,7 +2865,9 @@ impl Qwen4Cuda {
 
                 self.fill_ple_host_seq(0, &block[..w], false);
                 let mut seeds = [0u64; MAX_VERIFY_W];
-                if let Some((_, seed)) = sampling {
+                if programmed {
+                    self.prepare_sample_rows(&mut programs, sample, emitted, &block[..w])?;
+                } else if let Some((_, seed)) = sampling {
                     for (i, s) in seeds[..w].iter_mut().enumerate() {
                         *s = sample_seed(seed, emitted + i);
                     }
@@ -2945,8 +2990,13 @@ impl Qwen4Cuda {
                 raw[0] as u32
             } else {
                 self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
-                let sc = sample.map(|(c, seed)| (*c, sample_seed(seed, emitted)));
-                self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), 1, &[sc])?[0]
+                if programmed {
+                    self.prepare_sample_rows(&mut programs, sample, emitted, &[cur_tok])?;
+                    self.program_token(self.scratch.mixed_bf16.ptr())?
+                } else {
+                    let sc = sample.map(|(c, seed)| (*c, sample_seed(seed, emitted)));
+                    self.sample_logits_gpu(self.scratch.mixed_bf16.ptr(), 1, &[sc])?[0]
+                }
             };
 
             self.slots[0].pos += 1;

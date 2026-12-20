@@ -4,6 +4,7 @@
   "prefill_end": ["prompt","cached","elapsed_us"],
   "draft_end": ["position","available"],
   "verify_end": ["position","width","requested","produced","matched","graph"],
+  "before_sample": ["index","previous_id","temperature","top_p","min_p","top_k"],
   "sample_end": ["index","sampled"],
   "expert_dispatch": ["layer","expert","hits","groups"],
   "select_verify_width": ["available","ema","position","budget","confidence","distinct","groups"],

@@ -5538,7 +5538,10 @@ LF_DEV uint64_t ink2_candidate_key(float value, int token) {
 }
 
 // On-GPU per-row greedy / stochastic (`temperature, top_p, min_p, top_k`) sampler (`grid = [rows, 1, 1], block = [256, 1, 1]`):
-LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
+// One CTA owns a row. A program supplies a validated sparse edit list
+// before reduction and an optional weight transform after nucleus selection.
+template<bool Programmed>
+__device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
     __shared__ float s_val[32];
     __shared__ int32_t s_idx[32];
     __shared__ uint32_t s_hist[256];
@@ -5563,6 +5566,17 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
     const float* lrow = a.logits + (int64_t)row * a.vocab_size;
     const int V = a.unpadded_vocab;
 
+    const float* plan = Programmed ? a.part_vals + (int64_t)row * a.num_parts : nullptr;
+    if constexpr (Programmed) {
+        if (tid == 0) {
+            float* scores = const_cast<float*>(lrow); // Qwen4 private FP32 scratch
+            for (int i = 0; i < (int)plan[5]; ++i) {
+                const int id = (int)plan[6 + 2*i];
+                if ((unsigned)id < (unsigned)V) scores[id] += plan[7 + 2*i];
+            }
+        }
+        __syncthreads();
+    }
     float best_v = -INFINITY;
     int32_t best_i = INT32_MAX;
     const int vec4_end = (V & ~3);
@@ -5593,7 +5607,9 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
 
     float temp = 0.f, top_p = 1.f, min_p = 0.f;
     int top_k = 0;
-    if (a.temp_ptr != nullptr) {
+    if constexpr (Programmed) {
+        temp = plan[0]; top_p = plan[1]; min_p = plan[2]; top_k = (int)plan[3];
+    } else if (a.temp_ptr != nullptr) {
         const float* cfg = a.temp_ptr + row * 4;
         temp  = cfg[0];
         top_p = cfg[1];
@@ -5721,12 +5737,21 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
                 kept = i + 1;
                 if (kept_sum >= p_target) break;
             }
+            const bool square = Programmed && plan[4] != 0.f;
+            if (square) {
+                kept_sum = 0.f;
+                for (int i = 0; i < kept; ++i) {
+                    float w = expf((s_cval[i] - max_l) * inv_temp);
+                    kept_sum += w * w;
+                }
+            }
             float draw = u01 * kept_sum;
             if (draw >= kept_sum) draw = kept_sum * 0.999999f;
             float run = 0.f;
             int32_t picked = s_cidx[0];
             for (int i = 0; i < kept; ++i) {
-                run += expf((s_cval[i] - max_l) * inv_temp);
+                float w = expf((s_cval[i] - max_l) * inv_temp);
+                run += square ? w * w : w;
                 picked = s_cidx[i];
                 if (draw <= run) break;
             }
@@ -5734,4 +5759,11 @@ LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
         }
     }
     lf_pdl_launch();
+}
+
+LF_KERNEL(ink2_sample_rows_f32, Ink2VocabRedArgs) {
+    sample_rows_f32<false>(a);
+}
+LF_KERNEL(q4_program_sample, Ink2VocabRedArgs) {
+    sample_rows_f32<true>(a);
 }

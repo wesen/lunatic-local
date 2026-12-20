@@ -9,7 +9,7 @@ const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/
 // only after its two children have emitted their bodies.
 const ir = tk.ir('inference-program').use(tk.frag.cfg, tk.frag.ssa)
 const attrs = { line: 'num', key: 'str' }
-for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, histogram:2, emit:1, eventValue:2, pick:0, store:1, seq:2, branch:3, empty:0 })) {
+for (const [kind, args] of Object.entries({ read:0, edit:2, binary:2, sum:2, histogram:2, emit:1, eventValue:2, pick:0, store:1, seq:2, branch:3, empty:0 })) {
   ir.op(kind, { args, attrs, eval: (operands, {line, key}) => ctx => {
     const run = i => operands[i](ctx)
     const emit = op => ctx.code.push({line, op})
@@ -35,6 +35,7 @@ for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, histogram:2
       case 'eventValue': run(0); ctx.args.push(run(1)); return
       case 'histogram': emit({histogram:[key,run(0),run(1)]});return
       case 'sum': emit({add:[key,run(0),run(1)]}); return
+      case 'edit': emit({edit:[key,run(0),run(1)]});return
       case 'pick': emit({pick:key});return
       case 'store': emit({store:[key,run(0)]}); return
       case 'seq': run(0); ctx.next = 0; run(1); return
@@ -87,6 +88,8 @@ export function compile(source, name='input.ts') {
     const load=(n,...args)=>make('read',n,JSON.stringify(args))
     function expr(n) {
       if (ts.isParenthesizedExpression(n)) return expr(n.expression)
+      if (ts.isPrefixUnaryExpression(n) && n.operator===ts.SyntaxKind.MinusToken)
+        return make('binary',n,'-',load(n,'const',0),expr(n.operand))
       if (ts.isNumericLiteral(n)) return load(n,'const',Number(n.text))
       if (ts.isIdentifier(n) && vars.get(n.text)?.kind==='state') return load(n,'load',vars.get(n.text).key)
       if (ts.isPropertyAccessExpression(n) && n.expression.getText()===param) {
@@ -118,6 +121,14 @@ export function compile(source, name='input.ts') {
       if (ts.isBinaryExpression(n) && n.operatorToken.getText()==='=') {
         const state=vars.get(n.left.getText())
         if (state?.kind==='state') return make('store',n,state.key,expr(n.right))
+      }
+      if (hook==='before_sample' && ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.expression.getText()===param) {
+        const op=n.expression.name.text, args=n.arguments
+        if (op==='bias' && args.length===2) return make('edit',n,op,expr(args[0]),expr(args[1]))
+        if (['mask','temperature','min_p','top_k','top_p'].includes(op) && args.length===1)
+          return make('edit',n,op,expr(args[0]),load(n,'const',0))
+        if (op==='square' && !args.length) return make('edit',n,op,load(n,'const',0),load(n,'const',0))
+        fail(n,'unknown sampling transform')
       }
       if (ts.isCallExpression(n) && n.expression.getText()==='emit') {
         return make('emit',n,'',n.arguments.reduce((a,v)=>make('eventValue',n,'',a,expr(v)),empty()))

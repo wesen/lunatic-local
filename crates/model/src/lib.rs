@@ -58,6 +58,7 @@ pub mod suffix;
 #[cfg(feature = "vulkan")]
 mod qwen4_prefill;
 pub mod sample;
+pub mod program_sample;
 pub mod vision;
 pub mod whisper;
 #[cfg(feature = "vulkan")]

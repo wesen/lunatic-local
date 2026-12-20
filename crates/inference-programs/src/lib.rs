@@ -38,6 +38,7 @@ enum Op {
     Histogram(String, Cell, Cell),
     Emit(Vec<Cell>),
     Pick(String),
+    Edit(String, Cell, Cell),
     Load(Cell, String),
     Store(String, Cell),
 }
@@ -78,6 +79,8 @@ impl File {
     fn check(&self) -> Result<()> {
         ensure!(self.version == 1, "unknown program version");
         let fields = schemas().get(&self.hook).context("unknown hook")?;
+        let pure = self.hook == "before_sample";
+        ensure!(!pure || !self.shadow, "transform cannot run in shadow mode");
         let n = self.code.len();
         ensure!((1..=MAX_OPS).contains(&n), "instruction budget exceeded");
         let mut states = vec![None; n + 1];
@@ -98,7 +101,37 @@ impl File {
                     ensure!(read(r)? == Ty::Scalar, "expected number");
                     Ok(())
                 };
+                if pure {
+                    ensure!(
+                        !matches!(
+                            ins.op,
+                            Op::Add(..)
+                                | Op::Emit(..)
+                                | Op::Load(..)
+                                | Op::Store(..)
+                                | Op::Histogram(..)
+                        ),
+                        "tentative rows require a pure transform"
+                    );
+                }
                 match &ins.op {
+                    Op::Edit(key, a, b) => {
+                        ensure!(
+                            pure && matches!(
+                                key.as_str(),
+                                "mask"
+                                    | "bias"
+                                    | "temperature"
+                                    | "top_p"
+                                    | "top_k"
+                                    | "min_p"
+                                    | "square"
+                            ),
+                            "unknown transform for hook"
+                        );
+                        scalar(*a)?;
+                        scalar(*b)?;
+                    }
                     Op::Field(dst, key) => {
                         ensure!(fields.contains(key), "{} has no field {key}", self.hook);
                         set_type(&mut types, *dst, Ty::Scalar)?;
@@ -224,6 +257,7 @@ struct Program {
 }
 #[derive(Default, Clone)]
 struct Frame {
+    edits: Vec<(String, f64, f64)>,
     state: BTreeMap<String, f64>,
 }
 type Fields<'a> = &'a [(&'a str, f64)];
@@ -231,6 +265,7 @@ impl Program {
     fn run(&self, frame: &mut Frame, fields: Fields, request: u64) -> Option<&str> {
         let mut stats = self.stats.lock().unwrap();
         stats.calls = stats.calls.saturating_add(1);
+        frame.edits.clear();
         let mut r = [0.0; REGISTERS];
         let mut pc = 0;
         while let Some(ins) = self.file.code.get(pc) {
@@ -266,6 +301,11 @@ impl Program {
                 }
                 Op::Jump(to) => pc = *to,
                 Op::Pick(action) => return Some(action),
+                Op::Edit(name, a, b) => {
+                    frame
+                        .edits
+                        .push((name.clone(), r[*a as usize], r[*b as usize]))
+                }
                 Op::Emit(ids) => {
                     stats.sequence = stats.sequence.saturating_add(1);
                     let sequence = stats.sequence;
@@ -437,6 +477,114 @@ impl Session {
         }
     }
 }
+/// Sparse score edits in source order. A mask is negative infinity.
+#[derive(Debug)]
+pub struct SamplePlan {
+    /// Temperature, nucleus probability, relative floor, top-k.
+    pub params: [f32; 4],
+    pub edits: Vec<(u32, f32)>,
+    pub square: bool,
+}
+
+impl SamplePlan {
+    // Four parameters, rule and length, followed by at most one pair per instruction.
+    pub const STRIDE: usize = 6 + 2 * MAX_OPS;
+    pub fn pack(&self, row: &mut [f32]) {
+        row[..4].copy_from_slice(&self.params);
+        row[4] = u8::from(self.square) as f32;
+        row[5] = self.edits.len() as f32;
+        for (slot, (id, delta)) in row[6..].chunks_exact_mut(2).zip(&self.edits) {
+            slot.copy_from_slice(&[*id as f32, *delta]);
+        }
+    }
+}
+impl Session {
+    /// Reconstruct the prefix view for a tentative row. Never mutate committed history.
+    pub fn sample_plan(
+        &mut self,
+        index: usize,
+        previous: u32,
+        params: [f32; 4],
+        vocab: usize,
+    ) -> Result<SamplePlan> {
+        let mut plan = SamplePlan {
+            params,
+            edits: vec![],
+            square: false,
+        };
+        let fields = [
+            ("index", index as f64),
+            ("previous_id", previous.into()),
+            ("temperature", params[0].into()),
+            ("top_p", params[1].into()),
+            ("min_p", params[2].into()),
+            ("top_k", params[3].into()),
+        ];
+        if let Some((p, f)) = self
+            .0
+            .iter_mut()
+            .find(|(p, _)| p.file.hook == "before_sample")
+        {
+            p.run(f, &fields, self.1);
+            for (name, x, y) in &f.edits {
+                let x = *x;
+                let y = *y as f32;
+                ensure!(
+                    x.is_finite() && (x as f32).is_finite() && y.is_finite(),
+                    "nonfinite edit"
+                );
+                match name.as_str() {
+                    "mask" | "bias" => {
+                        ensure!(
+                            x.fract() == 0. && x >= 0. && x < vocab as f64 && x <= 16777216.,
+                            "invalid token ID"
+                        );
+                        let delta = if name == "mask" { f32::NEG_INFINITY } else { y };
+                        // A finite sum of all possible adjustments must fit in FP32.
+                        ensure!(
+                            name == "mask" || y.abs() <= f32::MAX / (2 * MAX_OPS) as f32,
+                            "bias too large"
+                        );
+                        plan.edits.push((x as u32, delta));
+                    }
+                    "temperature" => plan.params[0] = x as f32,
+                    "top_p" => plan.params[1] = x as f32,
+                    "min_p" => plan.params[2] = x as f32,
+                    "top_k" => {
+                        ensure!(
+                            x.fract() == 0. && x >= 0. && x <= i32::MAX as f64,
+                            "invalid top_k"
+                        );
+                        plan.params[3] = x as f32;
+                    }
+                    "square" => plan.square = true,
+                    _ => unreachable!(),
+                }
+            }
+        }
+        let [temp, p, min, k] = plan.params;
+        ensure!(
+            temp >= 0.
+                && (temp == 0. || (1. / temp).is_finite())
+                && (0.0..=1.).contains(&p)
+                && (0.0..=1.).contains(&min)
+                && k >= 0.
+                && k < i32::MAX as f32,
+            "invalid sampling parameters"
+        );
+        if plan.edits.len() >= vocab {
+            let masks: std::collections::BTreeSet<_> = plan
+                .edits
+                .iter()
+                .filter(|e| e.1.is_infinite())
+                .map(|e| e.0)
+                .collect();
+            ensure!(masks.len() < vocab, "empty allowed set");
+        }
+        Ok(plan)
+    }
+}
+
 impl Registry {
     pub fn install_for_study(bytes: &[u8]) -> Result<()> {
         let reg = Arc::new(Self::default());
@@ -470,7 +618,7 @@ impl Registry {
             expected.is_some() || live.len() < MAX_PROGRAMS,
             "attachment budget exceeded"
         );
-        if file.hook.starts_with("select_") && !file.shadow {
+        if (file.hook.starts_with("select_") || file.hook == "before_sample") && !file.shadow {
             ensure!(
                 !live
                     .iter()

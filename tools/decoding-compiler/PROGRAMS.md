@@ -81,3 +81,23 @@ On a CUDA build, perf_qwen4_cuda --program native.json --qualify-rounds
 also needs the normal model and draft arguments. Use the DC-001 and DC-002
 checkers against its output. The burst fixture targets the model-side
 proposer, independently of the CUDA path.
+
+## Sampling on single-slot Qwen4 CUDA
+
+The before_sample program runs on the host for each prospective target
+row, including position zero after prefill. It reads index, previous_id
+(the last prompt token at index zero), temperature, top_k, top_p and min_p.
+A transform must be pure. The engine applies mask(id) and bias(id, delta)
+in order before ranking. A mask removes the ID. temperature(x), top_k(k),
+top_p(p), min_p(p) update that row. square() squares retained probability
+weights after filtering. The draw uses the request seed and logical output
+position. Inspect calls counts tentative rows too. See mask.ts, sampler.ts
+and square.ts. These programs change the target distribution.
+
+Supply valid vocabulary IDs, finite adjustments, nonnegative temperature,
+integer top-k and probability controls between zero and one. Retain at
+least one eligible ID. The CUDA head keeps its native shortlist limit of
+256 and greedy cutoff. The host FP32 API uses its existing limit of 64.
+Use Session::sample_plan and model::program_sample::{distribution,draw}
+to exercise the host path. The two backends have separate random streams.
+Multi-slot, TP2, FP16 and multimodal requests are outside this contract.

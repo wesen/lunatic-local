@@ -572,8 +572,14 @@ pub fn parse_completion_prompt(
 }
 
 pub fn sample_of(v: &Value) -> Option<(model::sample::SampleCfg, u64)> {
+    requested_sampling(v).filter(|(cfg, _)| cfg.temp > 0.0)
+}
+
+// Preserve the supplied seed until the request has pinned its sampling program.
+// A transform may turn a greedy request into a stochastic one.
+fn requested_sampling(v: &Value) -> Option<(model::sample::SampleCfg, u64)> {
     let temp = v.get("temperature").and_then(|t| t.as_f64()).unwrap_or(0.0) as f32;
-    if !temp.is_finite() || temp <= 0.0 {
+    if !temp.is_finite() || temp < 0.0 {
         return None; // greedy speculative fast path
     }
     let top_p = v.get("top_p").and_then(|t| t.as_f64()).unwrap_or(1.0) as f32;
@@ -1208,8 +1214,12 @@ fn enqueue_prepared(
         drop(tx);
         return (job, rx);
     }
+    let programs = inference_programs::Request::queued(
+        prepared.ids.len(), max_new, sample.as_ref().map_or(0., |(c,_)| c.temp),
+    );
+    let sample = sample.filter(|(cfg,_)| cfg.temp > 0. || programs.revision("before_sample").is_some());
     ctx.queue.lock().unwrap().push_back(QueuedGenReq {
-        programs: inference_programs::Request::queued(prepared.ids.len(), max_new, sample.as_ref().map_or(0., |(c,_)| c.temp)),
+        programs,
         ids: prepared.ids,
         mm: prepared.mm,
         prediction_tokens: prepared.prediction_tokens,
@@ -2045,7 +2055,7 @@ async fn completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<
     let mut stop_ids = vec![ctx.tok.eos()];
     stop_ids.extend_from_slice(&ctx.extra_stops);
     let prepared = PreparedPrompt { ids, mm: None, stops: stop_ids, qwen4_thinking_open: false, inkling_thinking_open: false, prediction_tokens: None, shadow_views: Vec::new() };
-    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, sample_of(&v));
+    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, requested_sampling(&v));
     let id = format!("cmpl-{}", rand_id());
     let model = job.model.clone();
 
@@ -2215,7 +2225,7 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         messages: msgs,
         system: None, // openai carries system inside messages
         max_new: crate::responses::resolve_max_new(&v, ctx.max_model_len as usize),
-        sample: sample_of(&v),
+        sample: requested_sampling(&v),
         stream: v.get("stream").and_then(|s| s.as_bool()).unwrap_or(false),
         reasoning_effort: v.get("reasoning_effort").and_then(|s| s.as_str()).map(|s| s.to_string()),
     };
@@ -2584,7 +2594,7 @@ async fn responses_openai(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         messages: msgs,
         system: None, // instructions ride inside messages
         max_new,
-        sample: sample_of(&v),
+        sample: requested_sampling(&v),
         stream,
         reasoning_effort: effort,
     };
@@ -2935,7 +2945,7 @@ async fn messages(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<Bod
         messages: msgs,
         system,
         max_new,
-        sample: sample_of(&v),
+        sample: requested_sampling(&v),
         stream: v.get("stream").and_then(|s| s.as_bool()).unwrap_or(false),
         reasoning_effort: v.get("reasoning_effort").and_then(|s| s.as_str()).map(|s| s.to_string()),
     };

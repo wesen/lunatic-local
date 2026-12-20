@@ -1,0 +1,28 @@
+control 0.0 draft first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('c577cc4f19eb8b95', 64, 483.26), ('c577cc4f19eb8b95', 64, 482.95), ('c577cc4f19eb8b95', 64, 483.44)] median_ms 483.26
+control 0.0 plain first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('c577cc4f19eb8b95', 64, 1047.92), ('c577cc4f19eb8b95', 64, 1035.69), ('c577cc4f19eb8b95', 64, 1034.04)] median_ms 1035.69
+matching by length [True, True, True]
+control 0.8 draft first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('28845918e89dc680', 64, 523.26), ('28845918e89dc680', 64, 522.47), ('28845918e89dc680', 64, 522.3)] median_ms 522.47
+control 0.8 plain first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('28845918e89dc680', 64, 1062.95), ('28845918e89dc680', 64, 1059.3), ('28845918e89dc680', 64, 1060.02)] median_ms 1060.02
+matching by length [True, True, True]
+mask 0.0 draft first 545d11d9b3f55859 partial 2128bf07e100b2fc 64 [('da8a7c105d44dd7d', 64, 1432.82), ('da8a7c105d44dd7d', 64, 1434.16), ('da8a7c105d44dd7d', 64, 1434.91)] median_ms 1434.16
+mask 0.0 plain first 545d11d9b3f55859 partial 2128bf07e100b2fc 64 [('da8a7c105d44dd7d', 64, 1052.64), ('da8a7c105d44dd7d', 64, 1051.16), ('da8a7c105d44dd7d', 64, 1050.51)] median_ms 1051.16
+matching by length [True, True, True]
+mask 0.8 draft first 545d11d9b3f55859 partial 2128bf07e100b2fc 64 [('da8a7c105d44dd7d', 64, 1434.74), ('da8a7c105d44dd7d', 64, 1434.22), ('da8a7c105d44dd7d', 64, 1433.05)] median_ms 1434.22
+mask 0.8 plain first 545d11d9b3f55859 partial 2128bf07e100b2fc 64 [('da8a7c105d44dd7d', 64, 1061.07), ('da8a7c105d44dd7d', 64, 1051.21), ('da8a7c105d44dd7d', 64, 1050.89)] median_ms 1051.21
+matching by length [True, True, True]
+{'calls': 2684, 'counts': {}, 'dropped': 0, 'hook': 'before_sample', 'lost': 0, 'name': 'target', 'queued': 0, 'revision': 3, 'saturated': False}
+sampler 0.0 draft first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('c577cc4f19eb8b95', 64, 495.8), ('c577cc4f19eb8b95', 64, 483.77), ('c577cc4f19eb8b95', 64, 483.91)] median_ms 483.91
+sampler 0.0 plain first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('c577cc4f19eb8b95', 64, 1056.02), ('c577cc4f19eb8b95', 64, 1056.04), ('c577cc4f19eb8b95', 64, 1069.24)] median_ms 1056.04
+matching by length [True, True, True]
+sampler 0.8 draft first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('28845918e89dc680', 64, 531.39), ('28845918e89dc680', 64, 523.04), ('28845918e89dc680', 64, 522.79)] median_ms 523.04
+sampler 0.8 plain first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('28845918e89dc680', 64, 1059.81), ('28845918e89dc680', 64, 1075.07), ('28845918e89dc680', 64, 1060.17)] median_ms 1060.17
+matching by length [True, True, True]
+{'calls': 1564, 'counts': {}, 'dropped': 0, 'hook': 'before_sample', 'lost': 0, 'name': 'target', 'queued': 0, 'revision': 6, 'saturated': False}
+square 0.0 draft first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('04efeb01b4118115', 64, 563.04), ('04efeb01b4118115', 64, 563.1), ('04efeb01b4118115', 64, 562.94)] median_ms 563.04
+square 0.0 plain first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('04efeb01b4118115', 64, 1059.87), ('04efeb01b4118115', 64, 1060.38), ('04efeb01b4118115', 64, 1070.62)] median_ms 1060.38
+matching by length [True, True, True]
+square 0.8 draft first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('04efeb01b4118115', 64, 563.35), ('04efeb01b4118115', 64, 576.51), ('04efeb01b4118115', 64, 563.2)] median_ms 563.35
+square 0.8 plain first e56db96448f60b7a partial 9d5549ebc0b79b4a 64 [('04efeb01b4118115', 64, 1061.42), ('04efeb01b4118115', 64, 1059.76), ('04efeb01b4118115', 64, 1074.08)] median_ms 1061.42
+matching by length [True, True, True]
+{'calls': 1564, 'counts': {}, 'dropped': 0, 'hook': 'before_sample', 'lost': 0, 'name': 'target', 'queued': 0, 'revision': 9, 'saturated': False}
+PASS
