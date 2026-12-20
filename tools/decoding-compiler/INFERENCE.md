@@ -18,14 +18,16 @@ Capacity limits each of the program and mode revision tables, admitted streams a
 
 ```sh
 lunatic-local serve ./qwen4 --draft ./draft --host 127.0.0.1 --port 18764 \
-  --ctx 32768 --slots 1 --inference-access private/access.json
+  --ctx 204800 --slots 1 --inference-access private/access.json
 ```
 
 The optional Unix control socket remains available for process-wide operator hooks. A mode cannot supersede an existing exclusive selector. Activation edits also require the existing activation policy.
 
 ## Function tools in programmable chat
 
-Send OpenAI function descriptions in `tools`. The Qwen4 template and stream parser are shared with chat completions. A complete call arrives as a `tool.call` record with `call_id`, `name` and an `arguments` object. The engine does not run these calls. A caller can check the completed stream, apply its own permission rules, then append the assistant's `tool_calls` array and one `role: tool` message per result with the matching `tool_call_id`. Use the exact same mode reference for every invocation in a tool loop. The final `inference.complete` includes `finish_reason` and usage.
+Send OpenAI function descriptions in `tools`. The Qwen4 template and stream parser are shared with chat completions. During generation, each `tool.delta` carries `call_id`, `first` and a decoded UTF-8 `text` fragment of Qwen's tool body. Start a new display buffer on `first: true`. The text can split a function name, parameter name, or source line. It can also end mid-parameter at the generation limit. Treat it as untrusted display text. The server drains pending program events between fragments.
+
+A complete call arrives as a `tool.call` record with `call_id`, `name` and an `arguments` object. The engine does not run these calls. A caller can check the completed stream, apply its own permission rules, then append the assistant's `tool_calls` array and one `role: tool` message per result with the matching `tool_call_id`. Use the exact same mode reference for every invocation in a tool loop. The final `inference.complete` includes `finish_reason` and usage.
 
 For an interactive implementation see [the Relay workbench](workbench/README.md).
 

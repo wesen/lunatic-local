@@ -330,6 +330,26 @@ struct InvocationStream {
     sx: SseSender,
     seq: u64,
 }
+struct InvocationSink<'a> {
+    stream: &'a mut InvocationStream,
+    out: &'a Output,
+}
+
+impl ChatSink for InvocationSink<'_> {
+    fn emit(&mut self, delta: OpenAiDelta) -> bool {
+        self.stream.delta(delta) && self.out.drain().all(|event| self.stream.queue(event))
+    }
+
+    fn tool_body(&mut self, index: usize, text: &str, first: bool) -> Option<bool> {
+        // Drafts are display only. The existing parser alone emits tool.call.
+        let call_id = format!("call_{}_{index}", self.stream.id);
+        let queued = self.stream.queue(json!({
+            "type":"tool.delta", "call_id":call_id, "text":text, "first":first,
+        }));
+        Some(queued && self.out.drain().all(|event| self.stream.queue(event)))
+    }
+}
+
 impl InvocationStream {
     fn queue(&mut self, mut event: Value) -> bool {
         event["id"] = json!(self.id);
@@ -389,7 +409,10 @@ impl InvocationStream {
             Vec::new(),
             rx,
             Some(&sx),
-            &mut |d| self.delta(d) && out.drain().all(|event| self.queue(event)),
+            &mut InvocationSink {
+                stream: &mut self,
+                out: &out,
+            },
         )
         .await;
         if sx.tx.is_closed() {
@@ -484,6 +507,55 @@ mod tests {
             call,
             json!({"type":"tool.call","name":"read_file","arguments":{"path":"sum.py"},"call_id":"call_7_0","seq":1,"id":"7"})
         );
+    }
+
+    #[tokio::test]
+    async fn tool_draft_drains_program_events_before_a_parser_result() {
+        let def = serde_json::from_value(json!([{
+            "name":"trace","artifact":{"version":1,"hook":"delivery_id","code":[
+                {"line":1,"op":{"field":[0,"index"]}},
+                {"line":1,"op":{"emit":[0]}}
+            ]}
+        }]))
+        .unwrap();
+        let (request, out) = fixture()
+            .catalog
+            .bind(Selection::Programs(def), 1, 1, 0.)
+            .unwrap();
+        let (sx, _body) = sse_channel(Arc::new(AtomicBool::new(false)));
+        let mut stream = InvocationStream {
+            id: "7".into(),
+            sx,
+            seq: 0,
+        };
+        let mut sink = InvocationSink {
+            stream: &mut stream,
+            out: &out,
+        };
+        {
+            let _binding = request.enter();
+            inference_programs::Session::begin().observe("delivery_id", &[("index", 0.)]);
+        }
+        assert_eq!(sink.tool_body(0, "<fun", true), Some(true));
+        assert_eq!(sink.tool_body(0, "ction=run_js>", false), Some(true));
+        let frames: Vec<Value> = stream
+            .sx
+            .outbox
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|s| serde_json::from_str(s.split_once("data: ").unwrap().1).unwrap())
+            .collect();
+        assert_eq!(frames.len(), 3);
+        assert_eq!(
+            frames[0],
+            json!({"type":"tool.delta","first":true,"call_id":"call_7_0",
+            "text":"<fun","seq":0,"id":"7"})
+        );
+        assert_eq!(frames[1]["type"], "program.event");
+        assert_eq!(frames[2]["call_id"], "call_7_0");
+        assert_eq!(frames[2]["first"], false);
+        assert_eq!(frames[2]["seq"], 2);
     }
 
     #[tokio::test]

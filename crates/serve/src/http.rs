@@ -1463,6 +1463,21 @@ pub async fn drive_openai_chat_stream_mistral(
     (n, finish)
 }
 
+// Public chat APIs consume complete tool calls. The inference workbench also
+// displays the decoded Qwen body while the parser is still collecting it.
+trait ChatSink: Send {
+    fn emit(&mut self, delta: OpenAiDelta) -> bool;
+    fn tool_body(&mut self, _index: usize, _text: &str, _first: bool) -> Option<bool> {
+        None
+    }
+}
+
+impl<F: FnMut(OpenAiDelta) -> bool + Send + ?Sized> ChatSink for F {
+    fn emit(&mut self, delta: OpenAiDelta) -> bool {
+        self(delta)
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn drive_openai_chat_stream_inner(
     tok: &tokenizer::Tokenizer,
@@ -1474,7 +1489,7 @@ async fn drive_openai_chat_stream_inner(
     stop_seqs: Vec<String>,
     mut rx: mpsc::UnboundedReceiver<u32>,
     sx_opt: Option<&SseSender>,
-    emit: &mut (dyn FnMut(OpenAiDelta) -> bool + Send),
+    sink: &mut (impl ChatSink + ?Sized),
 ) -> (usize, &'static str, Option<String>) {
     use crate::inkling_chat::{InklingBlock, InklingPhase, InklingStep};
     use crate::mistral_chat::{MistralBlock, MistralPhase, MistralStep};
@@ -1510,6 +1525,7 @@ async fn drive_openai_chat_stream_inner(
         };
         let Some(t) = maybe_t else { break };
         count += 1;
+        let mut emit = |d| sink.emit(d);
         if let Some(mp) = mis.as_mut() {
             match mp.step(t) {
                 MistralStep::Skip => continue,
@@ -1838,6 +1854,18 @@ async fn drive_openai_chat_stream_inner(
                 }
                 ChatAction::ToolCallBody => {
                     if let Some(d) = tc_dec.push_token(tok, t) {
+                        if let Some(ok) = sink.tool_body(tc_count, &d, tc_buf.is_empty()) {
+                            if !ok {
+                                closed = true;
+                                break;
+                            }
+                            if let Some(sx) = sx_opt {
+                                if !sx.flush().await {
+                                    closed = true;
+                                    break;
+                                }
+                            }
+                        }
                         tc_buf.push_str(&d);
                     }
                     continue;
@@ -1907,6 +1935,7 @@ async fn drive_openai_chat_stream_inner(
             }
         }
     }
+    let mut emit = |d| sink.emit(d);
     if !closed && matched.is_none() {
         if phase.as_ref().is_some_and(|p| p.in_tool_call) {
             if let Some(rem) = tc_dec.flush() {
