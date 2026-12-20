@@ -91,3 +91,26 @@ fn pressure_preserves_counts() {
     }
     assert_eq!(seen, 256);
 }
+
+#[test]
+fn menu_and_shadow() {
+    for (hook, choice, native) in [
+        ("select_verify_width", "16", "4"),
+        ("select_proposer", "burst", "mtp"),
+        ("select_batch", "spec", "plain"),
+    ] {
+        for shadow in [true, false] {
+            let reg = Registry::default();
+            let code = json!({"version":1,"hook":hook,"shadow":shadow,"code":[{"line":1,"op":{"pick":choice}}]});
+            let bytes = serde_json::to_vec(&code).unwrap();
+            reg.attach("policy", &bytes, None).unwrap();
+            let mut s = reg.snapshot();
+            assert_eq!(s.select(hook, &[], native, &[native]), native);
+            assert_eq!(
+                s.select(hook, &[], native, &[native, choice]),
+                if shadow { native } else { choice }
+            );
+            assert_eq!(reg.attach("second", &bytes, None).is_ok(), shadow);
+        }
+    }
+}

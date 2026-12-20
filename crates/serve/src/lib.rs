@@ -3122,6 +3122,7 @@ pub fn drain_generation_queue(
         #[allow(irrefutable_let_patterns)]
         if let Backend::Cuda { graph: runner, .. } = &mut eng.backend {
             struct CudaSlotState {
+                programs: inference_programs::Request,
                 slot: usize,
                 cur_tok: u32,
                 pos: usize,
@@ -3188,6 +3189,7 @@ pub fn drain_generation_queue(
                                     } else {
                                         let next_cs = cs.map(|(cfg, s)| (cfg, s.wrapping_add(0x9E37_79B9_7F4A_7C15)));
                                         active.push(CudaSlotState {
+                                            programs: req.programs,
                                             slot: sl,
                                             cur_tok: tok0,
                                             pos: req.ids.len(),
@@ -3218,7 +3220,17 @@ pub fn drain_generation_queue(
                 let b_samp: Vec<Option<(cuda::CudaSampleCfg, u64)>> = active.iter().map(|s| s.sample).collect();
                 let all_greedy = b_samp.iter().all(|s| s.is_none_or(|(c, _)| c.temp <= 0.0));
 
-                if all_greedy && spec_cooldown == 0 && runner.can_batched_spec(&b_slots, &b_pos) {
+                let eligible=all_greedy && spec_cooldown==0 && runner.can_batched_spec(&b_slots,&b_pos);
+                let version=active[0].programs.revision("select_batch");
+                let compatible=active.iter().all(|s|s.programs.revision("select_batch")==version);
+                let size=active.len() as f64;
+                let menu=["plain","spec"];
+                let spec=if compatible {
+                    active[0].programs.programs().select("select_batch",
+                        &[("size",size),("eligible",f64::from(eligible))],
+                        if eligible {"spec"}else{"plain"},&menu[..1+usize::from(eligible)])=="spec"
+                }else{eligible};
+                if spec {
                     let multi_preds = match runner.step_batched_spec_slots(&b_slots, &b_toks, &b_pos) {
                         Ok(p) => p,
                         Err(e) => {

@@ -37,6 +37,7 @@ enum Op {
     Add(String, Cell, Cell),
     Histogram(String, Cell, Cell),
     Emit(Vec<Cell>),
+    Pick(String),
     Load(Cell, String),
     Store(String, Cell),
 }
@@ -51,6 +52,8 @@ struct Instruction {
 struct File {
     version: u32,
     hook: String,
+    #[serde(default)]
+    shadow: bool,
     code: Vec<Instruction>,
 }
 
@@ -119,6 +122,15 @@ impl File {
                         other = Some(*to);
                     }
                     Op::Jump(to) => next = *to,
+                    Op::Pick(action) => {
+                        let legal = match self.hook.as_str() {
+                            "select_verify_width" => &["4", "8", "12", "16", "native"][..],
+                            "select_batch" => &["plain", "spec", "native"][..],
+                            "select_proposer" => &["plain", "dflash", "mtp", "burst", "native"][..],
+                            _ => &[][..],
+                        };
+                        ensure!(legal.contains(&action.as_str()), "unknown action for hook");
+                    }
                     Op::Emit(regs) => {
                         ensure!(regs.len() <= REGISTERS, "event too large");
                         for r in regs {
@@ -216,7 +228,7 @@ struct Frame {
 }
 type Fields<'a> = &'a [(&'a str, f64)];
 impl Program {
-    fn run(&self, frame: &mut Frame, fields: Fields, request: u64) {
+    fn run(&self, frame: &mut Frame, fields: Fields, request: u64) -> Option<&str> {
         let mut stats = self.stats.lock().unwrap();
         stats.calls = stats.calls.saturating_add(1);
         let mut r = [0.0; REGISTERS];
@@ -253,6 +265,7 @@ impl Program {
                     }
                 }
                 Op::Jump(to) => pc = *to,
+                Op::Pick(action) => return Some(action),
                 Op::Emit(ids) => {
                     stats.sequence = stats.sequence.saturating_add(1);
                     let sequence = stats.sequence;
@@ -277,6 +290,7 @@ impl Program {
                 }
             }
         }
+        None
     }
 }
 
@@ -313,6 +327,12 @@ impl Request {
             sent: 0,
             status: 0,
         }
+    }
+    pub fn programs(&mut self) -> &mut Session {
+        &mut self.session
+    }
+    pub fn revision(&self, hook: &str) -> Option<u64> {
+        self.session.selector_revision(hook)
     }
     pub fn enter(&self) -> Binding {
         Binding(BOUND.with(|s| s.replace(Some(self.session.clone()))))
@@ -355,15 +375,76 @@ impl Session {
     pub fn wants(&self, hook: &str) -> bool {
         self.0.iter().any(|(p, _)| p.file.hook == hook)
     }
+    pub fn reads(&self, hook: &str, keys: &[&str]) -> bool {
+        self.0.iter().any(|(p, _)| {
+            p.file.hook == hook
+                && p.file
+                    .code
+                    .iter()
+                    .any(|i| matches!(&i.op,Op::Field(_,k) if keys.contains(&k.as_str())))
+        })
+    }
+    pub fn selector_revision(&self, hook: &str) -> Option<u64> {
+        self.0
+            .iter()
+            .find(|(p, _)| p.file.hook == hook && !p.file.shadow)
+            .map(|(p, _)| p.revision)
+    }
+    /// Resolve immediately while the caller has exclusive access to the slot.
+    pub fn select<'a>(
+        &mut self,
+        hook: &str,
+        fields: Fields,
+        native: &'a str,
+        menu: &[&'a str],
+    ) -> &'a str {
+        let mut chosen = native;
+        for (p, f) in &mut self.0 {
+            if p.file.hook != hook {
+                continue;
+            }
+            let proposed = p.run(f, fields, self.1).unwrap_or("native");
+            let candidate = if proposed == "native" {
+                Some(native)
+            } else {
+                menu.iter().copied().find(|a| *a == proposed)
+            };
+            let applied = if p.file.shadow {
+                native
+            } else {
+                candidate.unwrap_or(native)
+            };
+            if !p.file.shadow {
+                chosen = applied;
+            }
+            let reason = if candidate.is_none() {
+                "ineligible"
+            } else if p.file.shadow {
+                "shadow"
+            } else {
+                "live"
+            };
+            let mut stats = p.stats.lock().unwrap();
+            stats.add(&format!("{reason}:{native}/{proposed}/{applied}"), 0., 1.);
+        }
+        chosen
+    }
     pub fn observe(&mut self, hook: &str, fields: Fields) {
         for (p, f) in &mut self.0 {
             if p.file.hook == hook {
-                p.run(f, fields, self.1)
+                p.run(f, fields, self.1);
             }
         }
     }
 }
 impl Registry {
+    pub fn install_for_study(bytes: &[u8]) -> Result<()> {
+        let reg = Arc::new(Self::default());
+        reg.attach("study", bytes, None)?;
+        ACTIVE
+            .set(reg)
+            .map_err(|_| anyhow::anyhow!("registry already set"))
+    }
     pub fn snapshot(&self) -> Session {
         Session(
             self.live
@@ -389,6 +470,14 @@ impl Registry {
             expected.is_some() || live.len() < MAX_PROGRAMS,
             "attachment budget exceeded"
         );
+        if file.hook.starts_with("select_") && !file.shadow {
+            ensure!(
+                !live
+                    .iter()
+                    .any(|(n, p)| n != name && p.file.hook == file.hook && !p.file.shadow),
+                "selector already attached"
+            );
+        }
         let rev = self.revision.fetch_add(1, Ordering::Relaxed) + 1;
         live.insert(
             name.into(),

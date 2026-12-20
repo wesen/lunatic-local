@@ -10,3 +10,7 @@ for (const s of ['process.exit()', 'while(true) {}','import("fs")','r.width++','
 }
 assert.deepEqual(fixture('stream').code.at(-1).op.emit,[0,1,2,3,4,5])
 assert.ok(fixture('acceptance').code.some(i=>i.op.histogram))
+assert.ok(fixture('shadow').shadow)
+assert.equal(fixture('native').code.at(-1).op.pick,'8')
+assert.equal(fixture('batch').code[0].op.pick,'plain')
+assert.throws(()=>compile('on("select_batch", r=>{return 3})'))

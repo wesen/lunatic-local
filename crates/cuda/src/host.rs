@@ -304,6 +304,10 @@ impl DflashRound {
     // Score the additional positions reachable at width eight. The route
     // predictors adjust the decision using only the current input token IDs.
     pub(crate) fn adaptive(policy: RoundPolicy, ready: usize, block: &[u32], probs: &[f32], pos: usize, budget: usize) -> Self {
+        Self::new(generated::confidence_width(ready, Self::score(policy,block,probs)), pos, budget)
+    }
+
+    pub(crate) fn score(policy: RoundPolicy, block: &[u32], probs: &[f32]) -> f32 {
         let mut survival = 1.0;
         let mut extra = 0.0;
         for (i, &p) in probs.iter().enumerate() {
@@ -322,7 +326,7 @@ impl DflashRound {
             let cost = 1.0 + slope * (repeats as f32 - generated::MEAN_REPEATS);
             extra /= cost;
         }
-        Self::new(generated::confidence_width(ready, extra), pos, budget)
+        extra
     }
 
     pub(crate) fn choose(policy: RoundPolicy, ready: usize, ema: f32, pos: usize, budget: usize) -> anyhow::Result<Self> {

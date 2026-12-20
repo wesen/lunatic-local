@@ -2684,8 +2684,11 @@ impl Qwen4Cuda {
         }
         let greedy = sample.is_none_or(|(c, _)| c.temp <= 0.0);
         let single_spark = self.sm == Sm::Sm121a && self.n_slots == 1 && self.tp_ep.is_none();
-        let use_df2 = self.dflash2.is_some() && (greedy || single_spark)
+        let eligible = self.dflash2.is_some() && (greedy || single_spark)
             && !study.as_ref().is_some_and(|s| s.ordinary);
+        let use_df2 = eligible && programs.select("select_proposer",
+            &[("available",8.),("can_burst",0.),("can_mtp",0.),("can_dflash",1.)],
+            "dflash",&["plain","dflash"])=="dflash";
 
         let t_pf = std::time::Instant::now();
         let tok0 = self.prefill_first(0, prompt, sample, use_df2, cache)?;
@@ -2719,7 +2722,12 @@ impl Qwen4Cuda {
             let allow_w16 = !env_flag("Q4_NO_W16");
 
             let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
-            let confidence = if policy.needs_confidence() {
+            let programmable = programs.wants("select_verify_width");
+            let needs_scores = programs.reads("select_verify_width",&["confidence","distinct","groups"]);
+            if needs_scores && self.draft_confidence.is_none() {
+                self.draft_confidence=Some(HostMappedBuffer::alloc_zeroed(&self.ctx,7*size_of::<f32>())?);
+            }
+            let confidence = if policy.needs_confidence() || needs_scores {
                 self.draft_confidence.as_ref().unwrap().ptr()
             } else {
                 0
@@ -2779,7 +2787,7 @@ impl Qwen4Cuda {
                     block[0] = cur_tok;
                     block[1..=ids.len()].copy_from_slice(ids);
                     DflashRound::new(ids.len() + 1, position, self.cfg.indexer_budget)
-                } else if confidence != 0 {
+                } else if policy.needs_confidence() {
                     // The preceding proposal has completed at the stream synchronization.
                     let probs = bytemuck::cast_slice(self.draft_confidence.as_ref().unwrap().host_slice());
                     ensure!(probs.iter().all(|&p| p > 0.0 && p <= 1.0), "invalid DFlash confidence");
@@ -2787,6 +2795,24 @@ impl Qwen4Cuda {
                 } else {
                     DflashRound::choose(policy, ext_w, ema_acc, position, self.cfg.indexer_budget)?
                 };
+                let plan = if programmable && override_ids.is_none() {
+                    let mut scores=[0f32;3];
+                    if needs_scores {
+                        let probs=bytemuck::cast_slice(self.draft_confidence.as_ref().unwrap().host_slice());
+                        ensure!(probs.iter().all(|&p|p>0. && p<=1.),"invalid proposal confidence");
+                        for (out,mode) in scores.iter_mut().zip([RoundPolicy::Confidence,RoundPolicy::Distinct,RoundPolicy::Groups]) {
+                            *out=DflashRound::score(mode,&block,probs);
+                        }
+                    }
+                    let widths=["4","8","12","16"];
+                    let menu=&widths[..(ext_w/4).min(widths.len())];
+                    let selected=programs.select("select_verify_width",&[
+                        ("available",ext_w as f64),("ema",ema_acc.into()),("position",position as f64),
+                        ("budget",self.cfg.indexer_budget as f64),("confidence",scores[0].into()),
+                        ("distinct",scores[1].into()),("groups",scores[2].into())
+                    ],widths[plan.requested/4-1],menu);
+                    DflashRound::new(selected.parse()?,position,self.cfg.indexer_budget)
+                } else { plan };
                 let DflashRound { requested, width: w, short_ctx } = plan;
                 let control_ns = start.map_or(0, |t| t.elapsed().as_nanos() as u64);
                 if override_ids.is_some() || periodic || w > 8 {

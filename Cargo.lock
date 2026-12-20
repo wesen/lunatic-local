@@ -597,6 +597,7 @@ dependencies = [
  "gguf",
  "half",
  "image",
+ "inference-programs",
  "kernels",
  "libc",
  "memmap2",

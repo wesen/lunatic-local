@@ -61,3 +61,23 @@ update even when events are dropped. Histogram maps use exact integer bins.
 The acceptance, stream, prefill, latency, draft, requests, verify and samples
 examples compile with the same command as widths. Expert records require
 the DC-008 device producer.
+
+## Changing execution
+
+Attach native, confidence, distinct, groups, plain or batch the same way.
+Use shadow("select_verify_width", ...) to record a proposal while retaining
+the native choice. Inspect counters read native/proposed/applied, in that
+order. A pick outside the current menu resolves to native. The engine still
+clamps spans to context and available rows. An active selector is unique per
+hook. Batch selection applies only to compatible revisions. Forcing plain
+batch steps changed greedy completions on Spark. Treat it as an opt-in
+experiment and check actual outputs. See DC-006 scripts/batch.log.
+
+Compile native.ts to native.json and run
+
+    cargo run --locked -p inference-programs --example replay -- native.json < ttmp/2026/12/19/DC-002*/scripts/compiled.log
+
+On a CUDA build, perf_qwen4_cuda --program native.json --qualify-rounds
+also needs the normal model and draft arguments. Use the DC-001 and DC-002
+checkers against its output. The burst fixture targets the model-side
+proposer, independently of the CUDA path.

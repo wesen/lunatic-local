@@ -100,6 +100,9 @@ fn main() -> Result<()> {
         }
 
         let t0 = std::time::Instant::now();
+        if let Some(file)=flag_str("--program") {
+            inference_programs::Registry::install_for_study(&std::fs::read(file)?)?;
+        }
         let mut runner = Runner::open(model_dir, draft_path, ctx, chunk, opts, tp_size, devices_spec.as_deref())?;
         let load_s = t0.elapsed().as_secs_f64();
         println!(

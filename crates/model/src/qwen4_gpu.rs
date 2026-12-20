@@ -4987,6 +4987,7 @@ impl Qwen4Gpu {
             Ok(())
         };
 
+        let mut programs = inference_programs::Session::begin();
         while gen_tokens < max_new {
             let rem_budget = max_new - gen_tokens;
             let k_cap = max_k.min(rem_budget);
@@ -5057,6 +5058,15 @@ impl Qwen4Gpu {
                 false
             };
 
+            let use_burst = if programs.wants("select_proposer") {
+                let other = if self.dflash2.is_some() {"dflash"} else if use_mtp {"mtp"} else {"plain"};
+                let available = burst_prop.as_ref().map_or(0, |b|b.tokens.len().min(max_fit_k));
+                let menu = [other, "burst"];
+                programs.select("select_proposer",&[
+                    ("available",available as f64),("can_burst",f64::from(available>0)),
+                    ("can_dflash",f64::from(other=="dflash")),("can_mtp",f64::from(other=="mtp")),
+                ],if use_burst {"burst"}else{other},&menu[..1+usize::from(available>0)])=="burst"
+            } else {use_burst};
             let mut drafts: Vec<u32> = Vec::with_capacity(max_fit_k);
             let mut drafted_by_mtp = false;
             if use_burst {

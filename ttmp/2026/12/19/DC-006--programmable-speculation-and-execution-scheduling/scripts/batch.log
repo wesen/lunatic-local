@@ -1,0 +1,8 @@
+control [('40c3cd8031b338a2', 64, 2780.83), ('86cc59ba77c06095', 64, 1543.5)]
+policy [('2d6457d1454b76e0', 64, 1610.1), ('cf87e01b7e8657cd', 64, 1609.72)]
+{'calls': 63, 'counts': {'live:spec/plain/plain': {'0': 63}}, 'dropped': 0, 'hook': 'select_batch', 'lost': 0, 'name': 'scheduler', 'queued': 0, 'revision': 1, 'saturated': False}
+control [('cf2db33c4a29d212', 64, 2162.26), ('1172fff798b0f44c', 64, 2179.52)]
+repeat control [('cf2db33c4a29d212', 64, 1143.53), ('1172fff798b0f44c', 64, 1160.26)]
+policy [('2d6457d1454b76e0', 64, 1388.06), ('cf87e01b7e8657cd', 64, 1387.97)]
+repeat policy [('2d6457d1454b76e0', 64, 1393.97), ('cf87e01b7e8657cd', 64, 1393.52)]
+{'calls': 126, 'counts': {'live:spec/plain/plain': {'0': 126}}, 'dropped': 0, 'hook': 'select_batch', 'lost': 0, 'name': 'scheduler', 'queued': 0, 'revision': 2, 'saturated': False}

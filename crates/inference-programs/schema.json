@@ -6,5 +6,8 @@
   "verify_end": ["position","width","requested","produced","matched","graph"],
   "sample_end": ["index","sampled"],
   "expert_dispatch": ["layer","expert","hits","groups"],
+  "select_verify_width": ["available","ema","position","budget","confidence","distinct","groups"],
+  "select_batch": ["size","eligible"],
+  "select_proposer": ["available","can_burst","can_dflash","can_mtp"],
   "round_end": ["width","requested","matched","produced","callback_count","position","next_position","remaining","retained_inputs","short_ctx","graph","elapsed_us","control_ns"]
 }

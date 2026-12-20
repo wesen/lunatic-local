@@ -9,7 +9,7 @@ const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/
 // only after its two children have emitted their bodies.
 const ir = tk.ir('inference-program').use(tk.frag.cfg, tk.frag.ssa)
 const attrs = { line: 'num', key: 'str' }
-for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, histogram:2, emit:1, eventValue:2, store:1, seq:2, branch:3, empty:0 })) {
+for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, histogram:2, emit:1, eventValue:2, pick:0, store:1, seq:2, branch:3, empty:0 })) {
   ir.op(kind, { args, attrs, eval: (operands, {line, key}) => ctx => {
     const run = i => operands[i](ctx)
     const emit = op => ctx.code.push({line, op})
@@ -35,6 +35,7 @@ for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, histogram:2
       case 'eventValue': run(0); ctx.args.push(run(1)); return
       case 'histogram': emit({histogram:[key,run(0),run(1)]});return
       case 'sum': emit({add:[key,run(0),run(1)]}); return
+      case 'pick': emit({pick:key});return
       case 'store': emit({store:[key,run(0)]}); return
       case 'seq': run(0); ctx.next = 0; run(1); return
       case 'branch': {
@@ -62,7 +63,7 @@ export function compile(source, name='input.ts') {
   const statements = [...file.statements]
   const last = statements.pop()
   const call = last && ts.isExpressionStatement(last) && last.expression
-  if (!call || !ts.isCallExpression(call) || call.expression.getText() !== 'on' ||
+  if (!call || !ts.isCallExpression(call) || !['on','shadow'].includes(call.expression.getText()) ||
       call.arguments.length !== 2 || !ts.isStringLiteral(call.arguments[0])) fail(file,'expected on(hook, handler)')
   const hook = call.arguments[0].text
   if (!Object.hasOwn(fields,hook)) fail(call,'unknown hook')
@@ -92,6 +93,9 @@ export function compile(source, name='input.ts') {
         if (!fields[hook].includes(n.name.text)) fail(n,hook+' has no field '+n.name.text)
         return load(n,'field',n.name.text)
       }
+      if (ts.isCallExpression(n) && n.expression.getText()===param+'.has' && n.arguments.length===1 && hook==='select_verify_width') {
+        return make('binary',n,'>=',load(n,'field','available'),expr(n.arguments[0]))
+      }
       if (ts.isBinaryExpression(n)) {
         const op = n.operatorToken.getText()
         if (!['+','-','*','<','>','<=','>=','==','!='].includes(op)) fail(n,'unsupported operator')
@@ -104,6 +108,13 @@ export function compile(source, name='input.ts') {
       if (ts.isBlock(n)) return n.statements.reduce((a,c)=>make('seq',c,'',a,stmt(c)),empty())
       if (ts.isIfStatement(n)) return make('branch',n,'',expr(n.expression),stmt(n.thenStatement),n.elseStatement?stmt(n.elseStatement):empty())
       if (ts.isExpressionStatement(n)) return stmt(n.expression)
+      if (ts.isReturnStatement(n) && n.expression) {
+        const e=n.expression
+        if (ts.isCallExpression(e) && e.expression.getText()===param+'.native' && !e.arguments.length) return make('pick',n,'native')
+        if (ts.isCallExpression(e) && e.expression.getText()===param+'.pick' && e.arguments.length===1 &&
+            (ts.isStringLiteral(e.arguments[0])||ts.isNumericLiteral(e.arguments[0]))) return make('pick',n,e.arguments[0].text)
+        fail(n,'expected pick(action) or native()')
+      }
       if (ts.isBinaryExpression(n) && n.operatorToken.getText()==='=') {
         const state=vars.get(n.left.getText())
         if (state?.kind==='state') return make('store',n,state.key,expr(n.right))
@@ -127,7 +138,7 @@ export function compile(source, name='input.ts') {
   mod.apply(tk.std.verifySSA)
   const ctx = {code:[],next:0}
   mod.run('program',[])(ctx)
-  return {version:1,hook,code:ctx.code}
+  return {version:1,hook,shadow:call.expression.getText()==='shadow',code:ctx.code}
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const name=process.argv[2]
