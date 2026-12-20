@@ -9,6 +9,9 @@
 #[cfg(any(feature = "cuda", test))]
 #[path = "perf_qwen4_cuda/rounds.rs"]
 mod rounds;
+#[cfg(feature = "cuda")]
+#[path = "perf_qwen4_cuda/gaps.rs"]
+mod gaps;
 
 use anyhow::Result;
 #[cfg(feature = "cuda")]
@@ -144,6 +147,10 @@ fn main() -> Result<()> {
             let prompts = [render("List typical tree algorithms.", "none")?,
                 render("List potential indexing algorithms.", "none")?];
             return rounds::diagnose_batch(r, &prompts, flag_usize("--iters", 64));
+        }
+        if has("--study-gaps") {
+            let Runner::Tp1(r) = &mut runner else { anyhow::bail!("gap study requires --tp 1") };
+            return gaps::run(r, iters, render);
         }
         if has("--study-policies") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("policy study requires --tp 1") };

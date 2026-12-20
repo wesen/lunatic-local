@@ -367,6 +367,9 @@ pub struct Qwen4Cuda {
     vram_used: usize,
 }
 
+#[path="round_timing.rs"]
+pub mod timing;
+
 /// Opt-in observations for perf_qwen4_cuda. Callbacks count model tokens,
 /// including a stop token when the sink declines further output.
 #[derive(Debug, serde::Serialize)]
@@ -400,6 +403,7 @@ pub struct RoundStudy {
     pub rounds: Vec<RoundTrace>,
     pub handoff: Handoff,
     pub snapshot: Option<HandoffSnapshot>,
+    pub timeline: Option<timing::Timeline>,
 }
 
 /// Study-only entry and exit points around the real single-row loop.
@@ -3069,6 +3073,8 @@ impl Qwen4Cuda {
                     confidence,
                 )?;
             }
+            let mut timeline = study.as_deref_mut().and_then(|s| s.timeline.take());
+            if let Some(t) = &mut timeline { t.begin(&self.stream)?; }
             self.stream.synchronize()?;
 
             programs.observe("draft_end", &[("position",self.slots[0].pos as f64),("available",8.)]);
@@ -3081,6 +3087,7 @@ impl Qwen4Cuda {
             let mut finished = false;
             let t_dec = std::time::Instant::now();
             'verify: while emitted < max_new && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
+                if let Some(t) = &mut timeline { t.prepare()?; }
                 let start = (study.is_some() || observe_round).then(std::time::Instant::now);
                 let position = self.slots[0].pos;
                 let before = emitted;
@@ -3154,8 +3161,18 @@ impl Qwen4Cuda {
                 // Keep the exclusive slot borrow through synchronization and readout.
                 // The completion cannot survive a reset, cancellation or slot reuse.
                 let (produced, out_toks, new_pos) = plan.resolve(position, || {
+                    if let Some(t) = &mut timeline {
+                        let mode = if !matches!(w,4|8|12|16) || env_flag("Q4_NO_GRAPH") {
+                            "direct"
+                        } else if self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) {
+                            "replay"
+                        } else { "capture_upload" };
+                        t.dispatch(&self.stream,mode)?;
+                    }
                     self.run_df2_round(plan, head, confidence)?;
+                    if let Some(t) = &mut timeline { t.submitted(&self.stream)?; }
                     self.stream.synchronize()?;
+                    if let Some(t) = &mut timeline { t.synced(); }
                     let rh: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
                     let mut toks = [0u32; MAX_VERIFY_W];
                     for i in 0..(rh[0] as usize).min(w) {
@@ -3192,6 +3209,7 @@ impl Qwen4Cuda {
                 stats.drafted += w - 1;
                 stats.accepted += n_acc;
 
+                if let Some(t) = &mut timeline { t.callbacks(); }
                 if matches!(handoff, Handoff::CancelBeforeDelivery) {
                     finished = true;
                 }
@@ -3203,6 +3221,7 @@ impl Qwen4Cuda {
                     }
                     cur_tok = t;
                 }
+                if let Some(t) = &mut timeline { t.resolved(); }
                 let forced = override_ids.is_some();
                 if let Some(start) = start {
                     let trace = RoundTrace {
@@ -3239,6 +3258,7 @@ impl Qwen4Cuda {
                 }
             }
             stats.verify_secs = t_dec.elapsed().as_secs_f64();
+            if let Some(s) = study.as_deref_mut() { s.timeline=timeline; }
             if finished {
                 return Ok(stats);
             }
