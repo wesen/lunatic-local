@@ -8,9 +8,17 @@ Topics:
 DocType: reference
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cuda/examples/dense_verify.rs
+      Note: Dense verification cost control
+    - Path: repo://ttmp/2026/12/19/DC-011--evaluating-adaptive-speculation-and-expert-cost/scripts/04-held-out-results.md
+      Note: E2 E3 paired decision
+    - Path: repo://ttmp/2026/12/19/DC-011--evaluating-adaptive-speculation-and-expert-cost/scripts/05-controls.py
+      Note: Raw trial checks
+    - Path: repo://ttmp/2026/12/19/DC-011--evaluating-adaptive-speculation-and-expert-cost/scripts/paired.py
+      Note: Paired benchmark collection and reduction
 ExternalSources: []
-Summary: "Experiment design and reproducibility notes."
+Summary: Experiment design and reproducibility notes.
 LastUpdated: 2026-12-19T22:28:39.545023971-05:00
 WhatFor: ""
 WhenToUse: ""
@@ -310,3 +318,57 @@ Inspect `estimate.py` at `check_invocations`, `matched`, `comparisons` and `redu
 ### Technical details
 
 The 364 timed HTTP intervals sum to 207.44 seconds. Primer calls, attachment changes and drains are outside those windows. The report uses 3,900 family resamples and the frozen seed 42. The SHA-256 of `report.json` is `a02963fe1e645c6977b465921dedc8613c21f9e876ccff2ff2374ee1e31124a6`.
+
+## Step 6: Separate width cost, service time and selection overhead
+
+Added raw greedy and dense controls. Declined E2 and E3 promotion on held-out evidence, corrected score telemetry and preserved positional replay.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-011, preserving enough evidence for independent review.
+
+**Inferred user intent** — Complete the remaining program and research work and keep an auditable record of what was qualified.
+
+**Commit (code)** — 0175caa
+
+### What I did
+
+Built the dense example on the GB10 and ran it on the 13 held-out questions. Used both orders of the two endpoint widths after two priming passes. Added a greedy option and a post-first-callback clock to the existing Qwen4 panel. Rechecked the measured results with `python3 05-controls.py` and the paired report with `python3 -B paired.py report .`.
+
+### Why
+
+Width changes work in dense layers as well as routed ones. A dense verifier is a negative control for the routing explanation. The raw engine panel separates cold-prefix service from post-prefill inference.
+
+### What worked
+
+All 104 dense verification results matched serial continuation. All 26 timed pairs showed a positive width penalty with median 1.2616 ms. The 90 Q4 trials agreed on output. Native and compiled gave 140.36 and 140.03 post-first-callback tokens/s. The fitted held-out HTTP selector reached 115.58 versus 110.87 for native. Its marginal gain from previous expert information was negative.
+
+### What didn't work
+
+The initial private socket name for the dedicated server was occupied by a stale socket. The listener reported address in use, OS error 98. I assigned `private/operator11d.sock` to this run. An attempted extension of the width event made `node --test tools/decoding-compiler/programs.test.mjs` fail at line 39 on the positional schema. I kept the existing event layout. The selector already has the four new fields.
+
+### What I learned
+
+A selector reading only `p_min` enabled draft scores but the observatory originally left its features flag at zero. Sharing one predicate between the CUDA producer and the observer fixes reporting without requiring a new trace format.
+
+### What was tricky to build
+
+The ordinary dense verifier accepts two through four rows. We compare two and four at one prefix and time only the verifier call including synchronization and returned IDs. The reference suffix comes from serial calls. Reusing the verifier avoids adding a new dense drafting implementation.
+
+### What warrants a second pair of eyes
+
+The controls have different denominators, prompt sets and target models. Check intra-panel comparisons only. The fitted no-route control obtains previous width from a state cell and does not pay for the routing kernel.
+
+### What should be done in the future
+
+Keep the native default. Resolve DC-013 before promotion and repeat on another device before generalizing. A sequential draft experiment requires an actual sequential backend.
+
+### Code review instructions
+
+Start with `scripts/04-held-out-results.md` and its exact reproduction commands. Inspect `crates/cuda/examples/dense_verify.rs`, `scripts/05-controls.py` and the minimum-confidence test in `crates/inference-programs/tests/bundles.rs`.
+
+### Technical details
+
+Probe and info reported CUDA sm_121 with 109.52 GiB effective budget and 3.19 GiB dense footprint for context 4096 and one slot. Dense and raw Q4 harness `b85286e`, held-out results `e36bdbd`, telemetry fix `0175caa`. The final Spark release rebuilt successfully. The scoped CPU suites and all archived numerical reductions passed.

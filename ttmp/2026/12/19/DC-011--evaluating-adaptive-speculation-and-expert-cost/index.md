@@ -1,7 +1,7 @@
 ---
 Title: Evaluating adaptive speculation and expert cost
 Ticket: DC-011
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -18,8 +18,8 @@ RelatedFiles:
     - Path: repo://ttmp/2026/12/19/DC-011--evaluating-adaptive-speculation-and-expert-cost/scripts/01-panel.py
       Note: Pinned Spec-Bench smoke test
 ExternalSources: []
-Summary: "Test whether programmable lookahead and expert-aware selection improve committed throughput over the native governor on unseen requests. Separate E2 policy cost from E3 route information."
-LastUpdated: 2026-12-19T22:28:09.094981942-05:00
+Summary: Test whether programmable lookahead and expert-aware selection improve committed throughput over the native governor on unseen requests. Separate E2 policy cost from E3 route information.
+LastUpdated: 2026-12-20T00:09:57.682460571-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
@@ -71,3 +71,31 @@ Separate post-prefill committed throughput from full HTTP rates and open-loop se
 [Implementation guide](design-doc/01-implementation-guide-for-evaluating-adaptive-speculation-and-expert-cost.md)
 
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)
+
+## E2 and E3 decision
+
+Keep the native default. The [held-out report](scripts/04-held-out-results.md) covers 14 arms on the same 13 prompt families in both orders. All 364 measured ordinary and speculative requests agreed on IDs, text digests, completion counts and finish reasons. These observations leave the DC-013 fresh-prefill discrepancy unresolved. No policy passed a general state-equivalence gate.
+
+- **E2**. The loaded equivalent reproduced native decisions with an upper paired time difference of +0.12% at 95% confidence. The best fitted controller gained 4.25% HTTP throughput with a paired interval of +0.95% to +8.17%. It missed the 5% target and one writing example exceeded the proposed 5% callback p95 regression limit. Minimum confidence is a block-width adaptation because all proposals already exist at the decision.
+- **E3**. Including the last resolved expert footprint changed six schedules and reduced HTTP throughput by 1.52% versus the fitted control without expert data. The interval was −1.90% to −1.16%. A predictor allowed to read the actual marginal footprint in retrospective replay gained about 0.78% on that narrower metric. None establishes the required 3% gain.
+
+[Protocol and reproduction](scripts/03-protocol.md) · [Input split](scripts/schedule.json) · [Paired uncertainty](scripts/report.json) · [Launch probes](scripts/probes.jsonl) · [Measured requests](scripts/evaluations.jsonl)
+
+### Independent controls on the same GB10
+
+The [raw panel](scripts/raw-greedy.jsonl) uses three built-in Qwen4 prompts, ten arms, one warm-up pass, and two measured orders. Each request resets the prompt cache. The elapsed interval starts at the first token callback and ends when generation returns. The numerator excludes the first token and any terminal stop ID. All 90 trials matched ordinary IDs. Native and generated plans chose identical widths in the two measured passes. Native gave 140.36 tokens/s, compiled 140.03, confidence 145.69, and the group heuristic 144.72. Different prompts, cache conditions and clocks preclude pooling these observations with HTTP measurements.
+
+The [dense control](scripts/dense.jsonl) uses Qwen3.5-4B-Q4_K_M. For each held-out first turn, generate a greedy reference prefix once. After resetting and prefilling the identical input, call the existing dense verifier on the first two or four reference tokens. These are the endpoints of its supported width range. The timed interval includes GPU execution, synchronization and ID readout. There is no expert dispatch. All 104 outputs agreed with the corresponding serial continuation. In both measured orders, width four took longer in every one of 26 pairs. The median paired increment was 1.262 ms. The dense control establishes width cost independently of routing. Its model, width range and teacher-forced inputs differ from Qwen4, so subtraction cannot identify a Qwen4 routing cost.
+
+Run from the Spark workspace using the same model paths, public question file, schedule and release binaries as the protocol. The dense target also needs its matching sidecar. Reuse the sidecar across runs.
+
+```sh
+./perf_qwen4_cuda --model ../q4 --draft ../draft --ctx 4096 --chunk 512 --study-policies --panel-greedy --iters 64 > panel.txt
+grep '^TRIAL ' panel.txt | cut -c7- > raw-greedy.jsonl
+cargo run --offline --locked --release -p cuda --features cuda --example dense_verify -- \
+  ../dense/Qwen3.5-4B-Q4_K_M.gguf dc11-questions.jsonl schedule.json > dense-output.txt
+grep '^{' dense-output.txt > dense.jsonl
+python3 05-controls.py
+```
+
+The [reducer](scripts/05-controls.py) expects the two JSONL files and the frozen schedule beside it. [Recorded output](scripts/controls.txt) includes callback tails and host control cost. Independent hardware replication remains open. The pre-existing Qwen4 service stayed online during the trials. We made no requests to it and cannot rule out unrelated traffic.

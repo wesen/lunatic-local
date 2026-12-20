@@ -1,0 +1,15 @@
+Dense serial disagreements over all passes []
+dense width 2 median ms 13.6544
+dense width 4 median ms 14.9514
+dense paired ms difference median 1.2616 positive 26 of 26
+Q4 post-first-callback tokens/s, callback p95 ms, control ns per launch
+plain 60.19 17.126 -
+native 140.36 28.235 106.4
+compiled 140.03 28.256 97.3
+four 120.44 25.21 100.9
+eight 129.9 29.566 99.1
+twelve 132.79 29.323 98.1
+sixteen 137.98 29.317 91.6
+confidence 145.69 27.906 139.2
+distinct 144.7 28.184 131.7
+groups 144.72 28.205 133.3
