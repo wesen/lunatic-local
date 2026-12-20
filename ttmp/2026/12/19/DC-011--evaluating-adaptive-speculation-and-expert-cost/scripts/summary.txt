@@ -1,0 +1,31 @@
+total 234 measured 156 prompt IDs [81, 91, 101, 111, 121, 131, 141, 151, 161, 241, 321, 401, 481]
+measured with full cache hit 109
+full hits by arm {'plain': 2, 'base': 13, 'native': 26, 'eight': 26, 'confidence': 26, 'groups': 16}
+all measured outputs matching paired plain 156
+rows with equal cache count across arms 0
+arm tokens seconds pooled_completion_tokens_per_second delta_vs_base_pct same_as_paired_plain same_as_paired_base
+plain 1456 26.3042 55.352 -42.8 26 26
+base 1456 15.0448 96.778 0.0 26 26
+native 1456 13.6411 106.736 10.29 26 26
+eight 1456 14.1132 103.166 6.6 26 26
+confidence 1456 13.1737 110.523 14.2 26 26
+groups 1456 14.0603 103.554 7.0 26 26
+groups vs confidence different action histograms 12 of 26 throughput delta % -6.31
+confidence vs native different action histograms 24 of 26 throughput delta % 3.55
+native dflash vs ordinary ratio 1.748
+forward rates [55.08, 88.95, 106.62, 103.11, 110.54, 110.83]
+reverse rates [55.63, 106.12, 106.85, 103.22, 110.51, 97.17]
+category, first turn, two measured requests per arm, tokens/s
+writing 58.62 69.88 72.59 65.93 72.54 73.19
+roleplay 60.02 91.88 96.97 91.11 98.88 93.05
+reasoning 58.29 97.64 103.52 95.32 104.67 100.45
+math 58.34 168.73 180.31 178.05 194.15 177.99
+coding 58.42 98.15 103.54 109.24 113.63 107.72
+extraction 39.39 77.73 117.03 117.08 117.42 77.82
+stem 58.28 115.69 123.5 122.19 126.04 126.89
+humanities 59.68 98.06 102.48 92.4 107.16 102.16
+translation 49.71 112.8 139.12 139.1 129.45 105.92
+summarization 46.93 83.69 104.36 106.27 113.35 89.46
+qa 58.83 79.07 81.65 72.78 81.34 79.91
+math_reasoning 55.4 164.44 193.68 198.17 206.63 178.46
+rag 47.23 83.6 104.64 118.67 112.24 112.26
