@@ -1,7 +1,7 @@
 ---
 Title: Programmable observability and inference tracing
 Ticket: DC-005
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Expose inference events to read-only programs with bounded aggregation, loss reporting and live inspection."
-LastUpdated: 2026-12-19T20:53:15.529203202-05:00
-WhatFor: "An operator can distinguish requested work, executed work, callbacks and visible output, and can measure the overhead of doing so."
-WhenToUse: "Requires DC-004. DC-008 supplies device-side expert observations. Host replay and delivery instrumentation can proceed first."
+Summary: Expose inference events to read-only programs with bounded aggregation, loss reporting and live inspection.
+LastUpdated: 2026-12-19T21:43:09.906366836-05:00
+WhatFor: An operator can distinguish requested work, executed work, callbacks and visible output, and can measure the overhead of doing so.
+WhenToUse: Requires DC-004. DC-008 supplies device-side expert observations. Host replay and delivery instrumentation can proceed first.
 ---
 
 # Programmable observability and inference tracing

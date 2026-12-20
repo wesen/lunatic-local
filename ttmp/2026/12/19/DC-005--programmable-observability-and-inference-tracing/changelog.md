@@ -11,3 +11,11 @@ Added the design and implementation guide with a runnable exercise. Of 303 recor
 ### Related Files
 
 - /home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/19/DC-005--programmable-observability-and-inference-tracing/design-doc/01-measuring-inference-with-attachable-probes.md — Intern guide and API reference
+
+## 2026-12-19
+
+0fdda54 implemented attachable lifecycle probes and tested event accounting, backpressure and warmed Spark requests. Device expert events follow in DC-008.
+
+## 2026-12-19
+
+Ticket closed

@@ -98,3 +98,62 @@ The sandbox denied the initial Git index write with `index.lock': Read-only file
 ### Remaining requirements and next action
 
 Use [the task list](../tasks.md) to start the implementation. Keep these checks separate from future live device qualification.
+
+## Step 3: Trace one request across queue and device boundaries
+
+I pinned the program set at enqueue, added the runner observations and exposed bounded event drains. The archived example and a fresh request now distinguish produced predictions from callbacks.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After each ticket, wri write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Implement and test DC-005, commit the change and publish a technical report.
+
+**Inferred user intent** — Make live inference programmable with measured, reviewable behavior.
+
+**Commit (code)** — 0fdda54
+
+### What I did
+
+Extended schema.json, the CTK source compiler and the Rust runtime. Added request ownership in http.rs and serve/src/lib.rs, then prefill, draft, verification and sample events in generate_inner.
+
+### Why
+
+The queue knows successful channel sends. The runner sees callback attempts and physical progress. A bounded per-revision FIFO avoids requiring a watcher for counting.
+
+### What worked
+
+Five Rust tests and the Node checks passed. `cargo check --locked --offline -p serve --no-default-features` passed. Archived acceptance recovered 161 partial events and 883 uncalled IDs. The live script checked request identity at one and 64 tokens.
+
+### What didn't work
+
+Running `node tools/decoding-compiler/programs.mjs tools/decoding-compiler/programs/acceptance.ts` failed with `TkError: verify-ssa: program: 4 problems` because `arg` has a structural meaning in CTK. Renamed the operation eventValue and kept SSA validation.
+
+### What I learned
+
+The short request produced a single prefill sample. The longer one generated 66 output events for 64 sent IDs, plus the unused next draft.
+
+### What was tricky to build
+
+Delivery into the service channel can fail. I moved its count after successful send. The bounded drain hands records to serialization after releasing the lock.
+
+### What warrants a second pair of eyes
+
+Multi-slot and multimodal branches have no single-slot completion record. Expert dispatch requires the DC-008 producer.
+
+### What should be done in the future
+
+Add role-specific action results and retain the distinction between candidate observation and applied decisions.
+
+### Code review instructions
+
+Read scripts/live5.py and spark.log. Compile programs used by the test as dc-NAME.json beside the CLI. Run with private/operator5.sock on the isolated port.
+
+### Technical details
+
+Spark cached 64-token tests in forward then reverse order. Detached 503.12/499.87 ms, width counts 502.95/501.55, emitting 514.10/502.66. The reader drained between requests. The pressure test selected 303, queued 256 and dropped 47.
