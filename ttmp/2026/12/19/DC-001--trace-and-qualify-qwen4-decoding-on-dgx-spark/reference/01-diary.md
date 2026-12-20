@@ -78,3 +78,57 @@ After each ticket,  write a detailed project report for the obsidian vault as a 
 ### Technical details
 
 - `cargo build --locked --release --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda --bin lunatic-local` in tmux dc-bootstrap.
+
+## Step 2: Distinguish device progress from terminal delivery
+
+I added an opt-in study entry to the HF runner and a matrix in perf_qwen4_cuda. The original CUDA graphs still execute every forced block. A complete prompt checkpoint is the reusable object tested after each stop.
+
+### Prompt Context
+
+**User prompt (verbatim):** See DC-001, reference/01-diary.md, Step 1.
+
+**Assistant interpretation:** Qualify the actual exits a compiled controller would use.
+
+**Inferred user intent:** Identify a safe substitution point for a checked width decision.
+
+**Commit (code):** 39a94e6 — DC-001 Trace Qwen4 verification and qualify forced stops against prompt replay. Research setup 7fccebd.
+
+### What I did
+
+- Ran `target/release/perf_qwen4_cuda --model ../q4 --draft ../draft --ctx 4096 --chunk 512 --verify-sampled` on the clean baseline. Then compiled the harness and ran the same model with `--qualify-rounds`. The initial synthetic prompt has 38 tokens. Cycling its IDs to 2,045 moves the first verify three rows before the indexer transition.
+
+### Why
+
+- An unforced smoke test rarely covers a match at every position. Supply an ordinary continuation as the first draft block and change exactly one ID to force a mismatch. A second device round checks that the correction became the next anchor.
+
+### What worked
+
+- Original sampled parity 3/3. `python3 scripts/01-check.py scripts/dc1-qual.log` from this ticket verified 192 forced cases, 88 partial deliveries and a maximum gap of 15. Four append checks matched after reset, with 0 and 1,536 cached rows. Benchmark logs exclude compiler warnings.
+
+### What didn't work
+
+- The new `target/release/lunatic-local info ../q4 --ctx 4096 --slots 1` still returned `Error: No such device (os error 19)`. `probe --json` detected SM 121 with 52.6 GiB free. Native HF loading and both runs succeeded. `sha256sum ../draft/model*.index.json` reported `No such file or directory` for the unsharded draft. Recorded config identities below.
+
+### What I learned
+
+- A 16-row verify at position 38 can advance to 54 after delivering one token. The prompt checkpoint is independent of this temporary tail.
+
+### What was tricky to build
+
+- The device overwrites the proposal buffer when drafting the next block. Preserve the input block on the host and compare its prefix against the output after synchronization. Record before exiting the sink loop.
+
+### What warrants a second pair of eyes
+
+- Verify that retained_inputs labels the physical delta. No assertion treats the unconsumed device tail as the next request history.
+
+### What should be done in the future
+
+- Retain the forced first block as a test input while comparing generated and native choices on all unforced blocks.
+
+### Code review instructions
+
+- Run `bash scripts/00-run.sh ../q4 ../draft` using the ticket-relative script from the workspace root. Inspect the forced block, verify_span and cached_tokens checks.
+
+### Technical details
+
+- Driver 580.178.04, CUDA 13.0, GB10. SHA256 Qwen config a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7, weights index d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c, draft config 62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f. Token comparisons cover the model stream, including terminal callbacks. No server changes.

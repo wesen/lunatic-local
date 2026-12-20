@@ -1,0 +1,11 @@
+name, driver_version, utilization.gpu [%]
+NVIDIA GB10, 580.178.04, 0 %
+Qwen4Cuda loaded in 65.90s | ctx=4096 | TP=1 (NVIDIA GB10, Sm121a) | chunk=512 dflash2=true dev_ple=false kv_fp8=true | VRAM=115.60 GiB
+[spec]  math  : 3 tok, 43.3 tok/s (acc=4/7, 5.00 tok/rnd)
+[spec]  code  : 64 tok, 69.2 tok/s (acc=51/79, 4.92 tok/rnd)
+[spec]  prose : 64 tok, 43.4 tok/s (acc=36/97, 2.33 tok/rnd)
+[plain] math  : 3 tok, 51.1 tok/s | parity=EXACT
+[plain] code  : 64 tok, 54.3 tok/s | parity=EXACT
+[plain] prose : 64 tok, 57.0 tok/s | parity=EXACT
+Parity summary: 3/3 exact
+COMPLETE

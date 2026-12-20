@@ -1,17 +1,23 @@
 ---
 Title: Trace and qualify Qwen4 decoding on DGX Spark
 Ticket: DC-001
-Status: active
+Status: complete
 Topics:
     - inference
     - cuda
 DocType: index
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cli/src/bin/perf_qwen4_cuda/rounds.rs
+      Note: Forced rejection and resume matrix
+    - Path: repo://crates/cuda/cu/qwen4_dflash2.cu
+      Note: CUDA acceptance count
+    - Path: repo://crates/cuda/src/qwen4_runner.rs
+      Note: Study controls and raw device checks
 ExternalSources: []
-Summary: "Establish a reproducible baseline and identify which round exits permit safe continuation."
-LastUpdated: 2026-12-19T19:57:25.79073306-05:00
+Summary: Establish a reproducible baseline and identify which round exits permit safe continuation.
+LastUpdated: 2026-12-19T20:08:18.815250944-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
