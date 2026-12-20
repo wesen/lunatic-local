@@ -1206,7 +1206,7 @@ fn issue27_live_http_qwen4_messages_and_tcp_disconnect_cancels_generation() -> a
         drop(probe);
         let srv_eng = shared.clone();
         let srv_handle = tokio::spawn(async move {
-            let _ = serve::http::serve_with_opts(srv_eng, addr, None, None).await;
+            let _ = serve::http::serve_with_opts(srv_eng, addr, None, None, None).await;
         });
         // Wait for server bind
         for _ in 0..50 {

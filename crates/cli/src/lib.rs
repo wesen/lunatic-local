@@ -228,6 +228,8 @@ OPTIONS:
                                   --n-draft 1..15 fixes the proposal limit and disables suffix bursts
   --n-draft <N>                   Draft tokens proposed per verification step
   --spec-margin <F>               Logit margin threshold for near-lossless speculative acceptance
+  --inference-access <FILE>       Enable /v1/infer and the mode catalog on loopback, single-slot Qwen4 CUDA.
+                                  See tools/decoding-compiler/INFERENCE.md for the access policy and client.
   --program-socket <PATH>         Private Unix socket for inference programs. Use an owner-only directory.
   --activation-policy <FILE>      Allow specific single-slot Qwen4 CUDA activation edits on that socket.
                                   Defaults to observations only. Supply an owner-controlled, regular JSON

@@ -2505,7 +2505,13 @@ fn exit_if_device_lost(e: &anyhow::Error) {
     let _ = e;
 }
 
+pub struct WorkerReport {
+    pub operator: bool,
+    pub done: tokio::sync::oneshot::Sender<Option<serde_json::Value>>,
+}
+
 pub struct QueuedGenReq {
+    pub report: Option<WorkerReport>,
     pub programs: inference_programs::Request,
     pub ids: Vec<u32>,
     /// Optional multimodal prompt: `(rendered_prompt_with_sentinels, raw_image_bytes_list)`.
@@ -2758,7 +2764,8 @@ fn pop_next(eng: &Engine, queue: &Mutex<std::collections::VecDeque<QueuedGenReq>
     for (agent, n) in prune_gone(&mut q) {
         eprintln!("{}", dropped_line(unix_ms(), &agent, n));
     }
-    if !sjf || q.len() < 2 {
+    // Named invocations preserve admission order even under opt-in shortest-job scheduling.
+    if !sjf || q.len() < 2 || q.iter().any(|r| r.report.is_some()) {
         return q.pop_front();
     }
     let now = std::time::Instant::now();
@@ -3017,6 +3024,26 @@ pub fn drain_generation_queue(
                 if let Some(ref c_out) = item.cached_out {
                     c_out.store(cached, std::sync::atomic::Ordering::Release);
                 }
+            }
+            if let Some(report) = item.report {
+                // request_end must be visible before the reader projects final results.
+                drop(item.programs);
+                static SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+                let mut timing = serde_json::json!({
+                    "queue_us": t_run.duration_since(item.enqueued_at).as_micros(),
+                    "run_us": t_run.elapsed().as_micros()
+                });
+                if report.operator {
+                    timing["sequence"] = SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed).into();
+                    #[cfg(feature = "cuda")]
+                    if let Backend::Cuda { graph: CudaGraph::Qwen4Hf(r), .. } = &eng.backend {
+                        match r.mode_stats() {
+                            Ok(stats) => timing["execution"] = serde_json::json!(stats),
+                            Err(e) => eprintln!("mode statistics unavailable: {e:#}"),
+                        }
+                    }
+                }
+                let _ = report.done.send((res.is_ok() && !gone).then_some(timing));
             }
             #[cfg(feature = "vulkan")]
             if let Backend::Vulkan { graph: ModelGraph::Qwen4(q4, _), .. } = &mut eng.backend {
@@ -3332,6 +3359,7 @@ mod queue_order_tests {
     fn req(agent: &str, n: usize) -> (QueuedGenReq, tokio::sync::mpsc::UnboundedReceiver<u32>) {
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
         let r = QueuedGenReq {
+            report: None,
             programs: inference_programs::Request::queued(n,8,0.),
             ids: vec![1; n],
             mm: None,

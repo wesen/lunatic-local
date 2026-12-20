@@ -18,6 +18,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc;
 
+mod inference;
+pub use inference::Inference;
+
 type Body = http_body_util::combinators::BoxBody<Bytes, std::io::Error>;
 
 fn full_body(b: Bytes) -> Body {
@@ -173,6 +176,7 @@ struct SrvCtx {
     is_qwen4: bool,
     extra_stops: Vec<u32>,
     profiles: Option<crate::profiles::Profiles>,
+    inference: Option<Inference>,
     default_effort: Option<String>,
     queue: Mutex<VecDeque<QueuedGenReq>>,
     worker_active: AtomicBool,
@@ -181,7 +185,7 @@ struct SrvCtx {
 }
 
 impl SrvCtx {
-    fn new(engine: SharedEngine, default_effort: Option<String>, profiles: Option<crate::profiles::Profiles>) -> Arc<Self> {
+    fn new(engine: SharedEngine, default_effort: Option<String>, profiles: Option<crate::profiles::Profiles>, inference: Option<Inference>) -> Arc<Self> {
         let (tok, model_name, max_model_len, dialect, supports_vision, decision_only, is_qwen4, extra_stops) = {
             let eng = engine.lock().unwrap_or_else(|p| p.into_inner());
             (
@@ -207,6 +211,7 @@ impl SrvCtx {
             is_qwen4,
             extra_stops,
             profiles,
+            inference,
             default_effort,
             queue: Mutex::new(VecDeque::new()),
             worker_active: AtomicBool::new(false),
@@ -236,7 +241,7 @@ fn clamp_max_tokens(raw: u64, max_model_len: u32) -> usize {
 }
 
 pub async fn serve(engine: SharedEngine, port: u16) -> anyhow::Result<()> {
-    serve_with_opts(engine, std::net::SocketAddr::from(([127, 0, 0, 1], port)), None, None).await
+    serve_with_opts(engine, std::net::SocketAddr::from(([127, 0, 0, 1], port)), None, None, None).await
 }
 
 pub async fn serve_with_opts(
@@ -244,19 +249,20 @@ pub async fn serve_with_opts(
     addr: std::net::SocketAddr,
     default_effort: Option<String>,
     profiles: Option<String>,
+    inference: Option<Inference>,
 ) -> anyhow::Result<()> {
-    let profiles = if let Some(path) = profiles {
-        anyhow::ensure!(addr.ip().is_loopback(), "decoding profiles require loopback HTTP");
+    let profiles = if profiles.is_some() || inference.is_some() {
+        anyhow::ensure!(addr.ip().is_loopback(), "programmable inference requires loopback HTTP");
         let eng = engine.lock().unwrap_or_else(|p| p.into_inner());
         #[cfg(feature = "cuda")]
         let supported = matches!(&eng.backend, crate::Backend::Cuda { graph: crate::CudaGraph::Qwen4Hf(r), .. } if r.num_slots() == 1);
         #[cfg(not(feature = "cuda"))]
         let supported = false;
-        anyhow::ensure!(supported, "decoding profiles require single-slot Qwen4 CUDA");
-        Some(crate::profiles::Profiles::load(path.into(), &eng.model_name, &eng.tok)?)
+        anyhow::ensure!(supported, "programmable inference requires single-slot Qwen4 CUDA");
+        profiles.map(|path| crate::profiles::Profiles::load(path.into(), &eng.model_name, &eng.tok)).transpose()?
     } else { None };
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    let ctx = SrvCtx::new(engine, default_effort, profiles);
+    let ctx = SrvCtx::new(engine, default_effort, profiles, inference);
     eprintln!(
         "lunatic-local serve: http://{addr} (/v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)"
     );
@@ -388,6 +394,12 @@ async fn handle_request(ctx: Arc<SrvCtx>, req: Request<Incoming>) -> Result<Resp
         }
         Err(_) => return Ok(err_resp("invalid request body", StatusCode::BAD_REQUEST)),
     };
+    if let Some(api) = &ctx.inference {
+        if inference::handles(&path) {
+            let auth = authorization.as_ref().and_then(|a|a.to_str().ok()).unwrap_or("");
+            return Ok(api.handle(&ctx, method.as_str(), &path, auth, &body));
+        }
+    }
     let res = match (method.as_str(), path.as_str()) {
         ("GET", "/health") => Ok(full_json(health_body(&ctx.model_name, ctx.supports_vision, ctx.started_ms))),
         ("GET", "/v1/models") => Ok(full_json(format_models_list_with_surfaces(
@@ -1208,6 +1220,7 @@ fn enqueue_prepared(
     max_new: usize,
     sample: Option<(model::sample::SampleCfg, u64)>,
     profile: Option<inference_programs::Request>,
+    report: Option<crate::WorkerReport>,
 ) -> (Arc<Job>, mpsc::UnboundedReceiver<u32>) {
     let (tx, rx) = mpsc::unbounded_channel::<u32>();
     let cached_tokens = Arc::new(AtomicUsize::new(0));
@@ -1237,6 +1250,7 @@ fn enqueue_prepared(
     let sample = sample.filter(|(cfg,_)| cfg.temp > 0. || programs.revision("before_sample").is_some());
     ctx.queue.lock().unwrap().push_back(QueuedGenReq {
         programs,
+        report,
         ids: prepared.ids,
         mm: prepared.mm,
         prediction_tokens: prepared.prediction_tokens,
@@ -2072,7 +2086,7 @@ async fn completions(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<
     let mut stop_ids = vec![ctx.tok.eos()];
     stop_ids.extend_from_slice(&ctx.extra_stops);
     let prepared = PreparedPrompt { ids, mm: None, stops: stop_ids, qwen4_thinking_open: false, inkling_thinking_open: false, prediction_tokens: None, shadow_views: Vec::new() };
-    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, requested_sampling(&v), None);
+    let (job, rx) = enqueue_prepared(ctx, prepared, max_new, requested_sampling(&v), None, None);
     let id = format!("cmpl-{}", rand_id());
     let model = job.model.clone();
 
@@ -2297,7 +2311,7 @@ async fn chat_completions(ctx: Arc<SrvCtx>, body: &Bytes, authorization: Option<
             Err(e) => return Ok(err_resp(&e.to_string(), StatusCode::BAD_REQUEST)),
         }
     } else { None };
-    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, pinned);
+    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, pinned, None);
     let id = format!("chatcmpl-{}", rand_id());
     let model = job.model.clone();
     if stream {
@@ -2682,7 +2696,7 @@ async fn responses_openai(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Resp
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
-    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, None);
+    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, None, None);
     let id = format!("resp_{}", rand_id());
     let model = job.model.clone();
     if stream {
@@ -3037,7 +3051,7 @@ async fn messages(ctx: Arc<SrvCtx>, body: &Bytes) -> anyhow::Result<Response<Bod
         Ok(p) => p,
         Err((st, msg)) => return Ok(err_resp(&msg, st)),
     };
-    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, None);
+    let (job, mut rx) = enqueue_prepared(ctx, prepared, req.max_new, req.sample, None, None);
     let id = format!("msg_{}", rand_id());
     let model = job.model.clone();
     if stream {

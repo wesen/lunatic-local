@@ -33,7 +33,7 @@ fn usage() -> ! {
         "usage:
   lunatic-local probe [--ctx N] [--slots N] [--type llm|asr] [--all] [--json]
   lunatic-local catalog [--hardware <id>] [--type llm|asr] [--model <name>] [--all-quants] [--json]
-  lunatic-local serve <model.gguf | ckpt_dir> [--host <ip>] [--port N] [--ctx N] [--slots N] [--reasoning-effort <level>] ...
+  lunatic-local serve <model.gguf | ckpt_dir> [--host <ip>] [--port N] [--ctx N] [--slots N] [--reasoning-effort <level>] [--inference-access FILE] ...
   lunatic-local transcribe <asr_model_dir> <audio.wav> [--lang en|auto] [--mode verbatim|clean] [--quant q4_1|...] [--device N]
   lunatic-local info <model.gguf | nemochonk_dir> [--ctx N] [--slots N] [--tp 1|2]
   lunatic-local sidecar build <model.gguf> [--align N]
@@ -49,9 +49,10 @@ fn tokio_main(
     default_effort: Option<String>,
     engine: std::sync::Arc<std::sync::Mutex<serve::Engine>>,
     profiles: Option<String>,
+    inference: Option<serve::http::Inference>,
 ) -> Result<()> {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
-    rt.block_on(serve::http::serve_with_opts(engine, addr, default_effort, profiles))
+    rt.block_on(serve::http::serve_with_opts(engine, addr, default_effort, profiles, inference))
 }
 
 fn main() -> Result<()> {
@@ -380,6 +381,8 @@ fn main() -> Result<()> {
             #[cfg(unix)]
             let _programs = flag_str("--program-socket")
                 .map(|s| inference_programs::control::serve(Path::new(&s))).transpose()?;
+            let inference = flag_str("--inference-access")
+                .map(|path| serve::http::Inference::load(Path::new(&path))).transpose()?;
             #[cfg(unix)]
             if let Some(path) = flag_str("--activation-policy") {
                 inference_programs::activation::install_policy(Path::new(&path))?;
@@ -462,7 +465,7 @@ fn main() -> Result<()> {
                 "serving on {bind_addr} (ctx {ctx}, {summary}{}; /v1/completions, /v1/chat/completions, /v1/responses, /v1/messages, /v1/messages/count_tokens, /v1/decisions, /v1/systemone)",
                 if has_vision { ", vision=mmproj" } else { "" },
             );
-            tokio_main(bind_addr, default_effort, engine, flag_str("--decoding-profiles"))?;
+            tokio_main(bind_addr, default_effort, engine, flag_str("--decoding-profiles"), inference)?;
         }
         #[cfg(any(feature = "cuda", feature = "vulkan"))]
         Some("transcribe") => {

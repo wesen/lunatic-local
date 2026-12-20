@@ -18,6 +18,11 @@ use std::{
 };
 use tokenizer::Tokenizer;
 
+pub(crate) fn bearer_digest(authorization: &str) -> Option<String> {
+    let key = authorization.strip_prefix("Bearer ").filter(|s| !s.is_empty())?;
+    Some(format!("{:x}", Sha256::digest(key.as_bytes())))
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
@@ -213,11 +218,7 @@ impl Profiles {
         name: &str,
         tools: Option<&Value>,
     ) -> Result<Arc<Profile>> {
-        let key = authorization
-            .strip_prefix("Bearer ")
-            .filter(|s| !s.is_empty())
-            .context("missing profile credential")?;
-        let digest = format!("{:x}", Sha256::digest(key.as_bytes()));
+        let digest = bearer_digest(authorization).context("missing profile credential")?;
         let mut catalog = self.catalog.lock().unwrap();
         let source = Self::read(&self.path)?;
         if catalog.source != source {
