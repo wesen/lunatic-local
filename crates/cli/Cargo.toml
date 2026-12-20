@@ -95,6 +95,7 @@ path = "src/bin/perf_verify.rs"
 required-features = ["vulkan"]
 
 [dependencies]
+inference-programs = { path = "../inference-programs" }
 lunatic-asr = { path = "../lunatic-asr", default-features = false, optional = true }
 anyhow.workspace = true
 cuda = { path = "../cuda", optional = true }

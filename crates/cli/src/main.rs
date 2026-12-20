@@ -55,6 +55,12 @@ fn tokio_main(
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(unix)]
+    if args.first().is_some_and(|a| a == "programs") {
+        let (flag, rest) = args[1..].split_at_checked(2).context("use programs --socket PATH COMMAND")?;
+        anyhow::ensure!(flag[0] == "--socket", "use programs --socket PATH COMMAND");
+        return inference_programs::control::cli(Path::new(&flag[1]), rest);
+    }
     if let Some(topic) = lunatic_local::detect_help_topic(&args) {
         print!("{}", lunatic_local::render_help(topic));
         return Ok(());
@@ -370,6 +376,9 @@ fn main() -> Result<()> {
             bail!("`bench` matvec sweep is Vulkan-only; use `perf_inkling --model <ckpt_dir>` for CUDA benchmarks");
         }
         Some("serve") => {
+            #[cfg(unix)]
+            let _programs = flag_str("--program-socket")
+                .map(|s| inference_programs::control::serve(Path::new(&s))).transpose()?;
             let model_str = positional.get(1).context("model path required")?;
             let model_path = Path::new(model_str);
             let host_str = flag_str("--host").unwrap_or_else(|| "127.0.0.1".to_string());

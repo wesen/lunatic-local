@@ -1,0 +1,14 @@
+initial []
+warmup ('c577cc4f19eb8b95', 64, 1078.02)
+{'name': 'probe', 'revision': 1}
+{'calls': 18, 'counts': {'widths': {'4': 5, '8': 13}}, 'dropped': 0, 'hook': 'round_end', 'name': 'probe', 'revision': 1, 'saturated': False}
+{'name': 'probe', 'revision': 2}
+{'calls': 18, 'counts': {'first': {'8': 1}}, 'dropped': 0, 'hook': 'round_end', 'name': 'probe', 'revision': 2, 'saturated': False}
+{'detached': 'probe'}
+{'name': 'probe', 'revision': 3}
+{'calls': 18, 'counts': {'widths': {'4': 5, '8': 13}}, 'dropped': 0, 'hook': 'round_end', 'name': 'probe', 'revision': 3, 'saturated': False}
+{'name': 'probe', 'revision': 4}
+{'calls': 18, 'counts': {'first': {'8': 1}}, 'dropped': 0, 'hook': 'round_end', 'name': 'probe', 'revision': 4, 'saturated': False}
+{'detached': 'probe'}
+times_ms {'off': [544.05, 507.08], 'widths': [493.23, 494.06]} median_ms {'off': 525.5649999999999, 'widths': 493.645}
+final []

@@ -10,6 +10,7 @@ default = []
 cuda = ["dep:cudarc"]
 
 [dependencies]
+inference-programs = { path = "../inference-programs" }
 anyhow.workspace = true
 bytemuck.workspace = true
 half.workspace = true

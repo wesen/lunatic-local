@@ -1,0 +1,119 @@
+// Parse a restricted TypeScript surface. Never evaluate the input file.
+import { readFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import ts from 'typescript'
+import { tk } from '../compiler-toolkit/packages/toolkit/src/index.ts'
+
+const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/schema.json', import.meta.url)))
+// Each CTK operation lowers to an emitter. A branch patches forward addresses
+// only after its two children have emitted their bodies.
+const ir = tk.ir('inference-program').use(tk.frag.cfg, tk.frag.ssa)
+const attrs = { line: 'num', key: 'str' }
+for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, store:1, seq:2, branch:3, empty:0 })) {
+  ir.op(kind, { args, attrs, eval: (operands, {line, key}) => ctx => {
+    const run = i => operands[i](ctx)
+    const emit = op => ctx.code.push({line, op})
+    const result = (op, ...args) => {
+      const reg = ctx.next++
+      if (reg >= 32) throw Error('line ' + line + ': register budget exceeded')
+      emit({[op]:[reg,...args]})
+      return reg
+    }
+    switch (kind) {
+      case 'empty': return
+      case 'read': return result(...JSON.parse(key))
+      case 'binary': return result('binary', key, run(0), run(1))
+      case 'sum': emit({add:[key,run(0),run(1)]}); return
+      case 'store': emit({store:[key,run(0)]}); return
+      case 'seq': run(0); ctx.next = 0; run(1); return
+      case 'branch': {
+        const skip = [run(0),0]
+        emit({jump_false:skip})
+        ctx.next = 0
+        run(1)
+        const end = {jump:0}
+        emit(end)
+        skip[1] = ctx.code.length
+        ctx.next = 0
+        run(2)
+        end.jump = ctx.code.length
+      }
+    }
+  }})
+}
+
+export function compile(source, name='input.ts') {
+  const file = ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS)
+  const line = n => 1 + file.getLineAndCharacterOfPosition(n.getStart(file)).line
+  const fail = (n,msg) => { throw Error(name + ':' + line(n) + ': ' + msg) }
+  if (file.parseDiagnostics.length) fail(file, 'invalid TypeScript syntax')
+  const vars = new Map()
+  const statements = [...file.statements]
+  const last = statements.pop()
+  const call = last && ts.isExpressionStatement(last) && last.expression
+  if (!call || !ts.isCallExpression(call) || call.expression.getText() !== 'on' ||
+      call.arguments.length !== 2 || !ts.isStringLiteral(call.arguments[0])) fail(file,'expected on(hook, handler)')
+  const hook = call.arguments[0].text
+  if (!Object.hasOwn(fields,hook)) fail(call,'unknown hook')
+  const fn = call.arguments[1]
+  if (!ts.isArrowFunction(fn) || fn.parameters.length !== 1 || !ts.isIdentifier(fn.parameters[0].name)) fail(fn,'expected one event parameter')
+  const param = fn.parameters[0].name.text
+  for (const stmt of statements) {
+    if (!ts.isVariableStatement(stmt) || !(stmt.declarationList.flags & ts.NodeFlags.Const) ||
+        stmt.declarationList.declarations.length !== 1) fail(stmt,'expected const declaration')
+    const {name,initializer:init} = stmt.declarationList.declarations[0]
+    if (!ts.isIdentifier(name) || vars.has(name.text) || name.text===param || !init ||
+        !ts.isCallExpression(init) || !init.arguments.length || !init.arguments.every(ts.isStringLiteral))
+      fail(stmt,'invalid map declaration')
+    const kind = init.expression.getText()
+    if (!['counterMap','counter','state'].includes(kind)) fail(init,'unknown map type')
+    vars.set(name.text,{kind,key:init.arguments[0].text})
+  }
+  const mod=ir.module()
+  mod.fn('program', [], b => {
+    const make=(kind,n,key,...children)=>b[kind](...children,line(n),key)
+    const load=(n,...args)=>make('read',n,JSON.stringify(args))
+    function expr(n) {
+      if (ts.isParenthesizedExpression(n)) return expr(n.expression)
+      if (ts.isNumericLiteral(n)) return load(n,'const',Number(n.text))
+      if (ts.isIdentifier(n) && vars.get(n.text)?.kind==='state') return load(n,'load',vars.get(n.text).key)
+      if (ts.isPropertyAccessExpression(n) && n.expression.getText()===param) {
+        if (!fields[hook].includes(n.name.text)) fail(n,hook+' has no field '+n.name.text)
+        return load(n,'field',n.name.text)
+      }
+      if (ts.isBinaryExpression(n)) {
+        const op = n.operatorToken.getText()
+        if (!['+','-','*','<','>','<=','>=','==','!='].includes(op)) fail(n,'unsupported operator')
+        return make('binary',n,op,expr(n.left),expr(n.right))
+      }
+      fail(n,'unsupported expression')
+    }
+    function stmt(n) {
+      const empty=()=>make('empty',n,'')
+      if (ts.isBlock(n)) return n.statements.reduce((a,c)=>make('seq',c,'',a,stmt(c)),empty())
+      if (ts.isIfStatement(n)) return make('branch',n,'',expr(n.expression),stmt(n.thenStatement),n.elseStatement?stmt(n.elseStatement):empty())
+      if (ts.isExpressionStatement(n)) return stmt(n.expression)
+      if (ts.isBinaryExpression(n) && n.operatorToken.getText()==='=') {
+        const state=vars.get(n.left.getText())
+        if (state?.kind==='state') return make('store',n,state.key,expr(n.right))
+      }
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.arguments.length===1) {
+        const target=n.expression.expression
+        const indexed=ts.isElementAccessExpression(target)
+        const map=vars.get((indexed?target.expression:target).getText())
+        if (map?.kind===(indexed?'counterMap':'counter') && n.expression.name.text==='add')
+          return make('sum',n,map.key,indexed?expr(target.argumentExpression):load(target,'const',0),expr(n.arguments[0]))
+      }
+      fail(n,'unsupported statement')
+    }
+    b.ret(stmt(fn.body))
+  })
+  mod.apply(tk.std.verifySSA)
+  const ctx = {code:[],next:0}
+  mod.run('program',[])(ctx)
+  return {version:1,hook,code:ctx.code}
+}
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const name=process.argv[2]
+  console.log(JSON.stringify(compile(readFileSync(name,'utf8'),name)))
+}

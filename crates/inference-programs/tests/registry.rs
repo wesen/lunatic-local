@@ -1,0 +1,60 @@
+use inference_programs::Registry;
+use serde_json::json;
+
+fn program(ops: serde_json::Value) -> Vec<u8> {
+    let code = ops
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|op| json!({"line":1,"op":op}))
+        .collect::<Vec<_>>();
+    serde_json::to_vec(&json!({"version":1,"hook":"round_end","code":code})).unwrap()
+}
+#[test]
+fn untrusted_artifacts() {
+    let registry = Registry::default();
+    for ops in [
+        json!([{"field":[0,"secret"]}]),
+        json!([{"const":[32,0]}]),
+        json!([{"jump":0}]),
+        json!([{"jump":2}]),
+        json!([{"add":["bad",0,1]}]),
+        json!([{"const":[0,1]},{"jump_false":[0,2]}]),
+        json!([{"const":[0,1]},{"binary":[1,">",0,0]},{"jump_false":[1,4]},{"const":[2,1]},{"add":["bad",2,0]}]),
+        json!([{"unknown":true}]),
+    ] {
+        assert!(registry.attach("p", &program(ops), None).is_err());
+    }
+    assert!(registry.attach("p", &vec![0; 65537], None).is_err());
+    assert_eq!(registry.list(), json!([]));
+}
+#[test]
+fn replacement_is_request_scoped() {
+    let reg = Registry::default();
+    let op = program(json!([{"field":[0,"width"]},{"const":[1,1]},{"add":["n",0,1]}]));
+    let rev = reg.attach("p", &op, None).unwrap();
+    let mut earlier = reg.snapshot();
+    let new = reg.attach("p", &op, Some(rev)).unwrap();
+    earlier.observe("round_end", &[("width", 3.0)]);
+    assert_eq!(reg.inspect("p").unwrap()["calls"], 0);
+    reg.snapshot().observe("round_end", &[("width", 4.0)]);
+    assert_eq!(reg.inspect("p").unwrap()["counts"], json!({"n":{"4":1}}));
+    assert!(reg.detach("p", rev).is_err());
+    reg.detach("p", new).unwrap();
+    assert!(!reg.snapshot().wants("round_end"));
+}
+#[test]
+fn bounded_cardinality() {
+    let reg = Registry::default();
+    reg.attach(
+        "p",
+        &program(json!([{"field":[0,"position"]},{"const":[1,1]},{"add":["n",0,1]}])),
+        None,
+    )
+    .unwrap();
+    let mut s = reg.snapshot();
+    for i in 0..300 {
+        s.observe("round_end", &[("position", i as f64)])
+    }
+    assert_eq!(reg.inspect("p").unwrap()["dropped"], 44);
+}

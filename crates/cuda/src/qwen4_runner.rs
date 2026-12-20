@@ -2676,6 +2676,8 @@ impl Qwen4Cuda {
         mut study: Option<&mut RoundStudy>,
     ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
+        let mut programs = inference_programs::Session::begin();
+        let observe_round = programs.wants("round_end");
         let mut stats = CudaSpecStats::default();
         if max_new == 0 {
             return Ok(stats);
@@ -2745,7 +2747,7 @@ impl Qwen4Cuda {
             let mut finished = false;
             let t_dec = std::time::Instant::now();
             'verify: while emitted < max_new && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
-                let start = study.as_ref().map(|_| std::time::Instant::now());
+                let start = (study.is_some() || observe_round).then(std::time::Instant::now);
                 let position = self.slots[0].pos;
                 let before = emitted;
                 let previous_ema = ema_acc;
@@ -2835,8 +2837,8 @@ impl Qwen4Cuda {
                     cur_tok = t;
                 }
                 let forced = override_ids.is_some();
-                if let (Some(study), Some(start)) = (study.as_deref_mut(), start) {
-                    study.rounds.push(RoundTrace {
+                if let Some(start) = start {
+                    let trace = RoundTrace {
                         position, remaining: max_new - before, ema: previous_ema,
                         available: if forced { requested } else { ext_w },
                         requested, width: w, short_ctx, forced,
@@ -2845,7 +2847,19 @@ impl Qwen4Cuda {
                         // Physical device advance can exceed delivery on a terminal round.
                         retained_inputs: new_pos - position, anchor: out_toks[produced - 1],
                         next_position: new_pos, control_ns, elapsed_us: start.elapsed().as_micros() as u64,
-                    });
+                    };
+                    if observe_round {
+                        programs.observe("round_end", &[
+                            ("width", w as f64), ("requested", requested as f64),
+                            ("position", position as f64), ("next_position", new_pos as f64),
+                            ("remaining", trace.remaining as f64), ("matched", n_acc as f64),
+                            ("produced", produced as f64), ("callback_count", trace.delivered as f64),
+                            ("retained_inputs", produced as f64), ("short_ctx", f64::from(short_ctx)),
+                            ("graph", f64::from(trace.graph)), ("control_ns", control_ns as f64),
+                            ("elapsed_us", trace.elapsed_us as f64),
+                        ]);
+                    }
+                    if let Some(study) = study.as_deref_mut() { study.rounds.push(trace); }
                 }
                 if finished {
                     break 'verify;
