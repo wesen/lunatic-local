@@ -75,3 +75,68 @@ Read `run_df2_round` and `launch_df2_round`. Repeat DC-008's `02-compare.py` bef
 ### Technical details
 
 One GB10 is sufficient for a local bound. It cannot reproduce a multi-GPU MPK claim.
+
+## Step 2: Specify the host delay measurement
+
+Measure the host delay that a GPU continuation could remove and decide whether to build it.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Ok, reate all the tickets, for each (use subagents if appropriate) Create  a detailed analysis / design / implementation guide that is for a new intern, explaining all the parts of the system needed to understand what it is, with prose paragraphs and bullet point sand pseudocode and diagrams and api references and file references. It should be very clear and technical. Store in the ticket and the nupload to remarkable.
+>
+>
+> then do 9 13 14 12 .
+>
+> ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Produce the DC-010 intern guide and deliver it to reMarkable.
+
+**Inferred user intent** — Give a new contributor enough evidence to reproduce the result and understand the limits of the runtime.
+
+**Commit (code)** — Guide delivery and ticket organization only.
+
+### What I did
+
+I traced the graph boundary, feature reads and the distinction between an on-CPU timer and exposed GPU delay. The guide explains how to derive a study decision from the removable fraction.
+
+### Why
+
+A new contributor needs a reproducible test and a clear boundary between measured evidence and proposed changes.
+
+### What worked
+
+Native compiler replay covered 111 decisions. The archived DC-003 comparison preserved 90 raw output identities. Neither measurement establishes an E4 speedup. The source references, local links, ticket metadata and fenced examples passed review.
+
+### What didn't work
+
+The recorded 73 ns mean policy section excludes device synchronization and other host work. It cannot bound the inter-launch gap.
+
+### What I learned
+
+Measure the host delay that a GPU continuation could remove and decide whether to build it.
+
+### What was tricky to build
+
+The implementation has to separate existing observations from the proposed experiment. Trace exposed host delay, GPU idle time and graph coverage for identical warmed decisions, including cancellation work.
+
+### What warrants a second pair of eyes
+
+Check timer domains, concurrency and overlap before subtracting host duration from the critical path.
+
+### What should be done in the future
+
+Collect warmed matched traces and apply the feasibility criterion before attempting a device continuation.
+
+### Code review instructions
+
+Start at [the guide](../design-doc/01-implementation-guide-for-compiling-bounded-continuations-for-the-gpu.md). Cross-check its worked example against the files in RelatedFiles. Check timer domains, concurrency and overlap before subtracting host duration from the critical path.
+
+### Technical details
+
+Cloud receipt from `remarquee upload bundle` with a depth-two table of contents. Physical device synchronization was not checked.
+
+```text
+OK: uploaded DC-010 Compiling bounded continuations for the GPU.pdf -> /ai/2026/12/19/DC-010
+```

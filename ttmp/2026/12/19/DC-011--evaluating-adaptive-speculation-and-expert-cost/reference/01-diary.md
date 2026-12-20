@@ -75,3 +75,68 @@ Run `python3 scripts/02-reduce.py scripts/pilot.jsonl` and repeat on `scripts/pa
 ### Technical details
 
 The `01-panel.py` loader checked the published file digest. The repeated invocation used a different private socket, represented in the saved script by `--socket`. Both sessions exited. Only the pre-existing service remained on the GPU.
+
+## Step 2: Specify the benchmark and its negative controls
+
+Compare adaptive scheduling and expert-cost features on matched workloads.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Ok, reate all the tickets, for each (use subagents if appropriate) Create  a detailed analysis / design / implementation guide that is for a new intern, explaining all the parts of the system needed to understand what it is, with prose paragraphs and bullet point sand pseudocode and diagrams and api references and file references. It should be very clear and technical. Store in the ticket and the nupload to remarkable.
+>
+>
+> then do 9 13 14 12 .
+>
+> ccommit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Produce the DC-011 intern guide and deliver it to reMarkable.
+
+**Inferred user intent** — Give a new contributor enough evidence to reproduce the result and understand the limits of the runtime.
+
+**Commit (code)** — Guide delivery and ticket organization only.
+
+### What I did
+
+I checked both reductions and described the required workload split, action comparators, per-launch expert labels, dense reference and shuffled-feature controls.
+
+### Why
+
+A new contributor needs a reproducible test and a clear boundary between measured evidence and proposed changes.
+
+### What worked
+
+The immediate-prime panel matched cache counts for all 26 pairs. Both reductions reproduce the archived reports. The paired native result is essentially unchanged. The source references, local links, ticket metadata and fenced examples passed review.
+
+### What didn't work
+
+The first HTTP panel confounded cache state with policy. No measured comparison matched cached counts across every arm.
+
+### What I learned
+
+Compare adaptive scheduling and expert-cost features on matched workloads.
+
+### What was tricky to build
+
+The implementation has to separate existing observations from the proposed experiment. Pin workload and model manifests, separate pilot, tuning and held-out splits and qualify all policies against DC-013.
+
+### What warrants a second pair of eyes
+
+Check that observed expert counts belong to the correct launch and that a future label never enters the decision view.
+
+### What should be done in the future
+
+Qualify all arms on DC-013, then collect held-out data before making E2 or E3 claims.
+
+### Code review instructions
+
+Start at [the guide](../design-doc/01-implementation-guide-for-evaluating-adaptive-speculation-and-expert-cost.md). Cross-check its worked example against the files in RelatedFiles. Check that observed expert counts belong to the correct launch and that a future label never enters the decision view.
+
+### Technical details
+
+Cloud receipt from `remarquee upload bundle` with a depth-two table of contents. Physical device synchronization was not checked.
+
+```text
+OK: uploaded DC-011 Evaluating adaptive speculation and expert cost.pdf -> /ai/2026/12/19/DC-011
+```

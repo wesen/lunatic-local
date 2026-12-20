@@ -54,4 +54,6 @@ A single Rust callback is the simplest implementation and gives the cost referen
 
 ## Workspace
 
+[Implementation guide](design-doc/01-implementation-guide-for-stateful-programs-across-inference-hooks.md)
+
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)

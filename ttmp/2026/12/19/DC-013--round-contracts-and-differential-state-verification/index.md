@@ -51,4 +51,6 @@ The negative control looks at the draft. It keeps the coupled output on a one an
 
 ## Workspace
 
+[Implementation guide](design-doc/01-implementation-guide-for-round-contracts-and-differential-state-verification.md)
+
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md)

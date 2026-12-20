@@ -48,4 +48,6 @@ If the opportunity survives, lower only a bounded choice among prepared continua
 
 ## Workspace
 
+[Implementation guide](design-doc/01-implementation-guide-for-compiling-bounded-continuations-for-the-gpu.md)
+
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)

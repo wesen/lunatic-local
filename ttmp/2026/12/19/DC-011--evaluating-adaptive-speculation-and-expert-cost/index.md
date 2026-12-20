@@ -68,4 +68,6 @@ Separate post-prefill committed throughput from full HTTP rates and open-loop se
 
 ## Workspace
 
+[Implementation guide](design-doc/01-implementation-guide-for-evaluating-adaptive-speculation-and-expert-cost.md)
+
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-012](../DC-012--live-inference-observatory-and-benchmark-replay/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)

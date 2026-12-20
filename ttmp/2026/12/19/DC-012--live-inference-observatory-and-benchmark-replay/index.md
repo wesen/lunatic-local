@@ -55,4 +55,6 @@ Repeat the DC-008 saturation test with no probe, aggregate counters, a slow read
 
 ## Workspace
 
+[Implementation guide](design-doc/01-implementation-guide-for-live-inference-observatory-and-benchmark-replay.md)
+
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)
