@@ -149,3 +149,116 @@ pub fn qualify(
     println!("QUALIFIED {checked} forced cases");
     Ok(())
 }
+
+/// A cold prompt cache per request, with warmed graphs and shortlist. DFlash
+/// reset clears the attention rings but retains its dynamic vocabulary.
+/// Include feature production and callback handling in elapsed time, serialize later.
+pub fn panel(
+    runner: &mut Qwen4Cuda,
+    sampled: (&CudaSampleCfg, u64),
+    limit: usize,
+    render: impl Fn(&str, &str) -> Result<Vec<u32>>,
+    stop: impl Fn(u32) -> bool,
+) -> Result<()> {
+    use cuda::host::RoundPolicy::*;
+    use std::time::Instant;
+    ensure!(
+        runner.sm() == cuda::runtime::Sm::Sm121a,
+        "sampled panel requires a Spark"
+    );
+    ensure!(
+        limit > 1 && limit < runner.slot_ctx_cap(),
+        "expected a decode budget fitting the slot"
+    );
+    let policies = [
+        ("plain", Native),
+        ("native", Native),
+        ("compiled", Compiled),
+        ("four", Fixed(4)),
+        ("eight", Fixed(8)),
+        ("twelve", Fixed(12)),
+        ("sixteen", Fixed(16)),
+        ("confidence", Confidence),
+        ("distinct", Distinct),
+        ("groups", Groups),
+    ];
+    let tasks = [
+        (
+            "code",
+            "Implement a Python priority queue with stable tie breaking, cancellation by handle, and tests for every public method.",
+        ),
+        (
+            "records",
+            "Output only JSON Lines for 60 consecutive shipments. Use the pattern {\"warehouse\":\"Berlin\",\"priority\":2,\"status\":\"ready\",\"batch\":1} and increment batch by one.",
+        ),
+        (
+            "prose",
+            "Explain the annual variation in daylight at high latitudes. Include a detailed discussion of twilight and refraction.",
+        ),
+    ];
+    let mut failures = 0;
+    for (name, prompt) in tasks {
+        let ids = render(prompt, "off")?;
+        ensure!(
+            ids.len() + limit + cuda::host::MAX_VERIFY_W + 2 < runner.slot_ctx_cap(),
+            "increase --ctx"
+        );
+        let mut reference = None;
+        // An untimed pass through every arm per prompt prevents the first
+        // measured drafter from paying for novel shortlist entries alone.
+        let mut native_widths = None;
+        for (warm, reverse) in [(true, false), (false, false), (false, true)] {
+            for j in 0..policies.len() {
+                let (arm, policy) = policies[if reverse { policies.len() - 1 - j } else { j }];
+                runner.reset()?;
+                let mut study = RoundStudy {
+                    policy,
+                    ordinary: arm == "plain",
+                    ..Default::default()
+                };
+                let mut tokens = Vec::with_capacity(limit);
+                let mut times = Vec::with_capacity(limit);
+                let start = Instant::now();
+                let stats = runner.study_rounds(
+                    &ids,
+                    limit,
+                    Some(sampled),
+                    &mut |t| {
+                        tokens.push(t);
+                        times.push(start.elapsed().as_nanos() as u64);
+                        !stop(t)
+                    },
+                    &mut study,
+                )?;
+                let ns = start.elapsed().as_nanos() as u64;
+                ensure!(
+                    stats.cached_tokens == 0 && (study.ordinary || !study.rounds.is_empty()),
+                    "inactive or cached trial"
+                );
+                let expected = reference.get_or_insert_with(|| tokens.clone());
+                let equal = *expected == tokens;
+                failures += usize::from(!equal);
+                let delivered = tokens.len() - usize::from(tokens.last().is_some_and(|&t| stop(t)));
+                let widths: Vec<_> = study.rounds.iter().map(|r| r.width).collect();
+                let control_ns: u64 = study.rounds.iter().map(|r| r.control_ns).sum();
+                if !warm && (arm == "native" || arm == "compiled") {
+                    let baseline = native_widths.get_or_insert_with(|| widths.clone());
+                    ensure!(
+                        widths == *baseline,
+                        "unstable baseline decisions for {name} / {arm}"
+                    );
+                }
+                println!(
+                    "TRIAL {}",
+                    json!({"name":name,"warm":warm,"reverse":reverse,"arm":arm,"equal":equal,
+                    "tokens":tokens,"delivered":delivered,"ns":ns,"at_ns":times,"widths":widths,"control_ns":control_ns})
+                );
+            }
+        }
+    }
+    ensure!(
+        failures == 0,
+        "{failures} trials disagreed with ordinary token IDs"
+    );
+    Ok(())
+}

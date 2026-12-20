@@ -121,6 +121,10 @@ fn main() -> Result<()> {
 
         let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0 };
         let sampled = (&cfg, 7632647173703958409u64);
+        if has("--study-policies") {
+            let Runner::Tp1(r) = &mut runner else { anyhow::bail!("policy study requires --tp 1") };
+            return rounds::panel(r, sampled, iters, render, |id| id == tok.eos() || tok.extra_stops().contains(&id));
+        }
         if has("--qualify-rounds") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("qualification requires --tp 1") };
             let ids = render("Write a Python function that returns the squares of the first ten positive integers.", "off")?;
@@ -129,7 +133,11 @@ fn main() -> Result<()> {
                 "native" => RoundPolicy::Native,
                 "observe" => RoundPolicy::Observe,
                 "compiled" => RoundPolicy::Compiled,
-                _ => anyhow::bail!("expected --round-policy native, observe or compiled"),
+                "confidence" => RoundPolicy::Confidence,
+                "distinct" => RoundPolicy::Distinct,
+                "groups" => RoundPolicy::Groups,
+                _ => anyhow::bail!("unknown --round-policy"),
+
             };
             println!("POLICY {policy:?}");
             return rounds::qualify(policy, r, &ids, sampled);

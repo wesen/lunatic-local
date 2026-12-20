@@ -38,3 +38,33 @@ The finite calculus and the initial policy are adapted from the December 19
 The original width expression comes from LunaRoute's Qwen4Cuda runner at
 e3c9f6a. The fixedDraw rewrite, backend qualification, trace replay and local
 submodule integration are part of this experiment.
+
+## Comparing policies on one Spark
+
+```sh
+cargo build --release --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda
+target/release/perf_qwen4_cuda --model ../q4 --draft ../draft --ctx 4096 --chunk 512 --study-policies --iters 128
+```
+
+The panel always uses the sampled configuration of the parity harness. Run
+with a public benchmark prompt because the logs include model token IDs.
+Each workload runs once through every arm for warmup, then forward and
+reverse. The last two passes are timed including prefill. Reset clears prompt
+checkpoints and attention rings but the draft shortlist persists. The harness
+requires identical native and compiled schedules on measured passes.
+
+The four fixed arms cap the requested width at 4, 8, 12 or 16, choosing the
+largest supported value within that cap and the available rows. Adaptive arms
+preserve the native extended-width choices. For the four/eight decision,
+`confidence` sums the probabilities of reaching draft positions four through
+seven. Its cutoff comes from GB10-041. `distinct` and `groups` divide that
+score by predicted relative incremental expert work. Only the eight token IDs
+and confidence from the previous draft are required. The latter three policy
+names also work with `--qualify-rounds --round-policy`.
+
+The fitted parameters in routes.json come from DC-003 scripts/00-fit.py and
+GB10-028 on the historical Tulip branch. DC-003 scripts/02-report.py validates
+token parity and computes rates, callback gaps and host control times. CPU
+control time includes proposal inspection, suffix extension and the policy.
+Device confidence generation contributes to wall time separately. These
+policies are experimental. No server default is changed.

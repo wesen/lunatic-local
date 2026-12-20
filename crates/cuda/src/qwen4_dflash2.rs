@@ -983,7 +983,9 @@ impl Qwen4DFlash2 {
         d_pos: u64,
         d_anchor: u64,
         d_verify_toks: u64,
+        confidences: u64,
     ) -> Result<()> {
-        self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, 0, None, None)
+        ensure!(confidences == 0 || self.cfg.block_size == 8, "confidence requires block size eight");
+        self.propose_block8_batch_async(stream, kernels, target_embed_ptr, lm_head, 1, d_pos, d_anchor, 0, d_verify_toks, confidences, None, None)
     }
 }

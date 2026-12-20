@@ -341,7 +341,9 @@ pub struct Qwen4Cuda {
     persistent_grid: u32,
     graph_m1_short: Option<GraphExec>,
     graph_m1_long: Option<GraphExec>,
-    graph_df2: std::collections::HashMap<(usize, bool, VerifyHead), GraphExec>,
+    // Captured proposal kernels bind either a null or a stable output pointer.
+    draft_confidence: Option<HostMappedBuffer>,
+    graph_df2: std::collections::HashMap<(usize, bool, VerifyHead, bool), GraphExec>,
     graph_batch_short: [Option<GraphExec>; 6], // B in [2, 4, 8, 16, 32, 64]
     graph_batch_spec: std::collections::HashMap<(usize, usize, bool), GraphExec>, // (B, W, short_ctx)
     graph_batch_df2: std::collections::HashMap<usize, GraphExec>, // B in {8, 16, 32, 64}
@@ -892,6 +894,7 @@ impl Qwen4Cuda {
             persistent_grid,
             graph_m1_short: None,
             graph_m1_long: None,
+            draft_confidence: None,
             graph_df2: std::collections::HashMap::new(),
             graph_batch_short: [None, None, None, None, None, None],
             graph_batch_spec: std::collections::HashMap::new(),
@@ -2492,15 +2495,15 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn run_df2_round(&mut self, plan: DflashRound, head: VerifyHead) -> Result<()> {
+    fn run_df2_round(&mut self, plan: DflashRound, head: VerifyHead, confidence: u64) -> Result<()> {
         let DflashRound { width: w, short_ctx, .. } = plan;
         if !matches!(w, 4 | 8 | 12 | 16) || env_flag("Q4_NO_GRAPH") {
-            return self.launch_df2_round(w, short_ctx, head);
+            return self.launch_df2_round(w, short_ctx, head, confidence);
         }
-        let key = (w, short_ctx, head);
+        let key = (w, short_ctx, head, confidence != 0);
         if !self.graph_df2.contains_key(&key) {
             let cap = Graph::begin_capture_relaxed(&self.stream)?;
-            self.launch_df2_round(w, short_ctx, head)?;
+            self.launch_df2_round(w, short_ctx, head, confidence)?;
             let exec = cap.end()?.instantiate(0)?;
             exec.upload(&self.stream)?;
             self.stream.synchronize()?;
@@ -2509,7 +2512,7 @@ impl Qwen4Cuda {
         self.graph_df2[&key].launch(&self.stream)
     }
 
-    fn launch_df2_round(&self, w: usize, short_ctx: bool, head: VerifyHead) -> Result<()> {
+    fn launch_df2_round(&self, w: usize, short_ctx: bool, head: VerifyHead, confidence: u64) -> Result<()> {
         let use_pdl = !env_flag("INK_NO_PDL");
         let n_gdn = self.cfg.num_gdn_layers();
         self.forward_body(0, self.scratch.verify_toks_host.ptr(), w, 0, self.scratch.d_pos.ptr(), true, false, true, short_ctx)?;
@@ -2601,6 +2604,7 @@ impl Qwen4Cuda {
                 self.scratch.d_pos.ptr(),
                 self.scratch.d_anchor.ptr(),
                 self.scratch.verify_toks_host.ptr(),
+                confidence,
             )?;
         }
         Ok(())
@@ -2654,6 +2658,9 @@ impl Qwen4Cuda {
         ensure!(matches!(study.first_drafts.len(), 0 | 3 | 7 | 11 | 15)
             && study.first_drafts.iter().all(|&id| (id as usize) < self.cfg.vocab_size),
             "expected 3, 7, 11 or 15 valid draft tokens");
+        if study.policy.needs_confidence() && self.draft_confidence.is_none() {
+            self.draft_confidence = Some(HostMappedBuffer::alloc_zeroed(&self.ctx, 7 * size_of::<f32>())?);
+        }
         study.rounds.clear();
         self.generate_inner(prompt, max_new, sample, None, sink, true, Some(study))
     }
@@ -2705,6 +2712,12 @@ impl Qwen4Cuda {
             }
             let allow_w16 = !env_flag("Q4_NO_W16");
 
+            let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
+            let confidence = if policy.needs_confidence() {
+                self.draft_confidence.as_ref().unwrap().ptr()
+            } else {
+                0
+            };
             let init_pos = [self.slots[0].pos as i32];
             let init_anc = [tok0 as i32];
             self.scratch.d_pos.write_async(0, bytemuck::cast_slice(&init_pos), &self.stream)?;
@@ -2718,6 +2731,7 @@ impl Qwen4Cuda {
                     self.scratch.d_pos.ptr(),
                     self.scratch.d_anchor.ptr(),
                     self.scratch.verify_toks_host.ptr(),
+                    confidence,
                 )?;
             }
             self.stream.synchronize()?;
@@ -2758,8 +2772,12 @@ impl Qwen4Cuda {
                     block[0] = cur_tok;
                     block[1..=ids.len()].copy_from_slice(ids);
                     DflashRound::new(ids.len() + 1, position, self.cfg.indexer_budget)
+                } else if confidence != 0 {
+                    // The preceding proposal has completed at the stream synchronization.
+                    let probs = bytemuck::cast_slice(self.draft_confidence.as_ref().unwrap().host_slice());
+                    ensure!(probs.iter().all(|&p| p > 0.0 && p <= 1.0), "invalid DFlash confidence");
+                    DflashRound::adaptive(policy, ext_w, &block, probs, position, self.cfg.indexer_budget)
                 } else {
-                    let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
                     DflashRound::choose(policy, ext_w, ema_acc, position, self.cfg.indexer_budget)?
                 };
                 let DflashRound { requested, width: w, short_ctx } = plan;
@@ -2777,7 +2795,7 @@ impl Qwen4Cuda {
                     }
                     self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..w]), &self.stream)?;
                 }
-                self.run_df2_round(plan, head)?;
+                self.run_df2_round(plan, head, confidence)?;
                 self.stream.synchronize()?;
 
                 let (produced, out_toks, new_pos) = {
@@ -2822,7 +2840,7 @@ impl Qwen4Cuda {
                         position, remaining: max_new - before, ema: previous_ema,
                         available: if forced { requested } else { ext_w },
                         requested, width: w, short_ctx, forced,
-                        graph: self.graph_df2.contains_key(&(w, short_ctx, head)) && !env_flag("Q4_NO_GRAPH"),
+                        graph: self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) && !env_flag("Q4_NO_GRAPH"),
                         matched: n_acc, produced, delivered: emitted - before,
                         // Physical device advance can exceed delivery on a terminal round.
                         retained_inputs: new_pos - position, anchor: out_toks[produced - 1],

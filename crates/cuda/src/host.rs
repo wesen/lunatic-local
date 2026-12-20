@@ -274,6 +274,16 @@ pub enum RoundPolicy {
     Native,
     Observe,
     Compiled,
+    Fixed(usize),
+    Confidence,
+    Distinct,
+    Groups,
+}
+
+impl RoundPolicy {
+    pub fn needs_confidence(self) -> bool {
+        matches!(self, Self::Confidence | Self::Distinct | Self::Groups)
+    }
 }
 
 #[cfg(any(feature = "cuda", test))]
@@ -291,7 +301,36 @@ impl DflashRound {
         Self { requested, width, short_ctx }
     }
 
+    // Score the additional positions reachable at width eight. The route
+    // predictors adjust the decision using only the current input token IDs.
+    pub(crate) fn adaptive(policy: RoundPolicy, ready: usize, block: &[u32], probs: &[f32], pos: usize, budget: usize) -> Self {
+        let mut survival = 1.0;
+        let mut extra = 0.0;
+        for (i, &p) in probs.iter().enumerate() {
+            survival *= p;
+            if i >= 3 {
+                extra += survival;
+            }
+        }
+        let slope = match policy {
+            RoundPolicy::Distinct => generated::DISTINCT,
+            RoundPolicy::Groups => generated::GROUPS,
+            _ => 0.0,
+        };
+        if slope != 0.0 {
+            let repeats = (4..8).filter(|&i| block[..i].contains(&block[i])).count();
+            let cost = 1.0 + slope * (repeats as f32 - generated::MEAN_REPEATS);
+            extra /= cost;
+        }
+        Self::new(generated::confidence_width(ready, extra), pos, budget)
+    }
+
     pub(crate) fn choose(policy: RoundPolicy, ready: usize, ema: f32, pos: usize, budget: usize) -> anyhow::Result<Self> {
+        if let RoundPolicy::Fixed(max) = policy {
+            anyhow::ensure!(matches!(max, 4 | 8 | 12 | 16), "unsupported fixed width");
+            let w = [16, 12, 8, 4].into_iter().find(|w| *w <= max.min(ready)).unwrap();
+            return Ok(Self::new(w, pos, budget));
+        }
         if policy == RoundPolicy::Compiled {
             return Ok(generated::plan(ready, ema, pos, budget));
         }
@@ -396,14 +435,30 @@ mod round_tests {
     use super::*;
 
     #[test]
+    fn adaptive_uses_only_ready_rows_and_keeps_extensions() {
+        for p in [RoundPolicy::Confidence, RoundPolicy::Distinct, RoundPolicy::Groups] {
+            for (ready, prob, width) in [(8, 1.0, 8), (8, 0.0, 4), (12, 0.0, 12), (16, 0.0, 16)] {
+                let plan = DflashRound::adaptive(p, ready, &[1; 8], &[prob; 7], 0, 32);
+                assert_eq!(plan.width, width);
+            }
+        }
+        for n in 8..=32 {
+            let w = DflashRound::choose(RoundPolicy::Fixed(16), n, 0.0, 0, 32).unwrap().width;
+            assert!(w <= n && [8, 12, 16].contains(&w));
+        }
+    }
+
+    #[test]
     fn compiled_width_matches_source_and_native() {
         let vectors = include_str!("host/vectors.txt");
-        assert_eq!(vectors.lines().count(), 264);
+        assert_eq!(vectors.lines().count(), 363);
         for line in vectors.lines() {
             let mut v = line.split_whitespace();
             let ready = v.next().unwrap().parse::<usize>().unwrap().max(8);
             let ema = f32::from_bits(v.next().unwrap().parse().unwrap());
             let expected: usize = v.next().unwrap().parse().unwrap();
+            let expected_confidence: usize = v.next().unwrap().parse().unwrap();
+            assert_eq!(generated::confidence_width(ready, ema), expected_confidence);
             for pos in 0..=33 {
                 let plan = DflashRound::choose(RoundPolicy::Observe, ready, ema, pos, 32).unwrap();
                 assert_eq!(plan.requested, expected);
