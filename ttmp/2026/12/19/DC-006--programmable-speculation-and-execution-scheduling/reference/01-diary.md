@@ -159,3 +159,57 @@ Run `node tools/decoding-compiler/programs.test.mjs` and `cargo test --locked --
 ### Technical details
 
 In three warm 64-token requests native took 505.29 ms median. Confidence, distinct and grouped estimates took 437.25, 436.14 and 439.05 ms with identical width counts to each other. Plain took 1086.25 ms. These are HTTP durations on bling and include server overhead.
+
+## Step 4: Resolve local shader and compiler prerequisites
+
+During final integration I revisited the Vulkan build after the distribution glslc failed. The repository CI configuration already pins a compiler with support for the missing extension. The model build completed with that package and the installed Rust 1.90 toolchain.
+
+### Prompt Context
+
+See Step 3.
+
+**Assistant interpretation** — Implement and test DC-006, commit the change and publish a technical report.
+
+**Inferred user intent** — Make live inference programmable with measured, reviewable behavior.
+
+**Commit (code)** — 65e7a27, rechecked with 03db0ed
+
+### What I did
+
+Checked `.github/workflows/ci.yml`, downloaded its pinned shaderc package, verified SHA-256 and extracted it under `/tmp/dcshaderci`. Probed `glslc --version` and `rustc +1.90.0 --version`. Built the Vulkan model offline.
+
+### Why
+
+The proposal selector in `qwen4_gpu.rs` is enabled by the Vulkan feature. A CUDA build does not compile that module.
+
+### What worked
+
+The CI shader package passed its checksum and compiled the shaders. `cargo +1.90.0 check --locked --offline -p model --features vulkan` finished in 1m22s with warnings.
+
+### What didn't work
+
+Rust 1.88 rejected the existing AVX-512 intrinsics and target feature in `cohere_asr_gpu.rs` after shader compilation. The installed Rust 1.90 toolchain accepted them.
+
+### What I learned
+
+There were two independent toolchain dependencies. Using the project compiler and a newer installed Rust version resolved both.
+
+### What was tricky to build
+
+The distribution shader compiler and the CI binary both identify with similar shaderc version strings. The CI build reports 2025-04-29 dependencies.
+
+### What warrants a second pair of eyes
+
+Build success does not qualify switching between retrieval and pending MTP execution on a physical device.
+
+### What should be done in the future
+
+Run that specific device test when a supported model and hardware are available.
+
+### Code review instructions
+
+Prepend the checksum-verified package's `usr/bin` directory to the command search path and run the model check above. Keep the actual Spark evidence separate.
+
+### Technical details
+
+No global compiler installation or change to the repository toolchain was needed.
