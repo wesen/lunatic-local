@@ -15,3 +15,5 @@
 ## 2026-12-20
 
 Ticket closed
+
+- `2932dac` and `a4f5178` added metrics and panel exports, optional response content, and the TraceTokens program. See the two export scripts and the final diary entry.

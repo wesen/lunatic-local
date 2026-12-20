@@ -283,3 +283,69 @@ The counter and JavaScript sessions used a disposable project. The browser was c
 ![The raw tool and program stream during source generation](../various/dc023-live-events.png)
 
 ![The approved app stays mounted while the GPU execution receipt is expanded as YAML](../various/dc023-results-yaml.png)
+
+## Step 5: Export selected measurements, a chat turn and recorded token IDs
+
+A metrics report can include every invocation for the selected answer. The panel picker produces a separate report with only the chosen views and their display data. The optional chat export adds the current prompt, answer paragraphs and generated tool input. It excludes previous turns, other branches, tool outputs and file diffs.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Ok, can I also have a "export to HTML" and other options for the metrics view? so I can export all the metrics but also just some of the graphs or so? [Image #1]
+>
+> do you have also enough metadata to like, add the inference round HTML from the chat in there too? so we get the actual tokens and such?
+
+**Assistant interpretation** — Reuse the existing Relay exporter for the inspector. Preserve the selected call or answer and distinguish the measured token stream from the saved chat text.
+
+**Inferred user intent** — Share the measurements independently or include enough generated content to study what happened in each verification round.
+
+**Commit (code)** — `2932dac` and `a4f5178`.
+
+### What I did
+
+Added an Export menu to the toolbar, the tab context menu and each widget. The interactive HTML viewer uses Relay's chart and table renderers. Extended the normalizer to validate entire captured series during export. The live row limits still apply to the dashboard. Recorded a paragraph's invocation ID when first receiving it. Added the separate operator-selected TraceTokens mode.
+
+### Why
+
+A screenshot omits samples outside the live chart. The selected answer contains per-call events even after the chat event viewer has rolled over. Text patches do not reliably identify tokens. The delivery hook supplies the actual index and ID.
+
+### What worked
+
+The 503-point fixture produced 14 downloads, including an offline two-panel report, one scoped call, the selected chat turn, raw measurement data, and chart SVG, PNG and PDF. The chart contained 503 points while the dashboard displayed 500. Twelve workbench tests and the production build passed. The real Spark HTTP probe produced 55 IDs and eight rounds. In a separate Chrome session the saved report matched all 54 output IDs against eight rounds. Both counts matched their own completion records.
+
+### What didn't work
+
+Earlier chats lack exact output IDs. Older multi-call answers have paragraphs without a saved invocation ID. The full answer remains available through All calls. A synthetic run logged a failed favicon request from the private browser profile. The HTML files were opened offline with no application server.
+
+### What I learned
+
+The first output token precedes speculative verification. Stop callbacks can terminate a round without sending the terminal token. The ID table uses the first callback index and callback count and displays only recorded deliveries.
+
+### What was tricky to build
+
+Filtering out unrelated panels requires limiting the serialized objects as well as the rendered views. The exporter constructs a fresh bundle and snapshots the invocation data when the menu opens. The test checks the serialized data and includes a literal closing script tag in program output to exercise the embedding rules.
+
+### What warrants a second pair of eyes
+
+Output IDs are reconstructible content. Full HTML, JSON and event CSV exports from TraceTokens include them. The normal Trace mode remains available for sessions that should not record those IDs. The response option can include generated code. Relay's saved card limits can shorten source on reload.
+
+### What should be done in the future
+
+If per-token text becomes necessary, decode the ID sequence with the exact model tokenizer. Retain byte offsets where characters span two or more token IDs.
+
+### Code review instructions
+
+From the checkout root, build the workbench and run `python3 ttmp/2026/12/20/DC-023--relay-workspace-and-javascript-for-inference/scripts/03-metrics-export.py --chrome /usr/bin/google-chrome`. The synthetic test supplies all model responses. The separate `scripts/04-token-report.py` test uses a public counting prompt on port 4174. It reopens the downloaded file in a fresh offline browser context.
+
+### Technical details
+
+The request start hook saves the output budget. At each round, `budget - remaining` gives the first callback index. The viewer groups observed delivery indices in the half-open range starting there and extending for `callback_count` positions. The compiler uses `tk.ir('inference-program')` in `tools/decoding-compiler/programs.mjs`, and `compileHandler` verifies SSA before producing the instruction stream.
+
+![Metrics export menu](../various/dc023-export-menu.png)
+
+![Choosing two panels](../various/dc023-choose-panels.png)
+
+![Offline report with per-call results](../various/dc023-offline-metrics.png)
+
+![Delivered IDs from the counting prompt](../various/dc023-token-report.png)
