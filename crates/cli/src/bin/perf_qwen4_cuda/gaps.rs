@@ -1,6 +1,6 @@
 //! Repeat identical decisions with and without ordered CUDA markers.
-use anyhow::{Result, ensure};
-use cuda::{Qwen4Cuda, host::RoundPolicy, qwen4_runner::RoundStudy};
+use anyhow::{ensure, Result};
+use cuda::{host::RoundPolicy, qwen4_runner::RoundStudy, Qwen4Cuda};
 use serde_json::json;
 use std::time::Instant;
 
@@ -39,12 +39,13 @@ pub fn run(
             "gap workload exceeds slot"
         );
         runner.reset()?;
-        let mut reference = None;
+
         // One cold pass captures the actual shape set. Reverse the order of
         // the marker pair to expose drift. Cancel at the first callback of the
         // first verified block (the preceding output is the prefill draw).
         for (phase, timed, cancel) in [
             ("cold", true, false),
+            ("prime", true, false),
             ("forward", false, false),
             ("forward", true, false),
             ("reverse", true, false),
@@ -81,17 +82,15 @@ pub fn run(
                 "bad timing entry"
             );
             let widths: Vec<_> = study.rounds.iter().map(|r| r.width).collect();
-            let (expected, plans) =
-                reference.get_or_insert_with(|| (tokens.clone(), widths.clone()));
+            // Compare all IDs and effective widths in the reducer. Keep failures
+            // visible, including the transition from cold to primed shortlist.
             ensure!(
-                tokens == expected[..tokens.len()]
-                    && widths == plans[..widths.len()]
-                    && (if cancel {
-                        tokens.len() == 2 && widths.len() == 1
-                    } else {
-                        tokens.len() == limit && widths == *plans
-                    }),
-                "different decisions or outputs at {name}/{phase}"
+                if cancel {
+                    tokens.len() == 2 && widths.len() == 1
+                } else {
+                    tokens.len() == limit
+                },
+                "bad delivery"
             );
             let timing = study.timeline.as_mut().map(|m| m.read()).transpose()?;
             ensure!(

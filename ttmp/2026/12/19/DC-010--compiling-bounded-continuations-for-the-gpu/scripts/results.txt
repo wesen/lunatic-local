@@ -1,0 +1,23 @@
+code cancel undelivered 3 return_ns 176
+records cancel undelivered 2 return_ns 192
+prose cancel undelivered 5 return_ns 192
+code cold matches warmed IDs True cold matches warmed plan False
+records cold matches warmed IDs True cold matches warmed plan False
+prose cold matches warmed IDs True cold matches warmed plan False
+graph markers False decode_ms 3178.067 rate 118.94 callback_p95_ms 29.1333
+graph markers True decode_ms 3175.627 rate 119.032 callback_p95_ms 29.1208
+dispatches with markers incl setup {'capture_upload': 5, 'replay': 247}
+direct markers False decode_ms 3214.513 rate 117.592 callback_p95_ms 29.0779
+direct markers True decode_ms 3212.305 rate 117.673 callback_p95_ms 29.6693
+dispatches with markers incl setup {'direct': 252}
+profile markers False decode_ms 3178.394 rate 118.928 callback_p95_ms 29.4136
+profile markers True decode_ms 3182.678 rate 118.768 callback_p95_ms 29.1762
+dispatches with markers incl setup {'capture_upload': 5, 'replay': 247}
+event charged_ns 1570816 decode_ns 3175626909 fraction_pct 0.0495 gain_ceiling_pct 0.0495
+marker time change pct -0.0768
+CUPTI graph intervals 244 busy auxiliary ns 0 uncovered ns 5301408 before host submission ns 4597328
+profiler charged_ns 5301408 decode_ns 6361072366 fraction_pct 0.0833 gain_ceiling_pct 0.0834
+code charged_ns 439552 decode_ns 480209261 fraction_pct 0.0915 gain_ceiling_pct 0.0916
+records charged_ns 353248 decode_ns 385613116 fraction_pct 0.0916 gain_ceiling_pct 0.0917
+prose charged_ns 709728 decode_ns 717646904 fraction_pct 0.0989 gain_ceiling_pct 0.099
+E4 stop required removable fraction 0.02912621359223301
