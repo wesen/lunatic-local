@@ -3224,11 +3224,14 @@ pub fn drain_generation_queue(
                 let version=active[0].programs.revision("select_batch");
                 let compatible=active.iter().all(|s|s.programs.revision("select_batch")==version);
                 let size=active.len() as f64;
-                let menu=["plain","spec"];
+                // DC-013: fixed-membership plain and speculative batches disagree
+                // even at equal greedy input IDs. Record proposals but keep the
+                // native path until the two shapes pass the same target contract.
+                let native=if eligible {"spec"}else{"plain"};
                 let spec=if compatible {
                     active[0].programs.programs().select("select_batch",
                         &[("size",size),("eligible",f64::from(eligible))],
-                        if eligible {"spec"}else{"plain"},&menu[..1+usize::from(eligible)])=="spec"
+                        native,&[native])=="spec"
                 }else{eligible};
                 if spec {
                     let multi_preds = match runner.step_batched_spec_slots(&b_slots, &b_toks, &b_pos) {

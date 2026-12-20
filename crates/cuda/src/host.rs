@@ -301,6 +301,20 @@ impl DflashRound {
         Self { requested, width, short_ctx }
     }
 
+    /// The one-shot callback owns the runner until the last writer completes.
+    /// Read the accepted length and device cursor from the same completion.
+    pub(crate) fn resolve(
+        self,
+        position: usize,
+        wait: impl FnOnce() -> anyhow::Result<(i32, [u32; MAX_VERIFY_W], i32)>,
+    ) -> anyhow::Result<(usize, [u32; MAX_VERIFY_W], usize)> {
+        let (raw, tokens, end) = wait()?;
+        anyhow::ensure!(raw > 0 && raw as usize <= self.width && end >= 0
+            && position.checked_add(raw as usize) == Some(end as usize),
+            "invalid device progress");
+        Ok((raw as usize, tokens, end as usize))
+    }
+
     // Score the additional positions reachable at width eight. The route
     // predictors adjust the decision using only the current input token IDs.
     pub(crate) fn adaptive(policy: RoundPolicy, ready: usize, block: &[u32], probs: &[f32], pos: usize, budget: usize) -> Self {
@@ -472,4 +486,28 @@ mod round_tests {
             }
         }
     }
+}
+
+#[test]
+fn completion_tracks_writer_and_entry_position() {
+    use std::{sync::mpsc::sync_channel, thread};
+    let plan = DflashRound::new(8, 29, 32);
+    assert_eq!(plan.width, 3);
+    let (start, wait) = sync_channel(0);
+    let (publish, done) = sync_channel(0);
+    // Hold the simulated final writer until the consumer requests completion.
+    let writer = thread::spawn(move || {
+        wait.recv().unwrap();
+        publish.send((2, [19; MAX_VERIFY_W], 31)).unwrap();
+    });
+    let (n, ids, end) = plan.resolve(29, move || {
+        start.send(())?;
+        Ok(done.recv()?)
+    }).unwrap();
+    writer.join().unwrap();
+    assert_eq!((n, ids[n - 1], end), (2, 19, 31));
+    for (n, end) in [(0, 29), (4, 33), (2, 32), (2, 12), (-1, 28)] {
+        assert!(plan.resolve(29, || Ok((n, [0; MAX_VERIFY_W], end))).is_err());
+    }
+    assert!(plan.resolve(29, || anyhow::bail!("writer failed")).is_err());
 }

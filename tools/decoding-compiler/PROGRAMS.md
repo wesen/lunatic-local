@@ -92,9 +92,16 @@ Use shadow("select_verify_width", ...) to record a proposal while retaining
 the native choice. Inspect counters read native/proposed/applied, in that
 order. A pick outside the current menu resolves to native. The engine still
 clamps spans to context and available rows. An active selector is unique per
-hook. Batch selection applies only to compatible revisions. Forcing plain
-batch steps changed greedy completions on Spark. Treat it as an opt-in
-experiment and check actual outputs. See DC-006 scripts/batch.log.
+hook. The operator list and inspection responses include a versioned contract
+with the role and visible field reads per handler. An observer reports facts,
+a scheduling handler proposes a menu entry, and a semantic edit changes
+the target and needs a matching ordinary reference.
+
+Batch proposals require compatible revisions. Both DC-013 fixed-membership
+greedy runs changed token rankings on both slots. The service therefore
+offers the native action alone at select_batch, counting a different pick as
+ineligible. Use perf_qwen4_cuda --diagnose-batch with two slots for the
+controlled comparison. No measured result qualifies cross-shape equivalence.
 
 Compile native.ts to native.json and run
 

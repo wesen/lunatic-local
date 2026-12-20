@@ -129,6 +129,23 @@ fn valid_name(s: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || b"_-".contains(&c))
 }
 impl File {
+    fn contract(&self) -> Value {
+        let role = match self.hook.as_str() {
+            "before_sample" | "before_route" => "semantic_edit",
+            h if h.starts_with("select_") && !self.shadow => "schedule",
+            _ => "observe",
+        };
+        let fields = self
+            .code
+            .iter()
+            .filter_map(|i| match &i.op {
+                Op::Field(_, field) => Some(field),
+                _ => None,
+            })
+            .collect::<std::collections::BTreeSet<_>>();
+        json!({"hook":self.hook,"role":role,"reads":fields,"shadow":self.shadow})
+    }
+
     fn check(&self) -> Result<()> {
         ensure!(self.version == 1, "unknown program version");
         let fields = schemas().get(&self.hook).context("unknown hook")?;
@@ -323,7 +340,8 @@ impl Program {
     }
     fn describe(&self, name: &str) -> Value {
         let mut info = json!({"name":name,"revision":self.revision,
-            "hooks":self.handlers.iter().map(|f| &f.hook).collect::<Vec<_>>()});
+            "hooks":self.handlers.iter().map(|f| &f.hook).collect::<Vec<_>>(),
+            "contract":{"version":1,"handlers":self.handlers.iter().map(File::contract).collect::<Vec<_>>()}});
         if let [f] = self.handlers.as_slice() {
             info["hook"] = json!(f.hook);
         }

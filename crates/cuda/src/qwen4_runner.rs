@@ -398,6 +398,31 @@ pub struct RoundStudy {
     pub ordinary: bool,
     pub first_drafts: Vec<u32>,
     pub rounds: Vec<RoundTrace>,
+    pub handoff: Handoff,
+    pub snapshot: Option<HandoffSnapshot>,
+}
+
+/// Study-only entry and exit points around the real single-row loop.
+#[derive(Default, Clone, Copy)]
+pub enum Handoff {
+    #[default]
+    Normal,
+    CancelBeforeDelivery,
+    Live { poison_discard: bool },
+    Fresh { anchor: u32, emitted: usize, split_prompt: bool },
+}
+
+/// Numerical probes are evidence about the boundary, never a restorable slot.
+pub struct HandoffSnapshot {
+    pub position: usize,
+    pub previous: [Option<u32>; 2],
+    pub anchor: u32,
+    pub emitted: usize,
+    pub first_heads: Vec<f32>,
+    pub convolution: Vec<f32>,
+    pub ple: Vec<f32>,
+    pub last_kv: Vec<u8>,
+    pub corrupt_k_bytes_detected: usize,
 }
 
 impl Qwen4Cuda {
@@ -2735,7 +2760,112 @@ impl Qwen4Cuda {
             self.draft_confidence = Some(HostMappedBuffer::alloc_zeroed(&self.ctx, 7 * size_of::<f32>())?);
         }
         study.rounds.clear();
+        study.snapshot = None;
+        if let Handoff::Fresh { anchor, emitted, .. } = study.handoff {
+            ensure!(emitted > 0 && emitted < max_new && emitted <= prompt.len()
+                && prompt.len() < self.slot_ctx_cap && (anchor as usize) < self.cfg.vocab_size,
+                "invalid study continuation");
+            self.reset()?;
+            return self.generate_inner(prompt, max_new, sample, None, sink, false, Some(study));
+        }
         self.generate_inner(prompt, max_new, sample, None, sink, true, Some(study))
+    }
+
+    fn study_snapshot(&self, anchor: u32, emitted: usize, poison: bool) -> Result<HandoffSnapshot> {
+        fn append_bf16(out: &mut Vec<f32>, buf: &DeviceBuffer, count: usize) -> Result<()> {
+            let mut bits = vec![0u16; count];
+            buf.read(0, bytemuck::cast_slice_mut(&mut bits))?;
+            out.extend(bits.into_iter().map(|x| half::bf16::from_bits(x).to_f32()));
+            Ok(())
+        }
+        self.stream.synchronize()?;
+        let slot = &self.slots[0];
+        ensure!(slot.pos > 0 && slot.pos < self.slot_ctx_cap, "invalid handoff position");
+        let mut snapshot = HandoffSnapshot {
+            position: slot.pos, previous: slot.ple_prev, anchor, emitted,
+            first_heads: Vec::new(), convolution: Vec::new(), ple: Vec::new(), last_kv: Vec::new(),
+            corrupt_k_bytes_detected: 0,
+        };
+        // Sample the first complete value head of every layer, plus all convolution history.
+        let head = self.cfg.linear_value_head_dim.pow(2);
+        for g in &slot.gdn {
+            if g.ssm_state.len() == head * self.cfg.linear_num_value_heads * 2 {
+                append_bf16(&mut snapshot.first_heads, &g.ssm_state, head)?;
+            } else {
+                let start = snapshot.first_heads.len();
+                snapshot.first_heads.resize(start + head, 0.);
+                g.ssm_state.read(0, bytemuck::cast_slice_mut(&mut snapshot.first_heads[start..]))?;
+            }
+            append_bf16(&mut snapshot.convolution, &g.conv_state, g.conv_state.len() / 2)?;
+        }
+        append_bf16(&mut snapshot.ple, &slot.ple_hist, self.cfg.ple_hist_len() * self.cfg.hc_dim())?;
+        let row = self.cfg.qsa_kv_dim() * if self.kv_fp8() { 1 } else { 2 };
+        let read_last = || -> Result<Vec<u8>> {
+            let mut out = Vec::new();
+            for layer in &slot.qsa {
+                let mut append = |buf: &DeviceBuffer, len| -> Result<()> {
+                    let offset = out.len();
+                    out.resize(offset + len, 0);
+                    buf.read((slot.pos - 1) * len, &mut out[offset..])
+                };
+                append(&layer.k_cache, row)?;
+                append(&layer.v_cache, row)?;
+                if self.kv_fp8() {
+                    append(&layer.kv_scales, 2 * self.cfg.num_key_value_heads * size_of::<u16>())?;
+                }
+            }
+            Ok(out)
+        };
+        snapshot.last_kv = read_last()?;
+        if poison {
+            // Change a real retained K row, inspect it through the normal probe,
+            // then restore it before decoding. No kernel observes this corruption.
+            let first = &slot.qsa.first().ok_or_else(|| anyhow::anyhow!("missing attention layer"))?.k_cache;
+            let saved = &snapshot.last_kv[..row];
+            let inverted: Vec<u8> = saved.iter().map(|b| !b).collect();
+            first.write((slot.pos - 1) * row, &inverted)?;
+            let corrupt = read_last();
+            first.write((slot.pos - 1) * row, saved)?;
+            snapshot.corrupt_k_bytes_detected = corrupt?.iter().zip(&snapshot.last_kv)
+                .filter(|(a,b)| a != b).count();
+            ensure!(snapshot.corrupt_k_bytes_detected == row && read_last()? == snapshot.last_kv,
+                "retained K corruption or restoration escaped detection");
+            // Leave the first discarded row poisoned. The next step must replace it.
+            let marker = vec![0xff; row];
+            for layer in &slot.qsa {
+                layer.k_cache.write(slot.pos * row, &marker)?;
+                layer.v_cache.write(slot.pos * row, &marker)?;
+            }
+        }
+        Ok(snapshot)
+    }
+
+    /// Reproject the latest two-slot target rows for diagnostics. The normal
+    /// fused greedy head does not materialize scores. Keep its actual IDs too.
+    pub fn study_batch_ranks(&self, spec: bool, slot: usize, count: usize)
+        -> Result<(usize, usize, Vec<[(u32, f32); 2]>)>
+    {
+        let width = if spec { self.cur_batch_spec_w } else { 1 };
+        ensure!(self.n_slots == 2 && self.tp_ep.is_none() && slot < 2
+            && count > 0 && count <= width && width * 2 <= self.max_m, "invalid batch study rows");
+        let mut logits = vec![0f32; self.weights.local_vocab];
+        let mut ranks = Vec::with_capacity(count);
+        for row in slot * width..slot * width + count {
+            let hidden = self.scratch.mixed_bf16.ptr() + (row * self.full_cfg.hidden_size * 2) as u64;
+            self.weights.lm_head.as_ref().gemm_f32(&self.kernels, &self.stream, hidden,
+                self.scratch.logits_f32.ptr(), 1, self.weights.local_vocab, self.full_cfg.hidden_size)?;
+            self.stream.synchronize()?;
+            self.scratch.logits_f32.read(0, bytemuck::cast_slice_mut(&mut logits))?;
+            let mut top = [(0, f32::NEG_INFINITY); 2];
+            for (id, &score) in logits.iter().enumerate() {
+                if score > top[1].1 {
+                    top[1] = (id as u32, score);
+                    if score > top[0].1 { top.swap(0, 1); }
+                }
+            }
+            ranks.push(top);
+        }
+        Ok((width, self.slots[slot].pos, ranks))
     }
 
     // The captured graph contains device pointers. Rebind their contents for
@@ -2842,6 +2972,7 @@ impl Qwen4Cuda {
         if max_new == 0 {
             return Ok(stats);
         }
+        let handoff = study.as_ref().map_or(Handoff::Normal, |s| s.handoff);
         let programmed = programs.wants("before_sample");
         if programmed {
             ensure!(self.n_slots == 1 && self.tp_ep.is_none(), "sampling programs need a single device and slot");
@@ -2849,18 +2980,38 @@ impl Qwen4Cuda {
                 let bytes = MAX_VERIFY_W * inference_programs::SamplePlan::STRIDE * size_of::<f32>();
                 self.sample_plans = Some(HostMappedBuffer::alloc_zeroed(&self.ctx, bytes)?);
             }
-            self.prepare_sample_rows(programs, sample, 0, &[*prompt.last().ok_or_else(|| anyhow::anyhow!("empty prompt"))?])?;
+            if !matches!(handoff, Handoff::Fresh { .. }) {
+                self.prepare_sample_rows(programs, sample, 0, &[*prompt.last().ok_or_else(|| anyhow::anyhow!("empty prompt"))?])?;
+            }
         }
         let greedy = !programmed && sample.is_none_or(|(c, _)| c.temp <= 0.0);
         let single_spark = self.sm == Sm::Sm121a && self.n_slots == 1 && self.tp_ep.is_none();
         let eligible = self.dflash2.is_some() && (greedy || single_spark)
+            && !matches!(handoff, Handoff::Fresh { .. })
             && !study.as_ref().is_some_and(|s| s.ordinary);
         let use_df2 = eligible && programs.select("select_proposer",
             &[("available",8.),("can_burst",0.),("can_mtp",0.),("can_dflash",1.)],
             "dflash",&["plain","dflash"])=="dflash";
 
         let t_pf = std::time::Instant::now();
-        let tok0 = self.prefill_first(0, prompt, sample, use_df2, cache, programmed)?;
+        let (tok0, mut emitted) = if let Handoff::Fresh { anchor, emitted, split_prompt } = handoff {
+            // The prompt ends at the last retained input. No LM-head draw
+            // here: the held-out anchor is already a visible output.
+            if split_prompt {
+                // Preserve the original prompt's launch shape. The remainder
+                // contains the old anchor plus exactly the matching drafts.
+                let (prefix, tail) = prompt.split_at(prompt.len() - (emitted - 1));
+                self.prefill_body(0, prefix, false, None)?;
+                self.stream.synchronize()?;
+                self.prefill_body(0, tail, false, None)?;
+            } else {
+                self.prefill_body(0, prompt, false, None)?;
+            }
+            self.stream.synchronize()?;
+            (anchor, emitted)
+        } else {
+            (self.prefill_first(0, prompt, sample, use_df2, cache, programmed)?, 1)
+        };
         if cache {
             stats.cached_tokens = self.prefix.keys.hit;
         }
@@ -2869,11 +3020,12 @@ impl Qwen4Cuda {
         programs.observe("prefill_end", &[("prompt",prompt.len() as f64),("cached",stats.cached_tokens as f64),
             ("elapsed_us",stats.prefill_secs*1e6)]);
         let samples = programs.wants("sample_end");
-        if samples { programs.observe("sample_end", &[("index",0.),("sampled",f64::from(!greedy))]); }
-        if !sink(tok0) || max_new <= 1 {
-            return Ok(stats);
+        if !matches!(handoff, Handoff::Fresh { .. }) {
+            if samples { programs.observe("sample_end", &[("index",0.),("sampled",f64::from(!greedy))]); }
+            if !sink(tok0) || max_new <= 1 {
+                return Ok(stats);
+            }
         }
-        let mut emitted = 1usize;
         let mut cur_tok = tok0;
         let sampling = sample.filter(|(cfg, _)| cfg.temp > 0.0);
         let head = if programmed { VerifyHead::Program } else if sampling.is_some() { VerifyHead::Sample } else { VerifyHead::Greedy };
@@ -2999,22 +3151,20 @@ impl Qwen4Cuda {
                     }
                     self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..w]), &self.stream)?;
                 }
-                self.run_df2_round(plan, head, confidence)?;
-                self.stream.synchronize()?;
-
-                let (produced, out_toks, new_pos) = {
+                // Keep the exclusive slot borrow through synchronization and readout.
+                // The completion cannot survive a reset, cancellation or slot reuse.
+                let (produced, out_toks, new_pos) = plan.resolve(position, || {
+                    self.run_df2_round(plan, head, confidence)?;
+                    self.stream.synchronize()?;
                     let rh: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
-                    let prod = (rh[0] as usize).clamp(1, w);
                     let mut toks = [0u32; MAX_VERIFY_W];
-                    for i in 0..prod {
+                    for i in 0..(rh[0] as usize).min(w) {
                         toks[i] = rh[1 + i] as u32;
                     }
-                    (prod, toks, rh[63] as usize)
-                };
+                    Ok((rh[0], toks, rh[63]))
+                })?;
 
                 if study.is_some() {
-                    let raw: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
-                    ensure!(raw[0] == produced as i32 && new_pos == position + produced, "invalid device progress");
                     ensure!(block[0] == cur_tok && block[1..produced] == out_toks[..produced-1],
                         "invalid verification prefix");
                 }
@@ -3042,7 +3192,10 @@ impl Qwen4Cuda {
                 stats.drafted += w - 1;
                 stats.accepted += n_acc;
 
-                for &t in &out_toks[..produced] {
+                if matches!(handoff, Handoff::CancelBeforeDelivery) {
+                    finished = true;
+                }
+                for &t in &out_toks[..if finished { 0 } else { produced }] {
                     emitted += 1;
                     if !sink(t) || emitted == max_new {
                         finished = true;
@@ -3081,6 +3234,9 @@ impl Qwen4Cuda {
                 if let Some(df2) = self.dflash2.as_mut().filter(|_| single_spark) {
                     df2.note_tokens_async(&self.stream, &self.kernels, &self.weights.lm_head, &out_toks[..produced])?;
                 }
+                if matches!(handoff, Handoff::Live { .. }) {
+                    break 'verify;
+                }
             }
             stats.verify_secs = t_dec.elapsed().as_secs_f64();
             if finished {
@@ -3088,6 +3244,14 @@ impl Qwen4Cuda {
             }
         }
 
+        if let Some(s) = study {
+            if matches!(handoff, Handoff::Live { .. } | Handoff::Fresh { .. }) {
+                let poison = matches!(handoff, Handoff::Live { poison_discard: true });
+                ensure!(!poison || s.rounds.last().is_some_and(|r| r.produced < r.width),
+                    "no discarded verification row");
+                s.snapshot = Some(self.study_snapshot(cur_tok, emitted, poison)?);
+            }
+        }
         let t_dec = std::time::Instant::now();
         while emitted < max_new && self.slots[0].pos + 2 < self.slot_ctx_cap {
             let short_ctx = self.slots[0].pos + 1 <= self.cfg.indexer_budget;

@@ -4,8 +4,9 @@
 //!   ./target/release/perf_qwen4_cuda --model /path/to/Qwen4-35B-A3B-NVFP4 [--draft /path/to/Qwen4-35B-A3B-Dflash2]
 //!       [--iters 128] [--ctx 32768] [--chunk 1024] [--no-draft] [--bf16] [--kv-bf16]
 //!       [--sampled] [--print-ids] [--pp 4096] [--verify-parity | --verify-sampled] [--niah 65536]
+//!       [--qualify-handoff [--handoff-smoke] | --diagnose-batch (LUNATIC_SLOTS=2)]
 
-#[cfg(feature = "cuda")]
+#[cfg(any(feature = "cuda", test))]
 #[path = "perf_qwen4_cuda/rounds.rs"]
 mod rounds;
 
@@ -124,13 +125,36 @@ fn main() -> Result<()> {
 
         let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0 };
         let sampled = (&cfg, 7632647173703958409u64);
+        if has("--diagnose-batch") || has("--qualify-handoff") {
+            println!("REFERENCE {}", serde_json::json!({
+                "version":1, "state_version":1, "model":model_str, "draft":draft_str,
+                "backend":"qwen4_cuda", "kv":if has("--kv-bf16") {"bf16"} else {"fp8"},
+                "ctx":ctx, "chunk":chunk,
+                "programs":[], "stop":"fixed count or forced callback", "sampling":{
+                    "temperature":cfg.temp,"top_k":cfg.top_k,"top_p":cfg.top_p,"min_p":cfg.min_p,
+                    "seed":sampled.1,"draw_index":"absolute emitted count"
+                },
+                "completion":"synchronize owning stream, consume once, discard terminal",
+                "claim":"compare exact token IDs, report physical differences"
+            }));
+        }
+        if has("--diagnose-batch") {
+            let Runner::Tp1(r) = &mut runner else { anyhow::bail!("batch diagnostic requires --tp 1") };
+            anyhow::ensure!(!has("--program"), "batch diagnostic pins both actions directly");
+            let prompts = [render("List typical tree algorithms.", "none")?,
+                render("List potential indexing algorithms.", "none")?];
+            return rounds::diagnose_batch(r, &prompts, flag_usize("--iters", 64));
+        }
         if has("--study-policies") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("policy study requires --tp 1") };
             return rounds::panel(r, sampled, iters, render, |id| id == tok.eos() || tok.extra_stops().contains(&id));
         }
-        if has("--qualify-rounds") {
+        if has("--qualify-rounds") || has("--qualify-handoff") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("qualification requires --tp 1") };
             let ids = render("Write a Python function that returns the squares of the first ten positive integers.", "off")?;
+            if has("--qualify-handoff") {
+                return rounds::qualify_handoff(r, &ids, sampled, has("--handoff-smoke"));
+            }
             use cuda::host::RoundPolicy;
             let policy = match flag_str("--round-policy").as_deref().unwrap_or("native") {
                 "native" => RoundPolicy::Native,

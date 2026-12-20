@@ -107,3 +107,21 @@ fn completion_after_cancel_and_slot_reuse() {
     let _bound = b.enter();
     assert_eq!(pick(), "8");
 }
+
+#[test]
+fn reference_contract_identifies_edited_targets() {
+    let r = Registry::default();
+    let policy = handler(
+        "before_sample",
+        json!([{"field":[0,"temperature"]},{"const":[1,0]},{"edit":["temperature",0,1]}]),
+    );
+    let bytes = bundle(vec![publisher(), selector(), policy]);
+    r.attach("p", &bytes, None).unwrap();
+    let record = &r.list()[0]["contract"];
+    assert_eq!(record["version"], 1);
+    let handlers = &record["handlers"];
+    assert_eq!(handlers[0]["role"], "observe");
+    assert_eq!(handlers[1]["role"], "schedule");
+    assert_eq!(handlers[2]["role"], "semantic_edit");
+    assert_eq!(handlers[2]["reads"], json!(["temperature"]));
+}
