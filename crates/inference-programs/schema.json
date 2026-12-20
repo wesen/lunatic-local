@@ -1,8 +1,10 @@
 {
   "request_start": ["prompt","limit","temperature"],
+  "delivery": ["index","elapsed_ns"],
   "request_end": ["sent","elapsed_us","outcome"],
   "prefill_end": ["prompt","cached","elapsed_us"],
   "draft_end": ["position","available"],
+  "width_decision": ["position","available","ema","budget","confidence","distinct","groups","native","proposed","applied","revision","features"],
   "verify_end": ["position","width","requested","produced","matched","graph"],
   "before_sample": ["index","previous_id","temperature","top_p","min_p","top_k"],
   "sample_end": ["index","sampled"],

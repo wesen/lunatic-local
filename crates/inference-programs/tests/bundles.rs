@@ -125,3 +125,32 @@ fn reference_contract_identifies_edited_targets() {
     assert_eq!(handlers[2]["role"], "semantic_edit");
     assert_eq!(handlers[2]["reads"], json!(["temperature"]));
 }
+
+#[test]
+fn observe_width_without_computing_features_or_overriding_the_menu() {
+    let registry = Registry::default();
+    let trace = handler(
+        "width_decision",
+        json!([{"field":[0,"native"]},{"field":[1,"proposed"]},
+        {"field":[2,"applied"]},{"field":[3,"revision"]},{"field":[4,"features"]},{"emit":[0,1,2,3,4]}]),
+    );
+    registry
+        .attach("trace", &serde_json::to_vec(&trace).unwrap(), None)
+        .unwrap();
+    let decide = |s: &mut inference_programs::Session| {
+        s.select("select_verify_width", &[], "8", &["4", "8"])
+    };
+    assert_eq!(decide(&mut registry.snapshot()), "8");
+    let policy = handler("select_verify_width", json!([{"pick":"16"}]));
+    let rev = registry
+        .attach("policy", &serde_json::to_vec(&policy).unwrap(), None)
+        .unwrap();
+    assert_eq!(decide(&mut registry.snapshot()), "8");
+    let events = registry.drain("trace").unwrap();
+    assert_eq!(events["events"][0]["values"], json!([8., 0., 8., 0., 0.]));
+    assert_eq!(
+        events["events"][1]["values"],
+        json!([8., 16., 8., rev as f64, 0.])
+    );
+    assert!(registry.inspect("trace").unwrap()["execution_ns"].is_number());
+}

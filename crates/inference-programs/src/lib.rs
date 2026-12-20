@@ -310,6 +310,7 @@ struct Stats {
     events: std::collections::VecDeque<Event>,
     sequence: u64,
     lost: u64,
+    execution_ns: u64,
     recorded: u64,
     overwritten: u64,
     captures: u64,
@@ -409,6 +410,8 @@ impl Program {
         fields: Fields,
         request: u64,
     ) -> Option<&'a str> {
+        let started = std::time::Instant::now();
+        let mut pick = None;
         let mut stats = self.stats.lock().unwrap();
         stats.calls = stats.calls.saturating_add(1);
         frame.edits.clear();
@@ -446,7 +449,10 @@ impl Program {
                     }
                 }
                 Op::Jump(to) => pc = *to,
-                Op::Pick(action) => return Some(action),
+                Op::Pick(action) => {
+                    pick = Some(action.as_str());
+                    break;
+                }
                 Op::Edit(name, a, b) => {
                     frame
                         .edits
@@ -492,7 +498,10 @@ impl Program {
                 }
             }
         }
-        None
+        stats.execution_ns = stats
+            .execution_ns
+            .saturating_add(started.elapsed().as_nanos() as u64);
+        pick
     }
 }
 
@@ -601,7 +610,8 @@ impl Session {
         menu: &[&'a str],
     ) -> &'a str {
         let mut chosen = native;
-        for (p, f) in &mut self.0 {
+        let mut active = None;
+        for (p, f) in &self.0 {
             let Some(file) = p.handler(hook) else {
                 continue;
             };
@@ -620,6 +630,7 @@ impl Session {
             };
             if !file.shadow {
                 chosen = applied;
+                active = Some((proposed, p.revision));
             }
             let reason = if candidate.is_none() {
                 "ineligible"
@@ -631,10 +642,32 @@ impl Session {
             let mut stats = p.stats.lock().unwrap();
             stats.add(&format!("{reason}:{native}/{proposed}/{applied}"), 0., 1.);
         }
+        if hook == "select_verify_width" && self.wants("width_decision") {
+            // A disabled feature is represented by zero in the selector view.
+            // Observing the view must never request extra GPU feature work.
+            let features = self.reads(hook, &["confidence", "distinct", "groups"]);
+            let (proposal, revision) = active.unwrap_or(("native", 0));
+            let mut view = fields.to_vec();
+            view.extend_from_slice(&[
+                ("native", native.parse().unwrap()),
+                (
+                    "proposed",
+                    if proposal == "native" {
+                        0.
+                    } else {
+                        proposal.parse().unwrap()
+                    },
+                ),
+                ("applied", chosen.parse().unwrap()),
+                ("revision", revision as f64),
+                ("features", f64::from(features)),
+            ]);
+            self.observe("width_decision", &view);
+        }
         chosen
     }
     pub fn observe(&mut self, hook: &str, fields: Fields) {
-        for (p, f) in &mut self.0 {
+        for (p, f) in &self.0 {
             if let Some(file) = p.handler(hook) {
                 p.run(file, &mut f.lock().unwrap(), fields, self.1);
             }
@@ -785,6 +818,11 @@ impl Session {
 }
 
 impl Registry {
+    /// Record the actual target edits and policy revisions for the study manifest.
+    pub fn study_programs() -> Value {
+        ACTIVE.get().map_or_else(|| json!([]), |reg| reg.list())
+    }
+
     pub fn install_for_study(bytes: &[u8]) -> Result<()> {
         let reg = Arc::new(Self::default());
         reg.attach("study", bytes, None)?;
@@ -884,7 +922,7 @@ impl Registry {
             .clone();
         let s = p.stats.lock().unwrap();
         let mut info = p.describe(name);
-        let mut counters = json!({"counts":s.counts,"queued":s.events.len(),"generated":s.sequence,"recorded":s.recorded,"overwritten":s.overwritten,"captures":s.captures,"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated});
+        let mut counters = json!({"counts":s.counts,"queued":s.events.len(),"generated":s.sequence,"execution_ns":s.execution_ns,"recorded":s.recorded,"overwritten":s.overwritten,"captures":s.captures,"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated});
         info.as_object_mut()
             .unwrap()
             .append(counters.as_object_mut().unwrap());

@@ -3043,7 +3043,7 @@ impl Qwen4Cuda {
             let allow_w16 = !env_flag("Q4_NO_W16");
 
             let policy = study.as_ref().map_or(RoundPolicy::Native, |s| s.policy);
-            let programmable = programs.wants("select_verify_width");
+            let programmable = programs.wants("select_verify_width") || programs.wants("width_decision");
             let needs_scores = programs.reads("select_verify_width",&["confidence","distinct","groups"]);
             if needs_scores && self.draft_confidence.is_none() {
                 self.draft_confidence=Some(HostMappedBuffer::alloc_zeroed(&self.ctx,7*size_of::<f32>())?);

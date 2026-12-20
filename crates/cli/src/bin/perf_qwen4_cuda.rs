@@ -130,7 +130,7 @@ fn main() -> Result<()> {
                 "version":1, "state_version":1, "model":model_str, "draft":draft_str,
                 "backend":"qwen4_cuda", "kv":if has("--kv-bf16") {"bf16"} else {"fp8"},
                 "ctx":ctx, "chunk":chunk,
-                "programs":[], "stop":"fixed count or forced callback", "sampling":{
+                "programs":inference_programs::Registry::study_programs(), "stop":"fixed count or forced callback", "sampling":{
                     "temperature":cfg.temp,"top_k":cfg.top_k,"top_p":cfg.top_p,"min_p":cfg.min_p,
                     "seed":sampled.1,"draw_index":"absolute emitted count"
                 },

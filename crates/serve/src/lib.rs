@@ -2973,6 +2973,7 @@ pub fn drain_generation_queue(
             let mut first_tok: Option<u128> = None;
             let mut n_gen = 0usize;
             let _binding = item.programs.enter();
+            let delivery = item.programs.programs().wants("delivery");
             let res = eng.chat_tokens_with_opts(
                 &item.ids,
                 item.max_new,
@@ -2987,6 +2988,11 @@ pub fn drain_generation_queue(
                     if tx.send(t).is_err() {
                         cancel.store(true, std::sync::atomic::Ordering::Release);
                         return false;
+                    }
+                    if delivery {
+                        item.programs.programs().observe("delivery", &[
+                            ("index", n_gen as f64), ("elapsed_ns", t_run.elapsed().as_nanos() as f64),
+                        ]);
                     }
                     n_gen += 1;
                     true

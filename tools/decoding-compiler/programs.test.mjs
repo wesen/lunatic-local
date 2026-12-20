@@ -30,3 +30,11 @@ assert.equal(fixture('diagnostics').code.filter(i=>i.op.remember).length,1)
 assert.equal(fixture('delivery').code.filter(i=>i.op.trigger)[0].op.trigger,'delivery_gap')
 assert.throws(()=>compile('on("draft_end",r=>remember(r.position))'))
 assert.throws(()=>compile('on("round_end",r=>trigger(r.position))'))
+
+// The trace reader decodes positional values with this schema.
+const schema=JSON.parse(readFileSync(new URL('../../crates/inference-programs/schema.json',import.meta.url)))
+for (const {hook,code} of fixture('observatory').handlers) {
+  const registers=new Map(code.filter(i=>i.op.field).map(i=>i.op.field))
+  const ids=code.find(i=>i.op.emit).op.emit
+  assert.deepEqual(ids.map(id=>registers.get(id)),schema[hook])
+}

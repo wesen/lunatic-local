@@ -179,3 +179,55 @@ at most 8 KiB of scalar payload. A full revision queue can drop a suffix.
 Inspect recorded, overwritten, captures, generated and lost. Generated
 includes ordinary emissions. Overwritten counts evictions before a trigger.
 A request that finishes without triggering releases the remaining history.
+
+## Collect and compare single-request traces
+
+Use the repository root as the working directory. The supported live input is
+one plain text, non-reasoning, greedy Qwen4 CUDA chat at a time on an exclusive
+loopback server with DFlash2, one slot, a private operator socket, and the
+observatory.ts program. Reserve the trace name and use a new output file.
+The collector is the only reader of that revision's destructive queue.
+Choose a workload ID in the manifest. The body is used only for the request.
+Do not put private input text into the manifest.
+
+```sh
+tool=tools/decoding-compiler
+ctl=(./lunatic-local programs --socket private/operator.sock)
+"${ctl[@]}" attach trace "$tool/programs/observatory.ts"
+python3 -B "$tool/capture.py" --socket private/operator.sock \
+  --manifest manifest.json --body request.json --port 18764 --live native.jsonl
+"${ctl[@]}" detach trace
+python3 -B "$tool/observatory.py" timeline native.jsonl
+```
+
+For a minimal manifest supply `{"workload":"case1","policy":"native","model":"q4","draft":"DFlash2"}`.
+Add device, precision, seed, cache preparation, build and checkpoint identities
+for experiments. `request.json` is a chat completions body. The collector
+sets streaming and usage reporting. Prime the same request **before**
+attaching the trace for a warm comparison. For another policy attach
+`feedback.ts` or `four.ts` separately, repeat with the same workload ID and
+appropriate policy name and use a new destination. The collector uses the
+existing programs CLI for list, inspect and drain. It records versioned
+metadata, ordered pages and final cumulative counters. It stores digests,
+timings and usage. It does not save chat text.
+
+```sh
+python3 -B "$tool/observatory.py" compare native.jsonl feedback.jsonl
+python3 -B "$tool/observatory.py" panel ttmp/2026/12/19/DC-011*/scripts/paired.jsonl
+```
+
+`width_decision` includes the active selector's proposal. Zero denotes
+delegation. The revision is zero when no active selector owns the hook.
+Shadow suggestions remain in that program's counters. `features` indicates
+whether scoring was enabled by a selector. The probe never asks CUDA for
+additional scores. The reported application is the selected request before
+span clipping. Compare it to `round_end.width` for the actual launch.
+
+`delivery` fires after each successful single-slot text channel send.
+Its timestamp starts at generation. The delivery p95 uses the nearest
+rank among successive send intervals. Client gaps measure receipt of
+nonempty text chunks. `execution_ns` accumulates host interpreter time,
+including waiting for statistics access and excluding external collection.
+Inspect the capture's final loss delta and revision before relying on replay.
+The layer-zero filter is deliberate. All-layer expert emission can exceed
+the queue within a single completion even with a concurrent reader.
