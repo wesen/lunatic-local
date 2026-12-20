@@ -140,3 +140,57 @@ Cloud receipt from `remarquee upload bundle` with a depth-two table of contents.
 ```text
 OK: uploaded DC-009 Stateful programs across inference hooks.pdf -> /ai/2026/12/19/DC-009
 ```
+
+## Step 3: Execute stateful decisions through the request binding
+
+Implemented version-two bundles and verified shared state through replay, Spark generation, cancellation and reuse.
+
+### Prompt Context
+
+**User prompt** — See Step 2.
+
+**Assistant interpretation** — Produce the DC-009 intern guide and deliver it to reMarkable. Implement and verify the ticket in the requested order.
+
+**Inferred user intent** — Give a new contributor enough evidence to reproduce the result and understand the limits of the runtime.
+
+**Commit (code)** — 053ca4c
+
+### What I did
+
+Extended the Compiler Toolkit lowering and registry. One immutable revision now owns checked handlers and one set of statistics. Each snapshot allocates one shared frame per attachment. Request bindings carry these frames through the worker and runner. Added feedback.ts, a host replay example, bundle admission tests and a live driver.
+
+### Why
+
+Copying the mutable frame at a binding boundary made completion observe an earlier history. Different requests also need independent state when the registry revision is the same.
+
+### What worked
+
+Node compiler checks and eleven Rust tests passed. The host rule and the interpreter agreed on 303 recorded decisions over 196 requests, including 52 choices of four. Replay timed 188 ns per pair for the host and 1,615 ns for the interpreter in this release run. The six warmed Spark calls all reused 36 prompt tokens and produced the same 64-token message digest.
+
+### What didn't work
+
+Replay filled the map and reported 52 discarded updates. The retained histograms matched host values. In the live control all four explicit requests for width four per attached pair already coincided with native. This workload cannot establish an adaptive benefit.
+
+### What I learned
+
+Each primed and measured pair yielded 36 histogram observations with zero drop. Request 13 ended cancelled after one delivered token. Request 14 generated all 64 tokens and the original digest after slot reuse.
+
+### What was tricky to build
+
+The interpreter locks a frame before its revision statistics. Registry publication never waits for a handler. An admission failure cannot partially publish the selectors in a bundle.
+
+### What warrants a second pair of eyes
+
+Check that no draft, verify or tentative transform can provide a shared input to a selector. Review the difference between replacement of a live name and destruction of an older pinned revision.
+
+### What should be done in the future
+
+Use a workload with genuinely different actions for an adaptive study. The current exact microsecond histogram needs coarser bins for long runs.
+
+### Code review instructions
+
+Read decode, Program::run and Session::select in crates/inference-programs/src/lib.rs. Run `cargo test --locked --offline -p inference-programs` and `node tools/decoding-compiler/programs.test.mjs`. Compare `scripts/results.txt` to `scripts/live9.py`.
+
+### Technical details
+
+`cargo run --release -p inference-programs --example feedback -- /tmp/dc-feedback.json` consumed DC-001's dc1-qual.log. Spark ran Qwen4 with DFlash2 on port 18764, one slot, context 4096 and chunk 512. Two opposite orderings used immediate primes. The timing includes revision counters and snapshots. This small run measures instrumentation only.

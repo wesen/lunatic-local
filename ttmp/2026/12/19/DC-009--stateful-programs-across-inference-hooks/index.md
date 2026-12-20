@@ -1,7 +1,7 @@
 ---
 Title: Stateful programs across inference hooks
 Ticket: DC-009
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -18,8 +18,8 @@ RelatedFiles:
     - Path: repo://ttmp/2026/12/19/DC-013--round-contracts-and-differential-state-verification/scripts/01-coupling.mjs
       Note: Negative control for hidden outcomes
 ExternalSources: []
-Summary: "Let one verified program observe a resolved round and use that observation to choose a later legal action. Compare its cost and visibility with the same policy written in Rust."
-LastUpdated: 2026-12-19T22:29:07.582453795-05:00
+Summary: Let one verified program observe a resolved round and use that observation to choose a later legal action. Compare its cost and visibility with the same policy written in Rust.
+LastUpdated: 2026-12-19T23:08:36.238475807-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
