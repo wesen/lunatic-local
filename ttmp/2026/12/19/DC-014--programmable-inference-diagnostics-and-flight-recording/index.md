@@ -1,7 +1,7 @@
 ---
 Title: Programmable inference diagnostics and flight recording
 Ticket: DC-014
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -18,8 +18,8 @@ RelatedFiles:
     - Path: repo://tools/decoding-compiler/programs.mjs
       Note: Verified recorder instructions
 ExternalSources: []
-Summary: "Record bounded histories of resolved DFlash rounds and publish them on an operator-defined condition. Measure the cost, the retained evidence and every loss."
-LastUpdated: 2026-12-19T22:52:05.757139378-05:00
+Summary: Record bounded histories of resolved DFlash rounds and publish them on an operator-defined condition. Measure the cost, the retained evidence and every loss.
+LastUpdated: 2026-12-19T23:21:02.774172763-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

@@ -1,0 +1,19 @@
+off ('c577cc4f19eb8b95', 64, 486.19)
+armed ('c577cc4f19eb8b95', 64, 499.68)
+pair {'callbacks': {'0': 126}, 'control_ns': {'0': 7408}, 'elapsed_us': {'0': 972115}, 'evaluated': {'0': 248}, 'rejected': {'0': 118}, 'uncalled': {'0': 4}} {'calls': 36, 'overwritten': 0, 'recorded': 36, 'captures': 0, 'generated': 0, 'lost': 0, 'queued': 0}
+delivery ('c577cc4f19eb8b95', 64, 487.37)
+pair {} {'calls': 36, 'overwritten': 0, 'recorded': 36, 'captures': 2, 'generated': 36, 'lost': 0, 'queued': 36}
+retained 36 last {'id': 2, 'index': 17, 'length': 18, 'reason': 'delivery_gap'} [93.0, 8.0, 7.0, 8.0, 6.0, 27390.0]
+continuous ('c577cc4f19eb8b95', 64, 494.7)
+pair {} {'calls': 36, 'overwritten': 0, 'recorded': 36, 'captures': 2, 'generated': 36, 'lost': 0, 'queued': 0}
+retained 36 last {'id': 2, 'index': 17, 'length': 18, 'reason': 'delivery_gap'} [93.0, 8.0, 7.0, 8.0, 6.0, 27401.0]
+continuous ('c577cc4f19eb8b95', 64, 487.34)
+pair {} {'calls': 36, 'overwritten': 0, 'recorded': 36, 'captures': 2, 'generated': 36, 'lost': 0, 'queued': 0}
+retained 36 last {'id': 2, 'index': 17, 'length': 18, 'reason': 'delivery_gap'} [93.0, 8.0, 7.0, 8.0, 6.0, 27412.0]
+delivery ('c577cc4f19eb8b95', 64, 487.64)
+pair {} {'calls': 36, 'overwritten': 0, 'recorded': 36, 'captures': 2, 'generated': 36, 'lost': 0, 'queued': 36}
+retained 36 last {'id': 2, 'index': 17, 'length': 18, 'reason': 'delivery_gap'} [93.0, 8.0, 7.0, 8.0, 6.0, 27915.0]
+armed ('c577cc4f19eb8b95', 64, 486.34)
+pair {'callbacks': {'0': 126}, 'control_ns': {'0': 6464}, 'elapsed_us': {'0': 961100}, 'evaluated': {'0': 248}, 'rejected': {'0': 118}, 'uncalled': {'0': 4}} {'calls': 36, 'overwritten': 0, 'recorded': 36, 'captures': 0, 'generated': 0, 'lost': 0, 'queued': 0}
+off ('c577cc4f19eb8b95', 64, 488.62)
+all identical {'c577cc4f19eb8b95'}
