@@ -26,6 +26,8 @@ tmux new-session -d -s relay-workbench 'node server/main.ts --token-file /path/t
 
 Use a fresh demo directory. Open [127.0.0.1:4174](http://127.0.0.1:4174). For a workstation-local engine pass `--engine http://127.0.0.1:18764`. The remaining flags are `--port` and `--programs`. The latter defaults to `../programs` from this directory. Publish writes to that directory, including unsuccessful compilations. To experiment outside the checkout, copy `../programs` to a separate directory and point `--programs` there. Stop with `tmux send-keys -t relay-workbench C-c` so the publisher can retire its revisions. Stop the tunnel after shutting down the publisher.
 
+For coding sessions, start the Qwen4 server with `--ctx 32768` on hardware with enough memory. The composer defaults to 4,096 generated tokens per invocation. The engine subtracts the prompt and one reserved token from the context window before applying this limit. Each additional tool result increases the next prompt.
+
 ## Try a real coding turn
 
 1. Select **Trace** and **Ask before tools**. Ask “Read sum.py, fix the subtraction bug using edit_file, run python3 -m unittest, then summarize in one sentence.”

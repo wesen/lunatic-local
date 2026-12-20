@@ -35,7 +35,7 @@ function Workbench({ data }: { data: Snapshot }) {
   const chat = chats.find((c) => c.id === id)!
   const [warning, warn] = useState("")
   const [permission, policy] = useState<Permission>("ask")
-  const [settings, configure] = useState({ temperature: 0, seed: 42, max_tokens: 512 })
+  const [settings, configure] = useState({ temperature: 0, seed: 42, max_tokens: 4096 })
   const [advanced, toggle] = useState(false)
   const [collapse, hide] = useState(false)
   const [active, select] = useState<Answer>()

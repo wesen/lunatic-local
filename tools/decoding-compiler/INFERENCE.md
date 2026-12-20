@@ -18,7 +18,7 @@ Capacity limits each of the program and mode revision tables, admitted streams a
 
 ```sh
 lunatic-local serve ./qwen4 --draft ./draft --host 127.0.0.1 --port 18764 \
-  --slots 1 --inference-access private/access.json
+  --ctx 32768 --slots 1 --inference-access private/access.json
 ```
 
 The optional Unix control socket remains available for process-wide operator hooks. A mode cannot supersede an existing exclusive selector. Activation edits also require the existing activation policy.
