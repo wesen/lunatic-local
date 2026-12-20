@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { tk } from '../compiler-toolkit/packages/toolkit/src/index.ts'
 
-const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/schema.json', import.meta.url)))
+export const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/schema.json', import.meta.url)))
 // Each CTK operation lowers to an emitter. A branch patches forward addresses
 // only after its two children have emitted their bodies.
 const ir = tk.ir('inference-program').use(tk.frag.cfg, tk.frag.ssa)
@@ -12,7 +12,10 @@ const attrs = { line: 'num', key: 'str' }
 for (const [kind, args] of Object.entries({ read:0, edit:2, binary:2, sum:2, histogram:2, emit:1, remember:1, trigger:0, eventValue:2, pick:0, store:1, seq:2, branch:3, empty:0 })) {
   ir.op(kind, { args, attrs, eval: (operands, {line, key}) => ctx => {
     const run = i => operands[i](ctx)
-    const emit = op => ctx.code.push({line, op})
+    const emit = op => {
+      if (ctx.code.length >= 256) throw Error('line ' + line + ': instruction budget exceeded')
+      ctx.code.push({line, op})
+    }
     const result = (op, ...args) => {
       const reg = ctx.next++
       if (reg >= 32) throw Error('line ' + line + ': register budget exceeded')
@@ -68,7 +71,6 @@ export function compile(source, name='input.ts') {
   const handlers = file.statements.slice(start).map(stmt => handler(stmt, statements, file, line, fail))
   if (new Set(handlers.map(h => h.hook)).size !== handlers.length) fail(file,'duplicate hook')
   return handlers.length===1 ? handlers[0] : {version:2,handlers}
-
 }
 
 function handler(last, statements, file, line, fail) {
@@ -92,8 +94,7 @@ function handler(last, statements, file, line, fail) {
     if (!['counterMap','counter','state','histogramMap'].includes(kind)) fail(init,'unknown map type')
     vars.set(name.text,{kind,key:init.arguments[0].text})
   }
-  const mod=ir.module()
-  mod.fn('program', [], b => {
+  return compileHandler(hook, call.expression.getText()==='shadow', b => {
     const make=(kind,n,key,...children)=>b[kind](...children,line(n),key)
     const load=(n,...args)=>make('read',n,JSON.stringify(args))
     function expr(n) {
@@ -160,12 +161,18 @@ function handler(last, statements, file, line, fail) {
       }
       fail(n,'unsupported statement')
     }
-    b.ret(stmt(fn.body))
+    return stmt(fn.body)
   })
+}
+
+// Both source languages build the same CTK operations and verified bytecode.
+export function compileHandler(hook, shadow, build) {
+  const mod=ir.module()
+  mod.fn('program', [], b => b.ret(build(b)))
   mod.apply(tk.std.verifySSA)
   const ctx = {code:[],next:0}
   mod.run('program',[])(ctx)
-  return {version:1,hook,shadow:call.expression.getText()==='shadow',code:ctx.code}
+  return {version:1,hook,shadow,code:ctx.code}
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const name=process.argv[2]

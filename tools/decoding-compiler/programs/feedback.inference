@@ -1,0 +1,26 @@
+// The resolved-round feedback rule used by the CPU replay example.
+program Feedback {
+  state seen: u32 = 0
+  state last: u32 = 0
+  histogram latency(width: u32)
+
+  on round_end(r) {
+    last = r.matched
+    seen = 1
+    latency[r.width].observe(r.elapsed_us)
+  }
+  on select_verify_width(r) {
+    if seen == 0 { return native }
+    if last == 0 { return pick(4) }
+    return native
+  }
+  on request_end(r) {
+    emit completion {seen: seen, last: last, outcome: r.outcome, sent: r.sent}
+    return {latency}
+  }
+}
+mode PreviousRound {
+  use Feedback
+  output completion stream
+  output metrics final
+}

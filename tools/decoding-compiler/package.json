@@ -7,7 +7,7 @@
   },
   "scripts": {
     "generate": "node compile.mjs",
-    "test": "node calculus/test.ts && node compile.mjs --check"
+    "test": "node calculus/test.ts && node compile.mjs --check && node programs.test.mjs && node inference.test.mjs && node functions.test.mjs"
   },
   "dependencies": {
     "typescript": "5.9.3"

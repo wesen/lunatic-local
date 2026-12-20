@@ -1,0 +1,76 @@
+program AdaptiveSpeculation {
+  param threshold: f32 = 1.6
+  state last_matches: u32 = 0
+  state rounds: u32 = 0
+
+  on select_verify_width(r) {
+    if r.has(16) { return pick(16) }
+    if rounds > 0 && last_matches == 0 {
+      return pick(4)
+    }
+    if r.confidence < threshold { return pick(4) }
+    return native
+  }
+
+  on round_end(r) {
+    last_matches = r.matched
+    rounds += 1
+  }
+}
+
+program AcceptanceMetrics {
+  counter evaluated
+  counter accepted
+  histogram latency_by_width(width: u32)
+
+  on round_end(r) {
+    evaluated += r.width
+    accepted += r.matched
+    latency_by_width[r.width].observe(r.elapsed_us)
+    if r.matched == 0 {
+      emit rejection {
+        position: r.position,
+        width: r.width,
+        elapsed: r.elapsed_us
+      }
+    }
+  }
+
+  on request_end(r) {
+    return {evaluated, accepted, latency_by_width}
+  }
+}
+
+program CodeSampler {
+  on before_sample(s) {
+    s.top_k(16)
+    s.top_p(0.95)
+  }
+}
+
+mode FastCode {
+  use AdaptiveSpeculation(threshold = 1.5)
+  use AcceptanceMetrics
+  use CodeSampler
+  output text stream
+  output rejection stream
+  output metrics final
+}
+
+inference GenerateCode(input: string) {
+  model "qwen4"
+  use FastCode
+  prompt {
+    system "You are a Rust programmer."
+    user input
+  }
+  generate {
+    max_tokens = 2048
+    temperature = 0.6
+  }
+  return {
+    text: generation.text,
+    metrics: AcceptanceMetrics.result,
+    usage: generation.usage
+  }
+}

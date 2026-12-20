@@ -41,6 +41,58 @@ register array takes 256 bytes. These are conservative deployment budgets,
 not latency guarantees. The admission tests cover rejected jumps, undefined
 registers, field access, stale versions and full maps.
 
+## Typed programs and modes
+
+Use `inference.mjs` to compile a deployment document containing several
+programs, named modes and optional client-side inference functions. Run
+the compiler on the authoring machine with the dependencies above.
+
+```sh
+node tools/decoding-compiler/inference.mjs tools/decoding-compiler/programs/code.inference > code.json
+node tools/decoding-compiler/inference.test.mjs
+```
+
+In `programs/code.inference`, the `FastCode` mode binds a width selector,
+a metrics observer and a sampling transform. The selector reads one
+request's previous match count. The observer exports a `rejection` stream
+and returns counters and a histogram by verification width. The sampler
+changes the target distribution. Use `programs/feedback.inference` to
+study a request-scoped width decision without changing the sampler.
+
+With an authorized `infer.Client` instance, load the JSON once and use the
+returned revision for each invocation. The client runs the function plan
+and sends the selected mode to the server.
+
+```python
+import json
+from inference_functions import Functions
+
+with open("code.json") as source:
+    document = json.load(source)
+pins = client.install(document)
+result = Functions(client, document, pins).call(
+    "GenerateCode", input="Write a Rust function to sum a slice of i32."
+)
+print(result["text"], result["metrics"])
+```
+
+Declare numeric parameters and state before the handlers that use them.
+The compiler checks `u32` and `f32` literals at specialization time. Equal
+bindings share a definition. Different bindings receive distinct names.
+State defaults to zero and nonzero initializers run at `request_start`.
+Only that hook and `round_end` may write shared state. Scalar arithmetic
+uses the interpreter's existing f64 registers. Inspect dropped aggregate
+updates and saturation alongside counter and histogram values.
+
+The available fields for each hook are in `crates/inference-programs/schema.json`.
+An `emit` statement gives its channel and ordered field names. Every emit
+on that program and hook must use the same schema. Round history uses
+positional `remember(...)` and `trigger("reason")` calls. A final
+`return {name, ...}` in `request_end` selects declared counters, maps or
+histograms updated by the program. Mode `output` declarations check that
+the named outputs exist. The server independently verifies the emitted
+artifacts and enforces admission policy.
+
 ## Request history
 
 Declare maps once above the handlers. The compiler emits one version-1
