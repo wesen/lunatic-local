@@ -1,17 +1,25 @@
 ---
 Title: Compile checked decoding rounds with CTK and Rust
 Ticket: DC-002
-Status: active
+Status: complete
 Topics:
     - inference
     - compilers
 DocType: index
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cuda/src/host.rs
+      Note: Native and generated plan selection
+    - Path: repo://crates/cuda/src/qwen4_runner.rs
+      Note: Fused GPU execution
+    - Path: repo://tools/decoding-compiler/calculus/ir.ts
+      Note: Fixed candidate rewrite and translation validation
+    - Path: repo://tools/decoding-compiler/compile.mjs
+      Note: Decision analysis and Rust generation
 ExternalSources: []
-Summary: "Compile a fixed-candidate round and its width policy into the existing Qwen4 execution path."
-LastUpdated: 2026-12-19T19:57:33.640626127-05:00
+Summary: Compile a fixed-candidate round and its width policy into the existing Qwen4 execution path.
+LastUpdated: 2026-12-19T20:15:29.730576702-05:00
 WhatFor: ""
 WhenToUse: ""
 ---

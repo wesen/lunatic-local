@@ -1,0 +1,17 @@
+name, driver_version, utilization.gpu [%]
+NVIDIA GB10, 580.178.04, 0 %
+Qwen4Cuda loaded in 18.25s | ctx=4096 | TP=1 (NVIDIA GB10, Sm121a) | chunk=512 dflash2=true dev_ple=false kv_fp8=true | VRAM=82.04 GiB
+POLICY Observe
+APPEND prompt=38 cached=0 sampled=false
+APPEND prompt=2045 cached=1536 sampled=false
+APPEND prompt=38 cached=0 sampled=true
+APPEND prompt=2045 cached=1536 sampled=true
+QUALIFIED 192 forced cases
+Qwen4Cuda loaded in 10.77s | ctx=4096 | TP=1 (NVIDIA GB10, Sm121a) | chunk=512 dflash2=true dev_ple=false kv_fp8=true | VRAM=82.89 GiB
+POLICY Compiled
+APPEND prompt=38 cached=0 sampled=false
+APPEND prompt=2045 cached=1536 sampled=false
+APPEND prompt=38 cached=0 sampled=true
+APPEND prompt=2045 cached=1536 sampled=true
+QUALIFIED 192 forced cases
+COMPLETE
