@@ -1,0 +1,21 @@
+rejected json 403 {"error":{"message":"decoding profile unavailable or unauthorized"}}
+rejected json 403 {"error":{"message":"decoding profile unavailable or unauthorized"}}
+rejected unknown 403 {"error":{"message":"decoding profile unavailable or unauthorized"}}
+rejected tool 403 {"error":{"message":"decoding profile unavailable or unauthorized"}}
+rejected tool 400 {"error":{"message":"profile cannot finish within output budget"}}
+rejected json 400 {"error":{"message":"profile requires text, reasoning off and no stop or prediction"}}
+rejected json 400 {"error":{"message":"profile requires text, reasoning off and no stop or prediction"}}
+rejected json 400 {"error":{"message":"sampling selector already bound"}}
+json ordinary stream False revision 1 stop '{"ok":true}' ids [90, 1, 547, 763, 1802, 92] rounds 0 graphs 0 undelivered 0
+json speculative stream True revision 1 stop '{"ok":true}' ids [90, 1, 547, 763, 1802, 92] rounds 4 graphs 4.0 undelivered 0.0
+text ordinary stream False revision 1 stop 'café — 東京' ids [66, 2492, 933, 220, 158, 222, 242, 220, 162, 251, 109, 160, 118, 105] rounds 0 graphs 0 undelivered 0
+text speculative stream True revision 1 stop 'café — 東京' ids [66, 2492, 933, 220, 158, 222, 242, 220, 162, 251, 109, 160, 118, 105] rounds 12 graphs 12.0 undelivered 0.0
+sampled ordinary stream False revision 1 stop '{"ok":true}' ids [90, 1, 547, 763, 1802, 92] rounds 0 graphs 0 undelivered 0
+sampled speculative stream True revision 1 stop '{"ok":true}' ids [90, 1, 547, 763, 1802, 92] rounds 4 graphs 4.0 undelivered 0.0
+one ordinary stream False revision 1 stop 'A' ids [32] rounds 0 graphs 0 undelivered 0
+one speculative stream True revision 1 stop 'A' ids [32] rounds 0 graphs 0 undelivered 0
+tool ordinary stream False revision 1 tool_calls None ids [248058, 198, 27, 1628, 28, 20377, 29, 198, 27, 15704, 28, 82118, 29, 198, 1802, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059] rounds 0 graphs 0 undelivered 0
+tool speculative stream True revision 1 tool_calls '' ids [248058, 198, 27, 1628, 28, 20377, 29, 198, 27, 15704, 28, 82118, 29, 198, 1802, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059] rounds 8 graphs 8.0 undelivered 1.0
+disconnect and subsequent tool completion [[1.0, 2.0], [25.0, 1.0]]
+PASS
+status=0

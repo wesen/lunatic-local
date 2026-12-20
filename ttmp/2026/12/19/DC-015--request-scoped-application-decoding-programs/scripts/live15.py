@@ -149,13 +149,28 @@ def run():
             ctl("detach", "ordinary")
         speculative = measured(name, "speculative", True)
         assert ordinary == speculative, (name,ordinary,speculative)
-    with request("cancel", stream=True, max_tokens=1024) as response:
-        for line in response:
-            if b'"content"' in line:
+    ctl("attach", "trace", "dc-probe15.json")
+    try:
+        with request("cancel", stream=True, max_tokens=1024) as response:
+            for line in response:
+                if b'"content"' in line:
+                    break
+            else:
+                raise AssertionError("no partial stream")
+        # The next single-slot request is a barrier for the prior worker.
+        check("tool", False)
+        outcomes = []
+        while True:
+            page = ctl("drain", "trace")
+            assert not page["lost"]
+            if not page["events"]:
                 break
-        else:
-            raise AssertionError("no partial stream")
-    check("tool", False)
+            outcomes.extend(e["values"] for e in page["events"] if e["hook"] == "request_end")
+        partial, complete = outcomes
+        assert partial[0] > 0 and partial[1] == 2 and complete[1] == 1, outcomes
+        print("disconnect and subsequent tool completion", outcomes)
+    finally:
+        ctl("detach", "trace")
     check("json", True)
     with request(None, max_tokens=1) as response:
         assert "x-decoding-profile-revision" not in response.headers
@@ -164,4 +179,6 @@ def run():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        SOCKET = sys.argv[2]
     {"prepare": prepare, "run": run}[sys.argv[1]]()

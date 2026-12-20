@@ -958,12 +958,12 @@ mod tests {
     use super::*;
     #[test]
     fn dropped_queued_request_and_cancelled_generation_close_once() {
-        let registry = Arc::new(Registry::default());
-        assert!(ACTIVE.set(registry.clone()).is_ok());
+        // Other unit tests queue profiles concurrently. Keep this observer private.
+        let registry = Registry::default();
         registry.attach("done",br#"{"version":1,"hook":"request_end","code":[{"line":1,"op":{"field":[0,"outcome"]}},{"line":1,"op":{"emit":[0]}}]}"#,None).unwrap();
-        drop(Request::queued(3, 1, 0.));
+        drop(Request::bound(registry.snapshot(), 3, 1, 0.));
         {
-            let mut req = Request::queued(3, 1, 0.);
+            let mut req = Request::bound(registry.snapshot(), 3, 1, 0.);
             let _pin = req.enter();
             assert_eq!(Session::begin().1, req.session.1);
             req.finish(0, true, false);
