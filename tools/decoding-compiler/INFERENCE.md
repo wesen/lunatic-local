@@ -23,6 +23,12 @@ lunatic-local serve ./qwen4 --draft ./draft --host 127.0.0.1 --port 18764 \
 
 The optional Unix control socket remains available for process-wide operator hooks. A mode cannot supersede an existing exclusive selector. Activation edits also require the existing activation policy.
 
+## Function tools in programmable chat
+
+Send OpenAI function descriptions in `tools`. The Qwen4 template and stream parser are shared with chat completions. A complete call arrives as a `tool.call` record with `call_id`, `name` and an `arguments` object. The engine does not run these calls. A caller can check the completed stream, apply its own permission rules, then append the assistant's `tool_calls` array and one `role: tool` message per result with the matching `tool_call_id`. Use the exact same mode reference for every invocation in a tool loop. The final `inference.complete` includes `finish_reason` and usage.
+
+For an interactive implementation see [the Relay workbench](workbench/README.md).
+
 ## Compile and run
 
 From this directory install the pinned Node dependencies and initialize the compiler-toolkit submodule as described in [PROGRAMS.md](PROGRAMS.md). Compile on the authoring machine. Only the client needs the document. The server receives checked-format JSON and verifies every submitted artifact independently.
@@ -68,7 +74,7 @@ All calls send `Authorization: Bearer <token>`. POST bodies are JSON. The client
 | `warmup(mode, **request)` | POST /v1/modes/{name or exact ref}/warmup |
 | `invocation(id)` | GET /v1/invocations/{id} |
 
-The body selects one mode or operator program list and one text input or text-only `messages` list. Optional model names are `default`, `qwen4` and the loaded model name. Generation runs with thinking disabled. Set `temperature`, `top_p`, `top_k`, `min_p`, `seed` and `max_tokens` directly or inside `parameters`. The server limits generation to the remaining context. Warmup executes a real generation. Use a representative prompt, sampling parameters and output budget to exercise the intended graph variants.
+The body selects one mode or operator program list and one text input or text or function-tool `messages` list. Optional model names are `default`, `qwen4` and the loaded model name. Generation runs with thinking disabled. Set `temperature`, `top_p`, `top_k`, `min_p`, `seed` and `max_tokens` directly or inside `parameters`. The server limits generation to the remaining context. Warmup executes a real generation. Use a representative prompt, sampling parameters and output budget to exercise the intended graph variants.
 
 Each record has `type`, `id` and consecutive `seq` starting at zero. `inference.start` identifies the selected mode, references and model. Text arrives in `text.delta.text`. A `program.event` has program, channel, hook, value and its own program sequence. Events are drained during token delivery and at completion. Their transport order across hooks is not a global execution timestamp. Each `program.result` reports a value object, lost events, dropped statistic updates and saturation. The SDK raises on `inference.error` or interrupted streams. `inference.complete` contains usage and queue and service times in microseconds. Retained summaries contain the program results and completion record, without text or intermediate events.
 

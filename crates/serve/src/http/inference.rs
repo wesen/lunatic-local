@@ -213,7 +213,7 @@ impl Inference {
                 "max_tokens" | "max_output_tokens" | "max_completion_tokens" => {
                     ensure!(value.is_u64(), "expected token count")
                 }
-                "input" | "model" | "mode" | "messages" | "stream" | "programs" => {}
+                "input" | "model" | "mode" | "messages" | "stream" | "programs" | "tools" => {}
                 _ => bail!("unknown invocation field {key}"),
             }
         }
@@ -245,10 +245,29 @@ impl Inference {
         let msgs = v["messages"].as_array().context("messages required")?;
         ensure!(
             !msgs.is_empty()
-                && msgs.iter().all(|m| m["content"].is_string()
-                    && matches!(m["role"].as_str(), Some("user" | "assistant" | "system"))),
-            "expected text messages"
+                && msgs.iter().all(|m| {
+                    let text = m["content"].is_string();
+                    match m["role"].as_str() {
+                        Some("user" | "system") => text,
+                        Some("assistant") => {
+                            text || (m["content"].is_null() && m["tool_calls"].is_array())
+                        }
+                        Some("tool") => text && m["tool_call_id"].is_string(),
+                        _ => false,
+                    }
+                }),
+            "expected text or tool messages"
         );
+        if let Some(tools) = v.get("tools") {
+            ensure!(
+                tools
+                    .as_array()
+                    .is_some_and(|a| a.iter().all(|tool| tool["type"] == "function"
+                        && tool["function"]["name"].is_string()
+                        && tool["function"]["parameters"].is_object())),
+                "expected function tools"
+            );
+        }
         let (messages, images) =
             parse_messages_mm(&v["messages"]).map_err(|(_, msg)| anyhow::anyhow!(msg))?;
         let req = GenReq {
@@ -267,7 +286,7 @@ impl Inference {
             None,
             &req,
             images,
-            None,
+            Some(&v),
         )
         .map_err(|(_, msg)| anyhow::anyhow!(msg))?;
         let prompt = prepared.ids.len();
@@ -312,31 +331,41 @@ struct InvocationStream {
     seq: u64,
 }
 impl InvocationStream {
-    async fn send(&mut self, mut event: Value) -> bool {
+    fn queue(&mut self, mut event: Value) -> bool {
         event["id"] = json!(self.id);
         event["seq"] = json!(self.seq);
         self.seq += 1;
-        self.sx
-            .send_now(format!(
-                "event: {}\ndata: {event}\n\n",
-                event["type"].as_str().unwrap()
-            ))
-            .await
+        self.sx.queue(format!(
+            "event: {}\ndata: {event}\n\n",
+            event["type"].as_str().unwrap()
+        ))
     }
-    async fn events(&mut self, out: &Output) -> bool {
-        for event in out.drain() {
-            if !self.send(event).await {
-                return false;
+    async fn send(&mut self, event: Value) -> bool {
+        self.queue(event) && self.sx.flush().await
+    }
+    fn delta(&mut self, delta: OpenAiDelta) -> bool {
+        let event = match delta {
+            OpenAiDelta::Content(text) => json!({"type":"text.delta","text":text}),
+            OpenAiDelta::Reasoning(_) => return true,
+            OpenAiDelta::ToolCall {
+                index,
+                name,
+                arguments,
+            } => {
+                // The shared driver serializes an already parsed Qwen object.
+                let arguments: Value =
+                    serde_json::from_str(&arguments).expect("serialized Qwen arguments");
+                json!({"type":"tool.call","call_id":format!("call_{}_{index}",self.id),"name":name,"arguments":arguments})
             }
-        }
-        true
+        };
+        self.queue(event)
     }
     async fn run(
         mut self,
         api: &Inference,
         caller: Caller,
         job: Arc<Job>,
-        mut rx: mpsc::UnboundedReceiver<u32>,
+        rx: mpsc::UnboundedReceiver<u32>,
         completed: oneshot::Receiver<Option<Value>>,
         out: Output,
     ) {
@@ -349,31 +378,33 @@ impl InvocationStream {
         {
             return;
         }
-        let mut decoder = Utf8Decoder::new();
-        let mut n = 0;
-        while let Some(token) = rx.recv().await {
-            n += 1;
-            if let Some(text) = decoder.push_token(&job.tok, token) {
-                if !self.send(json!({"type":"text.delta","text":text})).await {
-                    return;
-                }
-            }
-            if !self.events(&out).await {
-                return;
-            }
+        let sx = self.sx.clone();
+        let (n, finish, _) = drive_openai_chat_stream_inner(
+            &job.tok,
+            job.split_reasoning,
+            job.qwen4_thinking_open,
+            job.is_inkling,
+            job.inkling_thinking_open,
+            job.max_new,
+            Vec::new(),
+            rx,
+            Some(&sx),
+            &mut |d| self.delta(d) && out.drain().all(|event| self.queue(event)),
+        )
+        .await;
+        if sx.tx.is_closed() {
+            return;
         }
         let Ok(Some(mut complete)) = completed.await else {
             self.send(json!({"type":"inference.error","message":"generation did not finish"}))
                 .await;
             return;
         };
-        if let Some(text) = decoder.flush() {
-            if !self.send(json!({"type":"text.delta","text":text})).await {
+        complete["finish_reason"] = json!(finish);
+        for event in out.drain() {
+            if !self.send(event).await {
                 return;
             }
-        }
-        if !self.events(&out).await {
-            return;
         }
         let mut results = out.results();
         for result in &mut results {
@@ -431,6 +462,28 @@ mod tests {
         api.retain(identity("Bearer test"), json!({"id":"b"}));
         assert!(api.summary(&c, "a").is_none());
         assert!(api.summary(&op, "b").is_some());
+    }
+
+    #[tokio::test]
+    async fn call_is_structured_and_sequenced_with_text() {
+        let (sx, _body) = sse_channel(Arc::new(AtomicBool::new(false)));
+        let mut stream = InvocationStream {
+            id: "7".into(),
+            sx,
+            seq: 0,
+        };
+        assert!(stream.delta(OpenAiDelta::Content("Reading".into())));
+        assert!(stream.delta(OpenAiDelta::ToolCall {
+            index: 0,
+            name: "read_file".into(),
+            arguments: json!({"path":"sum.py"}).to_string()
+        }));
+        let pending = stream.sx.outbox.lock().unwrap();
+        let call: Value = serde_json::from_str(pending[1].split_once("data: ").unwrap().1).unwrap();
+        assert_eq!(
+            call,
+            json!({"type":"tool.call","name":"read_file","arguments":{"path":"sum.py"},"call_id":"call_7_0","seq":1,"id":"7"})
+        );
     }
 
     #[tokio::test]
