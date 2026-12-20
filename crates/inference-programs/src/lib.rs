@@ -10,6 +10,7 @@ use std::{
     },
 };
 
+pub mod catalog;
 #[cfg(unix)]
 pub mod control;
 pub mod application;
@@ -389,7 +390,7 @@ struct Event {
 struct Program {
     revision: u64,
     activation: Option<activation::Plan>,
-    handlers: Vec<File>,
+    handlers: Arc<[File]>,
     stats: Mutex<Stats>,
 }
 #[derive(Default, Clone)]
@@ -410,7 +411,7 @@ impl Program {
         if let Some(plan) = &self.activation {
             info["activation"] = json!(plan.spec);
         }
-        if let [f] = self.handlers.as_slice() {
+        if let [f] = self.handlers.as_ref() {
             info["hook"] = json!(f.hook);
         }
         info
@@ -866,12 +867,21 @@ impl Registry {
             None,
         )
     }
-    pub fn attach(&self, name: &str, artifact: &[u8], expected: Option<u64>) -> Result<u64> {
-        ensure!(valid_name(name), "invalid attachment name");
+    fn compile(&self, artifact: &[u8]) -> Result<Program> {
         ensure!(artifact.len() <= MAX_BYTES, "artifact too large");
         let handlers = decode(artifact)?;
         let activation = handlers.iter().find_map(|file| file.activation.as_ref())
             .map(|spec| self.resolve_activation(spec)).transpose()?;
+        Ok(Program {
+            revision: self.revision.fetch_add(1, Ordering::Relaxed) + 1,
+            handlers: handlers.into(),
+            activation,
+            stats: Mutex::default(),
+        })
+    }
+
+    pub fn attach(&self, name: &str, artifact: &[u8], expected: Option<u64>) -> Result<u64> {
+        ensure!(valid_name(name), "invalid attachment name");
         let mut live = self.live.write().unwrap();
         ensure!(
             live.get(name).map(|p| p.revision) == expected,
@@ -881,30 +891,15 @@ impl Registry {
             expected.is_some() || live.len() < MAX_PROGRAMS,
             "attachment budget exceeded"
         );
-        for file in &handlers {
-            if (file.hook.starts_with("select_")
-                || matches!(file.hook.as_str(), "before_sample" | "before_route" | "activation_summary"))
-                && !file.shadow
-            {
-                ensure!(
-                !live
-                    .iter()
-                    .any(|(n, p)| n != name && p.handler(&file.hook).is_some_and(|f| !f.shadow)),
-                "selector already attached"
-            );
+        let program = self.compile(artifact)?;
+        for (other, active) in live.iter() {
+            if other != name {
+                program.compatible(active)?;
             }
         }
-        let rev = self.revision.fetch_add(1, Ordering::Relaxed) + 1;
-        live.insert(
-            name.into(),
-            Arc::new(Program {
-                revision: rev,
-                handlers,
-                activation,
-                stats: Mutex::default(),
-            }),
-        );
-        Ok(rev)
+        let revision = program.revision;
+        live.insert(name.into(), Arc::new(program));
+        Ok(revision)
     }
     pub fn detach(&self, name: &str, expected: u64) -> Result<()> {
         let mut live = self.live.write().unwrap();

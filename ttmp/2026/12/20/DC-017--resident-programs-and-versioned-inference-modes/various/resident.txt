@@ -1,0 +1,6 @@
+fixed n=100000 wide=0 ns/invocation=1884.2
+alternate n=100000 wide=50000 ns/invocation=1308.3
+inline n=100000 wide=50000 ns/invocation=3789.6
+inline n=100000 wide=50000 ns/invocation=3882.6
+alternate n=100000 wide=50000 ns/invocation=1315.1
+fixed n=100000 wide=0 ns/invocation=1487.2
