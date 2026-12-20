@@ -98,3 +98,65 @@ The sandbox denied the initial Git index write with `index.lock': Read-only file
 ### Remaining requirements and next action
 
 Use [the task list](../tasks.md) to start the implementation. Keep these checks separate from future live device qualification.
+
+## Step 3: Observe native expert dispatch and apply a ranking bias on bling
+
+The earlier work predicted grouped expert cost from draft tokens. I added a direct measurement after each Qwen4 target router and a pure program that can adjust its ranking. I tested graph replay and direct launches using two isolated server lifetimes.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After each ticket, wri write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Implement and test DC-008, commit the change and publish a technical report.
+
+**Inferred user intent** — Make live inference programmable with measured, reviewable behavior.
+
+**Commit (code)** — 03db0ed
+
+### What I did
+
+- Reused the native bias pointers in the fused and split launch arguments. Added a trusted counting kernel and its matching Rust argument structure.
+- Added per-request device totals, a pinned destination, one asynchronous copy followed by a stream wait at completion and bounded publication through the existing event mechanism.
+- Added `before_route`, revision-scoped prefix invalidation and recapture on buffer presence changes. Tested revision pinning and invalid expert IDs in Rust.
+- Saved graph and direct runs plus a cross-run comparator in `scripts`.
+
+### Why
+
+A post-selection ID rewrite would misalign the selected weights and packed expert inputs. Existing router bias changes ranking before selection while keeping the native weight calculation. A launch-level group count preserves the ceiling operation.
+
+### What worked
+
+The historical exercise recovered 8,838 extra groups on the width-sixteen records. The CUDA release built successfully. Both modes passed 13 scenarios and eight recorded routing samples. Both counted 158,720 assignments and 80,272 groups over the counting panel with zero reported structural errors. A 129-row prompt produced 1,032 assignments. Bias increased layer-zero expert-zero hits from 99 to 129.
+
+### What didn't work
+
+The rate of unfiltered expert records exceeded the event queue. The deliberate flood produced 18,264 records and retained 256. All 18,008 losses were visible. A 32-token prompt completion remained identical after a large ranking change. Another workload changed, so output hashes alone cannot establish whether an intervention took effect.
+
+### What I learned
+
+The single-row M8 path writes descriptors in place of the usual offset array. The structural checks must follow that representation. The bias acts on ranks only. The selected original scores determine the weights.
+
+### What was tricky to build
+
+Separate graph identity from prefix identity. A new nonempty program can write the same device address but still changes hidden state. An observer changes captured commands while preserving model identity. Outside generation the ranking pointer must be inactive.
+
+### What warrants a second pair of eyes
+
+Review `Q4RouteCountArgs`, `q4_route_count`, `bind_routes`, `begin_prompt` and `collect_routes` together. The diagnostic validates ranges, selected IDs and weights, spans and source ownership. It does not independently reconstruct the full permutation or recompute gate scores.
+
+### What should be done in the future
+
+Measure kernel-only cost separately from HTTP time. Longer workloads and continuous consumers will quantify publication cost. Additional device families require independent qualification.
+
+### Code review instructions
+
+Run `python3 scripts/01-route-groups.py` and `python3 scripts/02-compare.py` from the ticket. Use the helpers in `live8.py` on the private control socket with default graph execution and a fresh process launched with `Q4_NO_GRAPH=1`. The script uses only synthetic prompts. Re-run the inference-programs tests and Node suite.
+
+### Technical details
+
+Graph off/count/stream/changed medians were 486.30/489.94/488.54/486.92 ms with graphs enabled (off refers to no observer). Direct medians were 489.51/492.87/492.85/489.38 ms. The normal priority queue hash was `c577cc4f19eb8b95`, the changed hash `3774b8c1642e93dd` and detach restored the normal hash. The pre-existing Qwen4 DFlash2 process remained the only GPU process after shutdown.

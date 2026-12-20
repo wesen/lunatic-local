@@ -1,7 +1,7 @@
 ---
 Title: Programmable GPU execution and expert routing
 Ticket: DC-008
-Status: active
+Status: complete
 Topics:
     - architecture
     - intern-guide
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Collect expert workload statistics on the GPU and admit explicit experiments that change the routing decision."
-LastUpdated: 2026-12-19T20:54:46.1784563-05:00
-WhatFor: "A device observer matches reference histograms with no per-layer host wait. A separate opt-in routing experiment preserves selection and dispatch consistency."
-WhenToUse: "Uses DC-004, DC-005 and DC-006. Coordinate the identity of changed target semantics with DC-007."
+Summary: Collect expert workload statistics on the GPU and admit explicit experiments that change the routing decision.
+LastUpdated: 2026-12-19T22:13:48.266729817-05:00
+WhatFor: A device observer matches reference histograms with no per-layer host wait. A separate opt-in routing experiment preserves selection and dispatch consistency.
+WhenToUse: Uses DC-004, DC-005 and DC-006. Coordinate the identity of changed target semantics with DC-007.
 ---
 
 # Programmable GPU execution and expert routing
