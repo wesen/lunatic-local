@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Activity, Settings2, RotateCcw } from "lucide-react"
 import { publishWidget } from "./workspace"
 const { normalizeWidget } = RelayCore
@@ -46,7 +46,16 @@ const dashboard: Definition[] = [
 ]
 const initial = JSON.stringify(dashboard, null, 2)
 
-export function Widget({ spec }: { spec: Definition }) {
+// Keep the bound series intact for export. Only the live panel and its tile
+// apply Relay's rendering limits.
+function livePanel(d: Definition) {
+  const limit = d.kind === "chart" ? 500 : 1000
+  const rows = d.props.rows
+  if (!Array.isArray(rows) || rows.length <= limit) return d
+  return { ...d, title: d.title + " · last " + limit, props: { ...d.props, rows: rows.slice(-limit) } }
+}
+
+export function Widget({ spec, onExport }: { spec: Definition; onExport?: (anchor: HTMLElement) => void }) {
   const el = useRef<HTMLDivElement>(null)
   const id = useRef(crypto.randomUUID())
   const key = JSON.stringify(spec)
@@ -67,6 +76,11 @@ export function Widget({ spec }: { spec: Definition }) {
       <div className="row">
         <strong>{String(spec.title ?? spec.kind)}</strong>
         <span className="grow" />
+        {onExport && (
+          <button className="btn sm" aria-label={"Export " + spec.title} onClick={(e) => onExport(e.currentTarget)}>
+            Export…
+          </button>
+        )}
         <button className="btn sm" onClick={() => publishWidget(spec)}>
           ↗ tile
         </button>
@@ -89,12 +103,37 @@ export function Inspector({ answer }: { answer?: Answer }) {
     results = rows.flatMap((i) => i.results)
   const losses = results.flatMap((r) => {
     const counts = [
-      r.lost && r.lost + " events lost",
-      r.dropped && r.dropped + " statistic updates dropped",
-      r.overwritten && r.overwritten + " records overwritten",
+      r.lost && r.lost + (r.lost === 1 ? " event lost" : " events lost"),
+      r.dropped && r.dropped + (r.dropped === 1 ? " statistic update dropped" : " statistic updates dropped"),
+      r.overwritten && r.overwritten + (r.overwritten === 1 ? " record overwritten" : " records overwritten"),
       r.saturated && "counter saturated",
     ].filter(Boolean)
     return counts.length ? [r.program + " · call " + r.id + " · " + counts.join(", ")] : []
+  })
+  const panels: Definition[] = data
+    ? JSON.parse(json)
+        .filter((d: Definition) => !d.when || field(data, d.when)?.length)
+        .map((d: Definition) => ({ ...d, props: bind(d.props, data) }))
+    : []
+  // Capture once when a menu opens. The next token can mutate the invocation
+  // while the user is choosing a format. Never include answer.parts or chat.
+  function capture() {
+    return structuredClone({
+      mode: answer!.mode,
+      scope: selected ? "Call " + selected.id : "All calls",
+      status: answer!.status,
+      settings: answer!.settings,
+      summary: data!.summary,
+      invocations: rows,
+      losses,
+    })
+  }
+  useLayoutEffect(() => {
+    if (!data) return
+    EXPORTS.metrics = () => metricExports(capture(), panels)
+    return () => {
+      delete EXPORTS.metrics
+    }
   })
   const save = () => {
     try {
@@ -108,7 +147,8 @@ export function Inspector({ answer }: { answer?: Answer }) {
           (d.when !== undefined && typeof d.when !== "string")
         )
           throw Error("Use a Relay kind, title and props")
-        if (data && (!d.when || field(data, d.when)?.length)) normalizeWidget(d.kind, bind(d.props, data))
+        if (data && (!d.when || field(data, d.when)?.length))
+          normalizeWidget(d.kind, livePanel({ ...d, props: bind(d.props, data) }).props)
       }
       localStorage.setItem("relay.panels", draft)
       setJson(draft)
@@ -139,6 +179,13 @@ export function Inspector({ answer }: { answer?: Answer }) {
             ))}
           </select>
         )}
+        <button
+          disabled={!data}
+          aria-label="Export metrics"
+          onClick={(e) => exportMenuFor({ view: "metrics" }, e.currentTarget)}
+        >
+          Export…
+        </button>
         <button
           title="Edit instrumentation widgets"
           className={view === "Widgets" ? "selected" : ""}
@@ -189,19 +236,13 @@ export function Inspector({ answer }: { answer?: Answer }) {
               <div className="error">{losses.join(" · ")}. See Results for details.</div>
             )}
             {view === "Overview" &&
-              JSON.parse(json).map((d: Definition, k: number) => {
-                if (d.when && !field(data, d.when)?.length) return null
-                const props = bind(d.props, data)
-                const limit = d.kind === "chart" ? 500 : 1000 // Relay normalizer row limits
-                const windowed = Array.isArray(props.rows) && props.rows.length > limit
-                if (windowed) props.rows = props.rows.slice(-limit)
-                return (
-                  <Widget
-                    key={k}
-                    spec={{ ...d, title: d.title + (windowed ? " · last " + limit : ""), props }}
-                  />
-                )
-              })}
+              panels.map((d, k) => (
+                <Widget
+                  key={k}
+                  spec={livePanel(d)}
+                  onExport={(anchor) => exportMetricPanel(anchor, d, answer!.mode, selected?.id)}
+                />
+              ))}
             {view === "Events" &&
               (!events.length ? (
                 <div className="empty">No program events for this selection.</div>

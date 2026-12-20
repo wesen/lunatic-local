@@ -129,12 +129,14 @@
   padding: 5px;
   overflow-wrap: anywhere;
 }
+.metrics-report summary,
 .local .inspectBody summary {
   cursor: pointer;
 }
 .local .inspectBody summary:hover {
   color: var(--series-1);
 }
+.metrics-report pre,
 .local .inspectBody .yaml {
   background: var(--code-bg);
   border-left: 2px solid var(--hair);
@@ -176,6 +178,26 @@
 .tool .remove {
   color: var(--accent);
   background: var(--sel);
+}
+.metrics-report h2 {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.metrics-report small {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.metrics-report details {
+  border-bottom: 1px solid var(--rule);
+  padding: 5px 0;
+}
+.metrics-report pre {
+  overflow-wrap: anywhere;
+  max-height: 60vh;
+  overflow: auto;
+}
+dialog[aria-label="Choose metrics panels"] {
+  max-width: min(24rem, 95vw);
 }
 .setting {
   display: grid;

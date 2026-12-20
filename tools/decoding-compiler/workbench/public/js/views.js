@@ -38,8 +38,14 @@ function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
   let geo = null;
   const draw = () => {
     const W = wrap.clientWidth; if (W < 60) return;
-    const L = 46, R = 10, T = 8, B = 20, vals = rows.flatMap(r => yks.map(k => r[k]));
-    let lo = Math.min(...vals), hi = Math.max(...vals); const sp = hi - lo || 1; lo = lo >= 0 ? Math.max(0, lo - sp * .2) : lo - sp * .1; hi += sp * .1;
+    const L = 46, R = 10, T = 8, B = 20;
+    // Offline metrics charts can contain every round. Avoid a spread call
+    // with one argument per point when finding the domain.
+    let lo = Infinity, hi = -Infinity;
+    for (const row of rows) for (const k of yks) {
+      lo = Math.min(lo, row[k]); hi = Math.max(hi, row[k]);
+    }
+    const sp = hi - lo || 1; lo = lo >= 0 ? Math.max(0, lo - sp * .2) : lo - sp * .1; hi += sp * .1;
     const st = niceStep((hi - lo) / 4), t0 = Math.ceil(lo / st) * st;
     const X = i => L + i * (W - L - R) / Math.max(1, rows.length - 1), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     let s = '';

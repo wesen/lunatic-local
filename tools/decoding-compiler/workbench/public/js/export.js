@@ -1,7 +1,7 @@
 /* ---------- export: snapshots, markdown, html, svg, png, pdf ---------- */
 let EXPORTING = false;
 const slug = s => (String(s || 'export').toLowerCase().replace(/\.\w+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'export');
-const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csvCell = v => { const s = typeof v === 'string' && /^\s*[=+@-]/.test(v) ? "'" + v : String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 // The page's CSS for exported snapshots. Relay loads it from style.css (the
 // prototype had it inline), so read the rules of the loaded stylesheets.
 const pageCss = () => [...document.styleSheets].map(sh => { try { return [...sh.cssRules].map(r => r.cssText).join('\n'); } catch { return ''; } }).join('\n');
@@ -108,7 +108,7 @@ async function chatMd(c, o = {}) {
 }
 function widgetMd(w) {
   const p = w.props, st = w.state;
-  if (w.kind === 'chart') return `| ${p.x} | ${p.labels.join(' | ')} |\n| --- | ${p.ys.map(() => '---').join(' | ')} |\n` + p.rows.map(r => `| ${r[p.x]} | ${p.ys.map(k => fmtUsd(r[k])).join(' | ')} |`).join('\n');
+  if (w.kind === 'chart') return `| ${p.x} | ${p.labels.join(' | ')} |\n| --- | ${p.ys.map(() => '---').join(' | ')} |\n` + p.rows.map(r => `| ${r[p.x]} | ${p.ys.map(k => p.format === 'usd' ? fmtUsd(r[k]) : r[k] + (p.format === 'percent' ? '%' : '')).join(' | ')} |`).join('\n');
   if (w.kind === 'stats') return p.items.map(s => `- **${s.l}:** ${s.n}${s.d ? ' (' + s.d + ')' : ''}`).join('\n');
   if (w.kind === 'calc') { const P = st.P ?? 400000, r = st.rate ?? 6.25, y = st.years ?? 30, m = mortgage(P, r, y); return `- Principal: ${fmtUsd(P)}\n- Rate: ${r.toFixed(2)}%\n- Years: ${y}\n- Monthly payment: **${fmtUsd(m.pay)}**\n- Total interest: ${fmtUsd(m.tot)}`; }
   if (w.kind === 'pricing') { const plan = st.plan ?? 'Pro', seats = st.seats ?? 25, list = { Free: 0, Pro: 20, Team: 30 }[plan] * seats, disc = seats >= 100 ? .2 : seats >= 50 ? .1 : 0; return `- Plan: ${plan}\n- Seats: ${seats}\n- List price: ${fmtUsd(list)}\n- Discount: ${disc * 100}%\n- Monthly total: **${fmtUsd(list * (1 - disc))}**`; }
@@ -211,7 +211,7 @@ async function saveFile(filename,data) {
 }
 
 /* what each view can become */
-const job = (what, fn) => async () => { toast('Preparing ' + what + '…'); try { await fn(); } catch (e) { console.error(e); toast('Export failed: ' + (e?.message || e), true); } };
+const job = (what, fn) => async (...args) => { toast('Preparing ' + what + '…'); try { await fn(...args); } catch (e) { console.error(e); toast('Export failed: ' + (e?.message || e), true); } };
 /* ---------- interactive HTML: a read-only Relay in one file (SLOP3-047) ----------
  * The file carries Relay's own renderers (core, ui, chat, views, images), then
  * viewer.js in place of the server-facing files, and the exported objects as
@@ -303,6 +303,9 @@ async function bundleData(root, { images = 'inline' } = {}) {
 }
 async function exportBundle(root) {
   const { data, imageBytes } = await bundleData(root, { images: 'inline' });
+  return renderBundle(data, imageBytes);
+}
+async function renderBundle(data, imageBytes = 0) {
   let json = embedJson(data);
   if (json.length > EXPORT_LIMIT) {
     const pick = await askExportSize(json.length, imageBytes);
@@ -327,6 +330,93 @@ function viewerHtml(title, json, sources) {
     rest.map(src => '<script>' + src + '</script>\n').join('') + '</body>\n</html>\n';
 }
 const exportName = (title, view) => slug(title) + (view === 'chat' ? '' : '-' + view);
+
+// Metrics are snapshots of the scoped calls. Do not traverse the workspace:
+// a graph can be shared without its conversation, sibling panels or raw calls.
+function metricWidget(panel, index) {
+  const { kind, title, props } = panel;
+  // The input is already resident. Validate the complete bound series using
+  // Relay's schema, independently of the smaller live rendering window.
+  const limit = Array.isArray(props.rows) ? props.rows.length : undefined;
+  const clean = RelayCore.normalizeWidget(kind, props, limit);
+  return { type: 'widget', id: 'w' + (index + 1), title, kind, props: clean.props, state: clean.state };
+}
+function metricHtml(title, metrics, widgets) {
+  return renderBundle({
+    v: 1, app: 'relay', title, exportedAt: Date.now(), root: { view: 'metrics' },
+    chats: [], objs: widgets, metrics,
+  });
+}
+function csvRows(rows) {
+  return rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+function widgetCsv(w) {
+  const p = w.props;
+  if (w.kind === 'chart') return csvRows([[p.x, ...p.labels], ...p.rows.map(r => [r[p.x], ...p.ys.map(k => r[k])])]);
+  if (w.kind === 'stats') return csvRows([['Metric', 'Value', 'Unit'], ...p.items.map(i => [i.l, i.n, i.d])]);
+  return csvRows([p.cols.map(c => c.l), ...p.rows.map(r => p.cols.map(c => r[c.k]))]);
+}
+function exportMetricPanel(anchor, panel, mode, call) {
+  try {
+    const w = metricWidget(panel, 0);
+    const scope = call ? 'Call ' + call : 'All calls';
+    const count = w.props.rows?.length;
+    openMenu(anchor, [
+      { group: w.title + (count ? ' · ' + count + (count === 1 ? ' row' : ' rows') : '') },
+      ...exportItems({ view: 'widget', widget: w, metrics: { mode, scope } }),
+    ]);
+  } catch (e) { toast(e.message, true); }
+}
+function pickMetricPanels(panels, save) {
+  const form = h('form', { class: 'setting', method: 'dialog' });
+  const dialog = h('dialog', { 'aria-label': 'Choose metrics panels' }, form);
+  const boxes = panels.map(() => h('input', { type: 'checkbox', checked: true }));
+  const submit = h('button', { class: 'btn pri', type: 'submit' }, 'Export HTML');
+  form.append(h('b', null, 'Choose panels for HTML'),
+    h('span', { class: 'dim' }, 'Includes the selected panels and their data. Raw event and result records are excluded.'),
+    ...panels.map((p, i) => h('label', null, p.title, boxes[i])),
+    h('div', { class: 'row' }, submit, h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, 'Cancel')));
+  form.onchange = () => { submit.disabled = !boxes.some(box => box.checked); };
+  form.onsubmit = () => save(panels.filter((_, i) => boxes[i].checked));
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+function metricExports(report, panels) {
+  const { mode, scope, invocations } = report;
+  const title = 'Metrics · ' + mode + ' · ' + scope, base = slug(title);
+  const save = job('HTML', async (chosen) => {
+    const subset = Array.isArray(chosen);
+    const widgets = [], warnings = [];
+    for (const panel of subset ? chosen : panels) {
+      try { widgets.push(metricWidget(panel, widgets.length)); }
+      catch (error) { warnings.push(panel.title + ' unavailable · ' + error.message); }
+    }
+    if (subset && !widgets.length) throw Error(warnings.join(' · '));
+    const metrics = subset ? { mode, scope } : report;
+    const html = await metricHtml(title, { ...metrics, losses: [...report.losses, ...warnings] }, widgets);
+    if (html) await saveFile(base + (subset ? '-panels' : '') + '.html', html);
+  });
+  const items = [
+    { label: 'HTML', ext: 'html', sub: scope + ' · interactive panels, events and results', on: () => save() },
+    { label: 'Choose panels…', ext: '…', sub: 'One HTML file with selected graphs and tables', on: () => pickMetricPanels(panels, save) },
+    { label: 'JSON', ext: 'json', sub: scope + ' · summary and complete invocation records',
+      on: job('JSON', () => saveFile(base + '.json', JSON.stringify(report, null, 2))) },
+    { label: 'Events CSV', ext: 'csv', sub: 'One row per program event in this scope', on: job('CSV', () => {
+      const events = invocations.flatMap(i => i.events);
+      const fields = [...new Set(events.flatMap(e => Object.keys(e.value ?? {})))];
+      const columns = ['id', 'seq', 'program', 'revision', 'channel', 'hook', 'sequence'];
+      return saveFile(base + '-events.csv', csvRows([
+        [...columns, ...fields.map(k => 'value.' + k)],
+        ...events.map(e => [...columns.map(k => e[k]), ...fields.map(k => {
+          const v = e.value?.[k];
+          return typeof v === 'object' ? JSON.stringify(v) : v;
+        })]),
+      ]));
+    }) },
+  ];
+  return items.filter(item => item.ext !== '…' || panels.length);
+}
 
 const EXPORTS = {
   chat(t) {
@@ -360,14 +450,15 @@ const EXPORTS = {
       { label: 'Source', ext: 'txt', sub: 'the code as plain text', on: job('text', async () => saveFile(b + '.txt', await code())) }];
   },
   widget(t) {
-    const w = S.objs.get(t.ref), b = slug(w.title), L = [];
+    const w = t.widget || S.objs.get(t.ref), b = slug(w.title), L = [];
+    if (['chart', 'stats', 'table'].includes(w.kind)) L.push({ label: 'CSV', ext: 'csv', sub: 'the complete panel data', on: job('CSV', () => saveFile(b + '.csv', widgetCsv(w))) });
     if (w.kind === 'chart') L.push({ label: 'SVG', ext: 'svg', sub: 'vector chart', on: job('SVG', async () => saveFile(b + '.svg', await widgetSvg(w))) }, { label: 'PNG', ext: 'png', sub: 'raster at 2×', on: job('PNG', async () => saveFile(b + '.png', dataUrlBytes(await svgToPng(await widgetSvg(w))))) });
     else L.push({ label: 'SVG', ext: 'svg', sub: 'the widget as one picture', on: job('SVG', async () => saveFile(b + '.svg', snapToSvg(await widgetSnapshot(w, { width: 760 }), 760))) });
     L.push(
-      { label: 'HTML', ext: 'html', sub: 'the widget tile, interactive', on: job('HTML', async () => { const html = await exportBundle({ view: 'widget', ref: w.id }); if (html) await saveFile(b + '.html', html); }) },
+      { label: 'HTML', ext: 'html', sub: 'the widget tile, interactive', on: job('HTML', async () => { const html = t.widget ? await metricHtml(w.title, t.metrics, [w]) : await exportBundle({ view: 'widget', ref: w.id }); if (html) await saveFile(b + '.html', html); }) },
       { label: 'HTML, no scripts', ext: 'html', sub: 'static snapshot with current values', on: job('HTML', async () => saveFile(b + '-static.html', htmlDoc(w.title, (await widgetSnapshot(w)).html))) },
       { label: 'Markdown', ext: 'md', sub: 'the data and current values', on: job('Markdown', () => saveFile(b + '.md', `# ${w.title}\n\n${widgetMd(w)}\n`)) },
-      { label: 'PDF', ext: 'pdf', sub: 'one page', on: job('PDF', async () => saveFile(b + '.pdf', await mdToPdf(w.title, (w.kind === 'chart' ? `![${w.title}](${await svgToPng(await widgetSvg(w))})\n\n` : '') + widgetMd(w)))) });
+      { label: 'PDF', ext: 'pdf', sub: 'panel and data', on: job('PDF', async () => saveFile(b + '.pdf', await mdToPdf(w.title, (w.kind === 'chart' ? `![${w.title}](${await svgToPng(await widgetSvg(w))})\n\n` : '') + widgetMd(w)))) });
     return L;
   },
   image(t) {

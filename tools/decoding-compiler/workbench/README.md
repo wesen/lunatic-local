@@ -51,6 +51,17 @@ The tab strip and gutters use Relay's dock. Drag a tab onto an edge for a split 
 - Click **↗ tile** on an inline widget, measurement panel or JavaScript result. An instrumentation tile captures the selected data at that time. Use the Metrics panel to follow incoming events.
 - Right-click an object tab or use its menu. **HTML** includes the interactive viewer and referenced objects, including artifact versions. **HTML, no scripts** produces a static view where available. The chat also has an **Export…** button. Review project excerpts and tool results before sending exported files to others.
 
+### Export measurements
+
+Choose **Metrics** under an answer. Keep **All calls** or select one invocation, then click **Export…** in the Metrics toolbar or right-click the Metrics tab.
+
+- **HTML** saves a standalone, interactive Relay report. Hover over graphs, sort tables, or expand a call to read its program events, highlighted YAML results, and GPU usage. The report carries the loss warnings and the captured status. A running answer can have unfinished calls.
+- **Choose panels…** puts the checked panels together in one HTML file. It includes their underlying display data and scope, without the raw invocation records.
+- **JSON** saves the summary, settings, loss notices and the scoped invocation records. **Events CSV** provides one row per program event, with separate columns for each event field.
+- Each panel has its own **Export…** next to **↗ tile**. A chart can be saved as HTML, CSV, SVG, PNG, Markdown or PDF. Tables and generation statistics also support CSV. The static HTML option embeds no script.
+
+The snapshot uses the measurements available when you opened the export menu. A graph export uses all recorded points in the selected scope, even when the live caption says **last 500**. The export never traverses the chat or artifact library. Review custom program output before sharing, since a program can put sensitive information into a measurement.
+
 ### JavaScript
 
 Choose **eval()** and press **Ctrl+Enter**, or ask the assistant to call **run_js**. Both run an async function body in a disposable worker with Relay's ten-second deadline. The worker receives a copy of the workspace. Return a value and use `console.log` for diagnostics. The operator can turn a returned widget spec into a new tile.

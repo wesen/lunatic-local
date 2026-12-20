@@ -19,6 +19,48 @@ function tabMenu(t, tile) {
   return items;
 }
 
+// Standalone instrumentation uses the same chart, table and YAML renderers
+// as the live dock. Expand raw events on demand for long traces.
+if (DATA.metrics) {
+  VIEWNAME.metrics = 'Metrics';
+  GLYPH.metrics = '∿';
+  VIEWS.metrics = () => {
+    const { mode, scope, invocations, losses, status, settings } = DATA.metrics;
+    const body = h('div', { class: 'app metrics-report' },
+      h('h1', null, 'Inference metrics'),
+      h('div', { class: 'lede' }, mode, ' · ', scope,
+        invocations ? ' · ' + status + ' · ' + invocations.reduce((n, i) => n + i.events.length, 0) + ' events' : ' · selected panels'));
+    if (losses?.length) body.append(h('div', { class: 'error' }, losses.join(' · ')));
+    for (const w of S.objs.values()) {
+      const section = h('section', null, h('h2', null, w.title,
+        w.props.rows ? h('small', null, ' · ' + w.props.rows.length + (w.props.rows.length === 1 ? ' row' : ' rows')) : null));
+      body.append(section);
+      WIDGETS[w.kind](section, w, 'tile');
+    }
+    function record(name, data, events = false) {
+      const d = h('details', null, h('summary', null, name));
+      d.addEventListener('toggle', () => {
+        if (!d.open || d.querySelector('pre')) return;
+        d.append(events
+          ? h('pre', null, data.map(e => JSON.stringify(e)).join('\n'))
+          : h('pre', { class: 'yaml', html: hl(RelayCore.toYAML(data), 'yaml') }));
+      });
+      return d;
+    }
+    if (invocations) {
+      body.append(h('h2', null, 'Calls and results'), record('Generation settings', settings));
+      for (const i of invocations) {
+        body.append(h('section', null, h('h3', null, 'Call ' + i.id),
+          record('Mode & programs', i.start),
+          i.results.map(r => record(r.program + ' @' + r.revision, r)),
+          i.complete ? record('Usage & GPU execution', i.complete) : h('p', null, 'No completion at export time.'),
+          record('Program events · ' + i.events.length, i.events, true)));
+      }
+    }
+    return { el: h('div', { class: 'view local' }, h('div', { class: 'sc prev' }, body)) };
+  };
+}
+
 /* ----- boot ----- */
 function viewerBoot() {
   restoreBundle(DATA);

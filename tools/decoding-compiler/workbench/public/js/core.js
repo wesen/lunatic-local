@@ -201,10 +201,10 @@
   // Each normalizer takes the model's props (the schema's names) and returns
   // {props, state, summary}: props in the renderer's shape (views.js WIDGETS).
   const WIDGET_NORMALIZERS = {
-    chart(p) {
+    chart(p, rowLimit = 500) {
       const rows = p.rows;
       if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== 'object') throw bad('props.rows must be a non-empty array of objects, one per x value; got ' + (Array.isArray(rows) ? rows.length + ' rows' : typeof rows));
-      if (rows.length > 500) throw bad('props.rows has ' + rows.length + ' rows; at most 500');
+      if (rows.length > rowLimit) throw bad('props.rows has ' + rows.length + ' rows; at most ' + rowLimit);
       const x = str(p.x, 'props.x');
       if (!(x in rows[0])) throw bad('props.x is "' + x + '" but the rows have no such field; fields: ' + Object.keys(rows[0]).join(', '));
       let ys = Array.isArray(p.ys) ? p.ys.map(String) : p.ys ? [String(p.ys)] : Object.keys(rows[0]).filter(k => k !== x && typeof rows[0][k] === 'number');
@@ -220,11 +220,11 @@
       const out = items.map((it, i) => ({ l: str(it.label ?? it.l, 'items[' + i + '].label', 60), n: str(it.value ?? it.n, 'items[' + i + '].value', 40), d: it.detail ?? it.d ? String(it.detail ?? it.d).slice(0, 120) : null }));
       return { props: { items: out }, state: {}, summary: out.map(o => o.l + ' ' + o.n).join(', ') };
     },
-    table(p) {
+    table(p, rowLimit = 1000) {
       const rows = p.rows;
       let cols = p.columns ?? p.cols;
       if (!Array.isArray(rows) || !rows.length) throw bad('props.rows must be a non-empty array (objects keyed by column, or arrays in column order)');
-      if (rows.length > 1000) throw bad('props.rows has ' + rows.length + ' rows; at most 1000');
+      if (rows.length > rowLimit) throw bad('props.rows has ' + rows.length + ' rows; at most ' + rowLimit);
       if (!Array.isArray(cols) || !cols.length) cols = Array.isArray(rows[0]) ? rows[0].map((_, i) => 'col' + (i + 1)) : Object.keys(rows[0]);
       const cs = cols.map((c, i) => typeof c === 'string' ? { k: 'c' + i, l: c } : { k: 'c' + i, l: str(c.label ?? c.key ?? c.name, 'columns[' + i + '].label', 60), key: c.key });
       const keys = cols.map(c => typeof c === 'string' ? c : (c.key ?? c.label ?? c.name));
@@ -258,9 +258,9 @@
       return { props: { plans: out }, state: { plan: names[Math.min(1, names.length - 1)], seats }, summary: names.length + ' plans (' + names.join(', ') + '), ' + seats + ' seats' };
     },
   };
-  function normalizeWidget(kind, props) {
+  function normalizeWidget(kind, props, rowLimit) {
     if (!WIDGET_KINDS.includes(kind)) throw bad('kind must be one of ' + WIDGET_KINDS.join(', ') + '; got ' + JSON.stringify(kind));
-    return WIDGET_NORMALIZERS[kind](props && typeof props === 'object' ? props : {});
+    return WIDGET_NORMALIZERS[kind](props && typeof props === 'object' ? props : {}, rowLimit);
   }
 
   /* ---------- ask_user fields ---------- */
