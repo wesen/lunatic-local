@@ -98,3 +98,62 @@ The sandbox denied the initial Git index write with `index.lock': Read-only file
 ### Remaining requirements and next action
 
 Use [the task list](../tasks.md) to start the implementation. Keep these checks separate from future live device qualification.
+
+## Step 3: Compile and attach a live counter
+
+The single-slot runner now supplies a scalar view at the same point as the benchmark. I kept authoring in Node and execution in an independently checked Rust crate. Replacing the program on a live Spark server gave a directly observable difference without loading the model again.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After each ticket, wri write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Implement and test DC-004, commit the change and publish a technical report.
+
+**Inferred user intent** — Make live inference programmable with measured, reviewable behavior.
+
+**Commit (code)** — 10a7d19
+
+### What I did
+
+Added `programs.mjs`, shared schema, checked instructions, a registry, local socket and CLI. Wired the observer after the callback loop. Added an archived replay binary, loader tests and `scripts/live4.py`.
+
+### Why
+
+Fixed Rust policies required a rebuild. A forward-only interpreter lets the server reject untrusted programs independently of the parser. A registry snapshot distinguishes old from incoming requests.
+
+### What worked
+
+`node tools/decoding-compiler/programs.test.mjs` and three registry tests passed. The example replay saw all 303 events. On bling a 64-token request fired 18 times, five at four and thirteen at eight. Replacing it with the stateful first-round program gave one increment over 18 calls. See `scripts/spark.log`.
+
+### What didn't work
+
+`npm install --offline --ignore-scripts --no-audit --no-fund --save-exact typescript@5.9.3` returned `ENOTCACHED`. Installed 5.9.3 with approved registry access. Bare `cargo --version` over SSH returned `cargo: command not found`. Used /home/manuel/.cargo/bin/cargo. The HF directory still gives `Error: No such device (os error 19)` with info. Checked available memory and used the known working server shape.
+
+### What I learned
+
+The seven executed width buckets contain 62 irregular spans. The two warm observations per condition are useful smoke tests only.
+
+### What was tricky to build
+
+An upload can bypass CTK. The independent verifier merges register definitions at each branch destination. Revision owners survive detach without exposing a mutable registry lock to the execution loop.
+
+### What warrants a second pair of eyes
+
+Inspect the budget and same-owner socket assumptions. Review scope of activation at generation entry.
+
+### What should be done in the future
+
+Add delivery events, event loss and attachable histograms in DC-005.
+
+### Code review instructions
+
+Run `cargo test --locked -p inference-programs` and the replay recipe in `tools/decoding-compiler/PROGRAMS.md`. For live replay, compile widths.ts and first.ts as dc-widths.json and dc-first.json beside the CLI. Use loopback 18764 and private/operator4.sock.
+
+### Technical details
+
+GB10, single slot, FP8 cache, context 4096, chunk 512, Qwen4 with DFlash2. The original inference service was left running. Off and attached medians were 525.565 and 493.645 ms respectively. These runs do not isolate overhead.

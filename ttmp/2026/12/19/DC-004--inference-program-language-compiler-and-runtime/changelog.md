@@ -11,3 +11,11 @@ Added the design and implementation guide with a runnable exercise. The CTK exer
 ### Related Files
 
 - /home/manuel/code/others/llms/lunatic-local/ttmp/2026/12/19/DC-004--inference-program-language-compiler-and-runtime/design-doc/01-loading-verified-inference-programs-in-a-running-server.md — Intern guide and API reference
+
+## 2026-12-19
+
+10a7d19 added the live verified program loader and validated two counter revisions against Qwen4 on Spark.
+
+## 2026-12-19
+
+Ticket closed
