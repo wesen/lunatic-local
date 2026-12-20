@@ -79,7 +79,7 @@ impl File {
     fn check(&self) -> Result<()> {
         ensure!(self.version == 1, "unknown program version");
         let fields = schemas().get(&self.hook).context("unknown hook")?;
-        let pure = self.hook == "before_sample";
+        let pure = matches!(self.hook.as_str(), "before_sample" | "before_route");
         ensure!(!pure || !self.shadow, "transform cannot run in shadow mode");
         let n = self.code.len();
         ensure!((1..=MAX_OPS).contains(&n), "instruction budget exceeded");
@@ -117,16 +117,18 @@ impl File {
                 match &ins.op {
                     Op::Edit(key, a, b) => {
                         ensure!(
-                            pure && matches!(
-                                key.as_str(),
-                                "mask"
-                                    | "bias"
-                                    | "temperature"
-                                    | "top_p"
-                                    | "top_k"
-                                    | "min_p"
-                                    | "square"
-                            ),
+                            (self.hook == "before_route" && key == "bias")
+                                || self.hook == "before_sample"
+                                    && matches!(
+                                        key.as_str(),
+                                        "mask"
+                                            | "bias"
+                                            | "temperature"
+                                            | "top_p"
+                                            | "top_k"
+                                            | "min_p"
+                                            | "square"
+                                    ),
                             "unknown transform for hook"
                         );
                         scalar(*a)?;
@@ -499,6 +501,36 @@ impl SamplePlan {
     }
 }
 impl Session {
+    /// Native Qwen4 route bias affects ranking. Weights use the selected original scores.
+    pub fn route_bias(&mut self, layers: usize, experts: usize) -> Result<Vec<f32>> {
+        let mut values = vec![0f32; layers * experts];
+        if let Some((p, f)) = self
+            .0
+            .iter_mut()
+            .find(|(p, _)| p.file.hook == "before_route")
+        {
+            for (layer, row) in values.chunks_mut(experts).enumerate() {
+                p.run(
+                    f,
+                    &[("layer", layer as f64), ("experts", experts as f64)],
+                    self.1,
+                );
+                for (_, id, delta) in &f.edits {
+                    ensure!(
+                        id.fract() == 0. && *id >= 0. && *id < experts as f64,
+                        "invalid expert ID"
+                    );
+                    let v = &mut row[*id as usize];
+                    *v += *delta as f32;
+                    ensure!(
+                        v.is_finite() && v.abs() <= f32::MAX / 2.,
+                        "invalid routing bias"
+                    );
+                }
+            }
+        }
+        Ok(values)
+    }
     /// Reconstruct the prefix view for a tentative row. Never mutate committed history.
     pub fn sample_plan(
         &mut self,
@@ -618,7 +650,10 @@ impl Registry {
             expected.is_some() || live.len() < MAX_PROGRAMS,
             "attachment budget exceeded"
         );
-        if (file.hook.starts_with("select_") || file.hook == "before_sample") && !file.shadow {
+        if (file.hook.starts_with("select_")
+            || matches!(file.hook.as_str(), "before_sample" | "before_route"))
+            && !file.shadow
+        {
             ensure!(
                 !live
                     .iter()

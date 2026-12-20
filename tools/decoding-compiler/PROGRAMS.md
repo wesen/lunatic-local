@@ -101,3 +101,33 @@ least one eligible ID. The CUDA head keeps its native shortlist limit of
 Use Session::sample_plan and model::program_sample::{distribution,draw}
 to exercise the host path. The two backends have separate random streams.
 Multi-slot, TP2, FP16 and multimodal requests are outside this contract.
+
+## Measuring and changing expert selection
+
+Use single-slot Qwen4 CUDA with eight routed experts per row. Compile
+expert-count.ts for request totals, experts.ts for the first layer, and
+expert-flood.ts to test loss accounting. The engine launches one trusted
+CUDA block after each fused or split router. It copies a bounded table to
+pinned storage once at request completion, waits for that stream and
+dispatches expert_dispatch for every nonempty layer and expert pair.
+
+- hits counts row assignments, including tentative rows and uncached prompt
+  work. groups adds ceil(hits in this launch / 8) per launch. It estimates
+  packed work even on implementations with a different tile shape.
+- rows and split_rows are layer totals repeated on each record. Do not sum
+  these fields across experts. revision identifies the active router, or
+  zero when the model uses its unmodified router.
+- errors is a layer bit mask. Bits 0 through 7 indicate invalid IDs,
+  repeated choices, invalid weights, packed single-row descriptor mismatch,
+  normalization error, bad offset span, inconsistent source mapping, and
+  total assignment mismatch. The probe never changes a selected ID.
+
+The before_route transform accepts layer and experts. Its bias(id,delta)
+adds a finite ranking adjustment. Weights use the original scores of the
+selected entries. The program runs once per layer when the revision changes.
+zero.ts tests a zero adjustment. router.ts strongly favors expert zero in
+layer zero and can change completions. The runner invalidates prompt state
+on a change of routing revision, including detach. A change in buffer
+presence evicts captured single-slot graphs. Observers keep the same model
+identity. See DC-008 scripts/live8.py for both modes. Start a second server
+with Q4_NO_GRAPH=1 for the direct comparison, after stopping the first.

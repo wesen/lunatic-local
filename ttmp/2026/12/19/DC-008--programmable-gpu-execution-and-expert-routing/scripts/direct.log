@@ -1,0 +1,16 @@
+off ('c577cc4f19eb8b95', 64, 569.87) [('c577cc4f19eb8b95', 64, 489.51), ('c577cc4f19eb8b95', 64, 490.53), ('c577cc4f19eb8b95', 64, 488.18)] median 489.51
+count ('c577cc4f19eb8b95', 64, 492.4) [('c577cc4f19eb8b95', 64, 514.1), ('c577cc4f19eb8b95', 64, 492.76), ('c577cc4f19eb8b95', 64, 492.87)] median 492.87
+{'calls': 18264, 'counts': {'errors': {'0': 0}, 'groups': {'0': 80272}, 'hits': {'0': 158720}}, 'dropped': 0, 'hook': 'expert_dispatch', 'lost': 0, 'name': 'count', 'queued': 0, 'revision': 1, 'saturated': False}
+stream ('c577cc4f19eb8b95', 64, 492.86) [('c577cc4f19eb8b95', 64, 492.85), ('c577cc4f19eb8b95', 64, 493.88), ('c577cc4f19eb8b95', 64, 492.26)] median 492.85
+{'calls': 18264, 'counts': {}, 'dropped': 0, 'hook': 'expert_dispatch', 'lost': 18008, 'name': 'count', 'queued': 256, 'revision': 2, 'saturated': False}
+base-long ('82341177c954f591', 1, 103.1) [129.0, 0.0, 101413.974] rows 129.0 split 129.0 hits 1032.0 groups 210.0 distinct 113 expert0 99.0 revision 0.0 errors 0.0
+base-small ('2b192ca0ee617317', 32, 287.52) [30.0, 0.0, 52764.474] rows 94.0 split 0.0 hits 752.0 groups 482.0 distinct 166 expert0 8.0 revision 0.0 errors 0.0
+zero-small ('2b192ca0ee617317', 32, 283.14) [30.0, 0.0, 52183.178] rows 94.0 split 0.0 hits 752.0 groups 482.0 distinct 166 expert0 8.0 revision 5.0 errors 0.0
+biased-small ('2b192ca0ee617317', 32, 265.69) [30.0, 0.0, 53221.498] rows 94.0 split 0.0 hits 752.0 groups 436.0 distinct 153 expert0 94.0 revision 6.0 errors 0.0
+biased-hit ('2b192ca0ee617317', 32, 214.94) [30.0, 30.0, 3118.718] rows 64.0 split 0.0 hits 512.0 groups 326.0 distinct 121 expert0 64.0 revision 6.0 errors 0.0
+biased-long ('e56db96448f60b7a', 1, 103.73) [129.0, 0.0, 102266.469] rows 129.0 split 129.0 hits 1032.0 groups 205.0 distinct 104 expert0 129.0 revision 6.0 errors 0.0
+biased-ordinary ('4fb8cf54da11a3d7', 8, 173.86) [30.0, 0.0, 51890.538] rows 37.0 split 0.0 hits 296.0 groups 166.0 distinct 115 expert0 37.0 revision 6.0 errors 0.0
+restored ('2b192ca0ee617317', 32, 297.99) [30.0, 0.0, 52027.53] rows 94.0 split 0.0 hits 752.0 groups 482.0 distinct 166 expert0 8.0 revision 0.0 errors 0.0
+changed ('3774b8c1642e93dd', 64, 546.5) [('3774b8c1642e93dd', 64, 489.38), ('3774b8c1642e93dd', 64, 488.63), ('3774b8c1642e93dd', 64, 489.68)] median 489.38
+detached ('c577cc4f19eb8b95', 64, 541.15) [('c577cc4f19eb8b95', 64, 489.69), ('c577cc4f19eb8b95', 64, 488.87), ('c577cc4f19eb8b95', 64, 488.76)] median 488.87
+PASS

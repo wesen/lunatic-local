@@ -138,3 +138,25 @@ fn sampling_recomputes_hypothetical_prefixes() {
     assert!(s.sample_plan(1, 2, cfg, 2).is_err());
     assert!(s.sample_plan(1, 0, cfg, 1).is_err());
 }
+
+#[test]
+fn routing_revisions_and_capabilities() {
+    let reg = Registry::default();
+    let route = |action: &str, id: u32| {
+        let mut body: serde_json::Value = serde_json::from_slice(&program(json!([
+            {"const":[0,id]},{"field":[1,"layer"]},{"edit":[action,0,1]}
+        ])))
+        .unwrap();
+        body["hook"] = json!("before_route");
+        serde_json::to_vec(&body).unwrap()
+    };
+    assert!(reg.attach("route", &route("mask", 0), None).is_err());
+    let rev = reg.attach("route", &route("bias", 0), None).unwrap();
+    let mut pinned = reg.snapshot();
+    assert!(reg.attach("other", &route("bias", 1), None).is_err());
+    let next = reg.attach("route", &route("bias", 1), Some(rev)).unwrap();
+    assert_eq!(pinned.route_bias(2, 2).unwrap(), [0., 0., 1., 0.]);
+    assert_eq!(reg.snapshot().route_bias(2, 2).unwrap(), [0., 0., 0., 1.]);
+    reg.attach("route", &route("bias", 2), Some(next)).unwrap();
+    assert!(reg.snapshot().route_bias(2, 2).is_err());
+}

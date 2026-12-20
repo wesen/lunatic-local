@@ -5876,3 +5876,64 @@ ink2_mxfp8_mlp_fused_m8(const __grid_constant__ Ink2MoeMxfp8Args a) {
     }
     lf_pdl_launch();
 }
+
+// One block per dispatch, ordered after native selection and before reuse of
+// the ID buffers. Each layer owns [hits E, groups E, rows, split rows, errors].
+struct Q4RouteCountArgs {
+    const int32_t* ids;
+    const float* weights;
+    const int32_t* offsets;
+    const int32_t* dst2src;
+    uint64_t* totals;
+    int32_t rows, experts, packed_one, split;
+};
+LF_KERNEL(q4_route_count, Q4RouteCountArgs) {
+    __shared__ uint32_t hits[512]; // Same bound as ink2_moe_build_offsets.
+    __shared__ uint32_t bad;
+    const int e = a.experts, t = threadIdx.x;
+    if (t == 0) bad = 0;
+    for (int i=t; i<e; i+=blockDim.x) hits[i]=0;
+    __syncthreads();
+    for (int r=t; r<a.rows; r+=blockDim.x) {
+        float sum = 0.f;
+        for (int j=0; j<8; ++j) {
+            int p=r*8+j, id=a.ids[p];
+            if ((unsigned)id >= (unsigned)e) { atomicOr(&bad,1u); continue; }
+            atomicAdd(&hits[id],1u);
+            for (int k=0; k<j; ++k) {
+                if (a.ids[r*8+k]==id) atomicOr(&bad,2u);
+            }
+            if (!(a.weights[p]>=0.f)) atomicOr(&bad,4u);
+            sum += a.weights[p];
+            if (a.packed_one) {
+                // The single-row packed path writes descriptors instead of offsets.
+                uint32_t desc=(uint32_t)a.offsets[e+17+j];
+                if (a.dst2src[j]!=j || (desc&1023u)!=(unsigned)id ||
+                    (desc>>10)!=(unsigned)(1024+j)) atomicOr(&bad,8u);
+            }
+        }
+        // Two sums of eight nonnegative terms, reciprocal and scaling.
+        if (!(fabsf(sum-1.f) <= 20.f*FLT_EPSILON)) atomicOr(&bad,16u);
+    }
+    __syncthreads();
+    for (int id=t; id<e; id+=blockDim.x) {
+        int n=hits[id];
+        a.totals[id]+=n;
+        a.totals[e+id]+=(n+7)/8;
+        if (!a.packed_one) {
+            int lo=a.offsets[id], hi=a.offsets[id+1];
+            if (lo<0 || hi>a.rows*8 || hi-lo!=n) { atomicOr(&bad,32u); continue; }
+            for (int pos=lo; pos<hi; ++pos) {
+                int src=a.dst2src[pos];
+                if ((unsigned)src>=(unsigned)(8*a.rows) || a.ids[src]!=id)
+                    atomicOr(&bad,64u);
+            }
+        }
+    }
+    __syncthreads();
+    if (t==0) {
+        a.totals[2*e]+=a.rows;
+        if (a.split) a.totals[2*e+1]+=a.rows;
+        a.totals[2*e+2]|=bad;
+    }
+}

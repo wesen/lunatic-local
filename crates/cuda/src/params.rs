@@ -2265,3 +2265,18 @@ impl_kargs!(
     NcMoeDedupBuildArgs,
     NcMoeMxfp4DedupArgs
 );
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Q4RouteCountArgs {
+    pub ids: DPtr,
+    pub weights: DPtr,
+    pub offsets: DPtr,
+    pub dst2src: DPtr,
+    pub totals: DPtr,
+    pub rows: i32,
+    pub experts: i32,
+    pub packed_one: i32,
+    pub split: i32,
+}
+impl_kargs!(Q4RouteCountArgs);

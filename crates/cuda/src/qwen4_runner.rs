@@ -319,7 +319,19 @@ struct Qwen4Scratch {
     logits_cap: usize,
 }
 
+#[derive(Default)]
+struct RouteHooks {
+    // Flags are (ranking bias, dispatch counts).
+    active: (bool,bool),
+    graph_mode: (bool,bool),
+    loaded: Option<u64>,
+    prefix_revision: Option<u64>,
+    bias: Option<DeviceBuffer>,
+    totals: Option<(DeviceBuffer, HostMappedBuffer)>,
+}
+
 pub struct Qwen4Cuda {
+    routes: RouteHooks,
     pub full_cfg: Qwen4HfConfig,
     pub cfg: Qwen4HfConfig,
     pub opts: CudaOpts,
@@ -896,6 +908,7 @@ impl Qwen4Cuda {
             persistent_grid,
             graph_m1_short: None,
             graph_m1_long: None,
+            routes: RouteHooks::default(),
             sample_plans: None,
             draft_confidence: None,
             graph_df2: std::collections::HashMap::new(),
@@ -1196,6 +1209,7 @@ impl Qwen4Cuda {
     /// Launch MoE (256 experts, top-8 softmax) + Shared Expert for `m` tokens (`mixed_bf16 -> blk_out`).
     fn launch_moe_and_shexp(
         &self,
+        layer: usize,
         lw: &Qwen4LayerWeights,
         m: usize,
         mxfp8_sc: Option<(u64, u64)>,
@@ -1259,12 +1273,15 @@ impl Qwen4Cuda {
             bail!("Qwen4Cuda requires NVFP4 experts");
         };
 
+        let bias = if self.routes.active.0 {
+            self.routes.bias.as_ref().unwrap().ptr() + (layer * e * size_of::<f32>()) as u64
+        } else { 0 };
         let use_m8 = m <= 64 && *repacked && !env_flag("Q4_NO_MOE_M8");
         if m <= 64 {
             let mut pf = Ink2MoePrepFusedArgs {
                 x: self.scratch.mixed_bf16.ptr(),
                 gate_w: lw.gate_w.ptr(),
-                bias: 0,
+                bias,
                 logits_scratch: self.scratch.moe_logits.ptr(),
                 out_ids: self.scratch.moe_ids.ptr(),
                 out_weights: self.scratch.moe_weights.ptr(),
@@ -1301,7 +1318,7 @@ impl Qwen4Cuda {
             )?;
             let mut ra = Ink2RouteArgs {
                 logits: self.scratch.moe_logits.ptr(),
-                bias: 0,
+                bias,
                 out_ids: self.scratch.moe_ids.ptr(),
                 out_weights: self.scratch.moe_weights.ptr(),
                 tokens: m as i32,
@@ -1330,6 +1347,23 @@ impl Qwen4Cuda {
                 ..Default::default()
             };
             unsafe { self.kernels.launch("ink2_nvfp4_quant_x", &LaunchConfig::new([m as u32, 1, 1], [256, 1, 1], &self.stream), &mut qa)? };
+        }
+
+        if self.routes.active.1 {
+            let mut probe = Q4RouteCountArgs {
+                ids: self.scratch.moe_ids.ptr(),
+                weights: self.scratch.moe_weights.ptr(),
+                offsets: self.scratch.moe_offsets.ptr(),
+                dst2src: self.scratch.moe_dst2src.ptr(),
+                totals: self.routes.totals.as_ref().unwrap().0.ptr()
+                    + (layer * (2*e+3) * size_of::<u64>()) as u64,
+                rows: m as i32,
+                experts: e as i32,
+                packed_one: i32::from(use_m8 && m==1),
+                split: i32::from(m>64),
+            };
+            let cfg = LaunchConfig::new([1,1,1], [256,1,1], &self.stream);
+            unsafe { self.kernels.launch("q4_route_count", &cfg, &mut probe)?; }
         }
 
         // 3. NVFP4 MoE W13 + SwiGLU + quant_mid + W2 (`_pad = repacked | 4` enables Qwen4 dual-amax + post-W2 router weight!)
@@ -1988,7 +2022,7 @@ impl Qwen4Cuda {
             unsafe { self.kernels.launch("q4_hc_combine_norm", &lcfg_mn, &mut mna)? };
 
             self.launch_hc_mix(&lw.mlp_hc, m, spec_verify && !batched, hc_splits, None, mxfp8_sc)?;
-            self.launch_moe_and_shexp(lw, m, mxfp8_sc)?;
+            self.launch_moe_and_shexp(l, lw, m, mxfp8_sc)?;
 
             // Fused MoE Partials + Shared Expert + MLP Combine + next layer's Attn HC Norm (or final `head_hc.norm`)!
             let next_norm_ptr = if l + 1 < self.weights.layers.len() {
@@ -2369,6 +2403,11 @@ impl Qwen4Cuda {
     }
 
     fn begin_prompt(&mut self, ids: &[u32], scoring: bool, draft: bool) -> Result<usize> {
+        let revision = if self.routes.active.0 { self.routes.loaded } else { None };
+        if self.routes.prefix_revision != revision {
+            self.prefix.invalidate();
+            self.routes.prefix_revision = revision;
+        }
         ensure!(!ids.is_empty() && ids.len() < self.slot_ctx_cap, "invalid prompt length {}", ids.len());
         self.ctx.bind()?;
         let regions = self.checkpoint_regions(self.scratch.mixed_bf16.ptr(), draft);
@@ -2699,6 +2738,73 @@ impl Qwen4Cuda {
         self.generate_inner(prompt, max_new, sample, None, sink, true, Some(study))
     }
 
+    // The captured graph contains device pointers. Rebind their contents for
+    // a new revision and recapture only when the set of bound pointers changes.
+    fn bind_routes(&mut self, programs: &mut inference_programs::Session) -> Result<()> {
+        let revision = programs.selector_revision("before_route");
+        let count = programs.wants("expert_dispatch");
+        let mode = (revision.is_some(), count);
+        let e = self.cfg.num_experts;
+        let layers = self.weights.layers.len();
+        if mode != (false, false) {
+            ensure!(self.n_slots == 1 && self.tp_ep.is_none() && self.cfg.num_experts_per_tok == 8
+                && e <= 512, "route programs require single-slot Qwen4 top-eight routing");
+        }
+        if revision != self.routes.loaded {
+            if revision.is_some() {
+                let bias = programs.route_bias(layers, e)?;
+                if self.routes.bias.is_none() {
+                    self.routes.bias = Some(DeviceBuffer::alloc(&self.ctx, bias.len()*size_of::<f32>())?);
+                }
+                self.routes.bias.as_ref().unwrap().write(0, bytemuck::cast_slice(&bias))?;
+            }
+            self.routes.loaded = revision;
+        }
+        if count {
+            let bytes = layers * (2*e+3) * size_of::<u64>();
+            if self.routes.totals.is_none() {
+                let d = DeviceBuffer::alloc(&self.ctx, bytes)?;
+                self.routes.totals = Some((d, HostMappedBuffer::alloc_zeroed(&self.ctx, bytes)?));
+            }
+            crate::runtime::memset_zero_async(self.routes.totals.as_ref().unwrap().0.ptr(), bytes, &self.stream)?;
+        }
+        if self.routes.graph_mode != mode {
+            self.graph_m1_short = None;
+            self.graph_m1_long = None;
+            self.graph_df2.clear();
+            self.routes.graph_mode = mode;
+        }
+        self.routes.active = mode;
+        Ok(())
+    }
+
+    fn collect_routes(&self, programs: &mut inference_programs::Session) -> Result<()> {
+        let (gpu, host) = self.routes.totals.as_ref().unwrap();
+        let e = self.cfg.num_experts;
+        let stride = 2*e+3;
+        let bytes = self.weights.layers.len() * stride * size_of::<u64>();
+        // One pinned transfer per request. The next request cannot reuse either
+        // buffer until this stream completes, including early callback stops.
+        unsafe { crate::runtime::copy_dtoh_raw_async(host.host_ptr(), gpu.ptr(), bytes, &self.stream)?; }
+        self.stream.synchronize()?;
+        let records: &[u64] = bytemuck::cast_slice(host.host_slice());
+        for (layer, record) in records.chunks_exact(stride).enumerate() {
+            let rows = record[2*e];
+            if rows == 0 { continue; }
+            let bad = record[2*e+2] | u64::from(record[..e].iter().sum::<u64>() != rows*8) << 7;
+            for id in 0..e {
+                if record[id] == 0 { continue; }
+                programs.observe("expert_dispatch", &[
+                    ("layer",layer as f64), ("expert",id as f64),
+                    ("hits",record[id] as f64), ("groups",record[e+id] as f64),
+                    ("rows",rows as f64), ("split_rows",record[2*e+1] as f64),
+                    ("revision",self.routes.loaded.unwrap_or(0) as f64), ("errors",bad as f64),
+                ]);
+            }
+        }
+        Ok(())
+    }
+
     fn generate_inner(
         &mut self,
         prompt: &[u32],
@@ -2707,10 +2813,30 @@ impl Qwen4Cuda {
         prediction_tokens: Option<&[u32]>,
         sink: &mut dyn FnMut(u32) -> bool,
         cache: bool,
-        mut study: Option<&mut RoundStudy>,
+        study: Option<&mut RoundStudy>,
     ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
         let mut programs = inference_programs::Session::begin();
+        self.bind_routes(&mut programs)?;
+        let result = self.generate_pinned(prompt, max_new, sample, prediction_tokens,
+            sink, cache, study, &mut programs);
+        let count = self.routes.active.1;
+        self.routes.active = (false,false);
+        if count { self.collect_routes(&mut programs)?; }
+        result
+    }
+
+    fn generate_pinned(
+        &mut self,
+        prompt: &[u32],
+        max_new: usize,
+        sample: Option<(&CudaSampleCfg, u64)>,
+        prediction_tokens: Option<&[u32]>,
+        sink: &mut dyn FnMut(u32) -> bool,
+        cache: bool,
+        mut study: Option<&mut RoundStudy>,
+        programs: &mut inference_programs::Session,
+    ) -> Result<CudaSpecStats> {
         let observe_round = programs.wants("round_end");
         let mut stats = CudaSpecStats::default();
         if max_new == 0 {
@@ -2723,7 +2849,7 @@ impl Qwen4Cuda {
                 let bytes = MAX_VERIFY_W * inference_programs::SamplePlan::STRIDE * size_of::<f32>();
                 self.sample_plans = Some(HostMappedBuffer::alloc_zeroed(&self.ctx, bytes)?);
             }
-            self.prepare_sample_rows(&mut programs, sample, 0, &[*prompt.last().ok_or_else(|| anyhow::anyhow!("empty prompt"))?])?;
+            self.prepare_sample_rows(programs, sample, 0, &[*prompt.last().ok_or_else(|| anyhow::anyhow!("empty prompt"))?])?;
         }
         let greedy = !programmed && sample.is_none_or(|(c, _)| c.temp <= 0.0);
         let single_spark = self.sm == Sm::Sm121a && self.n_slots == 1 && self.tp_ep.is_none();
@@ -2866,7 +2992,7 @@ impl Qwen4Cuda {
                 self.fill_ple_host_seq(0, &block[..w], false);
                 let mut seeds = [0u64; MAX_VERIFY_W];
                 if programmed {
-                    self.prepare_sample_rows(&mut programs, sample, emitted, &block[..w])?;
+                    self.prepare_sample_rows(programs, sample, emitted, &block[..w])?;
                 } else if let Some((_, seed)) = sampling {
                     for (i, s) in seeds[..w].iter_mut().enumerate() {
                         *s = sample_seed(seed, emitted + i);
@@ -2991,7 +3117,7 @@ impl Qwen4Cuda {
             } else {
                 self.forward_body(0, self.scratch.verify_toks_host.ptr(), 1, self.slots[0].pos, 0, false, false, false, short_ctx)?;
                 if programmed {
-                    self.prepare_sample_rows(&mut programs, sample, emitted, &[cur_tok])?;
+                    self.prepare_sample_rows(programs, sample, emitted, &[cur_tok])?;
                     self.program_token(self.scratch.mixed_bf16.ptr())?
                 } else {
                     let sc = sample.map(|(c, seed)| (*c, sample_seed(seed, emitted)));
