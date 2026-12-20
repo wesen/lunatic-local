@@ -13,3 +13,9 @@
 - `f596a06` — I built the React application around the Relay reducer and its original six widgets. The same stats renderer can now receive arguments supplied by the model or fields computed from program records.
 
 - `f596a06` — The final Chromium run held ~Trace@48~ for four model calls while the watched file advanced to ~Trace@51~. The next chat used the new version. Regenerating it with ~TraceFour@52~ changed the observed widths.
+
+## 2026-12-20
+
+Ticket closed
+
+- Published the technical project report in go-go-parc commit `a908b11`.

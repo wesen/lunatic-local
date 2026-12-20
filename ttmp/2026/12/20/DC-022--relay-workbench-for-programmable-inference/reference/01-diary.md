@@ -348,3 +348,7 @@ The last view shows the compiler identifying a deliberately unknown hook.
 ### Interactive handoff
 
 After the tests I switched to a fresh dedicated Qwen4 process in the Spark tmux session `dchookwb22live`. The previous user service remained running. I generated a fresh operator credential after a successful random-byte probe and sent only its digest policy to the Spark. The workstation sessions `relay22-tunnel` and `relay22` serve the workbench at http://127.0.0.1:4174 and watch the real programs directory. The project is a separate fresh example copy. A live readiness turn returned text, event, result, completion and turn termination. The new process has its own revision numbering.
+
+### Project report publication
+
+I rendered both report diagrams with Mermaid, verified the four linked PNGs against the ticket copies and pushed the report with those screenshots in go-go-parc commit `a908b11`. The remote main branch matched that commit. All five ticket tasks were checked, and docmgr doctor reported that all checks passed. The report is stored at `Projects/2026/12/20/PROJECT REPORT - DC-022 - Editing and measuring live inference programs in Relay.md`.
