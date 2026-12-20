@@ -87,6 +87,15 @@ export function Inspector({ answer }: { answer?: Answer }) {
   const rows = selected ? [selected] : all
   const events = rows.flatMap((i) => i.events),
     results = rows.flatMap((i) => i.results)
+  const losses = results.flatMap((r) => {
+    const counts = [
+      r.lost && r.lost + " events lost",
+      r.dropped && r.dropped + " statistic updates dropped",
+      r.overwritten && r.overwritten + " records overwritten",
+      r.saturated && "counter saturated",
+    ].filter(Boolean)
+    return counts.length ? [r.program + " · call " + r.id + " · " + counts.join(", ")] : []
+  })
   const save = () => {
     try {
       const list = JSON.parse(draft)
@@ -174,11 +183,11 @@ export function Inspector({ answer }: { answer?: Answer }) {
             <div className="subrow">
               <code>{answer!.mode}</code>
               <span className="grow" />
-              {rows.length} calls · {events.length} events
+              {rows.length} {rows.length === 1 ? "call" : "calls"} · {events.length} events
             </div>
-            {results.some((r) => r.lost || r.dropped || r.saturated || r.overwritten) ? (
-              <div className="error">Incomplete measurements. Inspect loss counters in Results.</div>
-            ) : null}
+            {losses.length > 0 && (
+              <div className="error">{losses.join(" · ")}. See Results for details.</div>
+            )}
             {view === "Overview" &&
               JSON.parse(json).map((d: Definition, k: number) => {
                 if (d.when && !field(data, d.when)?.length) return null
@@ -220,7 +229,10 @@ export function Inspector({ answer }: { answer?: Answer }) {
                           (r.type === "inference.start" ? "Mode & programs" : "Usage & GPU execution")}{" "}
                         {r.revision ? "@" + r.revision : ""}
                       </summary>
-                      <pre>{JSON.stringify(r, null, 2)}</pre>
+                      <pre
+                        className="yaml"
+                        dangerouslySetInnerHTML={{ __html: hl(RelayCore.toYAML(r), "yaml") }}
+                      />
                     </details>
                   ))}
                 </div>

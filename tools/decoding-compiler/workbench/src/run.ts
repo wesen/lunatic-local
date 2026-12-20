@@ -40,6 +40,16 @@ export function reduceTurn(answer: Answer, run: any) {
   const event = (name: string, payload: any = {}) => run.apply({ name, payload })
   const actions = new Map<string, any>()
   const byId = (id: string) => actions.get(id)
+  // A Qwen body can stop mid-parameter at the output limit. Only tool.call
+  // promotes a draft to a proposal. Keep unfinished source available to read.
+  let draft: string | undefined
+  function discontinue() {
+    if (!draft) return
+    const card = run.tools.get(draft)
+    run.advance(card, "stopped")
+    run.tools.delete(draft)
+    draft = undefined
+  }
   event("ChatRunStarted", { model: answer.mode })
   return (e: Wire) => {
     switch (e.type) {
@@ -57,6 +67,7 @@ export function reduceTurn(answer: Answer, run: any) {
         current.results.push(e)
         break
       case "inference.complete":
+        discontinue()
         current.complete = e
         event("ChatTextSegmentFinished", { messageId: e.id })
         event("ChatProviderCallFinished", {
@@ -67,7 +78,16 @@ export function reduceTurn(answer: Answer, run: any) {
           },
         })
         break
+      case "tool.delta":
+        if (e.first || draft !== e.call_id) {
+          discontinue()
+          draft = e.call_id
+          event("ChatToolCallStarted", { toolCallId: draft })
+        }
+        event("ChatToolArgumentsPatch", { toolCallId: draft, arguments: e.text, mode: "qwen" })
+        break
       case "tool.call":
+        draft = undefined
         event("ChatToolCallRequested", { toolCallId: e.call_id, toolName: e.name, input: e.arguments })
         break
       case "tool.proposed": {
@@ -94,7 +114,7 @@ export function reduceTurn(answer: Answer, run: any) {
         break
       }
       case "turn.done":
-        event("ChatRunFinished")
+        event("ChatRunFinished", { truncated: current.complete?.finish_reason === "length" })
         answer.status = "done"
         break
       case "turn.error":

@@ -412,7 +412,7 @@
   //   now()                              milliseconds, for durations
   const TOOL_RANK = { input: 0, pending: 1, ask: 2, run: 3, ok: 4, err: 4, declined: 4, stopped: 4, blocked: 4 };
   const APPEND = new Set(['CHAT_STREAM_PATCH_MODE_APPEND', 'CHAT_STREAM_PATCH_MODE_UNSPECIFIED', '', undefined, null]);
-  const STREAMED_FIELD = { create_artifact: 'code', update_artifact: 'code', write_doc_section: 'markdown', run_js: 'code', render_svg: 'svg' };
+  const STREAMED_FIELD = { create_artifact: 'code', update_artifact: 'code', write_doc_section: 'markdown', run_js: 'code', render_svg: 'svg', create_file: 'content', edit_file: 'new_text' };
   const evNum = v => (typeof v === 'number' ? v : typeof v === 'string' && v !== '' ? Number(v) : 0);
   const shortJSON = (v, n = 90) => { let s; try { s = typeof v === 'string' ? v : JSON.stringify(v); } catch { s = String(v); } s = String(s).replace(/\s+/g, ' '); return s.length > n ? s.slice(0, n) + '…' : s; };
 
@@ -457,7 +457,7 @@
           return this.segment('text', ev.name, p);
         case 'ChatToolCallStarted': { const t = this.tool(p.toolCallId, p.toolName); L('tool_use_start', 'tool', 'tool_use · ' + (p.toolName || t?.name || '')); return !!t; }
         case 'ChatToolArgumentsPatch': return this.args(p.toolCallId, p.arguments, p.mode);
-        case 'ChatToolCallRequested': { const t = this.tool(p.toolCallId, p.toolName); if (t && p.input !== undefined && !t.raw) this.setInput(t, p.input); this.advance(t, 'pending'); L('tool_use_ready', 'tool', 'tool_use ready · ' + (t?.name || '')); return true; }
+        case 'ChatToolCallRequested': { const t = this.tool(p.toolCallId, p.toolName); if (t && p.input !== undefined) { t.raw = ''; this.setInput(t, p.input); } this.advance(t, 'pending'); L('tool_use_ready', 'tool', 'tool_use ready · ' + (t?.name || '')); return true; }
         case 'ChatFrontendToolCallRequested': { const t = this.tool(p.toolCallId, p.toolName); if (t && p.input !== undefined) this.setInput(t, p.input); this.advance(t, 'pending'); L('tool_execution', 'tool', 'the page runs ' + (t?.name || '')); return true; }
         case 'ChatFrontendToolResultReceived': { const t = this.tools.get(p.toolCallId); L('tool_result', p.status === 'error' ? 'error' : 'tool', (p.status || 'success') + ' · ' + shortJSON(p.result ?? p.error, 60)); if (t && t.state === 'run') { t.state = p.status === 'error' ? 'err' : 'ok'; this.hooks.bump(t); } return true; }
         case 'ChatProviderCallFinished': {
@@ -512,12 +512,44 @@
     args(callId, delta, mode) {
       const t = this.tool(callId);
       if (!t) return false;
+      if (mode === 'qwen') {
+        // Raw UTF-8 body, including Qwen's function and parameter tags. This
+        // display path never creates args. Only the server parses the call.
+        t.raw += delta;
+        if (!t.name) {
+          const name = /^[\r\n]*<function=([^>]+)>/.exec(t.raw)?.[1].trim();
+          if (name) this.tool(callId, name);
+        }
+        const field = STREAMED_FIELD[t.name];
+        if (typeof field === 'string' && t._start === undefined) {
+          const tag = '<parameter=' + field + '>';
+          const at = t.raw.indexOf(tag);
+          if (at >= 0) t._start = at + tag.length;
+        }
+        if (t._start !== undefined) {
+          const close = '</parameter>';
+          // Check only the newly arrived text and a possible split delimiter.
+          const end = t.raw.indexOf(close, Math.max(t._start, t.raw.length - delta.length - close.length));
+          if (end >= 0) t._end ??= end;
+          let text = t.raw.slice(t._start, t._end).replace(/^\r?\n/, '');
+          const tail = text.lastIndexOf('<');
+          if (t._end === undefined && tail >= 0 && close.startsWith(text.slice(tail))) text = text.slice(0, tail);
+          t.input = text;
+          t.lang = fieldLanguage(t.name, field);
+        } else {
+          t.input = t.raw;
+          t.lang = 'text';
+        }
+        this.hooks.log('tool.delta', { callId, text: delta }, 'tool', JSON.stringify(delta));
+        this.hooks.bump(t);
+        return true;
+      }
       t.raw = APPEND.has(mode) ? t.raw + (delta || '') : (delta || '');
       const f = STREAMED_FIELD[t.name];
       const s = f ? partialJsonString(t.raw, f) : null;
       t.streamed = s;
       t.input = s !== null ? s : t.raw;
-      t.lang = s !== null ? (f === 'markdown' ? 'md' : f === 'code' && t.name === 'run_js' ? 'js' : 'html') : 'json';
+      t.lang = s !== null ? fieldLanguage(t.name, f) : 'json';
       if (this.hooks.onArgs) this.hooks.onArgs(t);
       this.hooks.bump(t);
       return true;
@@ -526,7 +558,7 @@
       if (!t) return;
       t.args = input;
       const f = STREAMED_FIELD[t.name];
-      if (f && input && typeof input[f] === 'string') { t.input = input[f]; t.lang = f === 'markdown' ? 'md' : t.name === 'run_js' ? 'js' : 'html'; }
+      if (f && input && typeof input[f] === 'string') { t.input = input[f]; t.lang = fieldLanguage(t.name, f); }
       else { t.input = shortInput(input); t.lang = 'json'; }
       this.hooks.bump(t);
     }
@@ -553,6 +585,11 @@
         if (p.t === 'tool' && TOOL_RANK[p.state] < 4) { p.state = status === 'done' ? 'ok' : 'stopped'; this.hooks.bump(p); }
       }
     }
+  }
+  function fieldLanguage(name, field) {
+    if (field === 'content' || field === 'new_text') return 'text';
+    if (field === 'markdown') return 'md';
+    return name === 'run_js' ? 'js' : 'html';
   }
   function shortInput(input) {
     if (input === undefined || input === null) return '';

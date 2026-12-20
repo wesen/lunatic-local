@@ -110,7 +110,7 @@ export function updateCatalog(s: Snapshot) {
   emit("model")
   for (const c of S.objs.values()) if (c.type === "chat") touch(c.id)
 }
-const defaults = { temperature: 0, seed: 42, max_tokens: 4096 }
+const defaults = { temperature: 0, seed: 42, max_tokens: 8192 }
 export function sync(c: any, model: HTMLSelectElement, pin: HTMLButtonElement) {
   const list = options()
   if (!c.msgs.length && !list.some((o) => o.key === c.model) && list.length) c.model = list[0].key
@@ -297,7 +297,7 @@ export async function generate(run: any, images: any[]) {
         if (e.type === "tool.result") store.dispatch(api.util.invalidateTags(["Project"]))
         if (e.type === "program.event" || e.type === "program.result" || e.type === "inference.complete")
           logEv(c, m, e.type, e, "meta", e.channel || e.program || e.id)
-        if (selection === a) emit("metrics")
+        if (selection === a && e.type !== "tool.delta" && e.type !== "text.delta") emit("metrics")
       },
     )
     if (a.invocations.at(-1)?.complete?.finish_reason === "length")

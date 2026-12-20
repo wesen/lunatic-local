@@ -167,14 +167,24 @@ function saveScroll(el) { el._scr = $$('.sc', el).map(s => [s, s.scrollTop, s.sc
 function restoreScroll(el) { (el._scr || []).forEach(([s, t, l]) => { s.scrollTop = t; s.scrollLeft = l; }); }
 function renderDock() {
   for (const m of mounted.values()) if (m.el.isConnected) saveScroll(m.el);
-  dockEl.textContent = '';
-  if (!S.tree) { dockEl.append(emptyDock()); emit('dock'); return; }
+  const previous = dockEl.firstElementChild;
+  if (!S.tree) { dockEl.replaceChildren(emptyDock()); emit('dock'); return; }
   if (!tileById(S.focus)) S.focus = allTiles()[0].id;
   if (narrow()) {
     const keys = treeTabs(); const f = focusTile();
     const virt = { k: 'tile', id: 'narrow', tabs: keys, active: f.active, virtual: true };
     dockEl.append(renderTile(virt));
   } else dockEl.append(renderNode(S.tree));
+  // Keep still-visible views connected while moving them. Detaching an
+  // iframe even briefly unloads the artifact and loses its interactive state.
+  for (const tile of dockEl.lastElementChild.querySelectorAll('.tbody')) {
+    const tab = S.tabs.get(tile.parentNode._node.active);
+    if (!tab) continue;
+    const view = mountTab(tab).el;
+    if (view.isConnected && tile.moveBefore) tile.moveBefore(view, null);
+    else tile.append(view);
+  }
+  previous?.remove();
   for (const m of mounted.values()) if (m.el.isConnected) { restoreScroll(m.el); m.shown?.(); }
   emit('dock');
 }
@@ -215,7 +225,6 @@ function renderTile(n) {
   strip.append(h('button', { class: 'plus', title: 'Open a view in this tile', 'aria-label': 'Open a view', onclick: e => openMenu(e.currentTarget, plusItems(n)) }, '+'),
     h('button', { class: 'plus more', title: 'Export this tab, move or close it (or right-click a tab)', 'aria-label': 'Export and tab actions', onclick: e => { const at = S.tabs.get(n.active); if (at) openMenu(e.currentTarget, tabMenu(at, n.virtual ? tileOfTab(at.key) : n)); } }, '⋯'));
   const body = h('div', { class: 'tbody' });
-  const t = S.tabs.get(n.active); if (t) body.append(mountTab(t).el);
   el.append(strip, body);
   strip.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && strip.scrollWidth > strip.clientWidth) { strip.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   requestAnimationFrame(() => { const on = strip.querySelector('.tab.on'); if (on && (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = on.offsetLeft - 24; });

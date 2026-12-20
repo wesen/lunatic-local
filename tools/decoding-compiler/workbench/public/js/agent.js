@@ -29,7 +29,11 @@ const RC=RelayCore, STARTERS=RC.STARTERS;
 const seesImages=()=>false;
 function logEv(c, m, type, data, cat = 'meta', sum = '') {
   c.events.push({ t: (now() - c.t0) / 1000, type, cat, msg: m?.id, data, sum });
-  if (c.events.length > 3000) c.events.splice(0, c.events.length - 3000);
+  if (c.events.length > 3000) {
+    const dropped = c.events.length - 3000;
+    c.events.splice(0, dropped);
+    c.eventOffset = (c.eventOffset || 0) + dropped;
+  }
   touch(c.id);
 }
 class Run {

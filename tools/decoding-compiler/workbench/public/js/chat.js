@@ -2,10 +2,14 @@
 const KW = new Set('const let var function return await async if else for of in new class import export default from true false null undefined this while try catch throw typeof yield'.split(' '));
 function hl(code, lang) {
   if (lang === 'yaml' || lang === 'yml') return code.split('\n').map(l => {
-    const m = l.match(/^(\s*-?\s*)([\w./$@-]+)(:)(.*)$/);
     if (/^\s*#/.test(l)) return `<span class="tc">${esc(l)}</span>`;
-    return m ? `${esc(m[1])}<span class="tk">${esc(m[2])}</span>${m[3]}<span class="ts">${esc(m[4])}</span>` : esc(l);
+    const [, prefix, key, value] = l.match(/^(\s*(?:- )?)(?:([\w./$@-]+):(?=\s|$))?(.*)$/);
+    const lead = esc(prefix) + (key ? `<span class="tk">${esc(key)}</span>:` : '');
+    const kind = /^\s*-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(value) ? 'tn'
+      : /^\s*(true|false|null)$/.test(value) ? 'te' : 'ts';
+    return lead + (value ? `<span class="${kind}">${esc(value)}</span>` : '');
   }).join('\n');
+  if (lang === 'html') return esc(code).replace(/(&lt;\/?)([\w:-]+)/g, '$1<span class="tk">$2</span>');
   if (lang && !/^(js|javascript|ts|json|jsx)$/.test(lang)) return esc(code);
   const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?|`(?:\\.|[^`\\])*`?)|(\b\d[\d_.]*\b)|(=>)|([A-Za-z_$][\w$]*)|([{}()[\];,.:?+\-*/%=<>!&|^~])/g;
   let out = '', last = 0, m;
@@ -224,11 +228,18 @@ const PARTS = {
     return el;
   },
   tool(c, m, p) {
-    const st = p.state, open = EXPORTING || (p.open ?? (st === 'input' || st === 'ask' || st === 'err'));
-    const ms = st === 'ask' ? 'waiting for you' : st === 'declined' ? 'declined' : st === 'stopped' ? 'stopped' : st === 'input' ? 'writing' + (p.raw ? ' · ' + p.raw.length + ' chars' : '') : st === 'pending' ? 'queued' : fmtMs(p.ms ?? (p.tr ? now() - p.tr : 0));
+    const st = p.state, open = EXPORTING || (p.open ?? (st === 'input' || st === 'ask' || st === 'err' || (st === 'stopped' && !p.args)));
+    const ms = st === 'ask' ? 'waiting for you' : st === 'declined' ? 'declined' : st === 'stopped' ? (p.args ? 'stopped' : 'incomplete · not run') : st === 'input' ? 'writing' + (p.input ? ' · ' + p.input.length + ' chars' : '') : st === 'pending' ? 'queued' : fmtMs(p.ms ?? (p.tr ? now() - p.tr : 0));
     const el = h('div', { class: 'tool ' + st },
       h('button', { class: 'hd', 'aria-expanded': String(open), onclick: () => { p.open = !open; bump(p); } },
-        h('i', { class: 'dot' }), h('b', { class: 'nm' }, p.name), h('span', { class: 'first' }, p.label || firstLine(p.input)), h('span', { class: 'ms' }, ms + (p.images?.length ? ' · ' + p.images.length + (p.images.length > 1 ? ' images' : ' image') : ''))));
+        h('i', { class: 'dot' }), h('b', { class: 'nm' }, p.name || 'Tool input'), h('span', { class: 'first' }, p.label || firstLine(p.input)), h('span', { class: 'ms' }, ms + (p.images?.length ? ' · ' + p.images.length + (p.images.length > 1 ? ' images' : ' image') : ''))));
+    p.after = st === 'input' && open ? node => {
+      const src = node.querySelector('pre.src');
+      src.scrollTop = p._scroll ?? src.scrollHeight;
+      src.addEventListener('scroll', () => {
+        if (src.isConnected) p._scroll = Math.ceil(src.scrollTop + src.clientHeight) >= src.scrollHeight ? null : src.scrollTop;
+      });
+    } : null;
     if (p.images?.length) el.append(thumbs(p.images, 'in-tool'));
     if (open) {
       const bd = h('div', { class: 'bd' });

@@ -37,3 +37,4 @@ declare const toast: any,
 declare const curParts: any, partsText: any, docMarkdown: any, analyzeImage: any, statsYaml: any
 declare function on(name: string, fn: (v?: any) => void): () => void
 declare function diffLines(a: string, b: string): string[][]
+declare function hl(code: string, lang: string): string

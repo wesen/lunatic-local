@@ -129,6 +129,21 @@
   padding: 5px;
   overflow-wrap: anywhere;
 }
+.local .inspectBody summary {
+  cursor: pointer;
+}
+.local .inspectBody summary:hover {
+  color: var(--series-1);
+}
+.local .inspectBody .yaml {
+  background: var(--code-bg);
+  border-left: 2px solid var(--hair);
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.55;
+  user-select: text;
+}
 .local pre {
   font-family: var(--c);
   white-space: pre-wrap;

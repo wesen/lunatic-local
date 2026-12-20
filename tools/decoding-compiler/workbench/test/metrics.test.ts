@@ -54,3 +54,59 @@ test("two calls share one answer and combine worker time and histogram samples",
     ["First", "Second"],
   )
 })
+
+function toolStream() {
+  const a: Answer = {
+    id: "run",
+    mode: "Trace@9",
+    permission: "ask",
+    settings: { max_tokens: 8192, temperature: 0, seed: 42 },
+    parts: [],
+    invocations: [],
+    status: "running",
+  }
+  const push = reduceTurn(
+    a,
+    new (globalThis as any).RelayCore.RunReducer(a.parts, { newPart() {}, bump() {}, log() {} }),
+  )
+  push({ type: "inference.start", id: "1" })
+  const piece = (text: string, first = false) => push({ type: "tool.delta", call_id: "call_1_0", text, first })
+  return { a, push, piece }
+}
+
+test("a split Qwen artifact streams as inert source on one card before approval", () => {
+  const { a, push, piece } = toolStream()
+  piece("<fun", true)
+  piece("ction=create_artifact>\n<parameter=title>Demo</parameter>\n<par")
+  piece("ameter=code>\r\n<script>let x = '♟'")
+  const [card] = a.parts
+  assert.equal(card.name, "create_artifact")
+  assert.equal(card.lang, "html")
+  assert.equal(card.input, "<script>let x = '♟'")
+  assert.equal(card.state, "input")
+  assert.equal(card.args, undefined)
+  push({ type: "program.event", id: "1", channel: "round", value: { width: 4 } })
+  assert.equal(a.invocations[0].events.length, 1)
+  piece("</script></para")
+  piece("meter>\n</function>")
+  assert.equal(card.input, "<script>let x = '♟'</script>")
+  const args = { title: "Demo", code: "<b>authoritative</b>" }
+  push({ type: "tool.call", call_id: "call_1_0", name: "create_artifact", arguments: args })
+  assert.equal(a.parts.length, 1)
+  assert.equal(card.input, args.code)
+  assert.equal(card.args, args)
+  assert.equal(card.state, "pending")
+  push({ type: "tool.proposed", call_id: "call_1_0", id: "approval" })
+  push({ type: "tool.ask", id: "approval" })
+  assert.equal(card.state, "ask")
+})
+
+test("an interrupted tool never looks successful, even after the turn closes", () => {
+  const { a, push, piece } = toolStream()
+  piece("<function=run_js><parameter=code>return 4", true)
+  push({ type: "inference.complete", id: "1", finish_reason: "length", usage: {} })
+  push({ type: "turn.done" })
+  assert.equal(a.parts[0].state, "stopped")
+  assert.equal(a.parts[0].input, "return 4")
+  assert.equal(a.parts[0].args, undefined)
+})

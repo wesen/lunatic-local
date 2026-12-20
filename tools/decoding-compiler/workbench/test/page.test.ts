@@ -85,3 +85,16 @@ test("read-only edits never reach the browser and project tools stay separate", 
   ])
     assert.ok(names.includes(name))
 })
+
+test("draft input alone never requests approval or runs a tool", async () => {
+  const partial = {
+    async *infer() {
+      yield { type: "inference.start", mode: { ref: req.mode } }
+      yield { type: "tool.delta", call_id: "x", first: true, text: "<function=run_js>" }
+      yield { type: "inference.complete", finish_reason: "length" }
+    },
+  }
+  const events: string[] = []
+  await runTurn(partial, ".", req, (e) => events.push(e.type), new AbortController().signal)
+  assert.deepEqual(events, ["inference.start", "tool.delta", "inference.complete", "turn.done"])
+})

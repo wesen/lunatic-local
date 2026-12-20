@@ -49,7 +49,7 @@ function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
     rows.forEach((r, i) => { if (i % every) return; const x = String(r[xk]); const lab = /^\d{4}-\d{2}$/.test(x) ? MONTHS.at(+x.slice(5) - 1) : x; s += `<text class="ax" x="${X(i)}" y="${H - 5}" text-anchor="middle">${esc(lab)}</text>`; });
     yks.forEach((k, j) => {
       s += `<path class="s${j + 1}" d="${rows.map((r, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(r[k]).toFixed(1)).join('')}"/>`;
-      if (yks.length > 1) { const lr = rows[rows.length - 1]; s += `<text class="ax" x="${W - R}" y="${Y(lr[k]) - 6}" text-anchor="end">${esc(labels[j])}</text>`; }
+      if (yks.length > 1) { const lr = rows[rows.length - 1]; s += `<text class="ax series-${j+1}" x="${W - R}" y="${Y(lr[k]) - 6}" text-anchor="end">${esc(labels[j])}</text>`; }
     });
     s += `<line class="cur" y1="${T}" y2="${H - B}" x1="0" x2="0" opacity="0"/>`;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.innerHTML = s;
@@ -59,7 +59,7 @@ function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
     if (!geo) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left;
     const i = Math.max(0, Math.min(geo.n - 1, Math.round((x - geo.L) / (geo.W - geo.L - geo.R) * (geo.n - 1))));
     const c = svg.querySelector('.cur'); c.setAttribute('x1', geo.X(i)); c.setAttribute('x2', geo.X(i)); c.setAttribute('opacity', 1);
-    tip.textContent = rows[i][xk] + ' · ' + yks.map((k, j) => labels[j] + ' ' + fmt(rows[i][k])).join(' · ');
+    tip.replaceChildren(String(rows[i][xk]), ...yks.map((k, j) => h('span', { class: 'series-' + (j + 1) }, ' · ' + labels[j] + ' ' + fmt(rows[i][k]))));
   });
   svg.addEventListener('pointerleave', () => svg.querySelector('.cur')?.setAttribute('opacity', 0));
   const ro = new ResizeObserver(draw); ro.observe(wrap);
@@ -67,7 +67,7 @@ function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
 }
 WIDGETS.chart = (el, w, size) => {
   const p = w.props;
-  el.append(h('div', { class: 'legend' }, p.labels.map((l, j) => h('span', null, h('i', { style: { background: 'none', borderTop: j ? '1.5px dashed var(--ink-2)' : '1.5px solid var(--ink)', height: '0', verticalAlign: '3px' } }), l))),
+  el.append(h('div', { class: 'legend' }, p.labels.map((l, j) => h('span', { class: 'series-' + (j + 1) }, h('i'), l))),
     lineChart(p.rows, p.x, p.ys, p.labels, size === 'tile' ? 300 : 180, p.format === 'usd' ? v => fmtUsd(v) : p.format === 'percent' ? v => (+v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%' : v => shortNum(v)));
 };
 WIDGETS.stats = (el, w) => el.append(statsEl(w.props.items));
@@ -163,7 +163,13 @@ function artFrame(a, code) {
   const doc = /<html[\s>]|<!doctype/i.test(code) ? code : '<!doctype html><meta charset="utf-8"><body>' + code;
   if(!READONLY) {
     const frame=h('iframe',{ class:'artf', sandbox:'allow-scripts', src:'/preview.html', title:a.title,referrerpolicy:'no-referrer' });
-    frame.addEventListener('load',()=>frame.contentWindow.postMessage(doc,'*'),{once:true});
+    // A hidden tab can be mounted again with a new browsing context.
+    let sent;
+    frame.addEventListener('load', () => {
+      if (!frame.contentWindow || frame.contentWindow === sent) return;
+      sent = frame.contentWindow;
+      sent.postMessage(doc, '*');
+    });
     return frame;
   }
   return h('iframe', { class: 'artf', sandbox: ART_SANDBOX, srcdoc: doc, title: a.title, referrerpolicy: 'no-referrer', loading: 'lazy' });
@@ -179,7 +185,7 @@ VIEWS.artifact = t => {
   const idx = () => vi ?? a.versions.length - 1;
   function draw(force) {
     const n = a.versions.length, i = idx(), v = a.versions[i];
-    const md_ = mode || 'preview';
+    const md_ = mode === 'diff' && !i ? 'code' : mode || 'preview';
     if (typeof v.code !== 'string') ST.loadCode(a, i);
     if (md_ === 'diff' && i > 0 && typeof a.versions[i - 1].code !== 'string') ST.loadCode(a, i - 1);   // independently of v
     const ready = typeof v.code === 'string' && (md_ !== 'diff' || typeof a.versions[i - 1]?.code === 'string');
@@ -282,7 +288,7 @@ function focusedChatId() {
 }
 VIEWS.inspector = t => {
   let follow = !t.ref, cid = t.ref || focusedChatId(), filter = 'all', count = 0;
-  const open = new Set();
+  const open = new WeakSet();
   const sel = h('select', { id: 'ins-' + t.key, 'aria-label': 'Chat to inspect', style: { maxWidth: '200px' } });
   sel.addEventListener('change', () => { follow = sel.value === ''; cid = follow ? focusedChatId() : sel.value; full(); });
   const n = h('span', { class: 'dim' });
@@ -290,16 +296,16 @@ VIEWS.inspector = t => {
   const el = h('div', { class: 'view' }, h('div', { class: 'bar' }, h('b', null, 'Events'), sel,
     seg([['all', 'All'], ['stream', 'Stream'], ['tool', 'Tools'], ['ui', 'UI'], ['meta', 'Meta']], filter, v => { filter = v; full(); }), n, h('span', { class: 'sp' }),
     h('button', { class: 'btn sm', onclick: () => { const c = S.objs.get(cid); if (c) copyText(JSON.stringify(c.events, null, 1)); } }, 'Copy JSON')), list);
-  const keep = e => filter === 'all' || (filter === 'stream' ? ['think', 'text'].includes(CAT[e.cat]) : filter === 'tool' ? e.cat === 'tool' : filter === 'ui' ? ['ui', 'doc'].includes(e.cat) : ['meta', 'error'].includes(e.cat));
+  const keep = e => filter === 'all' || (filter === 'stream' ? e.type === 'tool.delta' || ['think', 'text'].includes(CAT[e.cat]) : filter === 'tool' ? e.cat === 'tool' : filter === 'ui' ? ['ui', 'doc'].includes(e.cat) : ['meta', 'error'].includes(e.cat));
   function opts() {
     sel.textContent = '';
     sel.append(h('option', { value: '', selected: follow }, 'Follow the focused chat'));
     [...S.objs.values()].filter(o => o.type === 'chat').forEach(c => sel.append(h('option', { value: c.id, selected: !follow && c.id === cid }, c.title)));
   }
   function row(e, i) {
-    const r = h('div', { class: 'ev' }, h('span', { class: 't' }, '+' + e.t.toFixed(3)), h('i', { class: 'q k-' + CAT[e.cat] }), h('b', null, e.type), h('span', { class: 'd' }, e.sum || ''));
-    if (open.has(i)) r.append(h('pre', null, JSON.stringify(e.data ?? {}, null, 2)));
-    r.addEventListener('click', () => { open.has(i) ? open.delete(i) : open.add(i); full(); });
+    const r = h('div', { class: 'ev', 'data-index': i }, h('span', { class: 't' }, '+' + e.t.toFixed(3)), h('i', { class: 'q k-' + CAT[e.cat] }), h('b', { class: e.type.startsWith('program.') ? 'trace-label' : e.cat === 'tool' ? 'tool-label' : '' }, e.type), h('span', { class: 'd' }, e.sum || ''));
+    if (open.has(e)) r.append(h('pre', null, JSON.stringify(e.data ?? {}, null, 2)));
+    r.addEventListener('click', () => { open.has(e) ? open.delete(e) : open.add(e); full(); });
     return r;
   }
   function full() {
@@ -308,12 +314,22 @@ VIEWS.inspector = t => {
   function append() {
     const c = S.objs.get(cid);
     if (!c) { n.textContent = ''; if (!list.firstChild) list.append(h('div', { class: 'emptyd' }, 'No chat to inspect yet.')); return; }
-    if (!c.events.length && !list.firstChild) list.append(h('div', { class: 'emptyd' }, 'No events yet in this page. Send a message in ' + c.title + ' to see its stream; events are not kept across reloads.'));
-    if (count > c.events.length) { list.textContent = ''; count = 0; }
+    if (!c.events.length) {
+      n.textContent = '0 events';
+      list.replaceChildren(h('div', { class: 'emptyd' }, 'Send a message in ' + c.title + ' to see its stream.'));
+      count = 0;
+      return;
+    }
+    // Advance in absolute positions even after the bounded event list fills.
+    const base = c.eventOffset || 0;
     const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
-    if (count === 0 && c.events.length) list.textContent = '';
-    for (; count < c.events.length; count++) { const e = c.events[count]; if (keep(e)) list.append(row(e, count)); }
-    n.textContent = c.events.length + ' events';
+    if (!count || count < base) { list.textContent = ''; count = base; }
+    while (list.firstChild && Number(list.firstChild.dataset.index) < base) list.firstChild.remove();
+    for (; count < base + c.events.length; count++) {
+      const e = c.events[count - base];
+      if (keep(e)) list.append(row(e, count));
+    }
+    n.textContent = (base ? 'Last ' : '') + c.events.length + ' events';
     if (atBottom) list.scrollTop = list.scrollHeight;
   }
   const offs = [on('any', ids => { if (ids.includes(cid)) append(); }), on('objs', opts), on('focus', () => { if (follow) { const x = focusedChatId(); if (x !== cid) { cid = x; full(); } } }), on('dock', () => { if (follow) { const x = focusedChatId(); if (x !== cid) { cid = x; full(); } } })];
