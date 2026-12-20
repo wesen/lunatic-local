@@ -1,0 +1,19 @@
+graph.txt scores 16 generation trials 64 prompt IDs 65
+{"arm": "disabled", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [], "plain_cold_ms": 205.642, "plain_warm_ms": 118.046, "dflash_cold_ms": 117.844, "dflash_warm_ms": 32.968}
+{"arm": "read", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [65.0], "plain_cold_ms": 205.86, "plain_warm_ms": 117.851, "dflash_cold_ms": 118.053, "dflash_warm_ms": 32.899}
+{"arm": "zero", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [65.0], "plain_cold_ms": 205.117, "plain_warm_ms": 118.174, "dflash_cold_ms": 118.742, "dflash_warm_ms": 33.061}
+{"arm": "steer", "logit_deltas": [20.077983856201172, 20.077983856201172], "changed_outputs": 8, "phase_0_selected": [65.0], "plain_cold_ms": 180.983, "plain_warm_ms": 118.057, "dflash_cold_ms": 160.373, "dflash_warm_ms": 99.055}
+{"arm": "head", "logit_deltas": [6.048990249633789, 6.048990249633789], "changed_outputs": 0, "phase_0_selected": [65.0], "plain_cold_ms": 204.403, "plain_warm_ms": 118.14, "dflash_cold_ms": 117.246, "dflash_warm_ms": 32.658}
+{"arm": "expert", "logit_deltas": [5.907517910003662, 5.907517910003662], "changed_outputs": 8, "phase_0_selected": [2.0], "plain_cold_ms": 209.6, "plain_warm_ms": 120.819, "dflash_cold_ms": 118.579, "dflash_warm_ms": 33.312}
+{"arm": "layer", "logit_deltas": [19.906057357788086, 19.906057357788086], "changed_outputs": 8, "phase_0_selected": [65.0, 520.0, 65.0], "plain_cold_ms": 193.804, "plain_warm_ms": 118.472, "dflash_cold_ms": 245.402, "dflash_warm_ms": 172.394}
+{"arm": "restored", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [], "plain_cold_ms": 204.824, "plain_warm_ms": 118.03, "dflash_cold_ms": 117.704, "dflash_warm_ms": 32.969}
+direct.txt scores 16 generation trials 64 prompt IDs 65
+{"arm": "disabled", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [], "plain_cold_ms": 207.893, "plain_warm_ms": 121.291, "dflash_cold_ms": 124.83, "dflash_warm_ms": 33.088}
+{"arm": "read", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [65.0], "plain_cold_ms": 207.244, "plain_warm_ms": 121.372, "dflash_cold_ms": 119.19, "dflash_warm_ms": 35.284}
+{"arm": "zero", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [65.0], "plain_cold_ms": 207.813, "plain_warm_ms": 121.792, "dflash_cold_ms": 119.448, "dflash_warm_ms": 33.315}
+{"arm": "steer", "logit_deltas": [20.077983856201172, 20.077983856201172], "changed_outputs": 8, "phase_0_selected": [65.0], "plain_cold_ms": 182.634, "plain_warm_ms": 121.326, "dflash_cold_ms": 161.398, "dflash_warm_ms": 100.447}
+{"arm": "head", "logit_deltas": [6.048990249633789, 6.048990249633789], "changed_outputs": 0, "phase_0_selected": [65.0], "plain_cold_ms": 206.106, "plain_warm_ms": 121.575, "dflash_cold_ms": 118.004, "dflash_warm_ms": 32.861}
+{"arm": "expert", "logit_deltas": [5.907517910003662, 5.907517910003662], "changed_outputs": 8, "phase_0_selected": [2.0], "plain_cold_ms": 207.773, "plain_warm_ms": 121.322, "dflash_cold_ms": 119.198, "dflash_warm_ms": 33.598}
+{"arm": "layer", "logit_deltas": [19.906057357788086, 19.906057357788086], "changed_outputs": 8, "phase_0_selected": [65.0, 520.0, 65.0], "plain_cold_ms": 195.538, "plain_warm_ms": 122.048, "dflash_cold_ms": 248.27, "dflash_warm_ms": 192.243}
+{"arm": "restored", "logit_deltas": [0.0, 0.0], "changed_outputs": 0, "phase_0_selected": [], "plain_cold_ms": 209.223, "plain_warm_ms": 125.284, "dflash_cold_ms": 118.393, "dflash_warm_ms": 32.875}
+Matched graph and direct scores, IDs, widths and summaries

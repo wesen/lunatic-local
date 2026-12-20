@@ -1,0 +1,8 @@
+
+running 1 test
+activation fixture executing on Sm121a
+test qwen4_activation_summaries_and_selected_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.37s
+
+status=0
