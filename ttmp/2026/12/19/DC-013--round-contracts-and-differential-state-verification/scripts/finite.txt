@@ -1,0 +1,46 @@
++zsh:3> node --version
+v24.18.0
++zsh:4> node ttmp/2026/12/19/DC-013--round-contracts-and-differential-state-verification/scripts/01-coupling.mjs
+independent 62 entries, expected outputs 15/8 root P(length=1..4) 1/2 1/4 1/8 1/8
+maximal 62 entries, expected outputs 41/12 root P(length=1..4) 0 5/24 1/6 5/8
+block 62 entries, expected outputs 167/48 root P(length=1..4) 0 5/24 5/48 11/16
+block gain over maximal 1/16 output per root round
+bare IDs rejected, selection on entry flag passed
+post-selection rejected, P(first token = 1) 3/4 target 1/2
++zsh:5> node tools/decoding-compiler/calculus/test.ts
+✔ both IRs preserve all 62 entries, including the auxiliary bit (121.254932ms)
+✔ q=p and disjoint residual cases, including deterministic drafts (95.673948ms)
+✔ a proof can close over two individually biased branches (10.745369ms)
+✔ RET and VERIFY enforce refinements independently of toolkit arity checking (2.384133ms)
+✔ marginal checks independently catch a bad draft or a bad target (0.869171ms)
+✔ invalid input cannot acquire a proof (2.991799ms)
+✔ prefix support in a coupling is insufficient (2.256385ms)
+✔ the intermediate continuation in CUT may differ from W (13.057706ms)
+✔ validity is pointwise in the entry bit (3.199804ms)
+✔ progress is an additional requirement for the driver (8.42873ms)
+✔ full equivalence is stronger than transcript equivalence (5.065781ms)
+✔ grid of laws on all seven prefixes of length at most two (5678.486981ms)
+ℹ 18564 laws, 19 exact, 18545 rejected
+✔ the compiler checks a non-W cut and erases proof indices (15.887287ms)
+✔ a valid private judgment cannot be published or cut at a wrong index (4.414278ms)
+✔ only point candidates lower to one target draw with an equality flag (9.946118ms)
+✔ fair block verification preserves terminal mass and the longest-success length law (8.223731ms)
+✔ point draft laws give the fixed-candidate target draw at every mismatch and bonus (12.682061ms)
+✔ matching conditional draft laws accept the entire block, including zero residual rows (6.525958ms)
+✔ block verification needs complete nonnegative draft path masses (0.700388ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6052.807223
++zsh:6> cargo test --locked --offline -p model --lib --no-default-features program_sample::tests::fixed_candidate_uses_same_draw_and_next_seed -- --exact
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (target/debug/deps/model-0865b262b4222f7f)
+
+running 1 test
+test program_sample::tests::fixed_candidate_uses_same_draw_and_next_seed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.00s

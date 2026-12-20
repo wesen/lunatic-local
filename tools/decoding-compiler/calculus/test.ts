@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Q, unit, seq, at, add, equal, prob, type Law, type Kernel } from './rational.ts'
-import { states, table, checkJoint, draw, finish, maximal, verify } from './model.ts'
-import { flow, reconstruct, cutHolds, repeat, compare } from './proof.ts'
+import { H, states, table, checkJoint, draw, finish, maximal, verify, blockVerify, hot } from './model.ts'
+import { flow, reconstruct, cutHolds, repeat, compare, seal } from './proof.ts'
 import { Infer, compile } from './ir.ts'
 import { balanced, speculative, privateCut } from './examples.ts'
 
@@ -205,4 +205,47 @@ test('only point candidates lower to one target draw with an equality flag', () 
     assert.equal(f.values('fixedDraw').length, p === '1/2' ? 0 : 1)
     assert.equal(f.values('residual').length, p === '1/2' ? 1 : 0)
   }
+})
+
+const paths = ['000', '001', '010', '011', '100', '101', '110', '111']
+
+test('fair block verification preserves terminal mass and the longest-success length law', () => {
+  const drafts: Law = new Map(paths.map(path => [path, prob('1/8')]))
+  const block = seal(blockVerify(drafts))
+  assert.ok(cutHolds(finish, block, finish))
+  const lengths: Law = new Map()
+  for (const [t, p] of block('-')) add(lengths, String(t.length - 1), p)
+  assert.ok(equal(lengths, new Map([
+    ['2', prob('5/24')],
+    ['3', prob('5/48')],
+    ['4', prob('11/16')],
+  ])))
+})
+
+test('point draft laws give the fixed-candidate target draw at every mismatch and bonus', () => {
+  for (const path of paths) {
+    const block = blockVerify(unit(path))
+    for (const s of states) {
+      let fixed = draw
+      for (let i = H - s.length - 1; i >= 0; i--)
+        fixed = verify(maximal(prob(path[i])), fixed, unit)
+      assert.ok(equal(block(s), fixed(s)), path + ' from ' + s)
+    }
+  }
+})
+
+test('matching conditional draft laws accept the entire block, including zero residual rows', () => {
+  const firstThree = seq(draw, seq(draw, draw))
+  const drafts: Law = new Map()
+  for (const [s, p] of firstThree('-')) drafts.set(s.slice(1), p)
+  const block = seal(blockVerify(drafts))
+  assert.ok(equal(block('-'), seq(firstThree, draw)('-')))
+  assert.ok(cutHolds(finish, hot(block, draw), finish))
+})
+
+test('block verification needs complete nonnegative draft path masses', () => {
+  assert.throws(() => blockVerify(unit('01')), /bad draft path/)
+  assert.throws(() => blockVerify(unit('01x')), /bad draft path/)
+  assert.throws(() => blockVerify(new Map([['000', prob('1/2')]])), /draft path mass/)
+  assert.throws(() => blockVerify(new Map([['000', new Q(-1n)]])), /negative mass/)
 })

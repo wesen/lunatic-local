@@ -108,3 +108,61 @@ export const verify =
     if (end(s)) return unit(s)
     return bind(j(s), ([x, y]) => (x === y ? hit('+' + s.slice(1) + y) : miss('-' + s.slice(1) + y)))
   }
+
+// Sun et al., Algorithm 2, https://arxiv.org/pdf/2403.10444#page=4.
+// A joint distribution over H-1 draft tokens from the entry, with one
+// remaining target draw. A realized candidate list supplies no such law.
+export function blockVerify(drafts: Law): Kernel {
+  if (!(drafts instanceof Map)) throw Error('block verification needs a joint draft law')
+  const prefixes: Law[] = Array.from({ length: H }, () => new Map())
+  for (const [path, w] of drafts) {
+    if (path.length !== H - 1 || !domain.has('-' + path)) throw Error('bad draft path ' + path)
+    for (let i = 0; i < H; i++) add(prefixes[i], path.slice(0, i), w)
+  }
+  if (!at(prefixes[0], '').eq(one)) throw Error('draft path mass must sum to one')
+
+  return (s) => {
+    // s includes the entry flag. Reserve the last position for the bonus.
+    const g = H - s.length
+    if (g <= 0) return draw(s)
+    const out: Law = new Map()
+    for (const [path, pathMass] of prefixes[g]) {
+      const tests: { accept: Q; row: Law; total: Q }[] = []
+      let r = one
+      for (let i = 0; i < g; i++) {
+        const prefix = path.slice(0, i),
+          history = s.slice(1) + prefix,
+          p = p1(history),
+          q = (x: string) => at(prefixes[i + 1], prefix + x).div(at(prefixes[i], prefix))
+        // Eq. 4 uses the capped likelihood ratio through i, before
+        // observing token i+1. The final correction resets the hit bit.
+        const row: Law = new Map()
+        let total = zero
+        for (const y of alphabet) {
+          const residual = r.mul(mass(p, y)).sub(q(y))
+          if (residual.n > 0n) {
+            add(row, '-' + history + y, residual)
+            total = total.add(residual)
+          }
+        }
+        // Eq. 5. When r=1 and total=0 the next ratio is also 1 on
+        // every supported edge, so a longer test succeeds with certainty.
+        const accept = r.eq(one) ? one : total.div(total.add(one.sub(r)))
+        tests.push({ accept, row, total })
+        r = r.mul(mass(p, path[i])).div(q(path[i])).min(one)
+      }
+      tests.push({ accept: r, row: draw('-' + s.slice(1) + path), total: one })
+
+      // Test i wins exactly when it succeeds and every longer test fails.
+      let remaining = pathMass
+      for (let i = g; i >= 0; i--) {
+        const { accept, row, total } = tests[i],
+          weight = remaining.mul(accept)
+        remaining = remaining.sub(weight)
+        if (!weight.n) continue
+        for (const [exit, w] of row) add(out, exit, weight.mul(w).div(total))
+      }
+    }
+    return out
+  }
+}
