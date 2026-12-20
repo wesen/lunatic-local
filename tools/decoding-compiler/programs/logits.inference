@@ -1,0 +1,16 @@
+program BoundScores {
+  param factor: f32 = 0.5
+  on transform_logit(s) {
+    return clamp(s.value * factor, -2.0, 2.0)
+  }
+}
+
+mode Half {
+  use BoundScores(factor = 0.5)
+  output text stream
+}
+
+mode Quarter {
+  use BoundScores(factor = 0.25)
+  output text stream
+}

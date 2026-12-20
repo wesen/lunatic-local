@@ -2,6 +2,7 @@
 // No runtime evaluation of source. The Rust loader independently checks all artifacts.
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
+import {bits, parseLogit} from './logit.mjs'
 import {Cursor} from './source.mjs'
 import {compileHandler, fields} from './programs.mjs'
 import {parseFunction, validateFunctions} from './functions.mjs'
@@ -11,7 +12,7 @@ const menu = new Map([
   ['select_batch', ['plain','spec']],
   ['select_proposer', ['plain','dflash','mtp','burst']],
 ])
-const transforms = new Set(['before_sample', 'before_route'])
+const transforms = new Set(['before_sample', 'before_route', 'transform_logit'])
 const floats = new Set(['temperature','top_p','min_p','ema','confidence','groups','distinct','p_min'])
 const precedence = new Map([['||',1],['&&',2],['==',3],['!=',3],['<',4],['>',4],
   ['<=',4],['>=',4],['+',5],['-',5],['*',6]])
@@ -76,6 +77,10 @@ function parseHandler(p, program, shadow) {
   const row = p.id()
   if (program.symbols.has(row)) p.error('event binding conflicts with declaration ' + row, at)
   p.expect(')')
+  if (hook === 'transform_logit') {
+    program.handlers.set(hook, {at, shadow, body:parseLogit(p, program, row, checked)})
+    return
+  }
   const writer = hook === 'request_start' || hook === 'round_end'
   const reader = writer || hook === 'select_verify_width' || hook === 'request_end'
   let eventTypes, remembers = 0, triggers = 0
@@ -358,7 +363,8 @@ function specialize(p, program, params, name) {
     if (!body) p.error('empty handler ' + hook, at)
     let handler
     try {
-      handler = compileHandler(hook, shadow, b => body(b, params))
+      handler = hook === 'transform_logit' ? body(params)
+        : compileHandler(hook, shadow, b => body(b, params))
     } catch (e) {
       if (e.message.startsWith('line ')) p.error(e.message, at)
       throw e
@@ -404,7 +410,10 @@ export function compile(source, file = 'input.inference') {
       args.set(key, checked(p, sym.type, n, at))
     }
     if (!specializations.has(program)) specializations.set(program, new Map())
-    const specs = specializations.get(program), key = JSON.stringify([...args])
+    const specs = specializations.get(program)
+    // JSON numbers alone conflate positive and negative zero.
+    const key = JSON.stringify([...args].map(([k,v]) =>
+      [k, program.symbols.get(k).type === 'f32' ? bits(v) : v]))
     if (specs.has(key)) return specs.get(key)
     let actual = program.name
     if (specs.size) {

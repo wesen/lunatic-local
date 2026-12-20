@@ -154,3 +154,61 @@ The initial `git add -- ttmp/2026/12/20/DC-024--compile-inference-programs-to-cu
 ### Remaining requirements and next action
 
 Implementation tasks 7cxk, 5qlx, 7oco and p7jd remain open. Start with the typed contract and its Rust admission fixture. There are no changes to the inference engine in this ticket checkpoint.
+
+
+## Step 4. Implement the typed transform and verify catalog admission
+
+I started at `6cbef3f` with the isolated probe from Step 2. The task now includes the engine. I kept model testing separate from the existing Spark workbench by creating a private build directory alongside the model directories.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Alright, implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> When done,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+
+**Assistant interpretation** — Implement and measure DC-024, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+Added `logit.mjs`, extended the existing parser, emitted the shared logits.json fixture, and added `LogitMap` to checked handlers. Checked the Rust wire representation, mode conflicts, per-request pins and catalog-only admission. Probed the Spark toolchain and built the baseline in tmux.
+
+### Why
+
+A checked chain of multiplications and clamps can represent these maps without accepting source text or arbitrary user memory access. Keeping the device code outside the f64 scalar interpreter preserves f32 operand bits.
+
+### What worked
+
+Node v24.18.0 passed 11 typed tests and all three compiler test files. `cargo test --locked --offline -p inference-programs --quiet` passed 28 tests with Unix sockets allowed. The unmodified release runner built on GB10 with CUDA 13 and Cargo 1.100.0.
+
+### What didn't work
+
+`cargo build --offline --release --locked --no-default-features --features cuda,cuda/nvrtc -p lunatic-local --bin lunatic-local` reported “package `lunatic-local` depends on `cuda` with feature `nvrtc` but `cuda` does not have that feature.” I used `--features cuda` for the baseline. The dependency feature belongs inside the CUDA crate. The first Rust test build gave `error[E0502]: cannot borrow `handlers` as immutable because it is also borrowed as mutable`. Computing the bundle flag before the loop fixed it. The activation socket test failed with `Operation not permitted (os error 1)` in the sandbox and passed in the approved retry.
+
+### What I learned
+
+Source locations survive CTK lowering. JSON.stringify on float values conflates +0 and -0, so the specialization cache also keys f32 parameters by bits.
+
+### What was tricky to build
+
+A bundle must retain the GPU expression while executing ordinary observers. Each checked file stores an immutable map shared with its instruction array. Generic observation cannot execute device instructions.
+
+### What warrants a second pair of eyes
+
+Review the two-sided instruction budget, especially the last legal instruction. Check the bound fields on definitions submitted directly to the catalog.
+
+### What should be done in the future
+
+Enable NVRTC in the existing CUDA feature and test the driver ABI before modifying generation.
+
+### Code review instructions
+
+Run `node tools/decoding-compiler/inference.test.mjs` and the Rust test command above. Inspect the two parameter bindings in `programs/logits.inference` and their numerical encodings in `crates/inference-programs/tests/logits.json`.
+
+### Technical details
+
+The probe model uses multiplier 0.5 or 0.25, then clamps to [-2,2]. The fixture compares the complete serialized deployment. The Rust tests consume the same file. No CUDA library is needed for admission.

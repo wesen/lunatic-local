@@ -11,6 +11,8 @@ use std::{
 };
 
 pub mod catalog;
+mod logit;
+pub use logit::{LogitMap, LogitOp};
 #[cfg(unix)]
 pub mod control;
 pub mod application;
@@ -32,6 +34,8 @@ type Cell = u8;
 #[derive(Deserialize, Serialize, Debug, Clone)]
 #[serde(rename_all = "snake_case")]
 enum Op {
+    MulBits(u32),
+    ClampBits(u32, u32),
     Field(Cell, String),
     Const(Cell, f32),
     Binary(Cell, String, Cell, Cell),
@@ -61,6 +65,8 @@ struct File {
     #[serde(default)]
     shadow: bool,
     code: Vec<Instruction>,
+    #[serde(skip)]
+    logit_map: Option<LogitMap>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     activation: Option<activation::Spec>,
 }
@@ -74,7 +80,7 @@ struct Bundle {
 
 fn decode(bytes: &[u8]) -> Result<Vec<File>> {
     let value: Value = serde_json::from_slice(bytes)?;
-    let handlers = if value["version"] == 2 {
+    let mut handlers = if value["version"] == 2 {
         let bundle: Bundle = serde_json::from_value(value)?;
         ensure!(
             bundle.version == 2 && !bundle.handlers.is_empty(),
@@ -89,12 +95,13 @@ fn decode(bytes: &[u8]) -> Result<Vec<File>> {
         handlers.iter().map(|f| f.code.len()).sum::<usize>() <= MAX_OPS,
         "instruction budget exceeded"
     );
-    for file in &handlers {
+    let bundled = handlers.len() > 1;
+    for file in &mut handlers {
         file.check()?;
         ensure!(hooks.insert(&file.hook), "duplicate hook");
         // A single handler has no channel to another hook. Bundles share a
         // request frame, so restrict the entire cross-hook information flow.
-        if handlers.len() > 1 {
+        if bundled {
             let writer = matches!(file.hook.as_str(), "request_start" | "round_end");
             let reader =
                 writer || matches!(file.hook.as_str(), "select_verify_width" | "request_end");
@@ -139,7 +146,7 @@ impl File {
     fn contract(&self) -> Value {
         let role = match self.hook.as_str() {
             "activation_summary" if self.activation.as_ref().is_some_and(|s| s.edit()) => "semantic_edit",
-            "before_sample" | "before_route" => "semantic_edit",
+            "before_sample" | "before_route" | "transform_logit" => "semantic_edit",
             h if h.starts_with("select_") && !self.shadow => "schedule",
             _ => "observe",
         };
@@ -151,10 +158,13 @@ impl File {
                 _ => None,
             })
             .collect::<std::collections::BTreeSet<_>>();
+        if self.logit_map.is_some() {
+            return json!({"hook":self.hook,"role":role,"reads":["value"],"shadow":false});
+        }
         json!({"hook":self.hook,"role":role,"reads":fields,"shadow":self.shadow})
     }
 
-    fn check(&self) -> Result<()> {
+    fn check(&mut self) -> Result<()> {
         ensure!(self.activation.is_some() == (self.hook == "activation_summary"),
             "activation_summary requires an activation descriptor on that hook only");
         ensure!(self.activation.is_none() || !self.shadow, "activation descriptor cannot be shadowed");
@@ -162,10 +172,14 @@ impl File {
         let fields = schemas().get(&self.hook).context("unknown hook")?;
         let mut remembers = false;
         let mut triggers = false;
-        let pure = matches!(self.hook.as_str(), "before_sample" | "before_route");
+        let pure = matches!(self.hook.as_str(), "before_sample" | "before_route" | "transform_logit");
         ensure!(!pure || !self.shadow, "transform cannot run in shadow mode");
         let n = self.code.len();
         ensure!((1..=MAX_OPS).contains(&n), "instruction budget exceeded");
+        if self.hook == "transform_logit" {
+            self.logit_map = Some(LogitMap::check(&self.code)?);
+            return Ok(());
+        }
         let mut states = vec![None; n + 1];
         states[0] = Some([None; REGISTERS]);
         for (pc, ins) in self.code.iter().enumerate() {
@@ -198,6 +212,7 @@ impl File {
                     );
                 }
                 match &ins.op {
+                    Op::MulBits(_) | Op::ClampBits(..) => bail!("device operation outside transform_logit"),
                     Op::Edit(key, a, b) => {
                         ensure!(
                             (self.hook == "before_route" && key == "bias")
@@ -423,6 +438,9 @@ impl Program {
         fields: Fields,
         request: u64,
     ) -> Option<&'a str> {
+        if file.logit_map.is_some() {
+            return None;
+        }
         let started = std::time::Instant::now();
         let mut pick = None;
         let mut stats = self.stats.lock().unwrap();
@@ -433,6 +451,7 @@ impl Program {
         while let Some(ins) = file.code.get(pc) {
             pc += 1;
             match &ins.op {
+                Op::MulBits(_) | Op::ClampBits(..) => unreachable!("verified device handler"),
                 Op::Field(dst, key) => {
                     r[*dst as usize] = fields
                         .iter()
@@ -602,6 +621,12 @@ impl Session {
         BOUND
             .with(|s| s.borrow().clone())
             .unwrap_or_else(|| ACTIVE.get().map_or_else(Self::default, |r| r.snapshot()))
+    }
+    /// The revision identifies a pinned request. Only operations identify GPU code.
+    pub fn logit_map(&self) -> Option<(u64, &LogitMap)> {
+        self.0.iter().find_map(|(p, _)| {
+            Some((p.revision, p.handler("transform_logit")?.logit_map.as_ref()?))
+        })
     }
     pub fn wants(&self, hook: &str) -> bool {
         self.0.iter().any(|(p, _)| p.handler(hook).is_some())
@@ -892,6 +917,7 @@ impl Registry {
             "attachment budget exceeded"
         );
         let program = self.compile(artifact)?;
+        ensure!(program.handler("transform_logit").is_none(), "transform_logit requires the inference catalog");
         for (other, active) in live.iter() {
             if other != name {
                 program.compatible(active)?;

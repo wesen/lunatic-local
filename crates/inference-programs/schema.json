@@ -7,6 +7,7 @@
   "draft_end": ["position","available"],
   "width_decision": ["position","available","ema","budget","confidence","distinct","groups","native","proposed","applied","revision","features"],
   "verify_end": ["position","width","requested","produced","matched","graph"],
+  "transform_logit": ["value"],
   "before_sample": ["index","previous_id","temperature","top_p","min_p","top_k"],
   "sample_end": ["index","sampled"],
   "before_route": ["layer","experts"],

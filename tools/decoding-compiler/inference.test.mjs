@@ -189,3 +189,37 @@ test('the runtime register, instruction and attachment budgets apply to the enti
   const defs = names.map(n => 'program ' + n + ' {on request_start(r) { emit x {n:0} }}').join('\n')
   assert.throws(() => compile(defs + 'mode Many { use ' + names.join(' use ') + '}'), /attachment budget/)
 })
+
+test('CTK logit lowering agrees with the Rust admission fixture', () => {
+  const json = readFileSync(new URL('../../crates/inference-programs/tests/logits.json', import.meta.url), 'utf8')
+  assert.equal(JSON.stringify(compile(fixture('logits.inference'))), json.trim())
+  const {artifact} = program(`on transform_logit(x) {
+    return clamp((clamp(x.value, -1, 1) * -0.5)
+      * 0.5, -2, 2)
+  }`)
+  assert.deepEqual(artifact.code.map(i => i.line), [2,2,3,2])
+  assert.deepEqual(ops(artifact), [
+    {clamp_bits:[3212836864,1065353216]}, {mul_bits:3204448256},
+    {mul_bits:1056964608}, {clamp_bits:[3221225472,1073741824]},
+  ])
+  const {programs} = compile(`program X { param f:f32 on transform_logit(x){return x.value * f} }
+    mode A {use X(f=0)} mode B {use X(f=-0)} mode C {use X(f=0)}`)
+  assert.deepEqual(programs.map(p => ops(p.artifact)[0].mul_bits), [0,2147483648])
+})
+
+test('logit maps are bounded, exclusive, typed and pure', () => {
+  const map = s => program('on transform_logit(x) { return ' + s + ' }')
+  for (const s of ['x.value', 'x.value * 1.01', 'clamp(x.value, 3, 2)', 'x.value * 1e80',
+    'x.value * x.value', 'r.value * 1', 'x.value + 1', 'x.index * 1', 'x.value' + ' * 1'.repeat(257)])
+    assert.throws(() => map(s))
+  assert.equal(map('x.value' + ' * 1'.repeat(256)).artifact.code.length, 256)
+  assert.throws(() => program('param i:u32=1 on transform_logit(x){return x.value * i}'), /f32 parameter/)
+  assert.throws(() => program('on transform_logit(x){emit stolen {v:x.value}}'), /expected return/)
+  assert.throws(() => program('shadow transform_logit(x){return x.value * 1}'), /shadow/)
+  assert.throws(() => compileTS('on("transform_logit", x => {})'), /typed inference/)
+  assert.throws(() => compile(`program A {on transform_logit(x){return x.value * 1}}
+    program B {on transform_logit(x){return x.value * 0.5}}
+    mode Both {use A use B}`), /conflicting action owners/)
+  const p = program('on transform_logit(x){return x.value * 0.5} on before_sample(s){s.mask(2)}')
+  assert.equal(p.artifact.version, 2)
+})

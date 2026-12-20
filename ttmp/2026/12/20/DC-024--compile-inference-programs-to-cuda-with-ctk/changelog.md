@@ -16,3 +16,7 @@ Documented the CTK GPU backend and sampling integration. The standalone GB10 tri
 ## 2026-12-20
 
 Delivered the reviewed guide to the reMarkable cloud folder /ai/2026/12/20/DC-024. See the diary for the receipt.
+
+## 2026-12-20
+
+Implemented CTK logit lowering and bounded Rust admission, including specialization and revision tests.

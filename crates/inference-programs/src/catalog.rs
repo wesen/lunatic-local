@@ -76,7 +76,7 @@ impl Program {
             if f.hook.starts_with("select_")
                 || matches!(
                     f.hook.as_str(),
-                    "before_sample" | "before_route" | "activation_summary"
+                    "before_sample" | "before_route" | "activation_summary" | "transform_logit"
                 )
             {
                 ensure!(
