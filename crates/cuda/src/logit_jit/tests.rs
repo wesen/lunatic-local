@@ -25,11 +25,16 @@ fn from_compiler() -> Result<Vec<LogitMap>> {
 
 #[test]
 fn projection_size_and_source() -> Result<()> {
+    assert_eq!(
+        require_nvrtc(false).unwrap_err().to_string(),
+        "transform_logit requires NVRTC"
+    );
     assert!(LogitMapArgs::checked(0, 4, 1, 2).is_err());
     assert!(LogitMapArgs::checked(0, 4, 0, 1).is_err());
     assert!(LogitMapArgs::checked(0, 4, usize::MAX, 2).is_err());
     let maps = from_compiler()?;
     let src = emit(&maps[0])?;
+    println!("{}", src.to_str()?);
     assert!(src.to_str()?.contains("__uint_as_float(0x3f000000u)"));
     assert_ne!(src, emit(&maps[1])?);
     Ok(())
@@ -188,6 +193,59 @@ fn sampler(ctx: &Context, kernels: &Kernels, stream: &Stream, kernel: &LogitKern
         assert_eq!(errors, [0, 0, 1, 0]);
         assert_eq!(ids, *baseline.get_or_insert(ids));
         println!("{run} ids={ids:?} errors={errors:?}");
+    }
+    Ok(())
+}
+
+/// Isolated GB10 measurements at the Qwen4 checkpoint's vocabulary size.
+/// Run with --test-threads=1 and --nocapture on an otherwise idle device.
+#[test]
+#[ignore = "requires a CUDA device and NVRTC"]
+fn gb10_map_intervals() -> Result<()> {
+    use crate::runtime::Event;
+
+    let device = Device::get(0)?;
+    let ctx = Context::primary(&device)?;
+    let stream = Stream::new(&ctx, 0)?;
+    let kernels = Kernels::load_auto(&ctx, device.sm()?)?;
+    let kernel = LogitKernel::compile(&ctx, &from_compiler()?[0])?;
+    let begin = Event::new_timed(&ctx)?;
+    let end = Event::new_timed(&ctx)?;
+    let vocab = 248_320;
+    for rows in [1, 4, 8, 12, 16] {
+        let input = vec![3f32; rows * vocab];
+        let buf = DeviceBuffer::alloc(&ctx, input.len() * 4)?;
+        let mut a = LogitMapArgs::checked(buf.ptr(), buf.len(), rows, vocab)?;
+        let cap = Graph::begin_capture_relaxed(&stream)?;
+        unsafe {
+            kernel.launch(&kernels, &stream, &mut a)?;
+        }
+        let exec = cap.end()?.instantiate(0)?;
+        for graph in [false, true] {
+            // One untimed warmup, then 31 values for an exact median and
+            // non-overlapping lower/upper groups of 15 observations.
+            let mut us = Vec::new();
+            for i in 0..=31 {
+                buf.write(0, bytemuck::cast_slice(&input))?;
+                begin.record(&stream)?;
+                if graph {
+                    exec.launch(&stream)?;
+                } else {
+                    unsafe {
+                        kernel.launch(&kernels, &stream, &mut a)?;
+                    }
+                }
+                end.record(&stream)?;
+                end.synchronize()?;
+                if i != 0 {
+                    us.push(end.elapsed_ms(&begin)? * 1000.);
+                }
+            }
+            let mut first = [0f32];
+            buf.read(0, bytemuck::cast_slice_mut(&mut first))?;
+            assert_eq!(first, [1.5]);
+            println!("rows={rows} vocab={vocab} graph={graph} us={us:?}");
+        }
     }
     Ok(())
 }

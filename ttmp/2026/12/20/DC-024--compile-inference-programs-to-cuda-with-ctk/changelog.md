@@ -28,3 +28,7 @@ Verified the generated CUDA module and existing programmed sampler in direct and
 ## 2026-12-20
 
 Integrated generated kernels into Qwen4 first-token, decode and verification draws and verified graph ownership, reuse and retirement.
+
+## 2026-12-20
+
+Qualified 73 paired Qwen4 invocations and two deliberate disconnects on GB10. Recorded exact GPU tests, graph setup, service costs and Relay coverage.

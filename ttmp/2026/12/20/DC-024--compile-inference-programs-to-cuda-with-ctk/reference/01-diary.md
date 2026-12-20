@@ -320,3 +320,63 @@ Read `crates/cuda/src/mode_graphs.rs`, then `bind_execution`, `launch_sampled_he
 ### Technical details
 
 The server was built with `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin lunatic-local`. The selected and previous entries share the existing runner context. Map hits report zero compile and load time. Captured variants remain request-local while the capture, replay and eviction counters accumulate.
+
+
+## Step 7. Qualify direct execution, graph replay and changes during active inference
+
+I used the integrated runner from `f5bb1db`, instrumented graph setup and separated compilation, projected rows and output arrival. I kept the existing workbench service running. A private server on bling loopback served only the qualification client. Each run stopped its own server and removed its temporary access file.
+
+### Prompt Context
+
+**User prompt** — See Step 4.
+
+**Assistant interpretation** — Implement and measure DC-024, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+- Compiled `04-live.inference` to `05-live.json`. The source fixes width four when available and emits delivery IDs and round observations. It includes a programmed control that writes back the same temperature.
+- Added isolated CUDA event timing, a simulated unavailable-library check and capture/instantiate and upload/synchronize counters. Rebuilt the CLI and ran the three Rust CUDA tests with one test thread.
+- Used `06-live.py` in remote tmux to run the graph sequence and then the same sequence with `Q4_NO_GRAPH=1`. Retrieved the two JSONL files and a filtered device log. Wrote `07-compare.py` to recalculate timing and enforce trace and cache invariants.
+- Added a Relay catalog test of changing only the Half factor, included clamp in the editor, and wrote operator documentation. Compiled the documentation example directly through `inference.mjs`.
+
+### Why
+
+Live text can agree even when a transform is wrong. The tests distinguish a publication, a loaded function, a captured graph, the physical target rows and the tokens that reach the caller. Repeating an unclamped positive scale gives a same-output cost comparison. The clamp fixture measures different work.
+
+### What worked
+
+The Spark reported GB10 and driver 580.178.04. All three CUDA tests passed. All 73 direct/graph pairs matched IDs, round positions, widths, acceptance, deliveries, usage, finish reasons and map counters. The two deliberate disconnects each logged `gen=1 ... gone=1`. Both queued Switch@20 calls completed on Pinned@19 after removal. Switch@22 used the new code. Switch@24 reused it under a new revision.
+
+The local Node compiler suite passed all 15 tests, the host CUDA and inference-program suites passed, and `pnpm exec tsc --noEmit` and all 13 workbench tests passed. The workbench test uses a simulated HTTP catalog boundary. The live server test uses the Python client.
+
+### What didn't work
+
+- My first comparison of the retired map against a zero multiplier failed at `assert before != after`. Both outputs were eight zeros. The receipt identified different revisions and launches. I kept the flat test but selected an unclamped half multiplier for replacement. Both runs now distinguish the old and new output.
+- The first offline accounting assertion failed for `tail`. A 4,092-token prompt leaves room for three ordinary draws and zero verification rounds. I counted all delivered singletons outside the rounds. The production counters already recorded three heads and three rows.
+- The workbench isolation test initially failed with `bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted` inside the sandbox. A permitted retry ran the same suite successfully.
+
+### What I learned
+
+On the first graph request the module cost 26,850 µs to compile and 89 µs to load. The verification graph cost another 1,921 µs to capture and instantiate and 336 µs through upload synchronization. Returning to Half after Quarter required none of those steps. Graph replay and direct execution matched on all 198,144 score comparisons in aggregate, with both buffer guards intact.
+
+### What was tricky to build
+
+Each paired panel primed the relevant two configurations, then alternated AB and BA three times each. The 32-token budget follows the DC-020 fixture. Its observed 43-token prompt was entirely cached for every timed call. The shape-matched scale panel had a median paired service difference of +207.5 µs, range −652 to +1,097 µs. A clamp changed the generated IDs and required twelve rounds instead of eight. The median +78,039 µs there is not an isolated kernel cost.
+
+### What warrants a second pair of eyes
+
+Review the synthetic sampler's empty-support row, ordinary tail accounting, the time bases for token events and GPU measurements, and the data provenance in `08-device.txt`. The missing-library unit test injects the absence result. The Spark had NVRTC installed. No library was removed.
+
+### What should be done in the future
+
+Use a larger prompt set before drawing conclusions about speed or output quality. The current data establish correct switching and quantify a specific deployment cost. The existing live workbench server was not redeployed.
+
+### Code review instructions
+
+From the root run `python3 ttmp/2026/12/20/DC-024--compile-inference-programs-to-cuda-with-ctk/scripts/07-compare.py`. Use the index for the release build and device command. Review `crates/cuda/src/logit_jit/tests.rs` and `tools/decoding-compiler/INFERENCE.md` alongside the receipts.
+
+### Technical details
+
+The fixed-input map changes 3.0 to 1.5. I copied the original data before each event pair and checked the first result after each series. The measured graph medians at 1, 4, 8, 12 and 16 rows were 4.064, 8.576, 14.336, 29.632 and 55.424 µs. The series record 31 samples after warmup for a central observation and two equal halves. Full trace data use synthetic prompts. No bearer value or weights were saved.

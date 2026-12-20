@@ -63,6 +63,63 @@ for e in client.infer(mode=pins["FastCode"], input="Implement a Rust stack.",
 
 Use `mode="FastCode"` to select the latest published revision. Use the returned reference to preserve a deployment across subsequent publications in this server process. For a one-off experiment an operator can use `owner.infer(programs=document["programs"], input="...")` instead of a mode, or pass a list of installed program references. Each install publishes new entries sequentially. It returns exact references but is not an atomic deployment transaction.
 
+## Compiling a logit transform to CUDA
+
+A `transform_logit` handler changes each finite FP32 score in the target model's
+output. It runs after projection and before the programmed sampler applies
+masks, biases, grammar restrictions and sampling controls. It covers the first
+draw, ordinary decode and every projected verification row. The draft model
+is unchanged. The single-device, single-slot Qwen4 HF CUDA path was tested on
+GB10. The GPU host needs a discoverable NVRTC library supporting the target
+architecture when a map is first used. Other programs do not load NVRTC.
+
+```text
+program Scale {
+  param k: f32 = 0.5
+  on transform_logit(s) { return s.value * k }
+}
+mode Scaled { use Scale output text stream }
+```
+
+Use a chain of multiplications by finite `f32` literals or parameters with
+magnitude at most one and calls to `clamp(expression, low, high)` with finite
+ordered bounds. Include at least one operation. Multiplication rounds in
+source order. The shared instruction budget is 256 per program. A mode can
+have one map owner alongside a `before_sample` owner and observers. This hook
+is available through the inference catalog, including inline operator programs.
+It has no event, state, shadow or raw-score export facility.
+
+Save the example as `scale.inference`, compile with `node inference.mjs
+scale.inference > scale.json` and use the operator client from above.
+
+```python
+pins = owner.install(json.loads(Path("scale.json").read_text()))
+for call in (owner.warmup, owner.infer):
+    for e in call(mode=pins["Scaled"], input="Count from 100 to 200.",
+                  max_tokens=32, temperature=0.7, seed=42):
+        if e["type"] == "inference.complete":
+            print(e["execution"]["logit_map"])
+```
+
+The first request for a configuration compiles synchronously on the worker.
+The two most recent configurations retain their functions together with any
+captured graphs. Changing only a publication revision can reuse compiled code.
+Operators can inspect `execution.logit_map` in the completion record or Relay's
+Metrics → Results view.
+
+| Fields | Meaning for this invocation |
+|---|---|
+| `revision`, `reused` | Exact program revision and whether the execution configuration was resident |
+| `compile_us`, `load_us`, `cubin_bytes` | Code generation and compilation, module load and lookup, binary size. Hits report zero setup time and retain the binary size |
+| `capture_instantiate_us`, `upload_sync_us` | Whole verification graph setup and upload through stream synchronization. A resident function can still need a new graph shape |
+| `heads`, `rows` | Completed target projections and total projected score rows, including positions discarded by verification |
+
+For a clamp example compile `programs/logits.inference`. Half and Quarter are
+arithmetic test cases. Clipping at ±2 can collapse many high scores into a
+tie and produce repeated tokens. Use an unclamped scale for a first chat
+experiment. Scaling alone can also change sampling probabilities at positive
+temperature.
+
 ## HTTP and SDK reference
 
 All calls send `Authorization: Bearer <token>`. POST bodies are JSON. The client accepts an optional socket timeout. The wire protocol uses a single-line JSON data field per SSE record. Consume the iterator to completion or close it explicitly to cancel.

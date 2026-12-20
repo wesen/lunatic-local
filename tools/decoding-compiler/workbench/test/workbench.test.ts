@@ -79,6 +79,34 @@ test("hot replacement retains leased code, rejects stale edits and reuses unchan
   await catalog.pending
   assert.deepEqual(removed, ["modes/" + pin.ref, "programs/" + pin.programs[1]])
 })
+test("editing one logit factor republishes only that mode and preserves the active pin", async (t) => {
+  const root = temp(t)
+  const name = "logits.inference"
+  const source = readFileSync("../programs/" + name, "utf8")
+  const factors = new Map<string, number>()
+  let revision = 0
+  const catalog = new Catalog(root, {
+    install: async (table, d: any) => {
+      const ref = d.name + "@" + ++revision
+      if (table === "programs") factors.set(ref, d.artifact.code[0].op.mul_bits)
+      return { ref }
+    },
+    remove: async () => {},
+  })
+  await catalog.save(name, "", source)
+  const original = catalog.files.get(name)!
+  const [half, quarter] = original.live!.modes
+  const release = catalog.hold(half.ref)
+  await catalog.save(name, original.hash, source.replace("factor = 0.5", "factor = 0.75"))
+  const [changed, kept] = catalog.files.get(name)!.live!.modes
+  assert.equal(kept.ref, quarter.ref)
+  assert.notEqual(changed.ref, half.ref)
+  assert.equal(factors.get(half.programs[0]), 0x3f000000)
+  assert.equal(factors.get(changed.programs[0]), 0x3f400000)
+  assert.equal(factors.size, 3)
+  release()
+  await catalog.pending
+})
 test("a denied or cancelled call cannot write, even with a delayed approval", async (t) => {
   const root = temp(t)
   writeFileSync(join(root, "a"), "before")

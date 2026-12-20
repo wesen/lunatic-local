@@ -2659,11 +2659,17 @@ impl Qwen4Cuda {
             exec.launch(&self.stream)?;
             self.graphs.stats.replays += 1;
         } else {
+            let capture = std::time::Instant::now();
             let cap = Graph::begin_capture_relaxed(&self.stream)?;
             self.launch_df2_round(w, short_ctx, head, confidence)?;
             let exec = cap.end()?.instantiate(0)?;
+            let upload = std::time::Instant::now();
             exec.upload(&self.stream)?;
             self.stream.synchronize()?;
+            if let Some(stats) = &mut self.graphs.stats.logit_map {
+                stats.capture_instantiate_us += (upload - capture).as_micros() as u64;
+                stats.upload_sync_us += upload.elapsed().as_micros() as u64;
+            }
             exec.launch(&self.stream)?;
             self.graphs.captured(key, exec);
         }

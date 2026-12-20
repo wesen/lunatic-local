@@ -9,7 +9,7 @@ import { setDiagnostics } from "@codemirror/lint"
 import hooks from "../../../../crates/inference-programs/schema.json"
 
 const words =
-  "program on use return output stream final mode param state counter histogram map if else emit pick native inference prompt model generate".split(
+  "program on use return output stream final mode param state counter histogram map if else emit pick native clamp inference prompt model generate".split(
     " ",
   )
 const language = StreamLanguage.define({

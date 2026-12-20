@@ -1,0 +1,28 @@
+program Trace {
+  on select_verify_width(r) { if r.has(4) { return pick(4) } return native }
+  on delivery_id(t) { emit token { i: t.index, id: t.token_id } }
+  on round_end(r) {
+    emit round { position: r.position, width: r.width, matched: r.matched, callbacks: r.callback_count }
+  }
+}
+program Plain { on select_proposer(p) { return pick(plain) } }
+program Control { on before_sample(s) { s.temperature(s.temperature) } }
+program Scale {
+  param k: f32 = 1.0
+  on transform_logit(s) { return s.value * k }
+}
+program BoundScores {
+  param factor: f32 = 0.5
+  on transform_logit(s) { return clamp(s.value * factor, -2.0, 2.0) }
+}
+program Observer { counter rounds on round_end(r) { rounds += 1 } on request_end(r) { return {rounds} } }
+
+mode Greedy { use Trace }
+mode Program { use Trace use Control }
+mode Identity { use Trace use Control use Scale }
+mode Half { use Trace use Control use BoundScores }
+mode Quarter { use Trace use Control use BoundScores(factor = 0.25) }
+mode Observed { use Trace use Control use BoundScores use Observer }
+mode Scaled { use Trace use Control use Scale(k = 0.5) }
+mode Single { use Trace use Plain use BoundScores }
+mode Flat { use Trace use Scale(k = 0) }

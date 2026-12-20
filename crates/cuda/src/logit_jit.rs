@@ -54,9 +54,9 @@ impl Drop for Program {
 
 // cudarc resolves symbols lazily and panics if one is missing. Check only
 // on a map miss so serving existing programs does not require libnvrtc.
-fn require_nvrtc() -> Result<()> {
+fn require_nvrtc(present: bool) -> Result<()> {
+    ensure!(present, "transform_logit requires NVRTC");
     unsafe {
-        ensure!(sys::is_culib_present(), "transform_logit requires NVRTC");
         let lib = sys::culib();
         for name in [
             "nvrtcCreateProgram",
@@ -75,7 +75,7 @@ fn require_nvrtc() -> Result<()> {
 }
 
 fn cubin(source: &CStr, cc: u32) -> Result<Vec<u8>> {
-    require_nvrtc()?;
+    require_nvrtc(unsafe { sys::is_culib_present() })?;
     let program = Program(result::create_program(source, Some(c"map_logit.cu"))?);
     let target = format!("-arch=sm_{cc}");
     // SAFETY: program is live, source outlives it and the image is sized by NVRTC.

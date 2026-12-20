@@ -28,6 +28,9 @@ pub(crate) struct LogitStats {
     pub reused: bool,
     pub compile_us: u64,
     pub load_us: u64,
+    // Whole verification graph, including model work. Upload ends at its fence.
+    pub capture_instantiate_us: u64,
+    pub upload_sync_us: u64,
     pub cubin_bytes: usize,
     pub heads: usize,
     pub rows: usize,

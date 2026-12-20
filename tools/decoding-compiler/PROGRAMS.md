@@ -166,6 +166,9 @@ proposer, independently of the CUDA path.
 
 ## Sampling on single-slot Qwen4 CUDA
 
+For a dense device transform, see [Compiling a logit transform to CUDA](INFERENCE.md#compiling-a-logit-transform-to-cuda).
+The typed `transform_logit` handler runs on projected scores before these sparse edits.
+
 The before_sample program runs on the host for each prospective target
 row, including position zero after prefill. It reads index, previous_id
 (the last prompt token at index zero), temperature, top_k, top_p and min_p.
