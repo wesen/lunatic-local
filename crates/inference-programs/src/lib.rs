@@ -37,6 +37,8 @@ enum Op {
     Add(String, Cell, Cell),
     Histogram(String, Cell, Cell),
     Emit(Vec<Cell>),
+    Remember(Vec<Cell>),
+    Trigger(String),
     Pick(String),
     Edit(String, Cell, Cell),
     Load(Cell, String),
@@ -149,6 +151,8 @@ impl File {
     fn check(&self) -> Result<()> {
         ensure!(self.version == 1, "unknown program version");
         let fields = schemas().get(&self.hook).context("unknown hook")?;
+        let mut remembers = false;
+        let mut triggers = false;
         let pure = matches!(self.hook.as_str(), "before_sample" | "before_route");
         ensure!(!pure || !self.shadow, "transform cannot run in shadow mode");
         let n = self.code.len();
@@ -236,7 +240,23 @@ impl File {
                         };
                         ensure!(legal.contains(&action.as_str()), "unknown action for hook");
                     }
-                    Op::Emit(regs) => {
+                    Op::Trigger(reason) => {
+                        ensure!(
+                            self.hook == "round_end" && valid_name(reason),
+                            "invalid capture trigger"
+                        );
+                        ensure!(!triggers, "only one trigger per round");
+                        triggers = true;
+                    }
+                    Op::Emit(regs) | Op::Remember(regs) => {
+                        if matches!(ins.op, Op::Remember(..)) {
+                            ensure!(
+                                self.hook == "round_end" && !regs.is_empty(),
+                                "remember requires resolved round values"
+                            );
+                            ensure!(!remembers, "only one remember per round");
+                            remembers = true;
+                        }
                         ensure!(regs.len() <= REGISTERS, "event too large");
                         for r in regs {
                             scalar(*r)?
@@ -290,8 +310,33 @@ struct Stats {
     events: std::collections::VecDeque<Event>,
     sequence: u64,
     lost: u64,
+    recorded: u64,
+    overwritten: u64,
+    captures: u64,
 }
+// Bound history to one drain page (at most 8 KiB of scalar payload).
+const PAGE_ROWS: usize = 32;
 impl Stats {
+    fn publish(
+        &mut self,
+        request: u64,
+        hook: &str,
+        capture: Option<Capture>,
+        values: impl FnOnce() -> Vec<f64>,
+    ) {
+        self.sequence = self.sequence.saturating_add(1);
+        if self.events.len() >= MAX_BUCKETS {
+            self.lost = self.lost.saturating_add(1);
+        } else {
+            self.events.push_back(Event {
+                request,
+                hook: hook.to_owned(),
+                sequence: self.sequence,
+                values: values(),
+                capture,
+            });
+        }
+    }
     fn add(&mut self, map: &str, key: f64, delta: f64) {
         let valid = |x: f64| x >= 0.0 && x.fract() == 0.0 && x <= ((1u64 << 53) - 1) as f64;
         if !valid(key) || !valid(delta) {
@@ -316,7 +361,16 @@ impl Stats {
 
 // At most 32 numbers per event, 256 events per revision (64 KiB of values).
 #[derive(Serialize)]
+struct Capture {
+    id: u64,
+    reason: String,
+    index: usize,
+    length: usize,
+}
+#[derive(Serialize)]
 struct Event {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    capture: Option<Capture>,
     request: u64,
     hook: String,
     sequence: u64,
@@ -332,6 +386,7 @@ struct Program {
 struct Frame {
     edits: Vec<(String, f64, f64)>,
     state: BTreeMap<String, f64>,
+    history: std::collections::VecDeque<Vec<f64>>,
 }
 type Fields<'a> = &'a [(&'a str, f64)];
 impl Program {
@@ -398,17 +453,32 @@ impl Program {
                         .push((name.clone(), r[*a as usize], r[*b as usize]))
                 }
                 Op::Emit(ids) => {
-                    stats.sequence = stats.sequence.saturating_add(1);
-                    let sequence = stats.sequence;
-                    if stats.events.len() >= MAX_BUCKETS {
-                        stats.lost = stats.lost.saturating_add(1)
-                    } else {
-                        stats.events.push_back(Event {
-                            request,
-                            hook: file.hook.clone(),
-                            sequence,
-                            values: ids.iter().map(|i| r[*i as usize]).collect(),
-                        })
+                    stats.publish(request, &file.hook, None, || {
+                        ids.iter().map(|i| r[*i as usize]).collect()
+                    });
+                }
+                Op::Remember(ids) => {
+                    stats.recorded = stats.recorded.saturating_add(1);
+                    if frame.history.len() == PAGE_ROWS {
+                        frame.history.pop_front();
+                        stats.overwritten = stats.overwritten.saturating_add(1);
+                    }
+                    frame
+                        .history
+                        .push_back(ids.iter().map(|i| r[*i as usize]).collect());
+                }
+                Op::Trigger(reason) => {
+                    stats.captures = stats.captures.saturating_add(1);
+                    let id = stats.captures;
+                    let length = frame.history.len();
+                    for (index, values) in frame.history.drain(..).enumerate() {
+                        let capture = Capture {
+                            id,
+                            reason: reason.clone(),
+                            index,
+                            length,
+                        };
+                        stats.publish(request, &file.hook, Some(capture), || values);
                     }
                 }
                 Op::Histogram(map, k, v) => {
@@ -799,7 +869,7 @@ impl Registry {
             .clone();
         let (events, lost) = {
             let mut s = p.stats.lock().unwrap();
-            let n = s.events.len().min(REGISTERS);
+            let n = s.events.len().min(PAGE_ROWS);
             (s.events.drain(..n).collect::<Vec<_>>(), s.lost)
         };
         Ok(json!({"name":name,"revision":p.revision,"lost":lost,"events":events}))
@@ -814,7 +884,7 @@ impl Registry {
             .clone();
         let s = p.stats.lock().unwrap();
         let mut info = p.describe(name);
-        let mut counters = json!({"counts":s.counts,"queued":s.events.len(),"generated":s.sequence,"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated});
+        let mut counters = json!({"counts":s.counts,"queued":s.events.len(),"generated":s.sequence,"recorded":s.recorded,"overwritten":s.overwritten,"captures":s.captures,"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated});
         info.as_object_mut()
             .unwrap()
             .append(counters.as_object_mut().unwrap());

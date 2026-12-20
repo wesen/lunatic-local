@@ -161,3 +161,21 @@ on a change of routing revision, including detach. A change in buffer
 presence evicts captured single-slot graphs. Observers keep the same model
 identity. See DC-008 scripts/live8.py for both modes. Start a second server
 with Q4_NO_GRAPH=1 for the direct comparison, after stopping the first.
+
+## Conditional round history
+
+Attach diagnostics.ts to count rows, rejected rows, attempted callbacks,
+missing callbacks, control time and elapsed time. It publishes a history
+when a DFlash resolution invariant fails. The final field is the last failed
+check number in source order. A partial callback can be valid. Attach
+delivery.ts to capture that case independently.
+
+Only round_end admits remember(values...) and trigger("reason"). Each
+may appear at most once in the code of that handler. Recording retains
+the latest 32 observations per bound request in insertion order. Trigger
+moves all currently retained rows into the revision event queue. Rows
+carry capture.id, reason, zero-based index and length. A full page uses
+at most 8 KiB of scalar payload. A full revision queue can drop a suffix.
+Inspect recorded, overwritten, captures, generated and lost. Generated
+includes ordinary emissions. Overwritten counts evictions before a trigger.
+A request that finishes without triggering releases the remaining history.

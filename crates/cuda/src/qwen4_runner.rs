@@ -3221,7 +3221,7 @@ impl Qwen4Cuda {
                             ("position", position as f64), ("next_position", new_pos as f64),
                             ("remaining", trace.remaining as f64), ("matched", n_acc as f64),
                             ("produced", produced as f64), ("callback_count", trace.delivered as f64),
-                            ("retained_inputs", produced as f64), ("short_ctx", f64::from(short_ctx)),
+                            ("retained_inputs", trace.retained_inputs as f64), ("short_ctx", f64::from(short_ctx)),
                             ("graph", f64::from(trace.graph)), ("control_ns", control_ns as f64),
                             ("elapsed_us", trace.elapsed_us as f64),
                         ]);

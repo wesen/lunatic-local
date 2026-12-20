@@ -9,7 +9,7 @@ const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/
 // only after its two children have emitted their bodies.
 const ir = tk.ir('inference-program').use(tk.frag.cfg, tk.frag.ssa)
 const attrs = { line: 'num', key: 'str' }
-for (const [kind, args] of Object.entries({ read:0, edit:2, binary:2, sum:2, histogram:2, emit:1, eventValue:2, pick:0, store:1, seq:2, branch:3, empty:0 })) {
+for (const [kind, args] of Object.entries({ read:0, edit:2, binary:2, sum:2, histogram:2, emit:1, remember:1, trigger:0, eventValue:2, pick:0, store:1, seq:2, branch:3, empty:0 })) {
   ir.op(kind, { args, attrs, eval: (operands, {line, key}) => ctx => {
     const run = i => operands[i](ctx)
     const emit = op => ctx.code.push({line, op})
@@ -23,13 +23,15 @@ for (const [kind, args] of Object.entries({ read:0, edit:2, binary:2, sum:2, his
       case 'empty': return
       case 'read': return result(...JSON.parse(key))
       case 'binary': return result('binary', key, run(0), run(1))
+      case 'trigger': emit({trigger:key});return
+      case 'remember':
       case 'emit': {
         const args=[]
         const prev=ctx.args
         ctx.args=args
         run(0)
         ctx.args=prev
-        emit({emit:args})
+        emit({[kind]:args})
         return
       }
       case 'eventValue': run(0); ctx.args.push(run(1)); return
@@ -139,8 +141,13 @@ function handler(last, statements, file, line, fail) {
         if (op==='square' && !args.length) return make('edit',n,op,load(n,'const',0),load(n,'const',0))
         fail(n,'unknown sampling transform')
       }
-      if (ts.isCallExpression(n) && n.expression.getText()==='emit') {
-        return make('emit',n,'',n.arguments.reduce((a,v)=>make('eventValue',n,'',a,expr(v)),empty()))
+      if (ts.isCallExpression(n) && hook==='round_end' && n.expression.getText()==='trigger') {
+        if (n.arguments.length!==1 || !ts.isStringLiteral(n.arguments[0])) fail(n,'expected trigger(reason literal)')
+        return make('trigger',n,n.arguments[0].text)
+      }
+      if (ts.isCallExpression(n) && (n.expression.getText()==='emit' ||
+          (n.expression.getText()==='remember' && hook==='round_end'))) {
+        return make(n.expression.getText(),n,'',n.arguments.reduce((a,v)=>make('eventValue',n,'',a,expr(v)),empty()))
       }
       if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.arguments.length===1) {
         const target=n.expression.expression
