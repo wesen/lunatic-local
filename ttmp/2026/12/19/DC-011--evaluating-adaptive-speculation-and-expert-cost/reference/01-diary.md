@@ -140,3 +140,119 @@ Cloud receipt from `remarquee upload bundle` with a depth-two table of contents.
 ```text
 OK: uploaded DC-011 Evaluating adaptive speculation and expert cost.pdf -> /ai/2026/12/19/DC-011
 ```
+
+## Step 3: Freeze workload identities and select the measurements
+
+The pilot used one first turn per raw Spec-Bench category. I separated those 13 exposed questions from the new tuning and evaluation samples. I also checked the delivery and round events needed to measure useful progress and identify divergent outputs during an HTTP request.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> ok, impement the remaining tickets, use subagents if appropriate, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+
+**Assistant interpretation** — Implement the DC-011 paired policy and feature ablations, keep evidence in this ticket and coordinate the engine work with the other tickets.
+
+**Inferred user intent** — Test whether flexibility or past expert costs change the measured result, preserving negative evidence.
+
+**Commit (code)** — The implementation starts from `1a46e33`. The parent agent owns the integration commits.
+
+### What I did
+
+- Checked the original driver, pilot reducer and the DC-012 `capture.Operator` and `chat` helpers.
+- Retrieved the public file from commit `fd2c1cd7d2201ef71db4c5f4e455008f017967bf`. I checked its digest against the pilot before examining its identifiers.
+- Excluded the pilot ID in every category. Order the rest by the digest of their decimal ID. Use the first two for tuning and evaluation respectively, keeping all turns of a question together.
+
+### Why
+
+Choosing questions based on measured speed would make the speed estimates depend on the policy being tested. The digest ordering depends on public IDs alone. The split preserves the existing raw-category mix for comparison with the pilot.
+
+### What worked
+
+Python 3.11.3 read 480 distinct first-turn texts. The largest selected first turn takes 3,050 UTF-8 bytes. The Node compiler probe parsed a width selector from JSON on standard input and returned `select_verify_width`.
+
+### What didn't work
+
+`curl -fsSL 'https://raw.githubusercontent.com/hemingkx/Spec-Bench/fd2c1cd7d2201ef71db4c5f4e455008f017967bf/data/spec_bench/question.jsonl' -o /tmp/dc011-heldout-questions.jsonl && sha256sum /tmp/dc011-heldout-questions.jsonl` failed with `curl: (6) Could not resolve host: raw.githubusercontent.com`. The approved network retry returned SHA-256 `4b6d33e79484f9841c487ee87d1cf6aa8c6066f61d5d482ff09e5a007fafdf04`. Keep only the identifier manifest and measurements in version control.
+
+### What I learned
+
+The delivery clock records server sends. The existing streaming client separately records nonempty text chunks. These events have different populations. The DC-013 physical handoff investigation also found mismatches. These runs therefore supply diagnostic evidence only.
+
+### What was tricky to build
+
+Each revision has a 256-event queue. A request capped at 64 tokens may require up to 64 deliveries, 64 delivered IDs and 63 completed speculative rounds after prefill. Recording these in one revision leaves room for the request boundaries. The per-launch probe and selector can use a separate revision.
+
+### What warrants a second pair of eyes
+
+Independent IDs do not guarantee independent subject matter. Only one held-out question per category fits this first hardware pass. Report the category composition, cache treatment and precision limits explicitly.
+
+### What should be done in the future
+
+Collect matched four- and eight-row labels on both splits. Train only on tuning cases and retain the held-out labels for retrospective evaluation.
+
+### Code review instructions
+
+Compare `01-panel.py` to the frozen IDs. Check that the paired benchmark uses the existing streaming client and the operator's revision and loss counters.
+
+### Technical details
+
+The planned terminal comparison includes callback IDs and message digests, finish reason and token count. Capture timings independently of selector attachment and priming. Use the recorded service clock for callback gaps.
+
+## Step 4: Validate launch histories and fit the selectors
+
+The paired Spark probes completed with identical prompt cache counts. The tuning fit used 235 matched positions from 13 questions. At each position it used both observed histories with the same paired outcome. The offline test recovered a further 220 positions on separate questions. The trained selector had only three different actions in 440 held-out views after adding the preceding expert count.
+
+The live evaluation was started only after freezing the fit and compiled programs. The oracle calculation uses the future footprint at the probe's eight-row launch. Its inputs remain outside the production selector schema.
+
+### Prompt Context
+
+See Step 3 for the implementation request. This step implements the DC-011 policy and analytics portion of that request.
+
+**Commit (code)** — `65568f6` supplies the launch labels and feature fields in the engine. The scripts, diagnostics and frozen artifacts are staged for the integration commit.
+
+### What I did
+
+- Added [paired.py](../scripts/paired.py) with a deterministic workload split, a TypeScript compilation step through the existing parser, an HTTP collector built on `capture.Operator` and `capture.chat`, and revision and delivery checks.
+- Added [estimate.py](../scripts/estimate.py) to join launches by prefix, fit a width comparison with and without preceding expert features, and evaluate a trained minimum-confidence rule. The no-route and route arms use identical previous-shape state. The shuffled training arm preserves shape and context strata.
+- Saved the schedule, source and artifact hashes, model and tokenizer identities, probe observations, fitted coefficients, and [reproduction protocol](../scripts/03-protocol.md). The two fitted future-information models are evaluated only in held-out replay.
+- The Spark operator used `python3 -B paired.py probe --socket private/operator11d.sock`. The local authoring step was `python3 -B ttmp/2026/12/19/DC-011*/scripts/paired.py fit /tmp/dc11-frozen`. A repeat fit into a separate temporary directory produced the same coefficients and program bundle digest.
+
+### Why
+
+The engine already provides revisioned attachments and a verified selector grammar. Compiling directly through the existing parser exposes register and schema disagreements before any server-side run. Recording at the selector and the end of each launch lets the reducer check what information the decision actually saw.
+
+### What worked
+
+- Python 3.11 and NumPy 1.26.4 passed the least-squares, resampling and quantile probes. Node accepted JSON input on standard input for the production compiler.
+- All 52 probes fully reused their immediate prompt. Each request had the expected number of sent IDs. All 575 tuning and 560 test launches had the correct predecessor view. First decisions started with empty history.
+- The minimum-confidence fit selected 0.529802143573761. The shuffled training fit reassigned 440 of 444 views with history. All 13 held-out questions contributed matched positions.
+- Four CPU tests passed. They exercise mismatched delivery/launch records, wrong preceding observations, unequal prefixes, held-out exclusion, interval estimates and divergence retention.
+
+### What didn't work
+
+The fitted previous-footprint feature barely changed decisions. Offline round rates on matched held-out prefixes were 105.77 outputs/s for the no-route estimate, 105.70 for the causal feature and 105.81 for shuffled training. Even a model allowed to read the actual future increment reached only 106.59 outputs/s in this comparison. These estimates omit how a new schedule changes later prefixes and do not establish the service result.
+
+### What I learned
+
+A prefix of at most eight rows cannot assign more than eight rows to any expert. The kernel's distinct and group counts therefore coincide here. The number of additional distinct experts in the second four rows was 228 to 780 across held-out matched positions, averaging 435.06 across all layers per launch. The fit can exploit variation in that number only if it has useful predictors of the next launch.
+
+### What was tricky to build
+
+Fixed width four and fixed width eight can reach the same logical anchor with different histories. The join checks actual delivered IDs through that anchor, the unclipped shapes and the ready menu. Its two observations share one paired outcome. Resample complete questions in HTTP analysis so neither the two feature views nor the mirrored passes inflate the number of independent questions.
+
+### What warrants a second pair of eyes
+
+Check `matched` for off-by-one errors near a terminal stop, control access to the preceding rather than current footprint, and the separate fit for each oracle. The 512-row shuffle stratum follows the service's prefill chunk setting. A previous width of zero denotes the initial decision.
+
+### What should be done in the future
+
+Reduce the complete HTTP evaluation, retain any differences and compare chronology against the raw engine controls. The sequential proposer and draft-tree experiments need a separate backend before they can reproduce the published methods.
+
+### Code review instructions
+
+Run `python3 -B ttmp/2026/12/19/DC-011*/scripts/test_paired.py`. Inspect `fit-programs.json` for every live feature read. Re-run `fit` on copies of `schedule.json`, `probe-manifest.json` and `probes.jsonl` in a clean directory. Compare the regenerated bundle with the recorded source and hashes.
+
+### Technical details
+
+`fit-programs.json` has SHA-256 `e7efcdb2787bc49b8cc54c097ad41541e2377d0bf967b629d977a65ef65b50f7`. The 4/8 tuner used 235 of 240 coincident positions. Five positions had another shape. The held-out join used 220 of 233 coincident positions. Thirteen had another shape. The recorded HTTP client used a distinct private socket to avoid the existing pilot socket path.

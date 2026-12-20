@@ -1,0 +1,123 @@
+{
+  "arms": [
+    "plain",
+    "base",
+    "compiled",
+    "loaded",
+    "emit",
+    "four",
+    "eight",
+    "twelve",
+    "sixteen",
+    "confidence",
+    "lookahead",
+    "no-route",
+    "route",
+    "shuffled"
+  ],
+  "cache": "immediate same-arm prime",
+  "events": {
+    "delivery": "index elapsed_ns",
+    "delivery_id": "index token_id",
+    "expert_launch": "position width distinct4 distinct8 groups4 groups8 errors",
+    "request_end": "sent elapsed_us outcome",
+    "round_end": "position width requested matched produced callback_count remaining next_position graph elapsed_us control_ns",
+    "select_verify_width": "position available ema confidence p_min last_distinct last_groups last_width"
+  },
+  "families": [
+    {
+      "family": "writing",
+      "pilot": 81,
+      "test": 84,
+      "tune": 86
+    },
+    {
+      "family": "roleplay",
+      "pilot": 91,
+      "test": 93,
+      "tune": 98
+    },
+    {
+      "family": "reasoning",
+      "pilot": 101,
+      "test": 105,
+      "tune": 109
+    },
+    {
+      "family": "math",
+      "pilot": 111,
+      "test": 120,
+      "tune": 115
+    },
+    {
+      "family": "coding",
+      "pilot": 121,
+      "test": 122,
+      "tune": 125
+    },
+    {
+      "family": "extraction",
+      "pilot": 131,
+      "test": 136,
+      "tune": 135
+    },
+    {
+      "family": "stem",
+      "pilot": 141,
+      "test": 146,
+      "tune": 149
+    },
+    {
+      "family": "humanities",
+      "pilot": 151,
+      "test": 156,
+      "tune": 152
+    },
+    {
+      "family": "translation",
+      "pilot": 161,
+      "test": 229,
+      "tune": 178
+    },
+    {
+      "family": "summarization",
+      "pilot": 241,
+      "test": 245,
+      "tune": 286
+    },
+    {
+      "family": "qa",
+      "pilot": 321,
+      "test": 342,
+      "tune": 374
+    },
+    {
+      "family": "math_reasoning",
+      "pilot": 401,
+      "test": 471,
+      "tune": 439
+    },
+    {
+      "family": "rag",
+      "pilot": 481,
+      "test": 549,
+      "tune": 500
+    }
+  ],
+  "order": "rotate by family then reverse",
+  "probe_widths": [
+    4,
+    8
+  ],
+  "qualification": "diagnostic only, DC-013",
+  "request": {
+    "max_tokens": 64,
+    "model": "q4",
+    "reasoning_effort": "none",
+    "seed": 42,
+    "temperature": 0
+  },
+  "revision": "fd2c1cd7d2201ef71db4c5f4e455008f017967bf",
+  "sha256": "4b6d33e79484f9841c487ee87d1cf6aa8c6066f61d5d482ff09e5a007fafdf04",
+  "uncertainty": "95% paired family bootstrap"
+}

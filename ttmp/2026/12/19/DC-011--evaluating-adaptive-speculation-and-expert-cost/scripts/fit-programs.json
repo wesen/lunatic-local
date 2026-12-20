@@ -1,0 +1,18 @@
+{
+  "lookahead": {
+    "sha256": "8d1fe517235ed3415c8e020d48f9661e7926a98b5809f711bbc71dc2b9fc1e83",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (r.p_min < 0.529802143573761) return r.pick(4)\n  return r.pick(8)\n})\n"
+  },
+  "no-route": {
+    "sha256": "f106a12b4e269d58d1cc22299550550dfcd5712fff3512d62262724a88c14724",
+    "source": "const previous = state(\"width\")\non(\"round_end\", r => { if (r.width > 8) previous = 8; else previous = r.width })\non(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (-0.63059002161026 + 0.9398832321166992 * r.confidence - 0.08040478080511093 * r.ema + 3.8153644709382206e-05 * r.position + 0.03088662214577198 * previous <= 0) return r.pick(4)\n  return r.pick(8)\n})\n"
+  },
+  "route": {
+    "sha256": "da7de06581d4ea207a5299a8351f7db0506b7c4320602af0a474fd9c50e6019e",
+    "source": "const previous = state(\"width\")\non(\"round_end\", r => { if (r.width > 8) previous = 8; else previous = r.width })\non(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (-0.6924208402633667 + 0.9303248524665833 * r.confidence - 0.07817000150680542 * r.ema + 2.5834689949988388e-05 * r.position - 0.006642941851168871 * previous + 0.0003029491927009076 * r.last_distinct <= 0) return r.pick(4)\n  return r.pick(8)\n})\n"
+  },
+  "shuffled": {
+    "sha256": "1c4989a661d58731e4031b255c50fe8dd41022b734b64b1bcea63e75fda92413",
+    "source": "const previous = state(\"width\")\non(\"round_end\", r => { if (r.width > 8) previous = 8; else previous = r.width })\non(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (-0.6941399574279785 + 0.938267707824707 * r.confidence - 0.0726865753531456 * r.ema + 3.0075361792114563e-05 * r.position + 0.0025532927829772234 * previous + 0.0002315032616024837 * r.last_distinct <= 0) return r.pick(4)\n  return r.pick(8)\n})\n"
+  }
+}

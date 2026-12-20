@@ -1,0 +1,50 @@
+{
+  "compiled": {
+    "sha256": "3d9b085f486b70d9235ebcf3f9b21fa908070db6947b30127421d11c378b802c",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.compiled == 16) return r.pick(16)\n  if (r.compiled == 12) return r.pick(12)\n  if (r.compiled == 8) return r.pick(8)\n  return r.pick(4)\n})\n"
+  },
+  "confidence": {
+    "sha256": "2207f62d54178ae87f72f6dd583bdd7775439317119c4063f5df3a5d5fc06d9e",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (r.confidence < 1.6287028789520264) return r.pick(4)\n  return r.pick(8)\n})\n"
+  },
+  "eight": {
+    "sha256": "f082b13ec714059db0b1dcabcba70ce81045fadfafd76519132a84c5ffaaa630",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.has(8)) return r.pick(8)\n  return r.pick(4)\n})\n"
+  },
+  "emit": {
+    "sha256": "5cae5be5f97c264573069f0227106da8b14a19026b5d24cdac736a2bf67b0c95",
+    "source": "on(\"select_verify_width\", r => {\n  emit(r.position, r.available, r.ema, r.ema)\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (r.ema < 2.15) return r.pick(4)\n  return r.pick(8)\n})\n"
+  },
+  "four": {
+    "sha256": "c73013ed23e8a19ae9fcc27f3c926e3529a1abe71eb52dc9cbb1d76ce4d9c9c3",
+    "source": "on(\"select_verify_width\", r => {\n  return r.pick(4)\n})\n"
+  },
+  "loaded": {
+    "sha256": "918d25d8ed025094191c54e9c9daa1816fefb3b832b83ca9eb15e2a801c0b6ad",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (r.ema < 2.15) return r.pick(4)\n  return r.pick(8)\n})\n"
+  },
+  "plain": {
+    "sha256": "997a61212cd843b568a7f168c4d35012f31de328b8de653ac8692bd06fb06d9b",
+    "source": "on(\"select_proposer\", r => { return r.pick(\"plain\") })\n"
+  },
+  "probe4": {
+    "sha256": "ed6ffcb9fd55c11aeabfe8121d413f576e2de35105e699e3292acf715daea91f",
+    "source": "on(\"select_verify_width\", r => {\n  emit(r.position, r.available, r.ema, r.confidence, r.p_min, r.last_distinct, r.last_groups, r.last_width)\n  return r.pick(4)\n})\non(\"expert_launch\", r => emit(r.position, r.width, r.distinct4, r.distinct8, r.groups4, r.groups8, r.errors))\n"
+  },
+  "probe8": {
+    "sha256": "6ad5459b279952365c060d0ce4b5e1261b9643aa408f4af928778f5f5782fd8d",
+    "source": "on(\"select_verify_width\", r => {\n  emit(r.position, r.available, r.ema, r.confidence, r.p_min, r.last_distinct, r.last_groups, r.last_width)\n  if (r.has(8)) return r.pick(8)\n  return r.pick(4)\n})\non(\"expert_launch\", r => emit(r.position, r.width, r.distinct4, r.distinct8, r.groups4, r.groups8, r.errors))\n"
+  },
+  "record": {
+    "sha256": "4d3e4b9094c091e3685a7625945eb201cc058a60fd1591191f4192c33471cf0a",
+    "source": "on(\"delivery\", r => emit(r.index, r.elapsed_ns))\non(\"delivery_id\", r => emit(r.index, r.token_id))\non(\"round_end\", r => emit(r.position, r.width, r.requested, r.matched, r.produced, r.callback_count, r.remaining, r.next_position, r.graph, r.elapsed_us, r.control_ns))\non(\"request_end\", r => emit(r.sent, r.elapsed_us, r.outcome))\n"
+  },
+  "sixteen": {
+    "sha256": "617db430bba6a829e9e92f8d32eafa8026d387094e7935eb196401903843c292",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.has(16)) return r.pick(16)\n  if (r.has(12)) return r.pick(12)\n  if (r.has(8)) return r.pick(8)\n  return r.pick(4)\n})\n"
+  },
+  "twelve": {
+    "sha256": "f84d3fada3a4d27a843d389c3b7a3633412a334f9b194e45fe62039a502aa09c",
+    "source": "on(\"select_verify_width\", r => {\n  if (r.has(12)) return r.pick(12)\n  if (r.has(8)) return r.pick(8)\n  return r.pick(4)\n})\n"
+  }
+}
