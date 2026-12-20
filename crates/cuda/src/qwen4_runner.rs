@@ -2694,6 +2694,10 @@ impl Qwen4Cuda {
         }
         stats.prefill_secs = t_pf.elapsed().as_secs_f64();
 
+        programs.observe("prefill_end", &[("prompt",prompt.len() as f64),("cached",stats.cached_tokens as f64),
+            ("elapsed_us",stats.prefill_secs*1e6)]);
+        let samples = programs.wants("sample_end");
+        if samples { programs.observe("sample_end", &[("index",0.),("sampled",f64::from(!greedy))]); }
         if !sink(tok0) || max_new <= 1 {
             return Ok(stats);
         }
@@ -2738,6 +2742,7 @@ impl Qwen4Cuda {
             }
             self.stream.synchronize()?;
 
+            programs.observe("draft_end", &[("position",self.slots[0].pos as f64),("available",8.)]);
             let mut params = [[0.0f32; 4]; MAX_VERIFY_W];
             if let Some((cfg, _)) = sampling {
                 params.fill(sampling_row(cfg));
@@ -2816,6 +2821,18 @@ impl Qwen4Cuda {
                     ensure!(block[0] == cur_tok && block[1..produced] == out_toks[..produced-1],
                         "invalid verification prefix");
                 }
+                if programs.wants("verify_end") {
+                    let graph=self.graph_df2.contains_key(&(w, short_ctx, head, confidence != 0)) && !env_flag("Q4_NO_GRAPH");
+                    programs.observe("verify_end", &[("position",position as f64),("width",w as f64),
+                        ("requested",requested as f64),("produced",produced as f64),
+                        ("matched",(produced-1) as f64),("graph",f64::from(graph))]);
+                }
+                if samples {
+                    for j in 0..produced {
+                        programs.observe("sample_end",&[("index",(before+j) as f64),("sampled",f64::from(!greedy))]);
+                    }
+                }
+                programs.observe("draft_end",&[("position",new_pos as f64),("available",8.)]);
                 for &t in &block[..produced] {
                     self.slots[0].ple_prev = [Some(t), self.slots[0].ple_prev[0]];
                 }
@@ -2907,6 +2924,7 @@ impl Qwen4Cuda {
             };
 
             self.slots[0].pos += 1;
+            if samples { programs.observe("sample_end",&[("index",emitted as f64),("sampled",f64::from(!greedy))]); }
             if !sink(next_tok) {
                 break;
             }

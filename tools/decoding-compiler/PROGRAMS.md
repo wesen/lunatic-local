@@ -40,3 +40,24 @@ counter keys plus the cost of revisions pinned by active requests. The
 register array takes 256 bytes. These are conservative deployment budgets,
 not latency guarantees. The admission tests cover rejected jumps, undefined
 registers, field access, stale versions and full maps.
+
+## Live observations
+
+See schema.json in crates/inference-programs for hook field names. The
+single-slot text queue pins the program set at enqueue. Each observer has
+a private state frame. request_end reports sent IDs accepted by the service
+channel, not bytes received by a remote client. Outcomes 0, 1, 2 and 3
+denote no recorded single-slot completion (including pre-execution drop),
+completed, cancelled and failed. round_end.callback_count includes attempted
+callbacks. sample_end includes produced outputs beyond a terminal limit.
+draft_end includes the final prepared proposal.
+
+Use `programs --socket PATH watch NAME` for a continuous reader or
+`programs --socket PATH drain NAME` for one page. A reader consumes events.
+Each carries a request ID, sequence within the revision and values in emit
+argument order. Sequence gaps and lost indicate queue pressure. The queue
+holds 256 events of at most 32 values per revision. Counters continue to
+update even when events are dropped. Histogram maps use exact integer bins.
+The acceptance, stream, prefill, latency, draft, requests, verify and samples
+examples compile with the same command as widths. Expert records require
+the DC-008 device producer.

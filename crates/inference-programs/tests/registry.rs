@@ -58,3 +58,36 @@ fn bounded_cardinality() {
     }
     assert_eq!(reg.inspect("p").unwrap()["dropped"], 44);
 }
+
+#[test]
+fn pressure_preserves_counts() {
+    let r = Registry::default();
+    r.attach(
+        "s",
+        &program(
+            json!([{"field":[0,"width"]},{"const":[1,1]},{"histogram":["width",1,0]},{"emit":[0]}]),
+        ),
+        None,
+    )
+    .unwrap();
+    let mut q = r.snapshot();
+    for _ in 0..303 {
+        q.observe("round_end", &[("width", 4.)]);
+    }
+    let v = r.inspect("s").unwrap();
+    assert_eq!(v["counts"]["width[1]"]["4"], 303);
+    assert_eq!(v["lost"], 47);
+    let mut seen = 0;
+    loop {
+        let page = r.drain("s").unwrap();
+        let rows = page["events"].as_array().unwrap();
+        if rows.is_empty() {
+            break;
+        }
+        for row in rows {
+            seen += 1;
+            assert_eq!(row["sequence"], seen);
+        }
+    }
+    assert_eq!(seen, 256);
+}

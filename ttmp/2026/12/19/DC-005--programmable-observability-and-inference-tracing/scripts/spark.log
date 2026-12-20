@@ -1,0 +1,5 @@
+times_ms {'off': [503.12, 499.87], 'widths': [502.95, 501.55], 'stream': [514.1, 502.66]}
+1 ('e56db96448f60b7a', 1, 4.55) {'requests': 1, 'prefill': 1, 'draft': 0, 'verify': 0, 'samples': 1, 'stream': 0, 'latency': 1, 'acceptance': 0}
+64 ('c577cc4f19eb8b95', 64, 501.01) {'requests': 1, 'prefill': 1, 'draft': 19, 'verify': 18, 'samples': 66, 'stream': 18, 'latency': 1, 'acceptance': 1}
+{'calls': 18, 'counts': {'matches[4]': {'2': 1, '3': 4}, 'matches[8]': {'0': 2, '1': 3, '2': 1, '3': 3, '4': 3, '7': 1}, 'uncalled': {'0': 2}}, 'dropped': 0, 'hook': 'round_end', 'lost': 0, 'name': 'acceptance', 'queued': 0, 'revision': 12, 'saturated': False}
+PASS

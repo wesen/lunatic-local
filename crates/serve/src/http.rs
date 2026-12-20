@@ -1209,6 +1209,7 @@ fn enqueue_prepared(
         return (job, rx);
     }
     ctx.queue.lock().unwrap().push_back(QueuedGenReq {
+        programs: inference_programs::Request::queued(prepared.ids.len(), max_new, sample.as_ref().map_or(0., |(c,_)| c.temp)),
         ids: prepared.ids,
         mm: prepared.mm,
         prediction_tokens: prepared.prediction_tokens,

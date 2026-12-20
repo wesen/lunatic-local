@@ -30,6 +30,7 @@ fn handle(reg: &Registry, stream: &mut UnixStream) -> Result<Value> {
     let expected = req["expected"].as_u64();
     match req["action"].as_str() {
         Some("list") => Ok(reg.list()),
+        Some("drain") => reg.drain(name),
         Some("inspect") => reg.inspect(name),
         Some("attach" | "replace") => {
             ensure!(
@@ -116,7 +117,15 @@ pub fn cli(path: &Path, args: &[String]) -> Result<()> {
     let mut name = rest.first().map_or("", String::as_str);
     let mut request = json!({"action":action});
     match (action.as_str(), rest.len()) {
-        ("list", 0) | ("inspect", 1) => (),
+        ("watch", 1) => loop {
+            let v = query(path, json!({"action":"drain","name":name}))?;
+            if v["events"].as_array().is_some_and(|e| !e.is_empty()) {
+                println!("{v}");
+            } else {
+                std::thread::sleep(Duration::from_millis(100));
+            }
+        },
+        ("list", 0) | ("inspect" | "drain", 1) => (),
         ("attach", 1 | 2) => {
             let file = Path::new(rest.last().unwrap());
             if rest.len() == 1 {

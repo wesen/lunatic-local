@@ -11,6 +11,7 @@ metal = ["vulkan", "model/metal"]
 cuda = ["dep:cuda", "cuda/cuda"]
 
 [dependencies]
+inference-programs = { path = "../inference-programs" }
 anyhow.workspace = true
 cuda = { path = "../cuda", optional = true }
 gguf = { path = "../gguf" }

@@ -2505,6 +2505,7 @@ fn exit_if_device_lost(e: &anyhow::Error) {
 }
 
 pub struct QueuedGenReq {
+    pub programs: inference_programs::Request,
     pub ids: Vec<u32>,
     /// Optional multimodal prompt: `(rendered_prompt_with_sentinels, raw_image_bytes_list)`.
     pub mm: Option<(String, Vec<Vec<u8>>)>,
@@ -2900,7 +2901,7 @@ pub fn drain_generation_queue(
             break;
         }
         if front_is_mm || max_slots <= 1 || (q_len == 1 && !front_is_sampled_cuda) {
-            let Some(item) = pop_next(&eng, queue, queue_policy_sjf() && !front_is_mm) else { continue };
+            let Some(mut item) = pop_next(&eng, queue, queue_policy_sjf() && !front_is_mm) else { continue };
             if item.tx.is_closed() || item.cancel.load(std::sync::atomic::Ordering::Acquire) {
                 eprintln!("{}", dropped_line(unix_ms(), &item.agent, item.ids.len()));
                 continue;
@@ -2971,6 +2972,7 @@ pub fn drain_generation_queue(
             let t_run = std::time::Instant::now();
             let mut first_tok: Option<u128> = None;
             let mut n_gen = 0usize;
+            let _binding = item.programs.enter();
             let res = eng.chat_tokens_with_opts(
                 &item.ids,
                 item.max_new,
@@ -2982,15 +2984,16 @@ pub fn drain_generation_queue(
                         return false;
                     }
                     first_tok.get_or_insert_with(|| t_run.elapsed().as_millis());
-                    n_gen += 1;
                     if tx.send(t).is_err() {
                         cancel.store(true, std::sync::atomic::Ordering::Release);
                         return false;
                     }
+                    n_gen += 1;
                     true
                 },
             );
             let gone = tx.is_closed() || cancel.load(std::sync::atomic::Ordering::Acquire);
+            item.programs.finish(n_gen,gone,res.is_err());
             let cached = res.as_ref().map(|(_, c)| *c).unwrap_or(0);
             if let Err(ref e) = res {
                 eprintln!("lunatic: generation failed: {e:#}");
@@ -3301,6 +3304,7 @@ mod queue_order_tests {
     fn req(agent: &str, n: usize) -> (QueuedGenReq, tokio::sync::mpsc::UnboundedReceiver<u32>) {
         let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
         let r = QueuedGenReq {
+            programs: inference_programs::Request::queued(n,8,0.),
             ids: vec![1; n],
             mm: None,
             prediction_tokens: None,

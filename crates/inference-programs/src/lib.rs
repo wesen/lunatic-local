@@ -35,6 +35,8 @@ enum Op {
     JumpFalse(Cell, usize),
     Jump(usize),
     Add(String, Cell, Cell),
+    Histogram(String, Cell, Cell),
+    Emit(Vec<Cell>),
     Load(Cell, String),
     Store(String, Cell),
 }
@@ -117,7 +119,13 @@ impl File {
                         other = Some(*to);
                     }
                     Op::Jump(to) => next = *to,
-                    Op::Add(map, key, value) => {
+                    Op::Emit(regs) => {
+                        ensure!(regs.len() <= REGISTERS, "event too large");
+                        for r in regs {
+                            scalar(*r)?
+                        }
+                    }
+                    Op::Histogram(map, key, value) | Op::Add(map, key, value) => {
                         ensure!(valid_name(map), "bad counter name");
                         scalar(*key)?;
                         scalar(*value)?;
@@ -162,6 +170,9 @@ struct Stats {
     dropped: u64,
     saturated: bool,
     calls: u64,
+    events: std::collections::VecDeque<Event>,
+    sequence: u64,
+    lost: u64,
 }
 impl Stats {
     fn add(&mut self, map: &str, key: f64, delta: f64) {
@@ -186,18 +197,26 @@ impl Stats {
     }
 }
 
+// At most 32 numbers per event, 256 events per revision (64 KiB of values).
+#[derive(Serialize)]
+struct Event {
+    request: u64,
+    sequence: u64,
+    values: Vec<f64>,
+}
+
 struct Program {
     revision: u64,
     file: File,
     stats: Mutex<Stats>,
 }
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Frame {
     state: BTreeMap<String, f64>,
 }
 type Fields<'a> = &'a [(&'a str, f64)];
 impl Program {
-    fn run(&self, frame: &mut Frame, fields: Fields) {
+    fn run(&self, frame: &mut Frame, fields: Fields, request: u64) {
         let mut stats = self.stats.lock().unwrap();
         stats.calls = stats.calls.saturating_add(1);
         let mut r = [0.0; REGISTERS];
@@ -234,6 +253,23 @@ impl Program {
                     }
                 }
                 Op::Jump(to) => pc = *to,
+                Op::Emit(ids) => {
+                    stats.sequence = stats.sequence.saturating_add(1);
+                    let sequence = stats.sequence;
+                    if stats.events.len() >= MAX_BUCKETS {
+                        stats.lost = stats.lost.saturating_add(1)
+                    } else {
+                        stats.events.push_back(Event {
+                            request,
+                            sequence,
+                            values: ids.iter().map(|i| r[*i as usize]).collect(),
+                        })
+                    }
+                }
+                Op::Histogram(map, k, v) => {
+                    let label = format!("{}[{}]", map, r[*k as usize]);
+                    stats.add(&label, r[*v as usize], 1.);
+                }
                 Op::Add(map, k, v) => stats.add(map, r[*k as usize], r[*v as usize]),
                 Op::Load(dst, key) => r[*dst as usize] = *frame.state.get(key).unwrap_or(&0.0),
                 Op::Store(key, src) => {
@@ -250,11 +286,71 @@ pub struct Registry {
     revision: AtomicU64,
 }
 static ACTIVE: OnceLock<Arc<Registry>> = OnceLock::new();
-#[derive(Default)]
-pub struct Session(Vec<(Arc<Program>, Frame)>);
+#[derive(Default, Clone)]
+pub struct Session(Vec<(Arc<Program>, Frame)>, u64);
+static REQUEST: AtomicU64 = AtomicU64::new(1);
+thread_local! {static BOUND:std::cell::RefCell<Option<Session>>=const{std::cell::RefCell::new(None)};}
+pub struct Request {
+    session: Session,
+    start: std::time::Instant,
+    sent: usize,
+    status: u32,
+}
+impl Request {
+    pub fn queued(prompt: usize, limit: usize, temp: f32) -> Self {
+        let mut session = Session::begin();
+        session.observe(
+            "request_start",
+            &[
+                ("prompt", prompt as f64),
+                ("limit", limit as f64),
+                ("temperature", temp.into()),
+            ],
+        );
+        Self {
+            session,
+            start: std::time::Instant::now(),
+            sent: 0,
+            status: 0,
+        }
+    }
+    pub fn enter(&self) -> Binding {
+        Binding(BOUND.with(|s| s.replace(Some(self.session.clone()))))
+    }
+    pub fn finish(&mut self, sent: usize, cancelled: bool, failed: bool) {
+        self.sent = sent;
+        self.status = if failed {
+            3
+        } else if cancelled {
+            2
+        } else {
+            1
+        };
+    }
+}
+impl Drop for Request {
+    fn drop(&mut self) {
+        self.session.observe(
+            "request_end",
+            &[
+                ("sent", self.sent as f64),
+                ("outcome", self.status.into()),
+                ("elapsed_us", self.start.elapsed().as_micros() as f64),
+            ],
+        );
+    }
+}
+pub struct Binding(Option<Session>);
+impl Drop for Binding {
+    fn drop(&mut self) {
+        BOUND.with(|s| s.replace(self.0.take()));
+    }
+}
 impl Session {
     pub fn begin() -> Self {
-        ACTIVE.get().map_or_else(Self::default, |r| r.snapshot())
+        BOUND
+            .with(|s| s.borrow().clone())
+            .unwrap_or_else(|| ACTIVE.get().map_or_else(Self::default, |r| r.snapshot()))
     }
     pub fn wants(&self, hook: &str) -> bool {
         self.0.iter().any(|(p, _)| p.file.hook == hook)
@@ -262,7 +358,7 @@ impl Session {
     pub fn observe(&mut self, hook: &str, fields: Fields) {
         for (p, f) in &mut self.0 {
             if p.file.hook == hook {
-                p.run(f, fields)
+                p.run(f, fields, self.1)
             }
         }
     }
@@ -276,6 +372,7 @@ impl Registry {
                 .values()
                 .map(|p| (p.clone(), Frame::default()))
                 .collect(),
+            REQUEST.fetch_add(1, Ordering::Relaxed),
         )
     }
     pub fn attach(&self, name: &str, artifact: &[u8], expected: Option<u64>) -> Result<u64> {
@@ -322,6 +419,21 @@ impl Registry {
                 .collect(),
         )
     }
+    pub fn drain(&self, name: &str) -> Result<Value> {
+        let p = self
+            .live
+            .read()
+            .unwrap()
+            .get(name)
+            .context("unknown attachment")?
+            .clone();
+        let (events, lost) = {
+            let mut s = p.stats.lock().unwrap();
+            let n = s.events.len().min(REGISTERS);
+            (s.events.drain(..n).collect::<Vec<_>>(), s.lost)
+        };
+        Ok(json!({"name":name,"revision":p.revision,"lost":lost,"events":events}))
+    }
     pub fn inspect(&self, name: &str) -> Result<Value> {
         let p = self
             .live
@@ -332,7 +444,30 @@ impl Registry {
             .clone();
         let s = p.stats.lock().unwrap();
         Ok(
-            json!({"name":name,"revision":p.revision,"hook":p.file.hook,"counts":s.counts,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated}),
+            json!({"name":name,"revision":p.revision,"hook":p.file.hook,"counts":s.counts,"queued":s.events.len(),"lost":s.lost,"calls":s.calls,"dropped":s.dropped,"saturated":s.saturated}),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn dropped_queued_request_and_cancelled_generation_close_once() {
+        let registry = Arc::new(Registry::default());
+        assert!(ACTIVE.set(registry.clone()).is_ok());
+        registry.attach("done",br#"{"version":1,"hook":"request_end","code":[{"line":1,"op":{"field":[0,"outcome"]}},{"line":1,"op":{"emit":[0]}}]}"#,None).unwrap();
+        drop(Request::queued(3, 1, 0.));
+        {
+            let mut req = Request::queued(3, 1, 0.);
+            let _pin = req.enter();
+            assert_eq!(Session::begin().1, req.session.1);
+            req.finish(0, true, false);
+        }
+        let records = registry.drain("done").unwrap();
+        let records = records["events"].as_array().unwrap();
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0]["values"][0], 0.);
+        assert_eq!(records[1]["values"][0], 2.);
     }
 }

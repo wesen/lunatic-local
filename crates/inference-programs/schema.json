@@ -1,3 +1,10 @@
 {
+  "request_start": ["prompt","limit","temperature"],
+  "request_end": ["sent","elapsed_us","outcome"],
+  "prefill_end": ["prompt","cached","elapsed_us"],
+  "draft_end": ["position","available"],
+  "verify_end": ["position","width","requested","produced","matched","graph"],
+  "sample_end": ["index","sampled"],
+  "expert_dispatch": ["layer","expert","hits","groups"],
   "round_end": ["width","requested","matched","produced","callback_count","position","next_position","remaining","retained_inputs","short_ctx","graph","elapsed_us","control_ns"]
 }

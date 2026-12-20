@@ -9,7 +9,7 @@ const fields = JSON.parse(readFileSync(new URL('../../crates/inference-programs/
 // only after its two children have emitted their bodies.
 const ir = tk.ir('inference-program').use(tk.frag.cfg, tk.frag.ssa)
 const attrs = { line: 'num', key: 'str' }
-for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, store:1, seq:2, branch:3, empty:0 })) {
+for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, histogram:2, emit:1, eventValue:2, store:1, seq:2, branch:3, empty:0 })) {
   ir.op(kind, { args, attrs, eval: (operands, {line, key}) => ctx => {
     const run = i => operands[i](ctx)
     const emit = op => ctx.code.push({line, op})
@@ -23,6 +23,17 @@ for (const [kind, args] of Object.entries({ read:0, binary:2, sum:2, store:1, se
       case 'empty': return
       case 'read': return result(...JSON.parse(key))
       case 'binary': return result('binary', key, run(0), run(1))
+      case 'emit': {
+        const args=[]
+        const prev=ctx.args
+        ctx.args=args
+        run(0)
+        ctx.args=prev
+        emit({emit:args})
+        return
+      }
+      case 'eventValue': run(0); ctx.args.push(run(1)); return
+      case 'histogram': emit({histogram:[key,run(0),run(1)]});return
       case 'sum': emit({add:[key,run(0),run(1)]}); return
       case 'store': emit({store:[key,run(0)]}); return
       case 'seq': run(0); ctx.next = 0; run(1); return
@@ -66,7 +77,7 @@ export function compile(source, name='input.ts') {
         !ts.isCallExpression(init) || !init.arguments.length || !init.arguments.every(ts.isStringLiteral))
       fail(stmt,'invalid map declaration')
     const kind = init.expression.getText()
-    if (!['counterMap','counter','state'].includes(kind)) fail(init,'unknown map type')
+    if (!['counterMap','counter','state','histogramMap'].includes(kind)) fail(init,'unknown map type')
     vars.set(name.text,{kind,key:init.arguments[0].text})
   }
   const mod=ir.module()
@@ -97,10 +108,15 @@ export function compile(source, name='input.ts') {
         const state=vars.get(n.left.getText())
         if (state?.kind==='state') return make('store',n,state.key,expr(n.right))
       }
+      if (ts.isCallExpression(n) && n.expression.getText()==='emit') {
+        return make('emit',n,'',n.arguments.reduce((a,v)=>make('eventValue',n,'',a,expr(v)),empty()))
+      }
       if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.arguments.length===1) {
         const target=n.expression.expression
         const indexed=ts.isElementAccessExpression(target)
         const map=vars.get((indexed?target.expression:target).getText())
+        if (indexed && map?.kind==='histogramMap' && n.expression.name.text==='observe')
+          return make('histogram',n,map.key,expr(target.argumentExpression),expr(n.arguments[0]))
         if (map?.kind===(indexed?'counterMap':'counter') && n.expression.name.text==='add')
           return make('sum',n,map.key,indexed?expr(target.argumentExpression):load(target,'const',0),expr(n.arguments[0]))
       }
