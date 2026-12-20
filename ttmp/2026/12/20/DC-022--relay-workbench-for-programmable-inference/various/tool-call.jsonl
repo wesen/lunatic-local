@@ -1,0 +1,2 @@
+["2", "tool_calls", "I'll read the file first.", [{"arguments": {"path": "sum.py"}, "call_id": "call_2_0", "id": "2", "name": "read_file", "seq": 8, "type": "tool.call"}], {"cached_tokens": 0, "completion_tokens": 32, "prompt_tokens": 205, "total_tokens": 237}]
+["3", "stop", "The bug is that the function is named `sum` but it performs subtraction (`a-b`) instead of addition (`a+b`).", [], {"cached_tokens": 0, "completion_tokens": 26, "prompt_tokens": 258, "total_tokens": 284}]

@@ -1,0 +1,33 @@
+.seg{display:inline-flex;border:1px solid var(--hair);flex:none}
+.seg>button{background:none;border:0;border-left:1px solid var(--hair);padding:0 10px;height:26px;color:var(--ink-2);white-space:nowrap;border-radius:0}
+.seg>button:first-child{border-left:0}
+.seg>button:hover{color:var(--ink)}
+.seg>button.on{background:var(--ink);color:var(--bg)}
+.seg.sm>button{height:22px;padding:0 7px;font-size:10.5px}
+.tw{overflow-x:auto;margin:4px 0 10px}
+.md table,table.rt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12px}
+.md th,.rt th{text-align:left;font-size:10.5px;color:var(--ink-2);font-weight:400;padding:4px 10px 4px 0;border-bottom:1px solid var(--hair);white-space:nowrap}
+.md td,.rt td{padding:5px 10px 5px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.rt th.sortable{cursor:pointer}.rt th.sortable:hover{color:var(--ink)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px;border-top:1px solid var(--ink);padding-top:12px}
+.ctrl{display:grid;gap:4px}
+.ctrl .l{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--ink-2)}
+.ctrl .l b{color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-top:1px solid var(--hair)}
+.stat{padding:10px 12px 8px 0;display:flex;flex-direction:column;gap:2px}
+.stat .l{font-size:10.5px;color:var(--ink-2)}
+.stat .n{font-size:24px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.1}
+.wide .stat .n{font-size:30px}
+.stat .d{font-size:10.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:4px}
+.brw{display:grid;grid-template-columns:60px minmax(0,1fr) 78px;gap:8px;align-items:center;font-size:10.5px;font-variant-numeric:tabular-nums}
+.brw .tr{height:10px;display:flex;background:var(--fill)}
+.brw .a{background:var(--ink)}.brw .b{background:var(--faint)}.brw .hot{background:var(--accent)}
+.brw .v{text-align:right;color:var(--ink-2)}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .ax{fill:var(--ink-2);font-size:9.5px;font-family:var(--f)}
+.chart .gr{stroke:var(--rule)}
+.chart .s1{stroke:var(--ink);fill:none;stroke-width:1.5}
+.chart .s2{stroke:var(--ink-2);fill:none;stroke-width:1.5;stroke-dasharray:4 3}
+.chart .cur{stroke:var(--accent)}
+.chart .tip{font-size:10.5px;color:var(--ink-2);min-height:16px;font-variant-numeric:tabular-nums;margin-top:4px}

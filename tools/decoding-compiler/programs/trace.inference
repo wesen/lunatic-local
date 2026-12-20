@@ -1,0 +1,44 @@
+// Compare the native width policy with a fixed width.
+program RoundTrace {
+  counter evaluated
+  counter accepted
+  histogram latency(width: u32)
+
+  on round_end(r) {
+    evaluated += r.width
+    accepted += r.matched
+    latency[r.width].observe(r.elapsed_us)
+
+    emit round {
+      position: r.position,
+      width: r.width,
+      matched: r.matched,
+      elapsed: r.elapsed_us
+    }
+  }
+
+  on request_end(r) {
+    return {evaluated, accepted, latency}
+  }
+}
+
+program Narrow {
+  on select_verify_width(r) {
+    return pick(4)
+  }
+}
+
+mode Trace {
+  use RoundTrace
+  output text stream
+  output round stream
+  output metrics final
+}
+
+mode TraceFour {
+  use RoundTrace
+  use Narrow
+  output text stream
+  output round stream
+  output metrics final
+}

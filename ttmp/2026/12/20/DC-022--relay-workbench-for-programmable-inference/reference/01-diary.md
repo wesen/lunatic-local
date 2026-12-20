@@ -82,3 +82,65 @@ Read the linked design document, especially its worked example of versions nine,
 ### Technical details
 
 `remarquee upload bundle` confirmed `OK: uploaded DC-022 Relay workbench for programmable inference.pdf -> /ai/2026/12/20/DC-022`. The source was reviewed for project location, historical revision semantics and tool message structure.
+
+## Step 2: Stream native calls and round-trip tool results
+
+The first Spark run returned a prose refusal. I made the coding role and available tools explicit in the system prompt. The model proposed a structured read and explained the subtraction bug after receiving its result.
+
+### Prompt Context
+
+**User prompt** — See Step 1.
+
+**Assistant interpretation** — Build and verify the Relay inference workbench in DC-022, preserving enough evidence for independent review.
+
+**Inferred user intent** — Edit inference programs manually or from an external coding session, then compare their behavior in a real coding chat. Keep the in-app agent separate from the program editor.
+
+**Commit (code)** — 8428eb6
+
+### What I did
+
+Reused `drive_openai_chat_stream_inner` and the Qwen4 renderer. Added typed calls, tool history and finish reasons to `crates/serve/src/http/inference.rs`. Compiled release on bling and forwarded its isolated port to the workstation.
+
+### Why
+
+The same provider must expose text, calls and private program observations with one invocation sequence. The coding assistant must execute only a complete proposal.
+
+### What worked
+
+31 library and 30 pure tests passed. The live call had id `call_2_0` and path `sum.py`. The follow-up received the supplied file text and identified the bug in 26 tokens. This probe uses a fixed result, not a disk operation.
+
+### What didn't work
+
+`PYTHONPATH=tools/decoding-compiler python3 -B ttmp/2026/12/20/DC-022--relay-workbench-for-programmable-inference/scripts/01-tool-call.py http://127.0.0.1:18765 test-operator` initially reported `ValueError: not enough values to unpack (expected 1, got 0)`. See `various/initial.jsonl` for the model's response. The revised system instruction fixed this case.
+
+### What I learned
+
+Supplying a tool schema allows a call but does not compel the model to use it. We need a coding-specific system instruction and visible failures.
+
+### What was tricky to build
+
+The chat decoder flushes its own SSE buffer after each delta. The programmable stream must queue both the call and any available observations before that flush, with a final drain after the worker signals completion.
+
+### What warrants a second pair of eyes
+
+Check that incomplete textual call-like output never reaches the executor. Review the ID match in the Qwen4 history and the server-side tool allowlist.
+
+### What should be done in the future
+
+Exercise the complete loop with the actual browser and filesystem tools.
+
+### Code review instructions
+
+Run `cargo +1.90.0 test --offline --locked -p serve --lib --test pure`. Inspect `scripts/01-tool-call.py` and compare the two JSONL files.
+
+### Technical details
+
+Node 24.18.0 exposed the directory watcher, fetch and argument parser. A pnpm install completed and the React, Redux, Lucide and CodeMirror import probe rendered an SVG and verified a five-character editor document.
+
+### Instrumentation request received while implementing
+
+**User prompt (verbatim)**
+
+> you can ofc reuse the widgets and UI DSL and all that for instrumentation purposes themselves, not just as language for the chatbot to use (especially since we will unify them in the next ticket).
+
+I selected the same Relay widget model for program measurements and chatbot-created displays. The current ticket will expose data bindings through editable JSON. General language unification stays in the next ticket.
