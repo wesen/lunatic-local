@@ -5,6 +5,10 @@
 //!       [--iters 128] [--ctx 32768] [--chunk 1024] [--no-draft] [--bf16] [--kv-bf16]
 //!       [--sampled] [--print-ids] [--pp 4096] [--verify-parity | --verify-sampled] [--niah 65536]
 
+#[cfg(feature = "cuda")]
+#[path = "perf_qwen4_cuda/rounds.rs"]
+mod rounds;
+
 use anyhow::Result;
 #[cfg(feature = "cuda")]
 use std::path::Path;
@@ -117,6 +121,11 @@ fn main() -> Result<()> {
 
         let cfg = cuda::CudaSampleCfg { temp: 0.6, top_k: 20, top_p: 0.95, min_p: 0.0 };
         let sampled = (&cfg, 7632647173703958409u64);
+        if has("--qualify-rounds") {
+            let Runner::Tp1(r) = &mut runner else { anyhow::bail!("qualification requires --tp 1") };
+            let ids = render("Write a Python function that returns the squares of the first ten positive integers.", "off")?;
+            return rounds::qualify(r, &ids, sampled);
+        }
         if verify_parity {
             let sample = verify_sampled.then_some(sampled);
             let mut rounds = 0;

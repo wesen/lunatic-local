@@ -351,6 +351,37 @@ pub struct Qwen4Cuda {
     vram_used: usize,
 }
 
+/// Opt-in observations for perf_qwen4_cuda. Callbacks count model tokens,
+/// including a stop token when the sink declines further output.
+#[derive(Debug, serde::Serialize)]
+pub struct RoundTrace {
+    pub position: usize,
+    pub remaining: usize,
+    pub ema: f32,
+    pub available: usize,
+    pub requested: usize,
+    pub width: usize,
+    pub short_ctx: bool,
+    pub graph: bool,
+    pub matched: usize,
+    pub produced: usize,
+    pub delivered: usize,
+    pub retained_inputs: usize,
+    pub anchor: u32,
+    pub next_position: usize,
+    pub control_ns: u64,
+    pub elapsed_us: u64,
+}
+
+/// Only the qualification harness supplies a first block of known draft IDs.
+/// The target still evaluates it, including any deliberate mismatch.
+#[derive(Default)]
+pub struct RoundStudy {
+    pub ordinary: bool,
+    pub first_drafts: Vec<u32>,
+    pub rounds: Vec<RoundTrace>,
+}
+
 impl Qwen4Cuda {
     pub fn open(
         dir: &Path,
@@ -2579,7 +2610,7 @@ impl Qwen4Cuda {
         sample: Option<(&CudaSampleCfg, u64)>,
         sink: &mut dyn FnMut(u32) -> bool,
     ) -> Result<CudaSpecStats> {
-        self.generate_inner(prompt, max_new, sample, None, sink, false)
+        self.generate_inner(prompt, max_new, sample, None, sink, false, None)
     }
 
     pub fn chat_stream(
@@ -2604,7 +2635,24 @@ impl Qwen4Cuda {
         if !cache {
             self.reset()?;
         }
-        self.generate_inner(prompt, max_new, sample, prediction_tokens, sink, cache)
+        self.generate_inner(prompt, max_new, sample, prediction_tokens, sink, cache, None)
+    }
+
+    /// Measure the single-slot HF path using the normal prompt checkpoint protocol.
+    pub fn study_rounds(
+        &mut self,
+        prompt: &[u32],
+        max_new: usize,
+        sample: Option<(&CudaSampleCfg, u64)>,
+        sink: &mut dyn FnMut(u32) -> bool,
+        study: &mut RoundStudy,
+    ) -> Result<CudaSpecStats> {
+        ensure!(self.n_slots == 1 && self.tp_ep.is_none() && self.has_draft(), "study requires single-slot DFlash2");
+        ensure!(matches!(study.first_drafts.len(), 0 | 3 | 7 | 11 | 15)
+            && study.first_drafts.iter().all(|&id| (id as usize) < self.cfg.vocab_size),
+            "expected 3, 7, 11 or 15 valid draft tokens");
+        study.rounds.clear();
+        self.generate_inner(prompt, max_new, sample, None, sink, true, Some(study))
     }
 
     fn generate_inner(
@@ -2615,6 +2663,7 @@ impl Qwen4Cuda {
         prediction_tokens: Option<&[u32]>,
         sink: &mut dyn FnMut(u32) -> bool,
         cache: bool,
+        mut study: Option<&mut RoundStudy>,
     ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
         let mut stats = CudaSpecStats::default();
@@ -2623,7 +2672,8 @@ impl Qwen4Cuda {
         }
         let greedy = sample.is_none_or(|(c, _)| c.temp <= 0.0);
         let single_spark = self.sm == Sm::Sm121a && self.n_slots == 1 && self.tp_ep.is_none();
-        let use_df2 = self.dflash2.is_some() && (greedy || single_spark);
+        let use_df2 = self.dflash2.is_some() && (greedy || single_spark)
+            && !study.as_ref().is_some_and(|s| s.ordinary);
 
         let t_pf = std::time::Instant::now();
         let tok0 = self.prefill_first(0, prompt, sample, use_df2, cache)?;
@@ -2678,6 +2728,10 @@ impl Qwen4Cuda {
             let mut finished = false;
             let t_dec = std::time::Instant::now();
             'verify: while emitted < max_new && room_for_round(self.slots[0].pos, self.slot_ctx_cap) {
+                let start = study.as_ref().map(|_| std::time::Instant::now());
+                let position = self.slots[0].pos;
+                let before = emitted;
+                let previous_ema = ema_acc;
                 let mut block = [0u32; MAX_VERIFY_W];
                 {
                     let hs: &[i32] = bytemuck::cast_slice(self.scratch.verify_toks_host.host_slice());
@@ -2695,7 +2749,13 @@ impl Qwen4Cuda {
                 } else {
                     8
                 };
-                let w = if ext_w >= 16 {
+                let override_ids = study.as_ref().filter(|s| stats.rounds == 0 && !s.first_drafts.is_empty())
+                    .map(|s| s.first_drafts.as_slice());
+                let w = if let Some(ids) = override_ids {
+                    block[0] = cur_tok;
+                    block[1..=ids.len()].copy_from_slice(ids);
+                    ids.len() + 1
+                } else if ext_w >= 16 {
                     16
                 } else if ext_w >= 12 {
                     12
@@ -2704,8 +2764,10 @@ impl Qwen4Cuda {
                 } else {
                     8
                 };
-                let (w, short_ctx) = verify_span(self.slots[0].pos, w, self.cfg.indexer_budget);
-                if periodic || w > 8 {
+                let requested = w;
+                let (w, short_ctx) = verify_span(position, requested, self.cfg.indexer_budget);
+                let control_ns = start.map_or(0, |t| t.elapsed().as_nanos() as u64);
+                if override_ids.is_some() || periodic || w > 8 {
                     let hs: &mut [u32] = bytemuck::cast_slice_mut(self.scratch.verify_toks_host.host_slice_mut());
                     hs[..w].copy_from_slice(&block[..w]);
                 }
@@ -2731,6 +2793,12 @@ impl Qwen4Cuda {
                     (prod, toks, rh[63] as usize)
                 };
 
+                if study.is_some() {
+                    let raw: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
+                    ensure!(raw[0] == produced as i32 && new_pos == position + produced, "invalid device progress");
+                    ensure!(block[0] == cur_tok && block[1..produced] == out_toks[..produced-1],
+                        "invalid verification prefix");
+                }
                 for &t in &block[..produced] {
                     self.slots[0].ple_prev = [Some(t), self.slots[0].ple_prev[0]];
                 }
@@ -2747,9 +2815,25 @@ impl Qwen4Cuda {
                     emitted += 1;
                     if !sink(t) || emitted == max_new {
                         finished = true;
-                        break 'verify;
+                        break;
                     }
                     cur_tok = t;
+                }
+                let forced = override_ids.is_some();
+                if let (Some(study), Some(start)) = (study.as_deref_mut(), start) {
+                    study.rounds.push(RoundTrace {
+                        position, remaining: max_new - before, ema: previous_ema,
+                        available: if forced { requested } else { ext_w },
+                        requested, width: w, short_ctx,
+                        graph: self.graph_df2.contains_key(&(w, short_ctx, head)) && !env_flag("Q4_NO_GRAPH"),
+                        matched: n_acc, produced, delivered: emitted - before,
+                        // Physical device advance can exceed delivery on a terminal round.
+                        retained_inputs: new_pos - position, anchor: out_toks[produced - 1],
+                        next_position: new_pos, control_ns, elapsed_us: start.elapsed().as_micros() as u64,
+                    });
+                }
+                if finished {
+                    break 'verify;
                 }
                 if let Some(df2) = self.dflash2.as_mut().filter(|_| single_spark) {
                     df2.note_tokens_async(&self.stream, &self.kernels, &self.weights.lm_head, &out_toks[..produced])?;
