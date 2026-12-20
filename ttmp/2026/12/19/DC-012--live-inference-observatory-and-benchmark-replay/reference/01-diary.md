@@ -140,3 +140,57 @@ Cloud receipt from `remarquee upload bundle` with a depth-two table of contents.
 ```text
 OK: uploaded DC-012 Live inference observatory and benchmark replay.pdf -> /ai/2026/12/19/DC-012
 ```
+
+## Step 3: Capture the decision view and reconstruct the benchmark
+
+Implemented the one-reader collector, decision and delivery hooks, timeline, deterministic replay and independent panel reduction.
+
+### Prompt Context
+
+**User prompt** — See Step 2.
+
+**Assistant interpretation** — Produce the DC-012 intern guide and deliver it to reMarkable. Implement and verify the ticket in the requested order.
+
+**Inferred user intent** — Give a new contributor enough evidence to reproduce the result and understand the limits of the runtime.
+
+**Commit (code)** — 2d4a417
+
+### What I did
+
+Joined the existing registry, CUDA selector and service send boundary. The collector saves the manifest, field arrays, revision lists, page counters and normalized response identity. The reader checks continuity and replays the history rule before comparing choices.
+
+### Why
+
+A final token count cannot distinguish a change in a proposal from a change in execution. A callback and a nonempty client chunk can also occur at different times.
+
+### What worked
+
+Sixteen Rust inference-program tests, five CUDA host tests, two CLI tests, two sampler tests, 27 serve tests, 19 calculus tests, the compiler fixtures and eight Python tests passed. The final release build on Spark repeated the 9 live and 14 terminal smoke cases. The DC-011 independent reductions matched both archived reports.
+
+### What didn't work
+
+An early collector run used a path relative to a source checkout after the modules had been staged beside the Spark binary. Resolving schema.json from the repository working root repaired the standalone run. The initial mutable iteration over attachments also held a borrow across observer dispatch. Shared iteration suffices because the frame owns the lock.
+
+### What I learned
+
+The proposal at position 61 differed for feedback but its applied action matched native. The fixed policy changed the very first launch from eight to four. All three requests retained every event and produced the same normalized response.
+
+### What was tricky to build
+
+Expert assignments arrive together at completion. A concurrent CLI drain still lost 4,310 and 4,278 rows out of 4,566. The restricted layer-zero observer delivered 373, 373 and 364 events with no gap. Reading a revision loss counter as a per-page delta would overcount losses.
+
+### What warrants a second pair of eyes
+
+Review cross-request revision consistency, the difference between proposal and application, the field order test and the distinctions between service send timing, interpreter time and client gaps.
+
+### What should be done in the future
+
+Use multiple held-out prompts and repeat orders before attributing a speed effect. Consider narrower predicates or counters for live high-volume expert investigations.
+
+### Code review instructions
+
+Follow [the reproduction commands](../scripts/results.md). Compare the three complete recordings with the raw pressure pages using the appropriate readers. The final automated check also feeds a live page sequence and a truncated capture through the reader.
+
+### Technical details
+
+Two measurements per mode gave 490.866 ms detached, 489.489 ms counted, 490.201 ms saturated and 490.485 ms continuously drained. The intentionally saturated measurements account for all attempted emissions. The original Qwen4 service stayed running and only the temporary port 18764 server was stopped.

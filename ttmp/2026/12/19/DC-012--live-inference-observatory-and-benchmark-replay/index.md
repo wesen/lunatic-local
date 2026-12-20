@@ -1,7 +1,7 @@
 ---
 Title: Live inference observatory and benchmark replay
 Ticket: DC-012
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -18,8 +18,8 @@ RelatedFiles:
     - Path: repo://ttmp/2026/12/19/DC-008--programmable-gpu-execution-and-expert-routing/scripts/live8.py
       Note: Forced event loss and routing example
 ExternalSources: []
-Summary: "Connect operator-visible events with experiment records so a reviewer can reproduce both an aggregate benchmark and the first divergent decision."
-LastUpdated: 2026-12-19T22:29:59.589130878-05:00
+Summary: Connect operator-visible events with experiment records so a reviewer can reproduce both an aggregate benchmark and the first divergent decision.
+LastUpdated: 2026-12-19T23:29:52.698357904-05:00
 WhatFor: ""
 WhenToUse: ""
 ---
@@ -58,3 +58,7 @@ Repeat the DC-008 saturation test with no probe, aggregate counters, a slow read
 [Implementation guide](design-doc/01-implementation-guide-for-live-inference-observatory-and-benchmark-replay.md)
 
 [Tasks](tasks.md) · [Diary](reference/01-diary.md) · [DC-009](../DC-009--stateful-programs-across-inference-hooks/index.md) · [DC-010](../DC-010--compiling-bounded-continuations-for-the-gpu/index.md) · [DC-011](../DC-011--evaluating-adaptive-speculation-and-expert-cost/index.md) · [DC-013](../DC-013--round-contracts-and-differential-state-verification/index.md)
+
+## Results
+
+[Measured first differences, accounting and reproduction](scripts/results.md). The filtered traces are complete. The full routing burst lost rows even with a concurrent reader.
