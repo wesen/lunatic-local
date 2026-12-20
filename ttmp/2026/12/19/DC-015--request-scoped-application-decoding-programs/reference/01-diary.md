@@ -8,9 +8,17 @@ Topics:
 DocType: reference
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cuda/cu/inkling2_mtp.cu
+      Note: Constrained GPU sampling
+    - Path: repo://crates/inference-programs/src/application.rs
+      Note: Trial projection and committed cursor
+    - Path: repo://crates/serve/src/profiles.rs
+      Note: Profile lookup and revision pinning
+    - Path: repo://ttmp/2026/12/19/DC-015--request-scoped-application-decoding-programs/scripts/spark.txt
+      Note: Paired requests and cancellation
 ExternalSources: []
-Summary: "Implementation and validation history."
+Summary: Implementation and validation history.
 LastUpdated: 2026-12-19T22:52:38.846753025-05:00
 WhatFor: ""
 WhenToUse: ""
@@ -258,3 +266,57 @@ Start with `trial_masks_match_serial_delivery_for_every_draft_pair`, then compar
 ### Technical details
 
 The projected bitset stores ID `i` in word `i / 32` at bit `i % 32`. The CPU fixture and CUDA sampler both use that convention. A profile with no sampler still selects the programmed target head. The request context disables profile sampling as soon as its worker binding is dropped.
+
+## Step 5: Qualify delivery and recover from cancellation on GB10
+
+Validated five matched profile cases and eight denials. Recorded worker cancellation and an immediately successful typed tool response.
+
+### Prompt Context
+
+**User prompt** — See Step 2.
+
+**Assistant interpretation** — Implement and measure DC-015, preserving enough evidence for independent review.
+
+**Inferred user intent** — Complete the remaining program and research work and keep an auditable record of what was qualified.
+
+**Commit (code)** — 5df12ed
+
+### What I did
+
+Loaded the six synthetic profiles with the Spark release on loopback. Compiled `probe.ts`, `plain.ts` and `square.ts`. The driver attached an ordinary proposer for the first arm of each pair and collected delivery IDs, graph work and request outcomes on both. Repeated on the server with activation capabilities installed and no active intervention.
+
+### Why
+
+A successful HTTP status alone cannot establish which tokens reached the worker channel or which rows actually exercised speculation. Closing an SSE stream tests a different boundary from returning false inside a unit-test callback.
+
+### What worked
+
+Every paired ID sequence agreed, including all 25 IDs of the tool call. Its eight graphs computed one extra token beyond the accepted output. The text case reconstructed café — 東京 across partial byte tokens. The worker sent one token before cancellation, then completed 25 on the next tool call. The unprofiled request omitted the revision header.
+
+### What didn't work
+
+The first combined `cargo +1.90.0 test --locked --offline -p inference-programs` observed six request completions in a test expecting two. Its observer used the process-global registry, so concurrent application fixtures generated extra events. The test now binds private snapshots through the same request lifecycle. The initial readiness probe on the second server returned `curl: (7) Failed to connect` while weights were loading. Retried after the model listing succeeded.
+
+### What I learned
+
+The ordinary and speculative paths can terminate at different points in a computed block. The grammar contract applies to the delivered prefix. A completed one-token profile uses no verification block.
+
+### What was tricky to build
+
+The driver uses a subsequent single-slot tool request as a barrier before draining the request-end events. The cancellation outcome is measured by the worker. Client receipt and grammar acceptance are distinct events.
+
+### What warrants a second pair of eyes
+
+Review the loopback allowlist, the generic authorization response and the token budget at admission. Check that success gates complete tool emission. Test fixtures use public credentials and should stay isolated.
+
+### What should be done in the future
+
+General grammar front ends would need their own bounded compilation model. Extend to other backends only with device-specific mask and terminal-row tests.
+
+### Code review instructions
+
+Inspect `scripts/spark.txt` and rerun the commands in the ticket index. Run the registry suite in parallel with its normal harness, plus `cargo +1.90.0 test --locked --offline -p serve --lib --test pure`.
+
+### Technical details
+
+Primary integration `6579cd2`, budget guard and operator documentation `bbbf953`. The final combined run passed 28 serving library tests, 30 pure serving tests, the sampler cases and the registry suites. Compiled masks and checkpoint state remain owned by the serving process.
