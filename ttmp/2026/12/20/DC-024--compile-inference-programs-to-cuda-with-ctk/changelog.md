@@ -32,3 +32,7 @@ Integrated generated kernels into Qwen4 first-token, decode and verification dra
 ## 2026-12-20
 
 Qualified 73 paired Qwen4 invocations and two deliberate disconnects on GB10. Recorded exact GPU tests, graph setup, service costs and Relay coverage.
+
+## 2026-12-20
+
+Completed implementation and GB10 qualification. Published the project report in go-go-parc at 68e2e5f.

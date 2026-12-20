@@ -1,7 +1,7 @@
 ---
 Title: Compile inference programs to CUDA with CTK
 Ticket: DC-024
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Compile bounded per-logit expressions to CUDA on demand and reuse them safely across pinned Qwen4 inference modes."
-LastUpdated: 2026-12-20T15:44:05.18946033-05:00
-WhatFor: "Deliver the first CTK device backend and assess its correctness, residency and runtime cost."
-WhenToUse: "Read before adding device-side inference hooks or modifying graph selection for generated code."
+Summary: Compile bounded per-logit expressions to CUDA on demand and reuse them safely across pinned Qwen4 inference modes.
+LastUpdated: 2026-12-20T16:33:47.779589776-05:00
+WhatFor: Deliver the first CTK device backend and assess its correctness, residency and runtime cost.
+WhenToUse: Read before adding device-side inference hooks or modifying graph selection for generated code.
 ---
 
 # Compile inference programs to CUDA with CTK
@@ -21,6 +21,8 @@ WhenToUse: "Read before adding device-side inference hooks or modifying graph se
 The engine now compiles a bounded `transform_logit` handler for single-slot Qwen4 CUDA. [Run it through the operator client](../../../../../tools/decoding-compiler/INFERENCE.md#compiling-a-logit-transform-to-cuda). The GB10 trial established direct and graph agreement. The scale-only trial showed no measurable speedup.
 
 ## Start here
+
+[Read the project report in go-go-parc](https://github.com/go-go-golems/go-go-parc/blob/68e2e5f4bc78ceac26ee4a3186a888eca090fc62/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-024%20-%20Compiling%20inference%20programs%20to%20CUDA%20with%20CTK.md). It explains the implemented source and device contracts, graph and module ownership, live retirement experiment and timing results.
 
 Read [From CTK to GPU code for Qwen4 inference](design-doc/01-from-ctk-to-gpu-code-for-qwen4-inference.md). It follows a score transform through the current host compiler, the proposed device IR, CUDA compilation, the sampler, the mode cache and the workbench. It includes the source syntax, wire example, ABI, API calls and test plan.
 

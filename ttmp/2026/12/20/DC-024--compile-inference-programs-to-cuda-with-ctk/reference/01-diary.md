@@ -10,7 +10,7 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Source trace, isolated CTK and GB10 experiments, review and delivery."
+Summary: "CTK lowering, CUDA runtime integration, graph ownership, Spark qualification and vault publication."
 LastUpdated: 2026-12-20T15:45:22.051750591-05:00
 WhatFor: "Keep the integration assumptions and the exact limits of the measurements visible."
 WhenToUse: "Read alongside the design before changing the GPU runner."
@@ -384,3 +384,58 @@ The fixed-input map changes 3.0 to 1.5. I copied the original data before each e
 ### Qualification follow-up
 
 I rechecked the step 6 description against the tests after `15303ff`. The Rust GPU test had deliberately failed an NVRTC input, but the cache test had exercised only successful compilations and eviction. I corrected that earlier description and injected a failed compilation of C while A and B were resident. The assertions check the returned message, zero evictions, no releases and continued access to the selected graph. The first check gave `E0282` on the marker field because its type was inferred later in the test. An explicit `ModeGraphs::<Marker, Marker>` resolved it. All four graph tests and the formatting check passed. The change affects only host tests.
+
+
+## Step 8. Publish the technical report and verify the vault revision
+
+I finished with the project report [Compiling inference programs to CUDA with CTK](https://github.com/go-go-golems/go-go-parc/blob/68e2e5f4bc78ceac26ee4a3186a888eca090fc62/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-024%20-%20Compiling%20inference%20programs%20to%20CUDA%20with%20CTK.md). The implementation revision is `e63eff8`. The vault commit is `68e2e5f`.
+
+### Prompt Context
+
+**User prompt** — See Step 4.
+
+**Assistant interpretation** — Implement and measure DC-024, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+- Wrote the report in `Projects/2026/12/20/PROJECT REPORT - DC-024 - Compiling inference programs to CUDA with CTK.md`. It follows the exact instruction bits, device argument layout, sample order, graph lifetime, revision experiment and timing results.
+- Rechecked the first draft for unexplained terms, missing distinctions between worker and client time, and ambiguity between graph and function reuse. Defined CTK, NVRTC, verification and CUDA graphs at first use and explained how the 43-token prefix was cached independently of the score map.
+- Verified the report before staging the single new Markdown file. Committed, pushed and compared the published branch with the local vault commit.
+
+### Why
+
+A developer following the IR needs to know both where CUDA is generated and where a compiled function is actually inserted. The timing analysis needs to disclose the changed generation and additional verification rounds before attributing a cost to the device pass.
+
+### What worked
+
+Both source examples compiled. The Half and Quarter document matched the shared Rust fixture. The metadata, four wiki links, ten fenced blocks, table structure, code syntax for Python and shell, revision references, setup times and throughput checks passed. The SHA returned by `git ls-remote origin refs/heads/main` matched `68e2e5f4bc78ceac26ee4a3186a888eca090fc62`.
+
+### What didn't work
+
+The first prose formula check included a shell variable (`$s`) as a math delimiter. A quoting error in the first correction then caused a syntax error in the temporary check. I excluded fenced code from the delimiter count and reran the full validation. The article itself did not need a math change. The earlier staging check also caught trailing blank lines in three ticket fixtures. I removed them and confirmed a byte-for-byte recompilation of the JSON.
+
+### What I learned
+
+The most informative paired result combines a small scale-only delta with a large behavioral change from clipping. The publication identifies that difference and retains the direct-mode range as a separate observation.
+
+### What was tricky to build
+
+The report distinguishes the SDK live exercise from the Relay catalog regression test and the simulated library-absence result from the real Spark compiler diagnostic.
+
+### What warrants a second pair of eyes
+
+Check that the measured counts remain tied to this prompt, checkpoint and launch shapes. The note includes configuration digests and does not claim whole-model file identity or a measured throughput improvement.
+
+### What should be done in the future
+
+Evaluate any future fusion experiment with a fixed transform before trying it on a wider collection of prompts. Keep evaluation separate from changes to the existing workbench service.
+
+### Code review instructions
+
+Read the implementation commits `bdcbcff`, `a6b40e0`, `f5bb1db`, `15303ff` and `e63eff8` in order. Run the offline comparison from the ticket index and inspect the linked report.
+
+### Technical details
+
+The source repository stays on `research/decoding-compiler` with local commits. Only the requested vault branch was published. Unrelated files in the vault's Research directory and earlier untracked ticket folders were left untouched.
