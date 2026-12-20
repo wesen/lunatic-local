@@ -1,0 +1,76 @@
+// Two physical specializations expose the same logical result name.
+// Each request counts successful worker sends and the original mode tag.
+program ReviewStats {
+    param tag: u32 = 1
+    counter sent
+    counter accepted
+    counter path
+
+    on round_end(r) {
+        accepted += r.matched
+    }
+    on request_end(r) {
+        sent += r.sent
+        path += tag
+        return {sent, accepted, path}
+    }
+}
+
+mode DraftCode {
+    use ReviewStats
+    output text stream
+    output metrics final
+}
+
+mode ReviewCode {
+    use ReviewStats(tag = 2)
+    output text stream
+    output metrics final
+}
+
+inference Draft(input: string) {
+    use DraftCode
+    prompt {
+        system "Write only Rust code."
+        user input
+    }
+    generate {
+        max_tokens = 32
+        temperature = 0
+    }
+    return {
+        text: generation.text,
+        metrics: ReviewStats.result,
+        usage: generation.usage
+    }
+}
+
+inference Revise(input: string, instruction: string) {
+    use DraftCode
+    prompt {
+        system "Write only Rust code."
+        user input
+    }
+    generate draft {
+        max_tokens = 32
+        temperature = 0
+        retry = 1
+    }
+    use if draft.ReviewStats.result.accepted > 0 then ReviewCode else DraftCode
+    prompt {
+        system instruction
+        user draft.text
+    }
+    generate revised {
+        max_tokens = 32
+        temperature = 0
+    }
+    return {
+        original: draft.text,
+        original_metrics: draft.ReviewStats.result,
+        original_usage: draft.usage,
+        text: revised.text,
+        metrics: revised.ReviewStats.result,
+        usage: revised.usage
+    }
+}
