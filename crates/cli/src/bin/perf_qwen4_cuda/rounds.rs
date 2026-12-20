@@ -160,7 +160,7 @@ pub fn qualify(
 #[cfg(feature = "cuda")]
 pub fn panel(
     runner: &mut Qwen4Cuda,
-    sampled: (&CudaSampleCfg, u64),
+    sampled: Option<(&CudaSampleCfg, u64)>,
     limit: usize,
     render: impl Fn(&str, &str) -> Result<Vec<u32>>,
     stop: impl Fn(u32) -> bool,
@@ -169,7 +169,7 @@ pub fn panel(
     use std::time::Instant;
     ensure!(
         runner.sm() == cuda::runtime::Sm::Sm121a,
-        "sampled panel requires a Spark"
+        "policy panel requires a Spark"
     );
     ensure!(
         limit > 1 && limit < runner.slot_ctx_cap(),
@@ -227,7 +227,7 @@ pub fn panel(
                 let stats = runner.study_rounds(
                     &ids,
                     limit,
-                    Some(sampled),
+                    sampled,
                     &mut |t| {
                         tokens.push(t);
                         times.push(start.elapsed().as_nanos() as u64);
@@ -256,7 +256,8 @@ pub fn panel(
                 println!(
                     "TRIAL {}",
                     json!({"name":name,"warm":warm,"reverse":reverse,"arm":arm,"equal":equal,
-                    "tokens":tokens,"delivered":delivered,"ns":ns,"at_ns":times,"widths":widths,"control_ns":control_ns})
+                    "tokens":tokens,"delivered":delivered,"ns":ns,"at_ns":times,"widths":widths,"control_ns":control_ns,
+                    "sampled":sampled.is_some(),"decode_ns":ns-times[0],"decode_tokens":delivered.saturating_sub(1)})
                 );
             }
         }

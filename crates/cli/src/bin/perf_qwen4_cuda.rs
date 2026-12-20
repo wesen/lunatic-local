@@ -5,6 +5,7 @@
 //!       [--iters 128] [--ctx 32768] [--chunk 1024] [--no-draft] [--bf16] [--kv-bf16]
 //!       [--sampled] [--print-ids] [--pp 4096] [--verify-parity | --verify-sampled] [--niah 65536]
 //!       [--qualify-handoff [--handoff-smoke] | --diagnose-batch (LUNATIC_SLOTS=2)]
+//!       [--study-policies [--panel-greedy] | --study-gaps]
 //!       [--study-activations --iters 8]
 
 #[cfg(feature = "cuda")]
@@ -166,7 +167,7 @@ fn main() -> Result<()> {
         }
         if has("--study-policies") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("policy study requires --tp 1") };
-            return rounds::panel(r, sampled, iters, render, |id| id == tok.eos() || tok.extra_stops().contains(&id));
+            return rounds::panel(r, (!has("--panel-greedy")).then_some(sampled), iters, render, |id| id == tok.eos() || tok.extra_stops().contains(&id));
         }
         if has("--qualify-rounds") || has("--qualify-handoff") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("qualification requires --tp 1") };
