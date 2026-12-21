@@ -232,3 +232,73 @@ Start at `Qwen4Cuda::bind_execution`, follow `bind_rows`, `launch_rows`, `comple
 ### Technical details
 
 Each page has a 64-bit length and at most 16 pairs of a 64-bit row ordinal and binary64 margin. Each summary has an eight-byte margin and two 32-bit IDs. The counter allocation includes the 256 approved statistic slots and a saturation word. Physical storage uses 256 + 2,056 + 264 bytes on the device and 264 pinned host bytes. The generated reduction block uses 256 threads, matching the existing row sampler and baseline partition experiment.
+
+## Step 5. Separate storage capacity from ordinary graph widths
+
+Review caught an error in Step 4's storage calculations. The common graph menu ends at width 16, but the runner allocates up to 32 rows. The generated code and memory bounds already use the correct constant. The qualification now exercises both the largest specialized graph width and the full allocation limit.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Verify all boundary cases against the current implementation before publishing measurements.
+
+**Inferred user intent** — Establish credible bounds on memory use, measurement correctness and costs.
+
+**Commit (code)** — `159e9b4` — DC-026 Check row results against sorting and compare fused and separate passes
+
+### What I did
+
+I added a GPU test using the full counter budget, a margin exactly on the last boundary, preloaded maximum integer values and another invocation after resetting the storage. I also split width 16 from `MAX_VERIFY_W` in both Rust device tests and the measurement script.
+
+### Why
+
+The ordinary dispatcher captures widths 4, 8, 12 and 16. The common storage contract in `crates/cuda/src/host.rs` defines `MAX_VERIFY_W` as 32. Using the constant as a substitute for the final graph width left 16 untested.
+
+### What worked
+
+The DC-027 contributor called out the mismatch in the draft report. `rg -n 'MAX_VERIFY_W' crates/cuda/src/host.rs` confirmed the value 32. The draft now distinguishes the ordinary graph menu from the additional synthetic width.
+
+### What didn't work
+
+Step 4 incorrectly treated the last graph width as the physical limit. A comment on `try_extend` in `qwen4_runner.rs` still cited 16. That assumption understated the size of the summary and detail buffers. The allocations themselves always derive from the constant.
+
+### What I learned
+
+Inspect the declaration behind storage bounds independently of the menus that select work. Direct kernel tests can exercise a larger row count than the ordinary graph dispatcher chooses.
+
+### What was tricky to build
+
+The last possible histogram bin occupies word 256 of a 257-word allocation. State word zero counts rows and word one records saturation. A boundary-equality input exercises the upper bin. A second request checks that both the last bin and the saturation word reset.
+
+### What warrants a second pair of eyes
+
+Check that synthetic width 32 is labelled separately from the production graph selection menu, including in any timing table.
+
+### What should be done in the future
+
+Run the isolated GPU tests and the model qualification after the DC-025 benchmark releases the device.
+
+### Code review instructions
+
+Inspect `gb10_last_counter_saturation_and_reset`, then compare the loop bounds in both device checks with `MAX_VERIFY_W` and `run_df2_round`.
+
+### Technical details
+
+The corrected actual sizes are 512 bytes of summaries, 2,056 bytes of counters and saturation, and 520 bytes for a detail page, plus a 520-byte pinned host page. The maximum device payload is 3,088 bytes. Per-head transfer copies only the active extent when the event is enabled.
+
+### Build provenance check
+
+Before using the GPU I checked the runner, CUDA template, parameter and cache code, admission, catalog and stream implementation against the recorded commit. The first command used `for path in ...; do git show "0cc2691:$path" | sha256sum | sed "s|  -$|  $path|"; done`. Zsh assigns special meaning to `path`, so the isolated shell reported `zsh:1: command not found: git`, `zsh:1: command not found: sha256sum` and `zsh:1: command not found: sed`. Using `srcfile` as the loop variable restored command lookup.
+
+The corrected comparison reported `crates/cuda/src/logit_jit/rows.rs: FAILED` and `crates/cuda/src/mode_graphs.rs: FAILED`. The first file now contains the test module introduced in `159e9b4`. The private tree had also been copied before adding the final cache test. I applied `git archive 159e9b4 crates/cuda/src/logit_jit/rows.rs crates/cuda/src/mode_graphs.rs` to that tree and rebuilt the binary and tests in tmux session `dc026-provenance`. The release build succeeded. The emission test passed and four opt-in tests remained intentionally excluded before GPU handoff.
+
+The following comparison then returned `OK` for all eleven files. Test bodies are stored separately in `logit_jit/rows/tests.rs`.
+
+```sh
+for srcfile in crates/cuda/src/qwen4_runner.rs crates/cuda/src/qwen4_runner/rows.rs crates/cuda/src/logit_jit.rs crates/cuda/src/logit_jit/rows.rs crates/cuda/src/params.rs crates/cuda/src/mode_graphs.rs crates/inference-programs/src/lib.rs crates/inference-programs/src/rows.rs crates/inference-programs/src/probe.rs crates/inference-programs/src/catalog.rs crates/serve/src/http/inference.rs; do
+    ref=0cc2691
+    if test "$srcfile" = crates/cuda/src/logit_jit/rows.rs; then ref=159e9b4; fi
+    git show "$ref:$srcfile" | sha256sum | sed "s|  -$|  $srcfile|"
+done | ssh bling 'cd /home/manuel/data/lunatic-spark/dc026-build && sha256sum --check -'
+```

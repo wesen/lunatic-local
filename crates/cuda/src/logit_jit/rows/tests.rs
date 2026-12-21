@@ -94,7 +94,7 @@ fn gb10_order_guards_and_resets() -> Result<()> {
         .collect::<Result<Vec<_>>>()?;
     let mut checked = 0;
     let mut words = 0;
-    for rows in [1, 4, 8, 12, MAX_VERIFY_W] {
+    for rows in [1, 4, 8, 12, 16, MAX_VERIFY_W] {
         for vocab in [2, 255, 256, 257, 248_320] {
             let n = rows * vocab;
             let buf = DeviceBuffer::alloc(&ctx, (n + 2) * size_of::<f32>())?;
@@ -214,7 +214,7 @@ fn gb10_fused_and_materialized_intervals() -> Result<()> {
     let end = Event::new_timed(&ctx)?;
     let storage = RowStorage::new(&ctx)?;
     let vocab = 248_320;
-    for rows in [1, 4, 8, 12, MAX_VERIFY_W] {
+    for rows in [1, 4, 8, 12, 16, MAX_VERIFY_W] {
         let input: Vec<f32> = (0..rows * vocab).map(|i| (i % vocab) as f32).collect();
         let buf = DeviceBuffer::alloc(&ctx, input.len() * 4)?;
         let args = LogitMapArgs::checked(buf.ptr(), buf.len(), rows, vocab)?;
@@ -303,5 +303,50 @@ fn gb10_compile_without_device() -> Result<()> {
         let image = crate::logit_jit::cubin(&emit(&plan)?, 121)?;
         println!("edges={edges} image_bytes={}", image.len());
     }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires CUDA and NVRTC"]
+fn gb10_last_counter_saturation_and_reset() -> Result<()> {
+    let device = Device::get(0)?;
+    let ctx = Context::primary(&device)?;
+    let stream = Stream::new(&ctx, 0)?;
+    let kernels = Kernels::load_auto(&ctx, device.sm()?)?;
+    let mut plan = plans()?.pop().unwrap();
+    let edges = MAX_BUCKETS - 2;
+    plan.histogram = Some(RowHistogram {
+        name: "gap".into(),
+        edges: (1..=edges).map(|x| (x as f64).to_bits()).collect(),
+    });
+    let kernel = RowKernel::compile(&ctx, &plan)?;
+    let storage = RowStorage::new(&ctx)?;
+    let input = [0f32, edges as f32].repeat(MAX_VERIFY_W + 1);
+    let scores = DeviceBuffer::alloc(&ctx, input.len() * size_of::<f32>())?;
+    scores.write(0, bytemuck::cast_slice(&input))?;
+    let launch = |rows, vocab| -> Result<()> {
+        let args = LogitMapArgs::checked(scores.ptr(), scores.len(), rows, vocab)?;
+        unsafe {
+            kernel.launch(&kernels, &stream, args, &storage)?;
+        }
+        stream.synchronize()
+    };
+    assert!(launch(1, 1).is_err());
+    assert!(launch(MAX_VERIFY_W + 1, 2).is_err());
+    let mut expected = vec![0u64; MAX_BUCKETS + 1];
+    // A margin equal to the final edge increments the last physical slot.
+    // Preload the limit so one row exercises actual saturating updates.
+    expected[0] = u64::MAX;
+    expected[MAX_BUCKETS] = u64::MAX;
+    storage.state.write(0, bytemuck::cast_slice(&expected))?;
+    launch(1, 2)?;
+    expected[1] = 1;
+    assert_eq!(storage.totals(edges + 1)?, expected);
+    storage.clear(&stream)?;
+    launch(MAX_VERIFY_W, 2)?;
+    expected[0] = MAX_VERIFY_W as u64;
+    expected[1] = 0;
+    expected[MAX_BUCKETS] = MAX_VERIFY_W as u64;
+    assert_eq!(storage.totals(edges + 1)?, expected);
     Ok(())
 }
