@@ -1,0 +1,5 @@
+First draft review for DC-028
+
+The counterexample needs a concrete mapping from the typed source to verified specialization, especially for edits involving runtime index and previous ID. Include the current language example and a diagram of where code is shared. Name the numeric semantics that have to agree with the host.
+
+The manual bitset size and logical traffic are not performance measurements. Identify a fixed-input experiment comparing current and generated code. Clarify that policy authorization remains per site and show how a binding across model layers changes prompt cache validity.

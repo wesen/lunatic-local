@@ -1,0 +1,5 @@
+First draft review for DC-027
+
+In “Device design and ownership”, page length is reset at a different lifetime from bin counts. Work through a second head to show why the cumulative total must never be added twice. Distinguish a proposed device descriptor from a field currently available in inference.start.
+
+The existing event schema expects explicit emitted fields. Align the head ordinal in the transport sketch with the compiler example. Show a binding in the dashboard DSL so a new intern can distinguish a time-series event stream from a histogram reduction. Address the all-calls case where results span revisions.

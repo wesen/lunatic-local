@@ -1,0 +1,6 @@
+experimental descriptor [["mul",0.5],["best2"]]
+255 [{"id":6,"score":1.5},{"id":13,"score":1.5}]
+256 [{"id":6,"score":1.5},{"id":13,"score":1.5}]
+257 [{"id":6,"score":1.5},{"id":13,"score":1.5}]
+248320 [{"id":6,"score":1.5},{"id":13,"score":1.5}]
+partition checks 12

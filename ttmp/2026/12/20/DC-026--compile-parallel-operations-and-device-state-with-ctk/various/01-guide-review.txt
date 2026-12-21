@@ -1,0 +1,5 @@
+First draft review for DC-026
+
+In “Start with one row” the name rows could be read as one increment per CUDA thread or as a persistent total across unrelated requests. Spell out what changes on replay and which bin increments survive a later graph selection.
+
+The diagram currently describes only four lanes and the target IR example uses schematic operation names. Mark both as schematic. In the implementation section show how a real hook in an ordinary envelope reaches the row verifier instead of becoming host bytecode. Identify the complete paths to the host parser and CUDA driver.

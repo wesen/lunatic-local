@@ -1,0 +1,104 @@
+---
+Title: Diary
+Ticket: DC-028
+Status: active
+Topics:
+    - architecture
+    - analysis
+DocType: reference
+Intent: long-term
+Owners: []
+RelatedFiles: []
+ExternalSources: []
+Summary: "Investigation and publication history for DC-028."
+LastUpdated: 2026-12-20T18:54:00.062750443-05:00
+WhatFor: "Trace the evidence and open work behind the guide."
+WhenToUse: "Use before adding a generated policy at any of the three model sites."
+---
+
+# Diary
+
+## Step 1. Check program order, eligibility and model edits
+
+I read the programmed sampler, finite profile cursor, both MoE routing paths and the activation policy. I then enumerated a score-order counterexample before specifying any generated replacement. The deliverable is an implementation guide and a ticket-local, reproducible experiment. The engineering tasks remain open.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> alright create all 5 tickets and Create  a detailed analysis / design / implementation guide that is for a new intern, explaining all the parts of the system needed to understand what it is, with prose paragraphs and bullet point sand pseudocode and diagrams and api references and file references. It should be very clear and technical. Store in the ticket and the nupload to remarkable. (for each)
+
+**Assistant interpretation** — Write and deliver the guide for DC-028 as one of five related research tickets.
+
+**Inferred user intent** — Give a new contributor a technically grounded starting point for the next stage of programmable inference.
+
+### What I did
+
+- Created the ticket, guide, tasks and diary under the repository's explicit `ttmp` root. Inspected source revision `5179ac4`.
+- Read `crates/inference-programs/src/application.rs` and `crates/inference-programs/src/activation.rs` with the other sources linked in the guide.
+- Ran `python3 ttmp/2026/12/20/DC-028--compile-sampling-routing-and-activation-policies-to-cuda/scripts/01-order-and-cost.py`. The output in `scripts/02-results.txt` was reproduced byte for byte during review.
+- Recorded comprehension and technical issues in `various/01-guide-review.txt` before revising the complete draft.
+
+### Why
+
+A shorter code path can change arithmetic. Start with the existing sampler, a fixed-input result and checked access to the same model site.
+
+### What worked
+
+Moving a bias before the map changed the lower-ID greedy winner in one of 16 exactly representable pairs. The width-four grammar mask alone uses 124,160 bytes at this vocabulary size. All four application tests and the activation permission test passed. The current compiler accepted Adjust and produced the four edits in the documented order.
+
+### What didn't work
+
+No execution failures in the final ticket experiment. Logical bytes in the script do not measure physical traffic. No NVRTC version of the full sampler was built.
+
+### What I learned
+
+A permission check for steering must include the vector, target layer and scale, even when a graph implementation is already resident.
+
+### What was tricky to build
+
+The dynamic profile cursor advances only after accepted delivery. The small-row router is inside fused preparation. Prefix invalidation and graph identity need distinct checks.
+
+### What warrants a second pair of eyes
+
+Review both routing branches, host precision, seed derivation and site permissions. Verify whether the common CUDA source compiles in both compiler environments.
+
+### What should be done in the future
+
+Specify policy stages, specialize the programmed sampler and project grammar masks on device. The remaining steps are listed in `tasks.md`.
+
+### Code review instructions
+
+Start with the worked example in [the guide](../design-doc/01-compiling-inference-policies-into-specialized-cuda-kernels.md). Inspect [the probe](../scripts/01-order-and-cost.py) and compare the saved output. An existing baseline check is `cargo test --offline --locked -p inference-programs --lib application::`.
+
+### Technical details
+
+Build on DC-026, measure with DC-025 and use DC-027 for diagnostics. The source references in the design are relative to the repository root. All measurements in this checkpoint are local reductions, simulations or existing host tests. No production binary or service was changed.
+
+## Step 2. Deliver the intern guide
+
+Published the reviewed design as its own PDF. Only the investigation and publication tasks are complete.
+
+### Prompt Context
+
+**User prompt** — See Step 1.
+
+**Assistant interpretation** — Deliver a separate document for each ticket.
+
+**Inferred user intent** — Make the design available for offline reading and annotation.
+
+### Evidence and commits
+
+The DC-028 guide was checked against source revision `5179ac4`. I ran `remarquee upload bundle` on the single guide with a two-level table of contents and non-interactive delivery. The command returned success.
+
+```text
+OK: uploaded DC-028 CUDA inference policies.pdf -> /ai/2026/12/20/DC-028
+```
+
+### Noteworthy decisions or failures
+
+The upload confirms delivery to the reMarkable cloud. Device synchronization was not checked. The guide contains the references and measured example needed to read it independently of the ticket.
+
+### Remaining requirements and next action
+
+Specify policy stages, specialize the programmed sampler and project grammar masks on device.

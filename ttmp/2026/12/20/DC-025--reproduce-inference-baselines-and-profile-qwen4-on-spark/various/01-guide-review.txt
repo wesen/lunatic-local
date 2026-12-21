@@ -1,0 +1,5 @@
+First draft review for DC-025
+
+In “A diagram of the clocks”, the submit and fence labels occupy the GPU row. A novice could treat both as GPU intervals. Move them onto the worker row and clarify the send clock.
+
+The table of historical rates uses a held-out panel that differs from the pilot. Name the archive and version inside the run instructions and show the paired join with two build columns. Include the prime and completion boundaries when discussing the long replay and avoid assuming the original recorder can hold every ID.

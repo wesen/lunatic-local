@@ -1,0 +1,4 @@
+winner changes 1 of 16 first (1.0, 3.0, [1.5, 1.5], [1.0, 1.5])
+switch0 rows 49 FP32 logical map bytes 97341440
+switch3 rows 33 FP32 logical map bytes 65556480
+grammar bitset bytes at width four 124160

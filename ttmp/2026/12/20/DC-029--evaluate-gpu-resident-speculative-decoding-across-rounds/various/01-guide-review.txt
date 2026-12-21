@@ -1,0 +1,5 @@
+First draft review for DC-029
+
+In “Preserve two independent completions”, an intern may assume both regular dispatches operate on different input memory automatically. The proposal overwrites the old block in the same launch. Locate the save before the overwrite. Explain why per-record validation starts at different cursors.
+
+The timing section uses measured data with 28 changed-width transitions. Clarify why the bound for that recorded schedule cannot qualify a fixed-width implementation. Give a current reproducible path for host progress tests before any GPU experiment. State how to handle interruption when a second block is already complete.

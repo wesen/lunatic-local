@@ -1,0 +1,4 @@
+graphs 244 pairs 120 equal realized widths 92
+decode ns 6361072366 all gaps ns 5301408 pair gaps ns 2522080
+fixed work gain percent 0.039664
+additional work per pair erasing gain in us 21.017
