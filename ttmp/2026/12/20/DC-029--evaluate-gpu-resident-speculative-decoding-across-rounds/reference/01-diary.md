@@ -102,3 +102,63 @@ The upload confirms delivery to the reMarkable cloud. Device synchronization was
 ### Remaining requirements and next action
 
 Refresh the timing bound with matched traces and document the decision to prototype or stop.
+
+
+## Step 3. Run a paired workload through the existing timeline
+
+I added the fixed-width control before changing the model loop. The decision requires a timing budget on the same model, prompts and output lengths as the experimental pair.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After eac ticket,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> Use subagent if appropriate
+
+**Assistant interpretation** — Implement and measure DC-029, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I added an optional JSON panel of named first turns to `--study-gaps`, preserved the original three default cases, and paired Native with Fixed(4) per prompt. The run script uses the DC-011 digest verifier, the frozen test split and the DC-010 CUPTI exporter.
+
+### Why
+
+A replay trace with variable widths cannot predict the launch gaps for two fixed-width rounds. The direct arm also tests whether the use of graphs changes the result.
+
+### What worked
+
+The release executable compiled on bling in 43.18 seconds. The pinned digest resolved 480 questions. The validation routine accepted every historical graph, direct and profiled request. A Python gzip and JSON round trip succeeded.
+
+### What didn't work
+
+The previous reducer keyed repeats only by case. It would incorrectly compare different schedules. I now key by case and policy and separately report IDs across policies.
+
+### What I learned
+
+The physical anchor belongs to the last produced ID. On terminal overrun it may be absent from the delivered sequence. The reducer checks it against the output only when the two counts agree.
+
+### What was tricky to build
+
+Work from another ticket is running on the same device. I built from an isolated archive of `fb032ae` with just the CLI changes overlaid. No shared server was restarted.
+
+### What warrants a second pair of eyes
+
+The workload uses a fixed number of draws. An HTTP completion that honors a stop token can be shorter, even for the same first turn.
+
+### What should be done in the future
+
+Run all three arms after DC-025 releases the GPU. Compare the favorable all-gap sensitivity bound to the documented 3/103 decision threshold.
+
+### Code review instructions
+
+Read `gaps.rs`, `03-profile.sh` and `04-bound.py` in that order. Review the strict validation before the timing arithmetic.
+
+### Technical details
+
+`cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda`. Context 4096, chunk 512, one slot. Controls include cold, prime, forward, reverse and one callback refusal per schedule.

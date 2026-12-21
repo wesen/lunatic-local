@@ -1,19 +1,20 @@
 //! Repeat identical decisions with and without ordered CUDA markers.
-use anyhow::{ensure, Result};
-use cuda::{host::RoundPolicy, qwen4_runner::RoundStudy, Qwen4Cuda};
+use anyhow::{Result, ensure};
+use cuda::{Qwen4Cuda, host::RoundPolicy, qwen4_runner::RoundStudy};
 use serde_json::json;
 use std::time::Instant;
 
 pub fn run(
     runner: &mut Qwen4Cuda,
     limit: usize,
+    prompt_file: Option<&str>,
     render: impl Fn(&str, &str) -> Result<Vec<u32>>,
 ) -> Result<()> {
     ensure!(
         limit > 2 && limit < runner.slot_ctx_cap(),
         "gap study needs a decode interval within one slot"
     );
-    let cases = [
+    let controls = [
         (
             "code",
             "Write a Python function for a stable priority queue and provide tests.",
@@ -30,6 +31,22 @@ pub fn run(
             RoundPolicy::Confidence,
         ),
     ];
+    // A paired panel uses the same rendered first turn at both widths.
+    // Give each schedule its own cold pass, prime and marker controls.
+    let prompts: Vec<(String, String)>;
+    let cases = if let Some(path) = prompt_file {
+        prompts = serde_json::from_slice(&std::fs::read(path)?)?;
+        ensure!(!prompts.is_empty(), "empty gap panel");
+        prompts
+            .iter()
+            .flat_map(|(name, text)| {
+                [RoundPolicy::Native, RoundPolicy::Fixed(4)]
+                    .map(|policy| (name.as_str(), text.as_str(), policy))
+            })
+            .collect()
+    } else {
+        controls.to_vec()
+    };
     let mut generation = 0;
     let mut markers = Some(runner.round_timeline(limit)?);
     for (name, text, policy) in cases {

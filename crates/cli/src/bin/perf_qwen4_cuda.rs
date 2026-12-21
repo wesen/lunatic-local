@@ -5,7 +5,7 @@
 //!       [--iters 128] [--ctx 32768] [--chunk 1024] [--no-draft] [--bf16] [--kv-bf16]
 //!       [--sampled] [--print-ids] [--pp 4096] [--verify-parity | --verify-sampled] [--niah 65536]
 //!       [--qualify-handoff [--handoff-smoke] | --diagnose-batch (LUNATIC_SLOTS=2)]
-//!       [--study-policies [--panel-greedy] | --study-gaps]
+//!       [--study-policies [--panel-greedy] | --study-gaps [--gap-prompts prompts.json]]
 //!       [--study-activations --iters 8]
 
 #[cfg(feature = "cuda")]
@@ -163,7 +163,7 @@ fn main() -> Result<()> {
         }
         if has("--study-gaps") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("gap study requires --tp 1") };
-            return gaps::run(r, iters, render);
+            return gaps::run(r, iters, flag_str("--gap-prompts").as_deref(), render);
         }
         if has("--study-policies") {
             let Runner::Tp1(r) = &mut runner else { anyhow::bail!("policy study requires --tp 1") };
