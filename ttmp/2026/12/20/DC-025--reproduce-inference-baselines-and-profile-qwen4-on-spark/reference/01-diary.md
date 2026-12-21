@@ -225,3 +225,63 @@ Start with `measure.failures` and `compare`. Run `python3 -B scripts/test_measur
 ### Technical details
 
 The fixed-output pooled gain equals old summed duration divided by new summed duration minus one. The same 3,900 family draws from DC-011 are used for both builds. A mismatch retains the descriptive measurements and suppresses the interval. The worker reports service durations, while HTTP time covers the whole stream. The mixed collector records usage, ordered IDs and rounds on every prime and every measured request.
+
+## Step 5. Reconcile the three held-out panels and measure the exposed GPU gap
+
+The old build completed 364 measured calls and the same number of priming calls. Every measured output, stop reason and verification plan matched across both builds and the historical archive. The matched stock rate decreased from 112.444 to 110.440 tokens/s. I kept the sign and uncertainty of that result even though it rules out the proposed interpretation of 162 tokens/s as a compiler speedup.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Establish the comparable baseline, measure the cost of a generated logit operation and quantify the fraction of time potentially recoverable by changing submission.
+
+**Inferred user intent** — Identify which optimization can affect end-to-end performance.
+
+**Commit (code)** — `37d6341` introduced acquisition and comparison scripts and saved the current panel.
+
+### What I did
+
+- Rebuilt all 16 fixed and fitted artifacts in an empty directory with `scripts/04-prepare.py`. All digests matched the original definitions. Added `scripts/03-runbook.md` with replication steps.
+- Joined 65568f6 and 5179ac4 on the complete schedule. Both old and new panels agreed with the DC-011 archive on all 364 keys. Counted differing ordered position, requested width, effective width, matches and callback signatures.
+- Ran the original DC-010 `00-run.sh` in the new private space. Captured graph, direct and Nsight Systems runs. Re-ran `02-bound.py` on the authoring host and verified identical output with diff.
+- Ran the frozen DC-024 `06-live.py graph` and `06-live.py direct` in fresh servers. Checked archive labels, programs, usage, finishes, token IDs and rounds. Used the first graph invocation to separate compiler and graph setup clocks.
+
+### Why
+
+The observed throughput differences can arise from different speculative decisions. Timing the direct submission interval alone would also count GPU work already underway. The stream markers and CUPTI intervals both identify exposed delay independently of host submission time.
+
+### What worked
+
+- The two-build stock HTTP change was −1.783 percent with a paired interval of −3.375 to −0.104 percent. The fitted policy changed by −0.412 percent with an interval of −2.187 to +1.200 percent. The build comparison is sensitive to machine drift because the candidate ran first.
+- The fresh stock and fitted arms respectively used 536 and 512 rounds. Each delivered 1,554 tokens. The fitted rule used 3,128 verification positions against stock's 3,168. Both held-out collectors reported no losses. The 65568f6 executable used the same tokenizer and weight identities as the archive.
+- All 374 profiled launches joined. Across 244 warm launches the profiler attributed 5.0824 ms of 6,291.943 ms to gaps. Charging all of that time gives a 0.0808 percent speed ceiling. CUDA event pairs yielded 1.635 ms over 3,134.761 ms, a 0.0522 percent ceiling. The largest conservative per-case bound was 0.0963 percent.
+- DC-024 graph and direct runs reproduced the archive's observed IDs and ordered rounds. The six graph pairs comparing Program with Scaled had 144/144 matches on each side. Median client rates were 161.812 and 161.259 tokens/s. The clamped arm diverged in all six and measured 115.660 tokens/s with 132 matches among 216 proposals.
+
+### What didn't work
+
+`docmgr doctor --root ttmp/2026/12/20 --ticket DC-025 --fail-on warning` returned `doctor checked zero documents for ticket "DC-025"`. A relative `--root ttmp` produced `ticket not found: "DC-025"`. The absolute path from `realpath ttmp` resolved the same workspace and passed all checks. The profiler exported the requested CUDA records. The host did not provide every optional tracing facility.
+
+### What I learned
+
+The host spent 172.558 ms submitting 122 marked warm direct rounds and just 0.845 ms submitting their graph equivalents. Synchronization consumed 2,967.697 and 3,121.620 ms respectively. Device work overlaps submission. The direct-to-graph reduction in host submission time therefore does not translate directly into an equal reduction in decode time.
+
+### What was tricky to build
+
+The first score-map execution included 43.890 ms of runtime compilation, 0.084 ms of module load, 1.835 ms of capture and instantiation and 0.337 ms of upload synchronization. Those costs belong to first use. Warm timing starts only after the relevant controls are resident. Each CUDA marker duration and corresponding profiler gap uses its own denominator to avoid counting a host and device interval twice.
+
+### What warrants a second pair of eyes
+
+The three profiling cases use different selectors and prompts from the 13 held-out questions. Their upper bound applies to the measured graph gaps on those cases. It does not limit savings from changing work inside a graph. In all three cases cold output IDs matched the warmed IDs but the cold plan differed.
+
+### What should be done in the future
+
+Finish the typed mixed run, check both live and replayed workbench requests and publish the user's task-level outcome.
+
+### Code review instructions
+
+Inspect `scripts/run-65568f6/acquisition.json`, `scripts/identities.txt`, `scripts/gaps/results.txt` and `scripts/counting/`. Verify the exported timing intervals with DC-010's `02-bound.py`. Reproduce the historical comparison with `measure.historical()`.
+
+### Technical details
+
+All three panels used the same public input bytes. Each build averaged over 13 paired questions, preserving both orders per bootstrap draw. The rate change uses the ratio of summed times after equality checks. The graph gap ceiling divides the charged time by the remaining decode time.

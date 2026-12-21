@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "./lunatic-local",
+    "serve",
+    "../../q4",
+    "--draft",
+    "../../draft",
+    "--ctx",
+    "4096",
+    "--chunk",
+    "512",
+    "--slots",
+    "1",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18825",
+    "--program-socket",
+    "private/observer.sock"
+  ],
+  "clock": "clock_gettime(CLOCK_MONOTONIC)",
+  "files": {
+    "./lunatic-local": "aecc2cc8c3a5a80f20797fbb468906b49a19fc3010ac1e123c0084b9496d966d",
+    "capture.py": "aaa5e812517fa26ea27364d91c6ece65ecc460a7e12043bd69870b58f9283c3a",
+    "dc11-questions.jsonl": "4b6d33e79484f9841c487ee87d1cf6aa8c6066f61d5d482ff09e5a007fafdf04",
+    "observatory.py": "b9ae648d4687988e1b791e582681b780b0311f88645415163bf1ed422ea9df75",
+    "paired.py": "fcc0374633383d3360d65ceca50d654b505bf15e61c069ff5d152911d524911f"
+  },
+  "graph": "default",
+  "platform": "name, driver_version\nNVIDIA GB10, 580.178.04\n",
+  "resident": "process_name\n./buildwb23stream/lunatic-local\n",
+  "revision": "65568f6d64a2edb5bff2ec2494268eb63335ad65",
+  "toolkit": "77ed3c7d9e241c78129c1a7efa9f8ce2c9ae08b4"
+}

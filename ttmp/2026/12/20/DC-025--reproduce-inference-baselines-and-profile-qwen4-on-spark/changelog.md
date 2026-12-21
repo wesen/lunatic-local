@@ -15,3 +15,7 @@ Verified DC-011 frozen inputs, launched paired measurements for the 65568f6 rebu
 ## 2026-12-20
 
 Completed the 5179ac4 held-out panel and added matched comparisons, replayable workbench acquisition and offline browser validation.
+
+## 2026-12-20
+
+Joined both 364-request builds with the archive, validated both counting runs and independently bounded GPU idle gaps with stream events and 374 CUPTI launch intervals.

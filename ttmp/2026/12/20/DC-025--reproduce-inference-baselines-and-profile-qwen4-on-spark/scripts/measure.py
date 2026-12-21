@@ -65,7 +65,15 @@ def failures(before, after):
 def rates(rows):
     result = dict(n=len(rows), tokens=sum(r["tokens"] for r in rows),
                   finishes=dict(Counter(r["finish"] for r in rows)))
+    steps = [s for r in rows for s in r["rounds"]]
     result.update(estimate.family_summary(rows))
+    result["rounds"] = len(steps)
+    if steps and isinstance(steps[0], dict):
+        result["verified_positions"] = int(sum(s["width"] for s in steps))
+        result["matched"] = int(sum(s["matched"] for s in steps))
+    elif steps:
+        result["verified_positions"] = sum(s[1] for s in steps)
+        result["matched"] = sum(s[2] for s in steps)
     result["worker"] = 1e6 * result["tokens"] / sum(r["service_us"] for r in rows)
     gaps = [y - x for r in rows for x, y in zip(r["send_ns"], r["send_ns"][1:])]
     if gaps:
@@ -84,6 +92,10 @@ def compare(left, right):
             out[name] = rates(full)
     if errors:
         return out
+    def shape(r):
+        return [(s["position"], s["requested"], s["width"], s["matched"], s["callback_count"])
+                if isinstance(s, dict) else tuple(s) for s in r["rounds"]]
+    out["different_plans"] = sum(shape(left[k]) != shape(right[k]) for k in left)
     families = sorted({r["id"] for r in left.values()})
     rng = np.random.default_rng(DESIGN["request"]["seed"])
     draws = rng.integers(0, len(families), (estimate.BOOTSTRAPS, len(families)))
@@ -164,7 +176,7 @@ def counting():
         ref = records(COUNT / file)
         diffs = []
         for a, b in zip(ref, rows, strict=True):
-            for k in ("label", "mode", "tokens", "finish", "usage", "rounds"):
+            for k in ("label", "mode", "programs", "tokens", "finish", "usage", "rounds"):
                 if a.get(k) != b.get(k):
                     diffs.append([b["label"], b["mode"], k])
         pairs = {}
@@ -179,6 +191,23 @@ def counting():
             pairs[variant] = dict(rates=list(map(summary, arms)),
                                   divergent=sum(a["tokens"] != b["tokens"] for a,b in zip(*arms, strict=True)))
         result[name] = dict(archive_differences=diffs, pairs=pairs)
+    return result
+
+
+def profile(folder):
+    # Host timestamps delimit contiguous phases. Device events are a second,
+    # overlapping clock, so report them separately.
+    clocks = ["prepare", "submit", "submitted", "synchronized", "callbacks", "resolved"]
+    result = {}
+    for file in ("graphs.txt", "direct.txt"):
+        rows = [json.loads(line[5:]) for line in (folder / file).read_text().splitlines()
+                if line.startswith("GAPS ")]
+        data = [t for r in rows if r["phase"] in ("forward", "reverse") and r["timing"]
+                for t in r["timing"]]
+        host = {a + "_to_" + b: sum(t[b+"_ns"] - t[a+"_ns"] for t in data)/1e6
+                for a, b in zip(clocks, clocks[1:])}
+        device = {name: sum(t[name+"_us"] for t in data)/1e3 for name in ("before_gpu", "gpu")}
+        result[file] = dict(marked_rounds=len(data), host_ms=host, stream_ms=device)
     return result
 
 
@@ -218,4 +247,5 @@ def relay():
 
 
 if __name__ == "__main__":
-    print(json.dumps(dict(heldout=historical(), mixed=mixed(), counting=counting(), relay=relay()), indent=2, allow_nan=False))
+    print(json.dumps(dict(heldout=historical(), mixed=mixed(), counting=counting(),
+                          profile=profile(HERE / "gaps"), relay=relay()), indent=2, allow_nan=False))

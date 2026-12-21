@@ -1,0 +1,4 @@
+668beeaff156e6ef7bf92d5f3f89fe4175d1b1f9b2ebdc4e610066814e71d149  perf_qwen4_cuda
+e5f7e40f73dd23045c62e06d8685f9199ce9cf798865c84b38d677f54bd7015b  target/release/lunatic-local
+067352d8690eb6ce51a078cd7017479f8cdcfdc4f56924ee461981b7a6f636ff  ttmp/2026/12/20/DC-024--compile-inference-programs-to-cuda-with-ctk/scripts/05-live.json
+914443be924d766cec5db1ec8ef4f9c70dcb6ab139b9848bf826f46c2309532e  ttmp/2026/12/20/DC-024--compile-inference-programs-to-cuda-with-ctk/scripts/06-live.py

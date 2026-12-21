@@ -8,12 +8,20 @@ Topics:
 DocType: index
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://ttmp/2026/12/20/DC-025--reproduce-inference-baselines-and-profile-qwen4-on-spark/scripts/06-relay.mjs
+      Note: Live coding turns using the workbench engine
+    - Path: repo://ttmp/2026/12/20/DC-025--reproduce-inference-baselines-and-profile-qwen4-on-spark/scripts/08-browser.py
+      Note: Artifact interaction checks
+    - Path: repo://ttmp/2026/12/20/DC-025--reproduce-inference-baselines-and-profile-qwen4-on-spark/scripts/measure.py
+      Note: Paired workload and per-question comparison
+    - Path: repo://ttmp/2026/12/20/DC-025--reproduce-inference-baselines-and-profile-qwen4-on-spark/scripts/panel.py
+      Note: Pinned historical launcher
 ExternalSources: []
-Summary: "Reproduce historical and current Qwen4 measurements under matching prompts, cache state and clocks. Locate the cost that a compiler change could remove."
+Summary: Reproduce historical and current Qwen4 measurements under matching prompts, cache state and clocks. Locate the cost that a compiler change could remove.
 LastUpdated: 2026-12-20T18:53:41.791088977-05:00
-WhatFor: "Start here before interpreting any subsequent performance claim."
-WhenToUse: "Use before running a new performance panel or attributing a throughput change."
+WhatFor: Start here before interpreting any subsequent performance claim.
+WhenToUse: Use before running a new performance panel or attributing a throughput change.
 ---
 
 # Reproduce inference baselines and profile Qwen4 on Spark
