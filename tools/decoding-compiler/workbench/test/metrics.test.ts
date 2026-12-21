@@ -1,6 +1,7 @@
 import "../public/js/core.js"
 import test from "node:test"
 import assert from "node:assert/strict"
+import { probePanels } from "../src/probes.ts"
 import { bind, instruments } from "../src/metrics.ts"
 import { reduceTurn, type Answer } from "../src/run.ts"
 
@@ -109,4 +110,100 @@ test("an interrupted tool never looks successful, even after the turn closes", (
   assert.equal(a.parts[0].state, "stopped")
   assert.equal(a.parts[0].input, "return 4")
   assert.equal(a.parts[0].args, undefined)
+})
+
+function scoreCall(id: string, rows: number, revision = 7, edges = [0.25, 1]) {
+  const owner = { program: "Margins", revision }
+  const plan = {
+    ...owner,
+    site: "target_projection",
+    units: "score",
+    map: [],
+    counter: "rows",
+    histogram: "gap",
+    edges,
+    channel: "closeChoice",
+    threshold: 0.25,
+  }
+  const event = {
+    ...owner,
+    type: "program.event",
+    channel: plan.channel,
+    hook: "logits",
+    value: { head: 1, row: 0, gap: 0.125 },
+  }
+  return {
+    id,
+    start: { type: "inference.start", probes: [plan] },
+    events: [event, { ...event, revision: revision + 1 }],
+    results: [{
+      ...owner,
+      type: "program.result",
+      value: { rows, gap: { 0: 1, 1: 3, 2: rows - 4 } },
+      probe_complete: true,
+      lost: 0,
+      device_lost: 0,
+      dropped: 0,
+      saturated: false,
+    }],
+    complete: {
+      type: "inference.complete",
+      usage: { completion_tokens: 1, prompt_tokens: 1, cached_tokens: 0 },
+      run_us: 1,
+      queue_us: 0,
+    },
+  }
+}
+
+test("probe bins merge across compatible calls while each tile keeps its measurement scope", () => {
+  const { a } = toolStream()
+  const first = scoreCall("11", 49)
+  const last = scoreCall("12", 57)
+  last.results[0].device_lost = 2
+  last.results[0].lost = 1
+  a.invocations = [first, last]
+  const data = instruments(a)
+  const [g] = data.probes
+  assert.equal(data.results.Margins.rows, 57)
+  assert.equal(data.summary.tokens, 2)
+  assert.equal(g.rows, 106)
+  assert.deepEqual(g.bins, [2, 6, 98])
+  assert.deepEqual(g.details.map((v) => v.invocation), ["11", "12"])
+  const widgets = probePanels(g).map(({ kind, props }) => (globalThis as any).RelayCore.normalizeWidget(kind, props))
+  for (const { props } of widgets) {
+    assert.match(props.caption, /calls 11, 12/)
+    assert.match(props.caption, /2 device omissions · 1 queue loss/)
+    assert.match(props.caption, /edges 0.25, 1/)
+  }
+  assert.equal(widgets[0].props.items[0].n, "106")
+  assert.equal(widgets[1].props.bars, true)
+  assert.deepEqual(widgets[1].props.rows.map((r: any) => r.count), g.bins)
+  assert.equal(widgets[2].props.rows.length, 2)
+  assert.equal(instruments({ ...a, invocations: [first] }).probes[0].rows, 49)
+  a.invocations.push(scoreCall("13", 11, 8), scoreCall("14", 12, 7, [0.5, 1]))
+  assert.deepEqual(instruments(a).probes.map((p) => p.rows), [106, 11, 12])
+})
+
+test("interruption, missing totals, unbalanced bins and saturation cannot turn into complete observations", () => {
+  const { a } = toolStream()
+  const bad = scoreCall("1", 49)
+  bad.results[0].value.gap[1] = 0
+  const saturated = scoreCall("2", 57)
+  saturated.results[0].probe_complete = false
+  saturated.results[0].saturated = true
+  a.invocations = [
+    bad,
+    saturated,
+    { ...scoreCall("3", 42), results: [] },
+    { ...scoreCall("4", 11), complete: undefined },
+  ]
+  const [g] = instruments(a).probes
+  assert.deepEqual(g.incomplete, ["1", "2", "3"])
+  assert.deepEqual(g.pending, ["4"])
+  assert.equal(g.completed, 0)
+  assert.equal(g.details.length, 4)
+  const panels = probePanels(g)
+  assert.deepEqual(panels.map((p) => p.kind), ["stats", "table"])
+  assert.equal(panels[0].props.items[0].value, "—")
+  assert.match(panels[0].props.caption, /pending completion 4/)
 })

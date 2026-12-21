@@ -260,7 +260,15 @@
   };
   function normalizeWidget(kind, props, rowLimit) {
     if (!WIDGET_KINDS.includes(kind)) throw bad('kind must be one of ' + WIDGET_KINDS.join(', ') + '; got ' + JSON.stringify(kind));
-    return WIDGET_NORMALIZERS[kind](props && typeof props === 'object' ? props : {}, rowLimit);
+    const widget = WIDGET_NORMALIZERS[kind](props && typeof props === 'object' ? props : {}, rowLimit);
+    // Keep measurement provenance in the normalized props used by tiles and offline snapshots.
+    if (kind === 'chart' && props.bars === true) {
+      if (widget.props.ys.length !== 1 || widget.props.rows.some(r => r[widget.props.ys[0]] < 0))
+        throw bad('bars require one nonnegative series');
+      widget.props.bars = true;
+    }
+    if (typeof props?.caption === 'string') widget.props.caption = props.caption;
+    return widget;
   }
 
   /* ---------- ask_user fields ---------- */

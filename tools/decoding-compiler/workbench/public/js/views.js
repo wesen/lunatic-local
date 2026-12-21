@@ -31,7 +31,7 @@ function mortgage(P, rate, years, extra = 0) {
 }
 function niceStep(x) { const p = 10 ** Math.floor(Math.log10(x)), f = x / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
 function shortNum(v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(Math.round(v)); }
-function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
+function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v), bars = false) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const tip = h('div', { class: 'tip' }, 'Point at the chart to read values');
   const wrap = h('div', { class: 'chart' }, svg, tip);
@@ -45,25 +45,37 @@ function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
     for (const row of rows) for (const k of yks) {
       lo = Math.min(lo, row[k]); hi = Math.max(hi, row[k]);
     }
+    if (bars) { lo = 0; hi = Math.max(1, hi); }
     const sp = hi - lo || 1; lo = lo >= 0 ? Math.max(0, lo - sp * .2) : lo - sp * .1; hi += sp * .1;
-    const st = niceStep((hi - lo) / 4), t0 = Math.ceil(lo / st) * st;
-    const X = i => L + i * (W - L - R) / Math.max(1, rows.length - 1), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const step = niceStep((hi - lo) / 4);
+    const st = bars && rows.every(r => Number.isInteger(r[yks[0]])) ? Math.max(1, step) : step;
+    const t0 = Math.ceil(lo / st) * st;
+    const pitch = (W - L - R) / Math.max(1, bars ? rows.length : rows.length - 1);
+    const origin = L + (bars ? pitch / 2 : 0);
+    const X = i => origin + i * pitch, Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     let s = '';
     for (let v = t0; v <= hi; v += st) s += `<line class="gr" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 3}" text-anchor="end">${shortNum(v)}</text>`;
     // label every k-th point so labels keep ~56 px apart
     const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - L - R) / 56))));
     rows.forEach((r, i) => { if (i % every) return; const x = String(r[xk]); const lab = /^\d{4}-\d{2}$/.test(x) ? MONTHS.at(+x.slice(5) - 1) : x; s += `<text class="ax" x="${X(i)}" y="${H - 5}" text-anchor="middle">${esc(lab)}</text>`; });
-    yks.forEach((k, j) => {
+    if (bars) {
+      // A bin is a category, including both unbounded end intervals.
+      rows.forEach((r, i) => {
+        const y = Y(r[yks[0]]);
+        s += `<rect class="bin" x="${X(i) - pitch / 2}" y="${y}" width="${pitch}" height="${Y(0) - y}" fill="var(--series-1)" stroke="var(--bg)"/>`;
+        if (every === 1) s += `<text class="ax series-1" x="${X(i)}" y="${y - 4}" text-anchor="middle">${esc(fmt(r[yks[0]]))}</text>`;
+      });
+    } else yks.forEach((k, j) => {
       s += `<path class="s${j + 1}" d="${rows.map((r, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(r[k]).toFixed(1)).join('')}"/>`;
       if (yks.length > 1) { const lr = rows[rows.length - 1]; s += `<text class="ax series-${j+1}" x="${W - R}" y="${Y(lr[k]) - 6}" text-anchor="end">${esc(labels[j])}</text>`; }
     });
-    s += `<line class="cur" y1="${T}" y2="${H - B}" x1="0" x2="0" opacity="0"/>`;
+    s += `<line class="cur" pointer-events="none" y1="${T}" y2="${H - B}" x1="0" x2="0" opacity="0"/>`;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.innerHTML = s;
-    geo = { X, n: rows.length, L, R, W };
+    geo = { X, n: rows.length, pitch, origin };
   };
   svg.addEventListener('pointermove', e => {
     if (!geo) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left;
-    const i = Math.max(0, Math.min(geo.n - 1, Math.round((x - geo.L) / (geo.W - geo.L - geo.R) * (geo.n - 1))));
+    const i = Math.max(0, Math.min(geo.n - 1, Math.round((x - geo.origin) / geo.pitch)));
     const c = svg.querySelector('.cur'); c.setAttribute('x1', geo.X(i)); c.setAttribute('x2', geo.X(i)); c.setAttribute('opacity', 1);
     tip.replaceChildren(String(rows[i][xk]), ...yks.map((k, j) => h('span', { class: 'series-' + (j + 1) }, ' · ' + labels[j] + ' ' + fmt(rows[i][k]))));
   });
@@ -71,12 +83,16 @@ function lineChart(rows, xk, yks, labels, H, fmt = v => fmtUsd(v)) {
   const ro = new ResizeObserver(draw); ro.observe(wrap);
   return wrap;
 }
+function widgetCaption(el, w) {
+  if (w.props.caption) el.append(h('div', { class: 'dim', style: { overflowWrap: 'anywhere' } }, String(w.props.caption)));
+}
 WIDGETS.chart = (el, w, size) => {
+  widgetCaption(el, w);
   const p = w.props;
   el.append(h('div', { class: 'legend' }, p.labels.map((l, j) => h('span', { class: 'series-' + (j + 1) }, h('i'), l))),
-    lineChart(p.rows, p.x, p.ys, p.labels, size === 'tile' ? 300 : 180, p.format === 'usd' ? v => fmtUsd(v) : p.format === 'percent' ? v => (+v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%' : v => shortNum(v)));
+    lineChart(p.rows, p.x, p.ys, p.labels, size === 'tile' ? 300 : 180, p.format === 'usd' ? v => fmtUsd(v) : p.format === 'percent' ? v => (+v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%' : v => p.bars ? String(v) : shortNum(v), p.bars));
 };
-WIDGETS.stats = (el, w) => el.append(statsEl(w.props.items));
+WIDGETS.stats = (el, w) => { widgetCaption(el, w); el.append(statsEl(w.props.items)); };
 WIDGETS.calc = (el, w, size) => {
   const st = w.state; Object.assign(st, { P: 400000, rate: 6.25, years: 30, ...st });
   const out = h('div');
@@ -100,6 +116,7 @@ function yearBars(rows) {
     h('div', { class: 'bars' }, rows.map(r => h('div', { class: 'brw' }, h('span', null, 'Year ' + r.y), h('span', { class: 'tr' }, h('span', { class: 'a', style: { width: r.pi / mx * 100 + '%' } }), h('span', { class: 'b', style: { width: r.ii / mx * 100 + '%' } })), h('span', { class: 'v' }, fmtUsd(r.bal))))));
 }
 WIDGETS.table = (el, w) => {
+  widgetCaption(el, w);
   const p = w.props, st = w.state; st.sort ||= p.sort || p.cols[0].k; st.dir ||= -1;
   const t = h('table', { class: 'rt' }), wrap = h('div', { class: 'tw' }, t);
   const draw = () => {

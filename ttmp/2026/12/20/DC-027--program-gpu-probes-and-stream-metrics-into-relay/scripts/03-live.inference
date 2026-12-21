@@ -33,3 +33,5 @@ mode Count { use Trace use ProjectScores use Totals }
 mode Detail { use Trace use ProjectScores use Margins }
 mode AllTies { use Trace use ProjectScores use Tie }
 mode Single { use Trace use ProjectScores use Plain use Tie }
+mode Native { use Trace }
+mode NativeDetail { use Trace use Margins }

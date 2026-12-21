@@ -1,3 +1,4 @@
+import { probeGroups } from "./probes.ts"
 import { totals, type Answer } from "./run.ts"
 
 export function field(data: any, key: string) {
@@ -22,7 +23,7 @@ export function instruments(answer: Answer) {
   for (const i of answer.invocations) {
     for (const e of i.events) {
       const rows = (events[e.channel] ??= [])
-      rows.push({ ...e.value, program: e.program, invocation: i.id, step: rows.length + 1 })
+      rows.push({ ...e.value, program: e.program, revision: e.revision, invocation: i.id, step: rows.length + 1 })
     }
     for (const r of i.results) {
       results[r.program] = r.value
@@ -67,6 +68,7 @@ export function instruments(answer: Answer) {
   return {
     events,
     results,
+    probes: probeGroups(answer),
     histogram,
     calls,
     summary: {

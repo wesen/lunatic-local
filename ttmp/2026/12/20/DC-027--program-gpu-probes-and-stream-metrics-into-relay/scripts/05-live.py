@@ -60,7 +60,7 @@ def qualify(c):
         retained = c.invocation(e["id"])
         assert retained["complete"] == e
         info = e["execution"].get("row_probe")
-        assert bool(info) == bool(first["probes"]) == bool(result) == (mode != "Control")
+        assert bool(info) == bool(first["probes"]) == bool(result) == (mode not in {"Control", "Native"})
         if result:
             assert result in retained["results"]
             value = result["value"]
@@ -97,6 +97,19 @@ def qualify(c):
     assert run("one", "AllTies", n=1)[2]["rows"] == 1
     assert run("plain", "Single", n=8)[2]["rows"] == 8
     assert run("seeded", "Detail", temp=0.7)[0] == run("seeded-control", "Control", temp=0.7)[0]
+
+    # The same observer is valid on a native sampled head and unsupported
+    # on the fused native greedy head. The stream masks worker diagnostics.
+    native = run("native-control", "Native", temp=0.7)
+    observed = run("native-observed", "NativeDetail", temp=0.7)
+    assert observed[0] == native[0]
+    try:
+        list(c.infer(mode=pins["NativeDetail"], input=PROMPT, max_tokens=1, temperature=0, seed=42))
+    except RuntimeError as error:
+        assert "generation did not finish" in str(error) or "materialized target scores" in str(error)
+        emit(label="native-greedy-rejected", mode=pins["NativeDetail"], error=str(error))
+    else:
+        raise AssertionError("fused greedy probe was silently accepted")
 
     _, first, stream = begin("AllTies", n=1024)
     for e in stream:

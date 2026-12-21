@@ -121,9 +121,16 @@ The definition uses the same `kind`, `title` and `props` as the assistant's `sho
 | `$summary.tokens`, `$summary.rate`, `$summary.queue` | Completion count, aggregate tokens per worker second, total queue milliseconds |
 | `$summary.accepted`, `$summary.evaluated` | Sum of the example programs' paired counters |
 | `$histogram` | Rows of width, sample count, median and maximum duration in microseconds for `latency` or `latency_by_width` |
+| `$probes.0` | First selected probe group, including `plan`, `calls`, `rows`, `bins`, `details` and pending or excluded call IDs |
 | `$calls` | Rows of invocation ID, prompt, cache hits in tokens, output and worker milliseconds |
 
 Restore defaults and apply to recover the built-in dashboard. Live widgets use Relay's row limits. Events and Results retain the received records, including loss counters. A chart plots sample order. It does not measure the time between emissions.
+
+### Inspect projected score margins
+
+Select the **ScoreMargins** mode from `../programs/margins.inference` on a single-slot Qwen4 HF CUDA runner. Open Metrics and choose a call or the entire turn. Each observed revision gets an evaluated-row count, distribution and table of matching details. Row counts include speculative positions. The table contains only margins passing the predicate. An interrupted call retains its detail and stays pending. Only completed calls with reconciled bins contribute counts.
+
+These panels appear alongside the saved dashboard. A chart with `bars: true` requires a single nonnegative series. Bin widths on screen are categorical. Hover over a bar for its count. The panel caption retains the site, units, calls, ordered boundaries and losses in detached tiles and offline HTML. Per-panel HTML excludes other calls' raw records and chat. Full reports include chat only via the separate **HTML with chat turn** option.
 
 ## Scope and trust
 

@@ -164,3 +164,61 @@ Read `crates/inference-programs/src/probe.rs`, then the verifier and result pack
 ### Technical details
 
 Each probe owns one request-local counter and any declared bins. Finalization checks the bin extent and uses checked integer addition for reconciliation. Detail loss alone does not invalidate a distribution. The driver follows the DC-024 32-output protocol with three AB and three BA repetitions and independent loopback service state.
+
+## Step 4. Aggregate complete distributions in Relay
+
+The generic result binding is still a latest-call lookup. I added a separate grouped reduction that can represent both a complete distribution and a live or interrupted call. Chrome rendered the same bin counts in the inspector, the detached chart and a reopened, offline HTML file. This was a synthetic transport test.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement the Relay measurement and export portions of the ticket using the existing widget and stream code.
+
+**Inferred user intent** — Inspect the measured population and selected details during a turn and preserve the exact meaning when sharing individual panels.
+
+**Commit (code)** — `abb767f` added the host, SDK and HTTP changes in Step 3. `0cc2691` added the DC-026 device producer.
+
+### What I did
+
+- Added the typed descriptor in `src/shared.ts` and per-invocation reduction in `src/probes.ts`. Matching uses the program, exact revision, site and ordered boundaries. Pending and invalid calls remain explicit.
+- Connected `instruments` and the inspector. The evaluated-row summary, categorical count chart and detail table are ordinary widget specifications. Each normalized widget retains a caption including its call IDs, units, boundaries and losses.
+- Added the bar option to Relay's chart renderer. The existing axis, cursor, normalizer, tile and offline viewer paths handle both line and bar series. A single nonnegative series gives each categorical bin one height from a zero baseline.
+- Added `scripts/08-relay.py` and [the synthetic inspector screenshot](../various/02-probe-aggregation.png). Extended `scripts/05-live.py` with native sampled control and observation, then a fused greedy rejection case. Recompiled its fixture.
+
+### Why
+
+When a worker loses one of two details for the second call, the final bin still has two observations. Counting delivered details would recover only one. Filtering out every result with a queue loss would discard all 57 rows in that call.
+
+### What worked
+
+`node test/metrics.test.ts` passed five tests. `pnpm run build` type-checked the client and completed the Vite build with the large-chunk advisory. All 15 workbench tests passed with bubblewrap permitted. Chrome 138.0.7204.168 ran the script against request-intercepted static assets without a server. Pooled bins were 3, 6 and 97, which sum to 106. Selecting call 1 produced 1, 3 and 45 in its exported chart and detached tile. Offline HTML contained neither the synthetic prompt nor the reply. A pointer check returned the exact count 97.
+
+### What didn't work
+
+- `pnpm test` under the outer sandbox failed in `test/workbench.test.ts`. Running `node test/workbench.test.ts` printed `bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted`. The authorized run with bubblewrap's namespace access passed.
+- `python3 -B ttmp/2026/12/20/DC-027--program-gpu-probes-and-stream-metrics-into-relay/scripts/08-relay.py` identified a cursor issue. A repeated hover hit the transparent SVG line, reporting `class="cur" opacity="0" ... intercepts pointer events`. Setting `pointer-events="none"` on the cursor preserved the SVG's pointer listener. After rebuilding, the hover and offline export assertions passed.
+
+### What I learned
+
+The normalized props survive both widget persistence and panel-only export. A caption there works for those paths without embedding raw invocation records in a single-panel artifact.
+
+### What was tricky to build
+
+A distribution can arrive one record before completion. An interrupted stream at this point must retain the received record for inspection while excluding it from completed observations. The reducer requires the terminal record, finalized device counters, safe integer arithmetic and exact agreement between summed bins and evaluated rows.
+
+### What warrants a second pair of eyes
+
+Review the table's invocation IDs when multiple programs use the same channel name, and check the button for exporting a single panel. The chart uses categorical width for every interval including both unbounded end bins.
+
+### What should be done in the future
+
+Validate the generated plan with the hardware qualification script and analyze matched control pairs. Browser fixtures do not measure device latency.
+
+### Code review instructions
+
+From `tools/decoding-compiler/workbench` run `pnpm run build` and `pnpm test`. Run `python3 -B ttmp/2026/12/20/DC-027--program-gpu-probes-and-stream-metrics-into-relay/scripts/08-relay.py` at the repository root.
+
+### Technical details
+
+The fixture uses the 49- and 57-row counts of Step 1 with synthetic distributions, two visible details and one omitted page detail. The separate unit tests exercise changed boundaries, a new revision, a different event revision, a missing result, saturation, conservation failure and interruption.

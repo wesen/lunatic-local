@@ -27,4 +27,17 @@ export type TurnRequest = {
   temperature: number
   seed: number
 }
-export type Wire = { type: string; [key: string]: any }
+export type ProbeDescriptor = {
+  program: string
+  revision: number
+  site: string
+  units: string
+  map: object[]
+  counter: string
+  histogram: string | null
+  edges: number[]
+  channel: string | null
+  threshold: number | null
+}
+
+export type Wire = { type: string; probes?: ProbeDescriptor[]; [key: string]: any }

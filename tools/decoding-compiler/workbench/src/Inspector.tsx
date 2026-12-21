@@ -3,6 +3,7 @@ import { Activity, Settings2, RotateCcw } from "lucide-react"
 import { chatTurn, publishWidget } from "./workspace"
 const { normalizeWidget } = RelayCore
 import type { Answer } from "./run"
+import { probePanels } from "./probes"
 import { bind, field, instruments } from "./metrics"
 
 type Definition = { title: string; kind: string; props: any; when?: string }
@@ -103,6 +104,8 @@ export function Inspector({ answer }: { answer?: Answer }) {
     results = rows.flatMap((i) => i.results)
   const losses = results.flatMap((r) => {
     const counts = [
+      r.device_lost && r.device_lost + (r.device_lost === 1 ? " device detail omitted" : " device details omitted"),
+      r.probe && !r.probe_complete && "incomplete probe totals",
       r.lost && r.lost + (r.lost === 1 ? " event lost" : " events lost"),
       r.dropped && r.dropped + (r.dropped === 1 ? " statistic update dropped" : " statistic updates dropped"),
       r.overwritten && r.overwritten + (r.overwritten === 1 ? " record overwritten" : " records overwritten"),
@@ -115,6 +118,7 @@ export function Inspector({ answer }: { answer?: Answer }) {
         .filter((d: Definition) => !d.when || field(data, d.when)?.length)
         .map((d: Definition) => ({ ...d, props: bind(d.props, data) }))
     : []
+  if (data) panels.push(...data.probes.flatMap(probePanels))
   // Capture once when a menu opens. The next token can mutate the invocation
   // while the user is choosing a format. Chat content is opt-in and kept separate.
   function capture() {
@@ -124,6 +128,7 @@ export function Inspector({ answer }: { answer?: Answer }) {
       status: answer!.status,
       settings: answer!.settings,
       summary: data!.summary,
+      probes: data!.probes,
       invocations: rows,
       losses,
     })
@@ -201,7 +206,7 @@ export function Inspector({ answer }: { answer?: Answer }) {
             <p>
               Relay definitions with bindings to <code>$summary</code>, <code>$events.channel</code>,{" "}
               <code>$results.program</code>, <code>$histogram</code> or <code>$calls</code>. Events include
-              step and invocation. Results use the latest call.
+              step, revision and invocation. Results use the latest call. <code>$probes</code> groups device totals by revision and boundaries.
             </p>
             <textarea
               aria-label="Widget definitions"
