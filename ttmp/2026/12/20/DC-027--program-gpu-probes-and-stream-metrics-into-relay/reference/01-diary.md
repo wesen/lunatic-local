@@ -102,3 +102,65 @@ The upload confirms delivery to the reMarkable cloud. Device synchronization was
 ### Remaining requirements and next action
 
 Implement checked probe bindings, per-request device accumulators and bounded transfers at existing fences.
+
+## Step 3. Admit the probe and publish invocation-local observations
+
+The initial implementation isolates device totals from host writes and event backpressure. The existing transport can carry these observations. It needed a pinned descriptor on the start and a second copy on the retained result. This checkpoint covers the host and transport. The GPU producer and Relay binding are being qualified separately.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Implement, and commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After eac ticket,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> Use subagent if appropriate
+
+**Assistant interpretation** — Implement the DC-027 observation path alongside DC-026, keep evidence in this ticket and prepare the technical report.
+
+**Inferred user intent** — Author, inspect and compare actual GPU measurements inside the existing inference workbench.
+
+### What I did
+
+- Read DC-026 and DC-027 and agreed on `Session::publish_probe(head, details, lost)` and `Session::finish_probe(rows, bins, saturated)`. The checked row plan from `edbcda8` carries the binary64 boundary bits.
+- Added the demo `programs/margins.inference`. Running `node tools/decoding-compiler/inference.mjs tools/decoding-compiler/programs/margins.inference` produced counter, map and logits channel declarations. Concatenating the demo and `scripts/03-live.inference` before passing them through the same compiler produced `04-live.json`.
+- Changed `Resident::compile`, `Program::instance` and `Output::results`. Updated the stream start and tested all three drains. Confirmed the SDK forwards new fields without a separate parser.
+- Wrote `scripts/05-live.py` to exercise a cold observer, switch to a zero factor, switch back, republish, interrupt, reuse, and measure matched greedy pairs with and without detail. The zero factor forces ties without modifying the sampled scores.
+
+### Why
+
+Allocating bins on final readback lets earlier host writes exhaust the 256-bucket limit. Reserving the slots when binding the instance prevents that. The same descriptor accompanies retained results because the existing invocation lookup omits the start record.
+
+### What worked
+
+`cargo test --locked --offline -p inference-programs --lib probe::` passed four tests. The slow-consumer fixture fills the actual queue and causes one host event loss, two injected page omissions and four rejected host statistic writes, while preserving all rows. `cd tools/decoding-compiler && python3 -m unittest test_infer` passed four tests. `cargo +1.90.0 test --locked --offline -p serve --lib logits_pages_drain_on_text_tool_and_silent_completion` passed the text, tool and final-drain test.
+
+### What didn't work
+
+`cargo test --locked --offline -p serve --lib logits_pages_drain_on_text_tool_and_silent_completion` first overlapped the DC-026 module commit and reported `no method named probe found for struct Program`. After restoring the module, the default Rust 1.88 build failed in the existing model crate with `Some errors have detailed explanations: E0133, E0658` during AVX-512 compilation. `rustup toolchain list` showed an installed 1.90.0 toolchain. Using it passed without changes to the model.
+
+### What I learned
+
+The ordered event queue already stores f64 values. No bit conversion is needed for the detail payload. The final counts remain integers throughout the host path.
+
+### What was tricky to build
+
+The device plan has an independent instruction family. The ordinary event verifier looks for host emits, and aggregate discovery looks for Add and Histogram. The catalog now checks the exact device channel, destinations and result types separately and continues to validate every host instruction in the bundle.
+
+### What warrants a second pair of eyes
+
+Review the correlation of page ordinal, completed head and row at the CUDA fence. The event queue has one loss counter for all handlers in an instance. Its losses cannot be attributed to individual channels.
+
+### What should be done in the future
+
+Connect the workbench widgets and run both direct and replay qualification once the GPU code and exclusive benchmark slot are available.
+
+### Code review instructions
+
+Read `crates/inference-programs/src/probe.rs`, then the verifier and result packaging in `catalog.rs`. Repeat the focused Rust tests with Rust 1.90.0. Inspect the compiled demo and the two synthetic margins at equality in the host fixture.
+
+### Technical details
+
+Each probe owns one request-local counter and any declared bins. Finalization checks the bin extent and uses checked integer addition for reconciliation. Detail loss alone does not invalidate a distribution. The driver follows the DC-024 32-output protocol with three AB and three BA repetitions and independent loopback service state.

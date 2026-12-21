@@ -72,6 +72,10 @@ pub struct Catalog {
 
 impl Program {
     pub(super) fn compatible(&self, other: &Program) -> Result<()> {
+        ensure!(
+            self.probe().is_none() || other.probe().is_none(),
+            "only one logits probe per mode"
+        );
         for f in self.handlers.iter().filter(|f| !f.shadow) {
             if f.hook.starts_with("select_")
                 || matches!(
@@ -88,11 +92,15 @@ impl Program {
         Ok(())
     }
     fn instance(&self) -> Arc<Self> {
+        let mut stats = Stats::default();
+        if let Some(plan) = self.probe() {
+            stats.reserve_probe(plan);
+        }
         Arc::new(Self {
             handlers: self.handlers.clone(),
             activation: self.activation.clone(),
             revision: self.revision,
-            stats: Mutex::default(),
+            stats: Mutex::new(stats),
         })
     }
 }
@@ -103,6 +111,23 @@ fn unique(names: &[String]) -> bool {
 }
 
 impl Resident {
+    fn probe_descriptor(&self) -> Option<Value> {
+        let plan = self.program.probe()?;
+        let map = plan.map.operations().iter().map(|op| match op {
+            LogitOp::Multiply(x) => json!({"multiply":f32::from_bits(*x)}),
+            LogitOp::Clamp(a, b) => json!({"clamp":[f32::from_bits(*a),f32::from_bits(*b)]}),
+        }).collect::<Vec<_>>();
+        Some(json!({
+            "program":self.name, "revision":self.program.revision,
+            "site":"target_projection", "units":"score", "map":map,
+            "counter":plan.counter, "histogram":plan.histogram.as_ref().map(|h| &h.name),
+            "edges":plan.histogram.iter().flat_map(|h| h.edges.iter())
+                .map(|b| f64::from_bits(*b)).collect::<Vec<_>>(),
+            "channel":plan.event.as_ref().map(|e| &e.channel),
+            "threshold":plan.event.as_ref().map(|e| f64::from_bits(e.threshold)),
+        }))
+    }
+
     fn compile(reg: &Registry, def: Definition) -> Result<Arc<Self>> {
         ensure!(
             valid_name(&def.name) && unique(&def.results),
@@ -113,12 +138,40 @@ impl Resident {
             "definition exceeds control budget"
         );
         let program = reg.compile(&serde_json::to_vec(&def.artifact)?)?;
+        let mut device = BTreeMap::new();
+        if let Some(plan) = program.probe() {
+            device.insert(&plan.counter, Kind::Counter);
+            if let Some(hist) = &plan.histogram {
+                device.insert(&hist.name, Kind::Map);
+            }
+            ensure!(
+                device.iter().all(|(key, kind)| def.result_types.get(*key) == Some(kind)),
+                "missing or mistyped logits result"
+            );
+            ensure!(
+                match (&plan.event, def.events.get("logits")) {
+                    (Some(event), Some(ch)) => ch.channel == event.channel
+                        && ch.fields == ["head", "row", "gap"],
+                    (None, None) => true,
+                    _ => false,
+                },
+                "logits channel must match the probe with fields head, row, gap"
+            );
+            for ins in program.handlers.iter().flat_map(|file| &file.code) {
+                if let Op::Add(key, ..) | Op::Histogram(key, ..) = &ins.op {
+                    ensure!(!device.contains_key(key), "host write to logits result {key}");
+                }
+            }
+        }
         for (hook, ch) in &def.events {
             ensure!(
                 valid_name(&ch.channel) && unique(&ch.fields),
                 "invalid event names"
             );
             let handler = program.handler(hook).context("missing event hook")?;
+            if handler.row_plan.is_some() {
+                continue;
+            }
             let mut found = false;
             for i in &handler.code {
                 if let Op::Emit(ids) = &i.op {
@@ -137,7 +190,7 @@ impl Resident {
             "undeclared result type"
         );
         for key in def.results {
-            let mut found = false;
+            let mut found = device.contains_key(&key);
             for file in program.handlers.iter() {
                 for (pc, ins) in file.code.iter().enumerate() {
                     let kind = match &ins.op {
@@ -190,6 +243,9 @@ impl Resident {
         v["ref"] = json!(self.reference());
         v["events"] = json!(self.events);
         v["result_types"] = json!(self.exports);
+        if let Some(probe) = self.probe_descriptor() {
+            v["probe"] = probe;
+        }
         v
     }
 }
@@ -379,6 +435,9 @@ pub struct Output {
     instances: Vec<(Arc<Resident>, Arc<Program>)>,
 }
 impl Output {
+    pub fn probes(&self) -> Vec<Value> {
+        self.instances.iter().filter_map(|(p, _)| p.probe_descriptor()).collect()
+    }
     pub fn references(&self) -> Vec<String> {
         self.instances.iter().map(|(p, _)| p.reference()).collect()
     }
@@ -427,8 +486,14 @@ impl Output {
                 }
             }
             if p.exports.is_empty() { result=json!(s.counts); }
-            json!({"type":"program.result","program":p.name,"revision":instance.revision,"value":result,
-                "calls":s.calls,"lost":s.lost,"dropped":s.dropped,"saturated":s.saturated,"overwritten":s.overwritten})
+            let mut record = json!({"type":"program.result","program":p.name,"revision":instance.revision,"value":result,
+                "calls":s.calls,"lost":s.lost,"dropped":s.dropped,"saturated":s.saturated,"overwritten":s.overwritten});
+            if let Some(probe) = p.probe_descriptor() {
+                record["probe"] = probe;
+                record["device_lost"] = json!(s.device_lost);
+                record["probe_complete"] = json!(s.probe_complete);
+            }
+            record
         }).collect()
     }
 }

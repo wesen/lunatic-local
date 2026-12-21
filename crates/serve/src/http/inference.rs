@@ -363,6 +363,14 @@ impl InvocationStream {
     async fn send(&mut self, event: Value) -> bool {
         self.queue(event) && self.sx.flush().await
     }
+    async fn final_drain(&mut self, out: &Output) -> bool {
+        for event in out.drain() {
+            if !self.send(event).await {
+                return false;
+            }
+        }
+        true
+    }
     fn delta(&mut self, delta: OpenAiDelta) -> bool {
         let event = match delta {
             OpenAiDelta::Content(text) => json!({"type":"text.delta","text":text}),
@@ -392,7 +400,7 @@ impl InvocationStream {
         if !self
             .send(
                 json!({"type":"inference.start","mode":out.mode,"model":job.model,
-            "programs":out.references()}),
+            "programs":out.references(),"probes":out.probes()}),
             )
             .await
         {
@@ -424,10 +432,8 @@ impl InvocationStream {
             return;
         };
         complete["finish_reason"] = json!(finish);
-        for event in out.drain() {
-            if !self.send(event).await {
-                return;
-            }
+        if !self.final_drain(&out).await {
+            return;
         }
         let mut results = out.results();
         for result in &mut results {
@@ -556,6 +562,36 @@ mod tests {
         assert_eq!(frames[2]["call_id"], "call_7_0");
         assert_eq!(frames[2]["first"], false);
         assert_eq!(frames[2]["seq"], 2);
+    }
+
+    #[tokio::test]
+    async fn logits_pages_drain_on_text_tool_and_silent_completion() {
+        let def = serde_json::from_value(json!([{
+            "name":"Margins","artifact":{"version":1,"hook":"logits","code":[
+                {"line":1,"op":{"rows_state":["rows",null]}},
+                {"line":2,"op":"top2"},{"line":2,"op":"margin"},
+                {"line":3,"op":{"rows_count":"rows"}},
+                {"line":4,"op":{"rows_event":["closeChoice",[1070596096,0]]}}
+            ]},"events":{"logits":{"channel":"closeChoice","fields":["head","row","gap"]}},
+            "results":["rows"],"result_types":{"rows":"counter"}
+        }])).unwrap();
+        let (mut request, out) = fixture().catalog.bind(Selection::Programs(def), 1, 1, 0.).unwrap();
+        let (sx, _body) = sse_channel(Arc::new(AtomicBool::new(false)));
+        let mut stream = InvocationStream { id: out.id.clone(), sx, seq: 0 };
+        let mut sink = InvocationSink { stream: &mut stream, out: &out };
+        let session = request.programs();
+        session.publish_probe(0, &[(0, 0.)], 0);
+        assert!(sink.emit(OpenAiDelta::Content("Hello".into())));
+        session.publish_probe(1, &[(1, 0.125)], 0);
+        assert_eq!(sink.tool_body(0, "<function=", true), Some(true));
+        session.publish_probe(2, &[(0, 0.)], 0);
+        session.finish_probe(4, &[], false);
+        assert_eq!(stream.seq, 4);
+        assert!(stream.final_drain(&out).await);
+        assert_eq!(stream.seq, 5);
+        assert!(out.drain().next().is_none());
+        assert_eq!(out.results()[0]["probe"], out.probes()[0]);
+        assert_eq!(out.results()[0]["probe_complete"], true);
     }
 
     #[tokio::test]

@@ -1,0 +1,25 @@
+// Materialize the same target rows for greedy and sampled calls.
+program ProjectScores {
+  on before_sample(s) { s.temperature(s.temperature) }
+}
+
+program Margins {
+  device counter rows
+  device histogram gap(0.25, 1.0)
+  on logits(r) {
+    let d = margin(top2(r.values))
+    rows += 1
+    gap.observe(d)
+    if d < 0.25 {
+      emit closeChoice { row: r.row, gap: d }
+    }
+  }
+}
+
+mode ScoreMargins {
+  use ProjectScores
+  use Margins
+  output text stream
+  output closeChoice stream
+  output metrics final
+}

@@ -137,4 +137,18 @@ The body selects one mode or operator program list and one text input or text or
 
 Each record has `type`, `id` and consecutive `seq` starting at zero. `inference.start` identifies the selected mode, references and model. Text arrives in `text.delta.text`. A `program.event` has program, channel, hook, value and its own program sequence. Events are drained during token delivery and at completion. Their transport order across hooks is not a global execution timestamp. Each `program.result` reports a value object, lost events, dropped statistic updates and saturation. The SDK raises on `inference.error` or interrupted streams. `inference.complete` contains usage and queue and service times in microseconds. Retained summaries contain the program results and completion record, without text or intermediate events.
 
+### Target score margins
+
+`programs/margins.inference` provides the `ScoreMargins` mode for the single-slot Qwen4 HF CUDA runner. Its `ProjectScores` program keeps temperature unchanged and selects the materialized target head even for greedy generation. Use the same program in a control mode to measure observation overhead. A native fused greedy head does not produce the FP32 rows needed for observation.
+
+A mode can contain one `on logits` probe. The `inference.start.probes` array carries its program, pinned revision, site, units, observation map, counter name, optional histogram name and ordered edges, and optional channel and threshold. The matching `program.result.probe` repeats this descriptor so that a retained invocation remains interpretable after publication changes. Python's `Client.infer` yields both records unchanged.
+
+- Each projected row increments `value.rows` in this example. Speculative verification evaluates positions that may never be delivered.
+- The map `value.gap` contains counts for string indices `"0"`, `"1"` and `"2"`. They cover margins below 0.25, from 0.25 up to 1, and at least 1 in score units. A margin belongs to the higher bin on equality.
+- The `closeChoice` event reports a zero-based head, zero-based row and margin below 0.25. It exposes neither scores for individual candidates nor token IDs.
+- `probe_complete` requires finalized, unsaturated device totals and agreement between row count and bin sum. `device_lost` counts omitted page details, `lost` counts host queue losses and `dropped` counts rejected host statistic updates. These counters are independent. A call with no terminal record remains incomplete.
+
+The catalog reserves the row counter and every bin before host handlers run. A histogram with N boundaries uses N + 2 of the program's 256 statistic slots including the row counter. Device result names must be distinct from host destinations. A mode grant covers future publications under that name, so grant access to probes explicitly.
+
+
 Remove obsolete modes before their component versions. For example, call `owner.unload("modes", pins["FastCode"])` and then unload exact program references from the retired mode that no other published mode needs. Already admitted calls retain their pins.

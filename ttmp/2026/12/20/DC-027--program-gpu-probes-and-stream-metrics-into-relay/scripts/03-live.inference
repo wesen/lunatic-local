@@ -1,0 +1,35 @@
+// Concatenate after tools/decoding-compiler/programs/margins.inference.
+program Trace {
+  on select_verify_width(r) { if r.has(4) { return pick(4) } return native }
+  on delivery_id(t) { emit token { i: t.index, id: t.token_id } }
+  on round_end(r) {
+    emit round { position: r.position, width: r.width, matched: r.matched, callbacks: r.callback_count }
+  }
+}
+program Plain { on select_proposer(p) { return pick(plain) } }
+program Totals {
+  device counter rows
+  device histogram gap(0.25, 1.0)
+  on logits(r) {
+    let d = margin(top2(r.values))
+    rows += 1
+    gap.observe(d)
+  }
+}
+program Tie {
+  device counter rows
+  device histogram gap(0.25, 1.0)
+  on logits(r) {
+    let d = margin(top2(r.values * 0.0))
+    rows += 1
+    gap.observe(d)
+    if d < 0.25 {
+      emit closeChoice { row: r.row, gap: d }
+    }
+  }
+}
+mode Control { use Trace use ProjectScores }
+mode Count { use Trace use ProjectScores use Totals }
+mode Detail { use Trace use ProjectScores use Margins }
+mode AllTies { use Trace use ProjectScores use Tie }
+mode Single { use Trace use ProjectScores use Plain use Tie }

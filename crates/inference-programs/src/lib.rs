@@ -13,6 +13,7 @@ use std::{
 pub mod catalog;
 mod logit;
 mod rows;
+mod probe;
 pub use rows::{RowEvent, RowHistogram, RowPlan};
 pub use logit::{LogitMap, LogitOp};
 #[cfg(unix)]
@@ -355,6 +356,8 @@ struct Stats {
     events: std::collections::VecDeque<Event>,
     sequence: u64,
     lost: u64,
+    device_lost: u64,
+    probe_complete: bool,
     execution_ns: u64,
     recorded: u64,
     overwritten: u64,
