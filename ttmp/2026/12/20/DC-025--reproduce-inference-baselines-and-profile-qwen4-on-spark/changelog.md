@@ -7,3 +7,7 @@
 ## 2026-12-20
 
 Wrote and reviewed the implementation guide, reproduced the ticket experiment and uploaded DC-025 to /ai/2026/12/20/DC-025. Implementation remains open.
+
+## 2026-12-20
+
+Verified DC-011 frozen inputs, launched paired measurements for the 65568f6 rebuild and 5179ac4 on GB10.

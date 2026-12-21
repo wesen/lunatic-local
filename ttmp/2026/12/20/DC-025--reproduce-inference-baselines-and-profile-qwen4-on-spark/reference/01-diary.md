@@ -106,3 +106,64 @@ The upload confirms delivery to the reMarkable cloud. Device synchronization was
 ### Remaining requirements and next action
 
 Freeze model and tokenizer identities, prompt sets, binaries, schedules and cache protocol.
+
+## Step 3. Freeze two executables and launch the held-out experiment
+
+I checked every extant candidate executable in the previous experiment directories against the DC-011 manifest. The measured 65568f6 binary was no longer there. The controller definitions and question file were intact. I built that revision again and launched both panels in private subdirectories on the same Spark. These runs compare two builds under the same protocol.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Implement, and commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After eac ticket,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+>  Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> Use subagent if appropriate
+
+**Assistant interpretation** — Implement the DC-025 benchmark ticket, publish measurements with reproducible controls and explain their interpretation in a project report.
+
+**Inferred user intent** — Separate real interactive service behavior from decode throughput and establish a reference for subsequent GPU work.
+
+### What I did
+
+- Staged `git archive 65568f6 Cargo.toml Cargo.lock crates` under `/home/manuel/data/lunatic-spark/dc025-5179ac4/old`. Built in tmux with `cargo build --offline --locked --release --no-default-features --features cuda -p lunatic-local --bin lunatic-local`. Copied the existing 5179ac4 executable from the DC-024 checkout and built `perf_qwen4_cuda` from a clean archive of the same revision.
+- Hashed all eleven target shards, one draft shard, the tokenizer, configuration and index files on disk. Compared the applicable entries to DC-011. The other model in its manifest was a dense negative control outside this Qwen4 run. Verified the same program, schedule, collector and input bytes.
+- Added `scripts/panel.py` around the historical `paired.acquire` entry point. Each panel gets a private socket, fresh server, 4,096 positions, 512-row chunks, one slot and exclusive output files. The loopback port is 18825. Ran 5179ac4 first and queued the rebuild immediately behind it in tmux session `dc025-panels`.
+
+### Why
+
+The archive alone cannot establish a build effect because machine activity and software could have changed. Running one frozen collector twice also removes differences in how the two datasets were timed. A new fit would invalidate the held-out comparison.
+
+### What worked
+
+The GB10 CUDA probe reported sm_121, driver 580.178.04 and 90.23 GiB free. The old build completed in 31.50 seconds and the profiler in 41.12 seconds. The first measured writing request returned 64 IDs after reusing all 62 prompt tokens. Node 26 on the Spark imported the frozen workbench `runTurn` successfully.
+
+### What didn't work
+
+`./current info ../q4 --ctx 4096 --slots 1` printed `Error: No such device (os error 19)`. The target is a Hugging Face directory. I verified capacity with the CUDA probe and actual server startup. The historical release SHA-256 began with `ee439188`, the rebuild begins with `aecc2cc8`, and the DC-024 executable with `e5f7e40f`. Only the source revision was reproduced for the historical executable.
+
+### What I learned
+
+The archived collector's self-checks still work with the current operator and recorder. Each program's digest must also equal the original archive because a consistent but changed artifact bundle would otherwise pass a local comparison.
+
+### What was tricky to build
+
+The original runner expects relative model paths and reads every frozen artifact from its working directory. I kept that convention and copied the same inputs to both workspaces. The launcher verifies the actual historical manifest before starting a new socket. The transfer includes no transcript or operator credential.
+
+### What warrants a second pair of eyes
+
+A pre-existing workbench server remained resident. The two builds run consecutively, so a thermal or concurrent load change during the panel could be confounded with build order. The fresh profiler compilation overlapped the first part of the current panel. Keep those observations in the report.
+
+### What should be done in the future
+
+Inspect both full panels against the archive, run the typed API fixtures, collect the stream timeline, and test the actual generated code.
+
+### Code review instructions
+
+Read `scripts/panel.py` with `DC-011/scripts/paired.py::acquire` and `::trial`. Verify that all 14 arms use the same recorder and that attachment replacement and draining are outside measured HTTP time.
+
+### Technical details
+
+The acquisition records wall time using Python's monotonic performance clock. Each historical arm has two orders over 13 first turns. The measured request follows an identical same-policy prime. The manifest lists full digests. The model IDs in the question file and pinned tokenizer establish the inputs, while the recorder supplies the actual output IDs.
