@@ -167,3 +167,61 @@ Read `scripts/panel.py` with `DC-011/scripts/paired.py::acquire` and `::trial`. 
 ### Technical details
 
 The acquisition records wall time using Python's monotonic performance clock. Each historical arm has two orders over 13 first turns. The measured request follows an identical same-policy prime. The manifest lists full digests. The model IDs in the question file and pinned tokenizer establish the inputs, while the recorder supplies the actual output IDs.
+
+## Step 4. Compare full panels and record live workbench tasks
+
+The 5179ac4 run completed 364 measured calls with matching completion IDs and matching finish reasons against the original archive. All 364 achieved full prompt hits. I added a reducer that retains failed joins and distinguishes a speed comparison with equal output from a descriptive rate after a divergence.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Collect the same short inputs through the typed endpoint, run the workbench on a substantive coding task, and keep stream and quality measurements inspectable.
+
+**Inferred user intent** — Distinguish saturated verification throughput, observed user response time and task completion.
+
+**Commit (code)** — `0a9dc54` froze the historical collector and input identities.
+
+### What I did
+
+- Added `measure.py` for matching question IDs, order, family and arm. Reused `estimate.check_invocations`, `first_difference`, `family_summary` and `percent_change` from DC-011. Added seven offline controls in `test_measure.py`.
+- Staged the archived DC-010 gap profiler and DC-024 counting collector on the Spark. Added `05-typed.py` for the mixed API panel and exact request replay, `06-relay.mjs` for live turns and `07-acquire.sh` for serial acquisition. Queued them behind the rebuild using `tmux new-session -d -s dc025-next`.
+- Added `08-browser.py` for interactions under Chrome's sandbox with a network-disabled context and a separate opaque origin for each version. The board uses one fixed puzzle so the expected behavior of three individual keys is known.
+
+### Why
+
+A 64-token run cannot produce an editable application. The new test uses 8,192 tokens per call, the workbench default. A 32,768-position context accommodates three such calls and another budget for the initial prompt and prior messages. The actual usage and completion reason determine whether each request fits. For the short mixed workload I kept 4,096 positions and the original per-call budget of 64.
+
+### What worked
+
+- `python3 -B scripts/test_measure.py` passed all seven controls. An identical pair yields zero gain and a zero-width interval. The controls also detect a changed delivered ID, prefix, prompt digest, missing row, missing finish and lost observation. All five DC-011 protocol tests passed.
+- Measured HTTP rates for ordinary, stock, fitted and prior-routing arms were 60.673, 110.440, 115.751 and 114.081 tokens/s. The fitted gain relative to stock was 4.809 percent. The paired family interval was 1.654 to 8.377 percent.
+- A local mock stream through Node's native TypeScript loader and the real page implementations produced successful create, read and update receipts in order. The Chrome smoke check clicked the test button and observed its text change to 1. These were setup tests, separate from the model-generated artifacts.
+
+### What didn't work
+
+Playwright's default `p.chromium.launch()` reported `Executable doesn't exist at /home/manuel/.cache/ms-playwright/chromium-1124/chrome-linux/chrome`. The installed browser at `/opt/google/chrome/chrome` then reported `setsockopt: Operation not permitted (1)` in the workspace sandbox. The elevated local probe started Chrome 138.0.7204.168 with its own browser sandbox enabled. The browser test retains that configuration and blocks networking.
+
+### What I learned
+
+The production turn loop sends a fresh request for each tool round. The page tools already know how to store versions and compute diffs. A Node harness can execute those exact definitions with an in-memory workspace, record every body and receipt, and feed the saved requests back through `Client.infer` without repeating the tool side effects. The first complete HTML doctype in a tool delta provides a reproducible timestamp independent of the model's introductory prose.
+
+### What was tricky to build
+
+The browser normally rebuilds a workspace header as objects change. That would change the start of the next request. I kept the header fixed at ask mode, appended the artifact ID and receipts to the transcript, and supplied the same frozen example project. Only the three artifact operations are approved. The live path executes repository code from the frozen revision. Model HTML is stored as a string and only rendered in the isolated browser check.
+
+### What warrants a second pair of eyes
+
+The historical endpoint exposes prompt lengths and delivered IDs. Matching request bytes, template, tokenizer, prompt length and cache hits establish a controlled input, although the API does not expose the encoded prompt ID vector. The bootstrap draws whole questions with replacement. Aggregate rates can still vary with build order.
+
+### What should be done in the future
+
+Join the rebuilt arm, examine the marked and unmarked traces, test both real artifact versions and report cold, repeated and partially cached calls separately.
+
+### Code review instructions
+
+Start with `measure.failures` and `compare`. Run `python3 -B scripts/test_measure.py` from the ticket. Inspect `06-relay.mjs` for the approved operations and `08-browser.py` for isolated conflict cases.
+
+### Technical details
+
+The fixed-output pooled gain equals old summed duration divided by new summed duration minus one. The same 3,900 family draws from DC-011 are used for both builds. A mismatch retains the descriptive measurements and suppresses the interval. The worker reports service durations, while HTTP time covers the whole stream. The mixed collector records usage, ordered IDs and rounds on every prime and every measured request.
