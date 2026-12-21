@@ -102,3 +102,63 @@ The upload confirms delivery to the reMarkable cloud. Device synchronization was
 ### Remaining requirements and next action
 
 Specify policy stages, specialize the programmed sampler and project grammar masks on device.
+
+
+## Step 3. Share one sampling implementation between nvcc and NVRTC
+
+I first isolated the parts of the existing selection kernel that depend only on CUDA intrinsics. Keeping the same reduction and candidate order makes direct comparisons possible.
+
+### Prompt Context
+
+**User prompt (verbatim)**
+
+> Implement, commit at appropriate intervals and keep a detailed diary as you work (using the diary format from the skill)
+>
+> After eac ticket,  write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill).
+> Commit and push the bsidian vault when done (go-go-parc vault).
+>
+> Use subagent if appropriate
+
+**Assistant interpretation** — Implement and measure DC-028, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I moved the bit keys, warp sum, CTA argmax, argument layout, reduction, candidate sorting and row selection into three fragments under `crates/cuda/cu`. I wrote a small library probe that compiles exactly these fragments plus native type declarations.
+
+### Why
+
+A second sampler would introduce independent choices about tie handling, nucleus mass, the shortlist and random bits. The static entry and generated wrapper can instantiate the same device function.
+
+### What worked
+
+`python3 scripts/03-nvrtc.py`, using the ticket script from the checkout root on bling, produced an sm_121 cubin of 78,472 bytes. Both the CLI and perf binary then built from the native include path in 49.32 seconds.
+
+### What didn't work
+
+The headerless toolchain cannot directly include the general model headers. Keeping BF16 and tensor operations out of these fragments avoided a new include path and extra dependencies.
+
+### What I learned
+
+The existing Cargo build already registers changes to each entry under `cu`. No separate rebuild list was needed.
+
+### What was tricky to build
+
+The CTA argmax is also called by other speculative paths earlier in the translation unit. I placed the include at the first original definition, before those call sites.
+
+### What warrants a second pair of eyes
+
+The initial probe verifies code generation only. A valid image does not establish numerical equivalence or authorize a grammar or edit.
+
+### What should be done in the future
+
+Add the checked policy and compile one fused wrapper. Compare exact edited scores, IDs and failure words before trying live requests.
+
+### Code review instructions
+
+Compare the shared header bodies to the previous `inkling2_mtp.cu`, `common.cuh` and `inkling2_common.cuh`. Review the two argument definitions for the same alignment.
+
+### Technical details
+
+The probe uses the production architecture and flags `-arch=sm_121 --std=c++17 --ftz=false`. Native binaries use `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda --bin lunatic-local`.

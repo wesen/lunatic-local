@@ -745,20 +745,7 @@ LF_DEV void ink2_mma_mxfp8_m16n8k32(
 #endif
 }
 
-struct Ink2VocabRedArgs {
-    const float* logits;
-    const float* draft_logits;
-    const int32_t* anchor_tok;
-    float* part_vals;
-    int32_t* part_idxs;
-    int32_t* out_tok;
-    const float* temp_ptr;
-    const uint64_t* rng_ptr;
-    int32_t rows;
-    int32_t vocab_size;
-    int32_t unpadded_vocab;
-    int32_t num_parts;
-};
+#include "sample_args.cuh"
 
 struct Ink2SpecAcceptArgs {
     int32_t* round_io;
@@ -882,19 +869,6 @@ LF_DEV void ink2_prefetch_l2_bulk(const void* g, uint32_t bytes) {
 }
 
 // Block-wide sum reduction over up to 32 warps.
-LF_DEV float ink2_block_sum(float v, float* smem) {
-    v = lf_warp_sum(v);
-    int lane = threadIdx.x & 31;
-    int wid = threadIdx.x >> 5;
-    int nwarps = (blockDim.x + 31) >> 5;
-    if (lane == 0) smem[wid] = v;
-    __syncthreads();
-    float sum = (lane < nwarps) ? smem[lane] : 0.f;
-    sum = lf_warp_sum(sum);
-    __syncthreads();
-    return sum;
-}
-
 // Learned Q and relative scales belong to the vector whose L2 norm is clipped.
 template<bool Warp>
 LF_DEV void ink2_clip_head(const bf16_t* src, const bf16_t* scale, bf16_t* dst,
