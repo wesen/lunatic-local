@@ -1,0 +1,38 @@
+Matched graph/direct calls 64
+graph first fused compile_us/load_us/bytes 253664 111 76256
+graph prefix [('Combined@11', 36), ('Ranked@14', 0), ('Ranked@14', 36), ('Combined@11', 0)]
+graph Staged 0 elapsed_ns control 136.093 fused 133.279 change_pct -2.068
+graph Staged 0 run_us control 136.425 fused 133.623 change_pct -2.054
+graph Staged 0.7 elapsed_ns control 126.064 fused 124.224 change_pct -1.46
+graph Staged 0.7 run_us control 126.37 fused 124.518 change_pct -1.466
+graph Dynamic 0 elapsed_ns control 141.414 fused 140.322 change_pct -0.772
+graph Dynamic 0 run_us control 141.811 fused 140.778 change_pct -0.729
+graph Dynamic 0.7 elapsed_ns control 126.759 fused 126.382 change_pct -0.298
+graph Dynamic 0.7 run_us control 127.159 fused 126.705 change_pct -0.357
+graph long host first_ms 187.716 repeat_median_ms 111.11
+graph long device first_ms 349.436 repeat_median_ms 109.917
+graph single host first_ms 4.705 repeat_median_ms 4.259
+graph single device first_ms 4.264 repeat_median_ms 4.261
+direct first fused compile_us/load_us/bytes 243669 109 76256
+direct prefix [('Combined@11', 36), ('Ranked@14', 0), ('Ranked@14', 36), ('Combined@11', 0)]
+direct Staged 0 elapsed_ns control 140.241 fused 137.142 change_pct -2.21
+direct Staged 0 run_us control 140.803 fused 137.583 change_pct -2.287
+direct Staged 0.7 elapsed_ns control 125.971 fused 124.01 change_pct -1.557
+direct Staged 0.7 run_us control 126.46 fused 124.443 change_pct -1.595
+direct Dynamic 0 elapsed_ns control 140.021 fused 139.164 change_pct -0.612
+direct Dynamic 0 run_us control 140.644 fused 139.743 change_pct -0.64
+direct Dynamic 0.7 elapsed_ns control 125.7 fused 125.672 change_pct -0.023
+direct Dynamic 0.7 run_us control 126.158 fused 126.153 change_pct -0.004
+direct long host first_ms 176.648 repeat_median_ms 112.211
+direct long device first_ms 341.852 repeat_median_ms 110.321
+direct single host first_ms 4.525 repeat_median_ms 3.96
+direct single device first_ms 4.069 repeat_median_ms 4.094
+Projection histograms {'gap': {'0': 1, '1': 11, '2': 65}, 'rows': 77} {'gap': {'0': 9, '1': 7, '2': 69}, 'rows': 85} context tail {'cached_tokens': 4092, 'completion_tokens': 3, 'prompt_tokens': 4092, 'total_tokens': 4095}
+disabled max_delta 0.0 warm_speculative_ms [34.354, 32.185]
+read max_delta 0.0 warm_speculative_ms [32.959, 32.946]
+zero max_delta 0.0 warm_speculative_ms [32.985, 32.256]
+steer max_delta 20.077983856201172 warm_speculative_ms [97.52, 99.212]
+head max_delta 6.048990249633789 warm_speculative_ms [32.166, 32.207]
+expert max_delta 5.907517910003662 warm_speculative_ms [32.568, 32.513]
+layer max_delta 19.906057357788086 warm_speculative_ms [169.303, 168.567]
+restored max_delta 0.0 warm_speculative_ms [35.061, 32.194]

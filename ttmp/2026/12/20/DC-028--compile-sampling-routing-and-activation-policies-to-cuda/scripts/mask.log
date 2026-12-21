@@ -1,0 +1,8 @@
+running 1 test
+test qwen4_runner::policy_tests::grammar_words ... grammar exact live counts and bitsets 147
+grammar width 4 host_wall_us 0.592 gpu_event_us 4.832
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.34s
+
+passed

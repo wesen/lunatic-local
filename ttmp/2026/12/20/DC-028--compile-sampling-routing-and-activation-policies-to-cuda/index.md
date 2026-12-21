@@ -22,11 +22,11 @@ Specialize sampling, constrained decoding, expert ranking and activation edits w
 
 ## Start here
 
-[Compiling inference policies into specialized CUDA kernels](design-doc/01-compiling-inference-policies-into-specialized-cuda-kernels.md) is the intern guide. The implementation work remains open. [Tasks](tasks.md) lists the deliverables and [the diary](reference/01-diary.md) records the source review, experiments and publication.
+[Compiling inference policies into specialized CUDA kernels](design-doc/01-compiling-inference-policies-into-specialized-cuda-kernels.md) is the intern guide. The implementation and hardware qualification are complete. [Tasks](tasks.md) lists the deliverables and [the diary](reference/01-diary.md) records the source review, experiments and publication.
 
 ## Evidence
 
-Moving a bias before the map changed the lower-ID greedy winner in one of 16 exactly representable pairs. The width-four grammar mask alone uses 124,160 bytes at this vocabulary size. Logical bytes in the script do not measure physical traffic. No NVRTC version of the full sampler was built.
+Moving a bias before the map changed the lower-ID greedy winner in one of 16 exactly representable pairs. The width-four grammar mask alone uses 124,160 bytes at this vocabulary size. Logical bytes in the script do not measure physical traffic. The initial design experiment preceded the generated sampler tests below.
 
 Reproduce the [experiment](scripts/01-order-and-cost.py) from the repository root and compare it with [the saved output](scripts/02-results.txt).
 
@@ -35,11 +35,37 @@ s=$(echo ttmp/2026/12/20/DC-028*/scripts)
 python3 "$s/01-order-and-cost.py"
 ```
 
-## Work to complete
+## Implementation and decision
 
-- Specify policy stages, specialize the programmed sampler and project grammar masks on device.
-- Compile expert ranking across both routing paths and enforce authorized activation operations.
-- Verify each site against equal inputs, validate prefix reuse and measure isolated and end-to-end cost.
+An explicit `s.fuse()` at the start of `before_sample` opts into the generated sampler. The interpreter still prepares dynamic row inputs. For constant handlers the compiler embeds the specified parameters and ordered edits. Grammar requests with the same opt-in render masks on the device using a shared host prefix walk. `r.rank_scale(id,gain)` permits an attenuated selection score at all Qwen4 routing sites. Authorized activation operations use native template specializations. See [the operator reference](../../../../../tools/decoding-compiler/PROGRAMS.md) and [qualification fixtures](scripts/04-panel.inference).
+
+All five [device tests](scripts/retest.log) passed. The [mask probe](scripts/mask.log) matched all 147 projections. [The live study](scripts/08-results.txt) compared 64 calls per execution path, with a separate seven-call composition test on each path. Greedy graph HTTP throughput fell from 136.093 to 133.279 tokens/s. Selection and timing use the same coding prompt. The generated variant remains opt-in.
+
+### Replay
+
+From the repository root, check the [activation series](scripts/activations.log), live calls, and composition data without a GPU.
+
+```sh
+s=$(echo ttmp/2026/12/20/DC-028*/scripts)
+node tools/decoding-compiler/inference.mjs "$s/04-panel.inference" | cmp - "$s/05-panel.json"
+python3 "$s/07-compare.py" | diff - "$s/08-results.txt"
+```
+
+For a new acquisition use an isolated Spark checkout with the same target and draft as DC-025, an idle GPU and free loopback port 18828. Use tmux. The fresh output folder keeps the measured data intact.
+
+```sh
+cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda --bin lunatic-local
+cargo test --offline --locked --release -p cuda --features cuda --lib -- --ignored --nocapture --test-threads=1 policy_tests gb10_direct_capture_and_sampler gb10_policy_intervals
+mkdir "$s/fresh"
+target/release/perf_qwen4_cuda --model ../q4 --draft ../draft --ctx 4096 --chunk 512 --study-activations --iters 8 > "$s/fresh/activations.log"
+for arm in graph direct; do
+    python3 -B "$s/06-live.py" "$arm" > "$s/fresh/$arm.jsonl"
+    python3 -B "$s/06-live.py" "$arm" --composition > "$s/fresh/compose-$arm.jsonl"
+done
+python3 "$s/07-compare.py" "$s/fresh"
+```
+
+The device tests and both live executables require CUDA. The compiler artifact and `tools/decoding-compiler/infer.py` must be present on the Spark. The existing process for the workbench is independent of the qualification server.
 
 ## Related tickets
 

@@ -19,3 +19,14 @@ mode Dynamic { use Trace use Conditional }
 mode Generated { use Trace use Packed }
 mode Ranked { use Trace use Attenuate use Fused use Scale }
 mode Single { use Trace use Plain use Fused use Scale }
+program CheckRows {
+  device counter rows
+  device histogram gap(0.25, 1.0)
+  on logits(r) {
+    let d = margin(top2(r.values))
+    rows += 1
+    gap.observe(d)
+  }
+}
+mode ObservedStaged { use Trace use Scale use Filter use CheckRows }
+mode ObservedFused { use Trace use Scale use Fused use CheckRows }

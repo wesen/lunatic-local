@@ -206,7 +206,7 @@ the graph is reused.
 For a dense device transform, see [Compiling a logit transform to CUDA](INFERENCE.md#compiling-a-logit-transform-to-cuda).
 The typed `transform_logit` handler runs on projected scores before these sparse edits.
 
-The before_sample program runs on the host for each prospective target
+By default, the before_sample program runs on the host for each prospective target
 row, including position zero after prefill. It reads index, previous_id
 (the last prompt token at index zero), temperature, top_k, top_p and min_p.
 A transform must be pure. The engine applies mask(id) and bias(id, delta)
@@ -223,6 +223,33 @@ least one eligible ID. The CUDA head keeps its native shortlist limit of
 Use Session::sample_plan and model::program_sample::{distribution,draw}
 to exercise the host path. The two backends have separate random streams.
 Multi-slot, TP2, FP16 and multimodal requests are outside this contract.
+
+### Opting into a compiled sampler
+
+Put `s.fuse()` first in the handler to compile a single sampler with NVRTC.
+Compare the two modes with the same input, seed, output limit and cache state.
+
+```text
+program Scale { on transform_logit(x) { return x.value * 0.5 } }
+program Filter { on before_sample(s) { s.min_p(0.1) s.top_k(20) } }
+program Fused { on before_sample(s) { s.fuse() s.min_p(0.1) s.top_k(20) } }
+mode Staged { use Scale use Filter }
+mode Combined { use Scale use Fused }
+```
+
+For a straight-line handler with no field reads, the worker evaluates the
+program once per binding and embeds the specified controls and ordered edits.
+Unspecified controls still come from the request. Branches and field reads
+retain the checked per-row host plan. Both forms fuse any dense map into the
+sampling block. Inspect `execution.sample_policy` for the compilation and
+load times, reuse flag, projection count and evaluated rows. A projected row
+can be discarded by verification.
+
+In an authorized application profile, a sampler with `s.fuse()` also moves
+mask construction to CUDA. The host still determines the live prefix and
+advances the cursor after a successful delivery. Mode selection alone
+cannot grant profile access. The opt-in can cost more than staged execution,
+particularly when the standalone dense map has more parallel work available.
 
 ## Request-scoped application profiles
 
@@ -296,8 +323,12 @@ dispatches expert_dispatch for every nonempty layer and expert pair.
   normalization error, bad offset span, inconsistent source mapping, and
   total assignment mismatch. The probe never changes a selected ID.
 
-The before_route transform accepts layer and experts. Its bias(id,delta)
-adds a finite ranking adjustment. Weights use the original scores of the
+The before_route transform accepts layer and experts. Its `bias(id,delta)`
+adds a finite ranking adjustment. The optional `rank_scale(id,gain)`
+accepts a gain from zero through one. For each expert, gains multiply
+and biases sum in source order within each group. Both Qwen4 softmax paths
+evaluate `gain * original_score + bias` with separate FP32 rounding at
+multiplication and addition. Weights use the original scores of the
 selected entries. The program runs once per layer when the revision changes.
 zero.ts tests a zero adjustment. router.ts strongly favors expert zero in
 layer zero and can change completions. The runner invalidates prompt state

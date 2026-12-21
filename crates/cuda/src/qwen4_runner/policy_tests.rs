@@ -83,6 +83,53 @@ fn grammar_words() -> Result<()> {
         }
     }
     println!("grammar exact live counts and bitsets {count}");
+    // Real vocabulary stride, with one valid three-token continuation and
+    // one dead row. The event measures the mask prepass on the GPU stream.
+    let mut request = p.queue(1, 3, 0.)?;
+    let cursor = request.programs().cursor().unwrap();
+    let table = grammar::upload(&f.ctx, cursor, 248_320)?;
+    let previous = [999, 0, 63, 64];
+    let words = 248_320usize.div_ceil(32);
+    let mut cpu = HostMappedBuffer::alloc_zeroed(&f.ctx, previous.len() * words * 4)?;
+    let gpu = HostMappedBuffer::alloc_zeroed(&f.ctx, previous.len() * words * 4)?;
+    let begin = Event::new_timed(&f.ctx)?;
+    let end = Event::new_timed(&f.ctx)?;
+    let mut host = vec![];
+    let mut device = vec![];
+    for i in 0..=31 {
+        let start = std::time::Instant::now();
+        let active = cursor.project(
+            &previous,
+            248_320,
+            bytemuck::cast_slice_mut(cpu.host_slice_mut()),
+        )?;
+        let elapsed = start.elapsed().as_secs_f64() * 1e6;
+        begin.record(&f.stream)?;
+        let live = grammar::project(
+            &f.kernels,
+            &f.stream,
+            cursor,
+            &table,
+            &previous,
+            gpu.ptr(),
+            words,
+        )?;
+        end.record(&f.stream)?;
+        end.synchronize()?;
+        assert_eq!((active, live), (3, 3));
+        assert_eq!(cpu.host_slice(), gpu.host_slice());
+        if i > 0 {
+            host.push(elapsed);
+            device.push(end.elapsed_ms(&begin)? * 1000.);
+        }
+    }
+    host.sort_by(f64::total_cmp);
+    device.sort_by(f32::total_cmp);
+    println!(
+        "grammar width 4 host_wall_us {} gpu_event_us {}",
+        host[host.len() / 2],
+        device[device.len() / 2]
+    );
     Ok(())
 }
 
@@ -290,7 +337,7 @@ fn ranking_shapes() -> Result<()> {
             times.sort_by(f32::total_cmp);
             let got = f.read(&ids, n * 8)?;
             let weights = f.read(&weights, n * 8)?;
-            let order = f.read(&scatter, n * 8)?;
+            let mut order = f.read(&scatter, n * 8)?;
             let off = f.read(&offsets, E + 1)?;
             let mut expected: Vec<_> = (248u32..=255).rev().collect();
             if arm == "bias" || arm == "affine" {
@@ -300,8 +347,15 @@ fn ranking_shapes() -> Result<()> {
             }
             assert_eq!(got, expected.repeat(n));
             assert_eq!(off[E], n as u32 * 8);
+            let mut all_pairs = order.clone();
+            all_pairs.sort_unstable();
+            assert_eq!(all_pairs, (0..n as u32 * 8).collect::<Vec<_>>());
             for e in 0..E {
-                for &idx in &order[off[e] as usize..off[e + 1] as usize] {
+                // Atomic scatter assigns a valid but unspecified order inside
+                // each expert's slice. Compare the complete per-expert bijection.
+                let slice = &mut order[off[e] as usize..off[e + 1] as usize];
+                slice.sort_unstable();
+                for &idx in slice.iter() {
                     assert_eq!(got[idx as usize], e as u32);
                 }
             }

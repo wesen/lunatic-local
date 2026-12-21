@@ -268,3 +268,56 @@ Check the GPU oracle first in `policy_tests.rs`, the paired sampler test in `log
 ### Technical details
 
 The timing protocol follows the 31 measured replays of DC-024 with an untimed warmup. The request driver uses the DC-025 output length and two repetitions of both arm orders.
+
+
+## Step 6. Verify the specialized policies and separate two incorrect test assumptions
+
+I ran the ignored CUDA tests and matched live workloads in a private checkout on bling after the other timing series. The initial tests exposed two assumptions in the qualification harness. I preserved the diagnosis and corrected the controls before measuring again.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-028, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I compared staged and generated draws, mapped grammar words, router outputs and activation records. I then exercised graph and direct service execution on the coding prompt, two application profiles, a queued request whose revision was retired, and a separate composition schedule with DC-026 counters. The DC-016 study repeated activation changes in both orders.
+
+### Why
+
+The compiler needs an equal-input semantic comparison and a separate measurement of useful delivery. The prompt is DC-010's coding question with a 64-token limit, and the width-four selector is the same for each paired arm.
+
+### What worked
+
+All five CUDA cases passed after correction. The two sampled policies agreed on all 672 large-vocabulary seeded draws, the four-row fixture and every error word. All 147 grammar projections matched. Guard columns and summaries were exact. The activation study completed 16 diagnostic score comparisons and 64 generation calls. The graph and direct records agreed for all 64 main calls and seven composition calls per path.
+
+### What didn't work
+
+The first 64-row router comparison failed at `policy_tests.rs:312`. The four arrays disagreed in [0, 0, 432, 0] places for IDs, weights, scatter storage and offsets. Both scatter arrays were permutations of all 512 source pairs. The CUDA code reserves slots with `atomicAdd` so ordering inside one expert span is unspecified. I added a full bijection check and sorted only within each validated expert span. The first cache assertion also saw zero hits after an ordinary request with no draft. I added a speculative prime before testing the routing intervention. The activation socket test hit `Operation not permitted` in the sandbox and passed in the approved local retry.
+
+### What I learned
+
+The warmed graph comparison was slower with fusion. At temperature zero, pooled HTTP throughput moved from 136.093 to 133.279 tokens/s. At 0.7 it moved from 126.064 to 124.224. The fused block performs the entire map within one CTA per row. Replay time for a width-four head increased from 207.072 to 233.856 microseconds. Keep fusion explicit.
+
+### What was tricky to build
+
+The physical order inside a packed expert span is not the order of selected experts for one token. The former can change, but the latter, its weights, the source assignments and every span boundary must agree. A separate check verified that expert zero could win the ranking and still receive less weight than expert 254.
+
+### What warrants a second pair of eyes
+
+Review the measurement clocks. The grammar benchmark recorded 0.592 microseconds on the host and 4.832 in an ordered device interval for a sparse fixture. These clocks omit different costs. The first compiled request includes 253.664 milliseconds of compilation. All performance claims are local to this Spark.
+
+### What should be done in the future
+
+A future sampler experiment could split the vocabulary across blocks and retain a deterministic merge. It must account for the additional scratch and launch costs. I left the existing default intact.
+
+### Code review instructions
+
+Rebuild the panel with the command in `index.md`, run `07-compare.py` and compare it to `08-results.txt`. Review `retest.log`, `mask.log` and the preserved activation records before interpreting the HTTP timings. Both composition histograms and the separate 4,092-token prompt passed.
+
+### Technical details
+
+The request sequence credited [36, 0, 36, 0] prompt tokens for unedited, ranked, repeated ranked and restored execution. Staged and fused heads reported identical distributions over 77 greedy and 85 sampled rows. The 35 inference-program tests and 11 host-side CUDA tests passed. The local Python formatter shim was absent from the selected interpreter. I checked the installed formatter on a one-line input, then formatted and linted the three acquisition and analysis scripts.

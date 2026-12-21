@@ -1,0 +1,38 @@
+running 5 tests
+test logit_jit::tests::gb10_direct_capture_and_sampler ... logit words matched 198144, guards intact
+control ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+direct ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+graph ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+fixed ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+packed ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+fixed-graph ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+packed-graph ids=[3, 1, 0, 3] errors=[0, 0, 1, 0]
+ok
+test logit_jit::tests::gb10_policy_intervals ... sample rows 1 fused false median_us 203.136 draws 32
+sample rows 1 fused true median_us 233.984 draws 32
+sample rows 4 fused false median_us 207.072 draws 128
+sample rows 4 fused true median_us 233.85599 draws 128
+sample rows 16 fused false median_us 260.86398 draws 512
+sample rows 16 fused true median_us 474.752 draws 512
+ok
+test qwen4_runner::policy_tests::activation_storage ... activation exact storage and summaries including untouched guards
+ok
+test qwen4_runner::policy_tests::grammar_words ... grammar exact live counts and bitsets 147
+ok
+test qwen4_runner::policy_tests::ranking_shapes ... rank rows 1 native median_us 10.624
+rank rows 1 identity median_us 12.672
+rank rows 1 bias median_us 12.672
+rank rows 1 affine median_us 12.672
+rank rows 64 native median_us 63.872
+rank rows 64 identity median_us 67.872
+rank rows 64 bias median_us 67.744
+rank rows 64 affine median_us 67.840004
+rank rows 65 native median_us 10.752
+rank rows 65 identity median_us 10.719999
+rank rows 65 bias median_us 10.688001
+rank rows 65 affine median_us 10.656
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 1.63s
+
+passed
