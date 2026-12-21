@@ -215,3 +215,56 @@ From the checkout root run `python3 ttmp/2026/12/20/DC-029*/scripts/04-bound.py 
 ### Technical details
 
 The native sum was 11,368,960 ns / 29,800,495,523 ns. The fixed sum was 11,496,032 ns / 31,223,014,344 ns. The larger sensitivity fraction was 0.16006% of elapsed time. The target throughput improvement of 3% requires 3/103 of elapsed time. I did not implement a two-record graph.
+
+
+## Step 5. Publish the timing analysis
+
+I wrote the standalone report after the measurement commit `dabf51c` and pushed it to the go-go-parc project folder.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-029, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I derived the pair bound, described the emitted and retained sequences, separated setup from warmed durations, and checked the three cold exceptions against the raw records. I verified the Markdown, frontmatter, wiki links and the remote reference.
+
+### Why
+
+A reader needs both the observed time between dependent graphs and the required throughput improvement to evaluate the decision.
+
+### What worked
+
+Vault commit `1b747e21967b70a39d18923fb7921631b045da79` matched `refs/heads/main` on origin. All three internal report references resolve.
+
+### What didn't work
+
+A text-only claim of equivalence would have overstated these records. I revised the explanation to state what the profiler cannot verify.
+
+### What I learned
+
+The decision is about eliminating launch transitions at fixed work. A policy that evaluates fewer positions would need a different denominator and semantic checks.
+
+### What was tricky to build
+
+The raw Nsight database includes irrelevant activity. I retained only the intervals needed by the join, the three request streams and the deterministic reducer output.
+
+### What warrants a second pair of eyes
+
+The reported rate after first output differs in definition from HTTP completion throughput. Keep these labels attached to each measurement.
+
+### What should be done in the future
+
+Use the comparison protocol when a different host or model changes the exposure.
+
+### Code review instructions
+
+Read the section on controls and the table of charging assumptions in the [published report](https://github.com/go-go-golems/go-go-parc/blob/1b747e21967b70a39d18923fb7921631b045da79/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-029%20-%20Measuring%20the%20value%20of%20two%20consecutive%20Qwen4%20verification%20rounds.md). Re-run the offline reduction and review `03-profile.sh` before collecting a new series.
+
+### Technical details
+
+The report is `Projects/2026/12/20/PROJECT REPORT - DC-029 - Measuring the value of two consecutive Qwen4 verification rounds.md`. The source implementation and timing data remain in this repository.

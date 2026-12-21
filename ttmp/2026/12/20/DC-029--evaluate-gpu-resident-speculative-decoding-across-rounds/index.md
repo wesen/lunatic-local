@@ -1,7 +1,7 @@
 ---
 Title: Evaluate GPU resident speculative decoding across rounds
 Ticket: DC-029
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Test whether keeping successive speculative rounds on the GPU can reduce exposed host time while preserving state, delivery and cancellation."
-LastUpdated: 2026-12-20T18:53:44.304562646-05:00
-WhatFor: "Measure first with DC-025. Reuse DC-026 device state for a bounded experimental continuation."
-WhenToUse: "Use before changing the verification loop or its state ownership."
+Summary: Test whether keeping successive speculative rounds on the GPU can reduce exposed host time while preserving state, delivery and cancellation.
+LastUpdated: 2026-12-20T19:47:09.705558869-05:00
+WhatFor: Measure first with DC-025. Reuse DC-026 device state for a bounded experimental continuation.
+WhenToUse: Use before changing the verification loop or its state ownership.
 ---
 
 # Evaluate GPU resident speculative decoding across rounds
@@ -66,3 +66,7 @@ bash "$s/03-profile.sh" "$s/fresh" ../dc11-questions.jsonl ../q4 ../draft
 - [DC-026 — Compile parallel operations and device state with CTK](../DC-026--compile-parallel-operations-and-device-state-with-ctk/index.md)
 - [DC-027 — Program GPU probes and stream metrics into Relay](../DC-027--program-gpu-probes-and-stream-metrics-into-relay/index.md)
 - [DC-028 — Compile sampling routing and activation policies to CUDA](../DC-028--compile-sampling-routing-and-activation-policies-to-cuda/index.md)
+
+## Published report
+
+[Measuring the value of two consecutive Qwen4 verification rounds](https://github.com/go-go-golems/go-go-parc/blob/1b747e21967b70a39d18923fb7921631b045da79/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-029%20-%20Measuring%20the%20value%20of%20two%20consecutive%20Qwen4%20verification%20rounds.md) is the technical analysis in the go-go-parc vault.
