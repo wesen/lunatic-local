@@ -6,4 +6,4 @@
 - [x] Reproduce the DC-011 held-out and DC-024 counting comparisons on matching revisions and check delivered IDs. <!-- t:8vn7 -->
 - [x] Profile the dominant path, bound potential savings and publish uncertainty and failure records. <!-- t:apud -->
 - [x] Publish the reviewed guide to reMarkable. <!-- t:bcqt -->
-- [ ] Measure cold and append-only Relay coding turns, time to first code and working artifact success. <!-- t:eoz7 -->
+- [x] Measure cold and append-only Relay coding turns, time to first code and working artifact success. <!-- t:eoz7 -->

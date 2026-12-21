@@ -95,7 +95,8 @@ def compare(left, right):
     def shape(r):
         return [(s["position"], s["requested"], s["width"], s["matched"], s["callback_count"])
                 if isinstance(s, dict) else tuple(s) for s in r["rounds"]]
-    out["different_plans"] = sum(shape(left[k]) != shape(right[k]) for k in left)
+    out["different_plan_keys"] = [k for k in left if shape(left[k]) != shape(right[k])]
+    out["different_plans"] = len(out["different_plan_keys"])
     families = sorted({r["id"] for r in left.values()})
     rng = np.random.default_rng(DESIGN["request"]["seed"])
     draws = rng.integers(0, len(families), (estimate.BOOTSTRAPS, len(families)))

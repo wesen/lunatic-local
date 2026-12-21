@@ -10,16 +10,16 @@ HERE = Path(__file__).resolve().parent
 
 def test(browser, html, revision, puzzle):
     # An independent opaque origin per artifact. Only inline scripts and styles.
-    context = browser.new_context(offline=True, service_workers="block", accept_downloads=False)
+    context = browser.new_context(offline=True, accept_downloads=False, viewport={"width": 1000, "height": 1000})
     context.route("**/*", lambda route: route.abort())
     page = context.new_page()
     verdict = {"revision": revision, "errors": []}
     page.on("pageerror", lambda e: verdict["errors"].append(str(e)))
     try:
-        page.set_content('<iframe width="900" height="900" sandbox="allow-scripts"></iframe>')
         policy = """<meta http-equiv="Content-Security-Policy"
               content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">"""
-        page.locator("iframe").evaluate("(f,html) => f.srcdoc = html", policy + html)
+        page.set_content(policy + '<iframe width="900" height="900" sandbox="allow-scripts"></iframe>')
+        page.locator("iframe").evaluate("(f,html) => f.srcdoc = html", html)
         frame = page.frame_locator("iframe")
         cells = frame.locator("[data-i]")
         given, editable = (frame.locator(f'[data-i="{i}"]') for i in (0, 2))
@@ -43,14 +43,16 @@ def test(browser, html, revision, puzzle):
         verdict["clear"] = not editable.inner_text().strip()
         if revision == 2:
             frame.locator("#pencil").click()
-            editable.click()
-            page.keyboard.press("1")
+            # Test an independent empty cell. A failed Backspace above
+            # must not make the pencil test start on a filled cell.
+            adjacent.click()
             page.keyboard.press("2")
-            frame.locator('[data-i="3"]').click()
-            verdict["pencil"] = "".join(editable.inner_text().split()) == "12"
-            editable.click()
-            page.keyboard.press("1")
-            verdict["toggle"] = editable.inner_text().strip() == "2"
+            page.keyboard.press("6")
+            frame.locator('[data-i="5"]').click()
+            verdict["pencil"] = "".join(adjacent.inner_text().split()) == "26"
+            adjacent.click()
+            page.keyboard.press("2")
+            verdict["toggle"] = adjacent.inner_text().strip() == "6"
     except Exception as exc:
         verdict["errors"].append(str(exc))
     finally:

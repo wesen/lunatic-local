@@ -228,7 +228,7 @@ The fixed-output pooled gain equals old summed duration divided by new summed du
 
 ## Step 5. Reconcile the three held-out panels and measure the exposed GPU gap
 
-The old build completed 364 measured calls and the same number of priming calls. Every measured output, stop reason and verification plan matched across both builds and the historical archive. The matched stock rate decreased from 112.444 to 110.440 tokens/s. I kept the sign and uncertainty of that result even though it rules out the proposed interpretation of 162 tokens/s as a compiler speedup.
+The old build completed 364 measured calls and the same number of priming calls. Every measured output and stop reason matched across both builds and the historical archive. The two fresh builds also matched on verification plans. Step 6 records a later check of the eight archive-to-rebuild plan differences. The matched stock rate decreased from 112.444 to 110.440 tokens/s. I kept the sign and uncertainty of that result even though it rules out the proposed interpretation of 162 tokens/s as a compiler speedup.
 
 ### Prompt Context
 
@@ -285,3 +285,66 @@ Inspect `scripts/run-65568f6/acquisition.json`, `scripts/identities.txt`, `scrip
 ### Technical details
 
 All three panels used the same public input bytes. Each build averaged over 13 paired questions, preserving both orders per bootstrap draw. The rate change uses the ratio of summed times after equality checks. The graph gap ceiling divides the charged time by the remaining decode time.
+
+## Step 6. Replay a real coding conversation and verify generated behavior
+
+The gap, counting, mixed and Relay jobs finished and the next experiment received the GPU. I copied only the synthetic evidence and measurements, ran the authoring-host checks and completed the project report. The resulting experiment demonstrates why a successful artifact write cannot by itself establish task success. Both HTML files are preserved without edits.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Preserve the exact inputs, outputs, timing records, failures and technical explanation for one realistic task.
+
+**Inferred user intent** — Give later optimization work a usable comparison and expose how streaming affects an actual coding task.
+
+**Commit (code)** — `7853ec0` saved both held-out panels, both counting runs and the fresh GPU profile.
+
+**Commit (vault)** — `ae10d81e7bcae1a259f162ca57f33acb1141f852` was pushed and verified on go-go-parc main. The report is `Projects/2026/12/20/PROJECT REPORT - DC-025 - Measuring Qwen4 from verification rounds to a working program.md`.
+
+### What I did
+
+- Captured 78 measured typed calls, each with its own immediately preceding prime, at a fixed width of four. The Program, Identity and Scaled arms traversed identical sequences of 610 rounds apiece. Each delivered 1,554 IDs. All measured calls had full prompt hits. No measured call captured a new graph.
+- Ran the frozen Relay turn loop on the 32,768-position server, terminated it and started another process for the same five recorded bodies. Compared every tool name and argument object, finish, usage and delivered ID. Stored turn and per-invocation timing in `scripts/typed/`.
+- Tested both versions in Chrome, changed the harness to isolate independent failures and verified the final saved verdicts against a second run. Kept the failed Backspace behavior as an observed outcome.
+- Generated `scripts/report.json` and reran the historical comparison checks, the current measurement tests, the gap reduction and syntax checks. Documented the experiment in `index.md` and the project report.
+
+### Why
+
+A new invocation after an append-only turn may miss the cache. Treating every follow-up as warm would conceal 3,486 uncached prompt positions on the first invocation of turn two. Similarly a successful update receipt only proves that the workbench stored the HTML. Browser interaction measures the requested behavior directly.
+
+### What worked
+
+- The mixed programmed control produced 106.294 pooled HTTP tokens/s. Identity and Scaled produced 106.993 and 106.992. The fresh counting comparison had a small effect in the opposite direction for Scaled. The acquisition provides limited evidence for a consistent speed effect attributable to multiplication.
+- The first coding turn delivered 1,509 IDs across two invocations in 13.532 seconds. HTML arrived by 2.165 seconds. The second delivered 2,145 across three invocations in 18.276 seconds, with HTML by 3.492 seconds. The first creation call reported a 3,382-token cold prompt. Cache hits across the five invocations were 0, 3,072, 0, 3,072 and 4,608 tokens. All five replays matched. No recorder loss occurred.
+- Opening the board, preserving givens, rejecting row-only, column-only and box-only duplicates and legal keyboard entry all passed. The revision retained notes 2 and 6 on an independent empty cell after changing selection. Toggling 2 off left 6.
+
+### What didn't work
+
+- Both generated versions failed Backspace. Their key handlers call `enter(0)`, which treats zero as a duplicate if any peer is empty. I kept `"clear": false` and `"passed": false` in the saved verdicts. Changing the model output would invalidate this experiment.
+- An initial browser check emitted `Cannot set properties of undefined (setting 'register')`. An inert button reproduced the error with Playwright's `service_workers="block"` and produced no error without it. I removed that injected script. The opaque frame, CSP, offline context, network interception and Chrome sandbox remain. I moved the CSP to the parent to preserve the artifact doctype, fit the frame within the viewport and tested pencil marks in a separately empty cell. The resulting DOM showed two note spans and then one. A second run produced identical verdicts.
+- An aggregate QA assertion requiring identical archival and fresh plans failed with `AssertionError`. Comparing the first mismatching round revealed eight cases across both orders for question 105. Lookahead, no-route, route and shuffled requested width four at position 267 in the archive and eight in the rebuild. The candidate agreed with the rebuild. The archive's delivered IDs still matched. I corrected the Step 5 wording, added `different_plan_keys` to the report and added an eighth test separating work-plan changes from output divergence.
+
+### What I learned
+
+Keeping the visible transcript append-only does not guarantee a given prefix hit. This trace has identical delivered IDs across repeated executions yet the planner comparison with an older archive differs on one question. The two results concern different aspects of reproducibility.
+
+### What was tricky to build
+
+The initial browser test tried pencil input on the same cell that Backspace had failed to clear. A failure upstream could therefore invalidate the next test. A fresh cell isolates persistence and toggling. The first and fourth invocations generate HTML, while the third must read a saved artifact first. Using the fourth invocation's clock alone would understate the user's wait by about 1.77 seconds.
+
+### What warrants a second pair of eyes
+
+The browser test checks selected behaviors of one generated application. It cannot establish a general coding success rate. The archival width differences remain unattributed. Further repeated process-level trials would be needed to distinguish variability from changes in the execution environment.
+
+### What should be done in the future
+
+Use these paired inputs to evaluate changes inside verification and sampling. The measured host gaps supply less than one tenth of one percent improvement even under the most favorable per-prompt bound.
+
+### Code review instructions
+
+Follow `scripts/03-runbook.md`. Run `python3 -B scripts/test_measure.py` and compare the regenerated `scripts/measure.py` output with `scripts/report.json`. Read `scripts/typed/browser.jsonl` for the explicit negative verdicts and examine the corresponding tool arguments in `scripts/typed/relay.jsonl`.
+
+### Technical details
+
+The workbench's client clock covers the entire turn. The Python replay records each invocation independently. The inspector reports no lost IDs and checks completion-token counts. The report keeps the streams, per-family timings, uncertainty and verification plan differences separate from the browser outcome. All eight measurement tests and five archived protocol tests passed. The gap reducer and JSON regeneration reproduced their checked-in outputs.

@@ -25,6 +25,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(fault["key"], self.key)
         return fault
 
+    def test_changed_plan_with_equal_outputs(self):
+        self.trial["rounds"][0]["requested"] = 4
+        pair = measure.compare(self.original, self.current)
+        self.assertFalse(pair["failures"])
+        self.assertEqual(pair["different_plan_keys"], [self.key])
+
     def test_first_difference(self):
         self.trial["ids"][1] += 1
         self.assertEqual(self.issue()["index"], 1)
