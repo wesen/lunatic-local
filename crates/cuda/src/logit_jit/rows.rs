@@ -252,3 +252,6 @@ impl RowStorage {
         Ok(state)
     }
 }
+
+#[cfg(test)]
+mod tests;

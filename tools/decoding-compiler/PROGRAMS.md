@@ -164,6 +164,43 @@ also needs the normal model and draft arguments. Use the DC-001 and DC-002
 checkers against its output. The burst fixture targets the model-side
 proposer, independently of the CUDA path.
 
+## Reading complete target rows on single-slot Qwen4 CUDA
+
+The typed `on logits` handler observes the finite FP32 scores projected by the
+Qwen4 HF target before any `transform_logit`, sparse edit or grammar mask. It
+requires one CUDA device, one slot, and a head that materializes each row of
+at least two scores. Use positive temperature for the standalone examples in
+[rows.inference](programs/rows.inference). Greedy generation requires a
+programmed head, as in [margins.inference](programs/margins.inference).
+
+```text
+program Scaled {
+  param factor: f32 = 0.5
+  device counter rows
+  on logits(r) {
+    let pair = top2(r.values * factor)
+    rows += 1
+    observe margin(pair)
+  }
+}
+```
+
+`r.values` accepts the scalar map operations on each score, including
+multiplication by a finite factor of magnitude at most one and a finite,
+ordered clamp. Only the reduction sees the mapped values. `top2` selects
+distinct token IDs, breaking ties by smaller ID. `margin` subtracts the
+second score from the first after conversion to binary64. `observe` writes
+a private per-row summary. Only the evaluated row count is exported here.
+
+To retain distributions and selected events, see
+[Target score margins](INFERENCE.md#target-score-margins). A mode may own
+one row observer. Its count includes verification rows that never become
+delivered tokens. `execution.row_probe` reports the pinned revision, cache
+reuse, module preparation, graph preparation, completed head and row counts,
+and final counter readback time. Graph preparation covers the whole launch
+sequence. The runner clears the counters between requests, including when
+the graph is reused.
+
 ## Sampling on single-slot Qwen4 CUDA
 
 For a dense device transform, see [Compiling a logit transform to CUDA](INFERENCE.md#compiling-a-logit-transform-to-cuda).

@@ -172,3 +172,63 @@ Start with `tools/decoding-compiler/programs/rows.inference`. Run the compiler a
 ### Technical details
 
 The checked order is state declaration, zero or more pointwise operations, top two, margin, count, optional histogram and optional detail. The source parser checks the complete row and scalar expression forms before building CTK operations. The worker rechecks the actual instructions. A separate language extension would be required for general expressions over multiple independent rows.
+
+## Step 4. Generate the reduction and separate graph lifetime from counter lifetime
+
+I connected the row plan to a materialized Qwen4 HF projection. The observation runs before any dense transform or sampled token edits. A first kernel selects two candidates per row. A following single-thread kernel consumes the summaries in row order. The graph and functions remain resident, while each generation receives its own logical counter state.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement device execution, control its lifetime and qualify it on the Spark.
+
+**Inferred user intent** — Make it possible to run an observational program on real target scores while preserving the model's chosen output.
+
+**Commit (code)** — `0cc2691` — DC-026 Fuse read-only score maps with top-two reduction and fold bounded state per head
+
+### What I did
+
+- Factored `emit_ops` and `compile_module` out of the existing pointwise implementation. Only verified operands enter the generated source. The new headerless CUDA template in `crates/cuda/src/logit_jit/rows.rs` defines two entry points in one module.
+- Added ABI checks for `RowArgs` in `params.rs`. The launch reuses the projection size check and validates the row extent against `MAX_VERIFY_W`. The implementation writes fixed-width summaries, bounded counters and one page of selected details.
+- Changed `mode_graphs.rs` to cache the checked observation together with any destructive map. Runner storage lives longer than all captured graphs. Only a materialized head can activate the probe. The ordinary fused greedy path cannot supply a score buffer.
+- Constructed a private source tree at `/home/manuel/data/lunatic-spark/dc026-build` on bling from `edbcda8` with the checked DC-027 host files and the DC-026 runner patch. The tree excludes concurrent DC-028 sampling changes. Builds run in tmux sessions `dc026-build`, `dc026-runner`, `dc026-test-build` and `dc026-nvrtc`.
+
+### Why
+
+Summing state inside each producing block would require cross-block synchronization or concurrent atomic updates. The fold has at most 16 rows to process. Stream order already separates it from all producing blocks. Consecutive launches share the same fixed addresses, so resetting outside capture preserves totals across replay without recompiling functions.
+
+### What worked
+
+- `cargo test --offline --locked -p cuda --lib mode_graphs::tests` passed all five tests, including alternating row maps, changed histogram and event layout, and a repeated specialization under another revision.
+- The Spark reported cargo 1.100.0 and CUDA 13.0. A compile-only probe using `/usr/local/cuda/bin/nvcc -arch=sm_121 -x cu -cubin -o test-double.cubin -` accepted `__longlong_as_double(0x3fd0000000000000ULL)`.
+- `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin lunatic-local` finished successfully. The release unit test for the generated constants passed.
+- `cargo test --offline --locked --release -p cuda --features cuda --lib logit_jit::rows::tests::gb10_compile_without_device -- --ignored --nocapture` produced 21,176 bytes for the minimum plan and 20,976 for the 254-boundary plan with detail. This exercised NVRTC code generation without a CUDA context while DC-025 owned the device.
+
+### What didn't work
+
+No failed build or compilation checks in this step. A cubin only establishes code generation. Correctness, guard preservation, timing and end-to-end generation still require actual launches.
+
+### What I learned
+
+The first projection, ordinary decode and speculative verification wait in different functions. Joining the page to the invocation immediately after each existing wait covers native stochastic and programmed heads. Joining inside a capture would count compilation activity and miss subsequent replays.
+
+### What was tricky to build
+
+A runner can retain a row kernel after the last request. The explicit activity flag prevents an independent call to the sampling helper from using stale probe storage. A preallocated host page receives a same-stream copy only when the program requests detail. A per-head count of zero explicitly overwrites the previous page length. Finalization waits for outstanding device work before deactivating storage for reuse.
+
+### What warrants a second pair of eyes
+
+Review all fences, the order of graph and buffer destruction, and the counter reset at binding. Verify that the greedy compatibility check happens before enabling the observer. A graph using a retired function or an old pointer can produce plausible stale data even when the score calculation is correct.
+
+### What should be done in the future
+
+Compare direct and replayed summaries to a sorted reference, then run the DC-027 compatibility and cancellation driver. Measure the time for a fused map and reduction against a separate map and reduction on identical inputs.
+
+### Code review instructions
+
+Start at `Qwen4Cuda::bind_execution`, follow `bind_rows`, `launch_rows`, `completed_rows` and `finish_rows` in `qwen4_runner/rows.rs`. Inspect the memory offsets in `params.rs` and the two generated functions in `logit_jit/rows.rs`.
+
+### Technical details
+
+Each page has a 64-bit length and at most 16 pairs of a 64-bit row ordinal and binary64 margin. Each summary has an eight-byte margin and two 32-bit IDs. The counter allocation includes the 256 approved statistic slots and a saturation word. Physical storage uses 256 + 2,056 + 264 bytes on the device and 264 pinned host bytes. The generated reduction block uses 256 threads, matching the existing row sampler and baseline partition experiment.
