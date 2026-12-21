@@ -3,6 +3,7 @@
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {bits, parseLogit} from './logit.mjs'
+import {parseDevice, parseRows} from './rows.mjs'
 import {Cursor} from './source.mjs'
 import {compileHandler, fields} from './programs.mjs'
 import {parseFunction, validateFunctions} from './functions.mjs'
@@ -77,6 +78,10 @@ function parseHandler(p, program, shadow) {
   const row = p.id()
   if (program.symbols.has(row)) p.error('event binding conflicts with declaration ' + row, at)
   p.expect(')')
+  if (hook === 'logits') {
+    program.handlers.set(hook, {at, shadow, body:parseRows(p, program, row, checked, name)})
+    return
+  }
   if (hook === 'transform_logit') {
     program.handlers.set(hook, {at, shadow, body:parseLogit(p, program, row, checked)})
     return
@@ -289,7 +294,9 @@ function parseProgram(p) {
   p.expect('{')
   while (!p.take('}')) {
     const here = p.location, kind = p.id()
-    if (kind === 'on' || kind === 'shadow') {
+    if (kind === 'device') {
+      parseDevice(p, program, here, name)
+    } else if (kind === 'on' || kind === 'shadow') {
       parseHandler(p, program, kind === 'shadow')
     } else {
       if (!['param','state'].includes(kind) && !aggregate.has(kind)) p.error('unknown declaration ' + kind, here)
@@ -319,6 +326,9 @@ function parseProgram(p) {
     const start = program.handlers.get('request_start')
     if (start?.body) initializers.push(start.body)
     program.handlers.set('request_start', {at, shadow:false, body:sequence(at.line + 1, initializers)})
+  }
+  for (const [key, sym] of program.symbols) {
+    if (sym.kind.startsWith('device ') && !sym.updated) p.error('unused device state ' + key, sym.at)
   }
   for (const field of program.results) {
     const sym = program.symbols.get(field)
@@ -363,7 +373,7 @@ function specialize(p, program, params, name) {
     if (!body) p.error('empty handler ' + hook, at)
     let handler
     try {
-      handler = hook === 'transform_logit' ? body(params)
+      handler = hook === 'transform_logit' || hook === 'logits' ? body(params)
         : compileHandler(hook, shadow, b => body(b, params))
     } catch (e) {
       if (e.message.startsWith('line ')) p.error(e.message, at)
@@ -437,7 +447,7 @@ export function compile(source, file = 'input.inference') {
       const program = definitions.get(key)
       if (!program) p.error('unknown program ' + key, use.at)
       for (const [hook, h] of program.handlers) {
-        if (h.shadow || !(menu.has(hook) || transforms.has(hook))) continue
+        if (h.shadow || !(menu.has(hook) || transforms.has(hook) || hook === 'logits')) continue
         if (owners.has(hook)) p.error('conflicting action owners for ' + hook, use.at)
         owners.add(hook)
       }

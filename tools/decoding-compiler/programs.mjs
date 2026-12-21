@@ -79,7 +79,7 @@ function handler(last, statements, file, line, fail) {
   if (!call || !ts.isCallExpression(call) || !['on','shadow'].includes(call.expression.getText()) ||
       call.arguments.length !== 2 || !ts.isStringLiteral(call.arguments[0])) fail(file,'expected on(hook, handler)')
   const hook = call.arguments[0].text
-  if (hook === 'transform_logit') fail(call,'transform_logit requires typed inference source')
+  if (hook === 'transform_logit' || hook === 'logits') fail(call,hook + ' requires typed inference source')
   if (!Object.hasOwn(fields,hook)) fail(call,'unknown hook')
   const fn = call.arguments[1]
   if (!ts.isArrowFunction(fn) || fn.parameters.length !== 1 || !ts.isIdentifier(fn.parameters[0].name)) fail(fn,'expected one event parameter')

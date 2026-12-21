@@ -223,3 +223,46 @@ test('logit maps are bounded, exclusive, typed and pure', () => {
   const p = program('on transform_logit(x){return x.value * 0.5} on before_sample(s){s.mask(2)}')
   assert.equal(p.artifact.version, 2)
 })
+
+test('row pipeline, specialization, widening and named destinations', () => {
+  const json = readFileSync(new URL('../../crates/inference-programs/tests/rows.json', import.meta.url), 'utf8')
+  const source = fixture('rows.inference')
+  assert.equal(JSON.stringify(compile(source)), json.trim())
+  const doc = compile(source.replace('0.5','-0').replace('0.25','0'))
+  assert.deepEqual(doc.programs.map(p => ops(p.artifact)[1].mul_bits), [2147483648,0])
+  const p = program(`
+    device counter rows
+    device histogram gap(0.25,1.0)
+    on logits(r) {
+      let d = margin(top2(clamp(r.values*0.5,-1,1)))
+      rows += 1
+      gap.observe(d)
+      if d < 0.25 { emit closeChoice {row:r.row,gap:d} }
+    }`)
+  assert.deepEqual(ops(p.artifact), [
+    {rows_state:['rows',['gap',[[1070596096,0],[1072693248,0]]]]},
+    {mul_bits:1056964608}, {clamp_bits:[3212836864,1065353216]}, 'top2','margin',
+    {rows_count:'rows'}, {rows_histogram:'gap'}, {rows_event:['closeChoice',[1070596096,0]]},
+  ])
+  assert.deepEqual(p.events.logits, {channel:'closeChoice',fields:['head','row','gap']})
+  assert.deepEqual({...p.result_types}, {rows:'counter',gap:'map'})
+})
+
+test('row operand kinds and statistics are checked before publication', () => {
+  const input = 'device counter rows device histogram h(1,2) on logits(r) {let d = margin(top2(r.values)) rows += 1 h.observe(d)}'
+  for (const [from,to,error] of [
+    ['r.values','r.row',/top2 requires a row/],
+    ['r.values','0.5',/top2 requires a row/],
+    ['r.values','r.values*2',/magnitude/],
+    ['device counter','counter',/device counter/],
+    ['rows +=','h +=',/device counter/],
+    ['h.observe','rows.observe',/device histogram/],
+    ['(1,2)','(1,1)',/increasing/],
+    ['(1,2)','(2,1)',/increasing/],
+    ['(1,2)','(1,1e999)',/finite/],
+    ['(1,2)','(' + Array.from({length:255},(_,i) => i).join(',') + ')',/statistic budget/],
+    ['on logits','shadow logits',/shadow/],
+  ]) assert.throws(() => program(input.replace(from,to)), error)
+  assert.throws(() => compile('program A {' + input + '} program B {' + input + '} mode Both { use A use B }'), /owners/)
+  assert.throws(() => compileTS('on("logits", x => {})'), /typed inference/)
+})

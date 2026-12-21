@@ -12,6 +12,8 @@ use std::{
 
 pub mod catalog;
 mod logit;
+mod rows;
+pub use rows::{RowEvent, RowHistogram, RowPlan};
 pub use logit::{LogitMap, LogitOp};
 #[cfg(unix)]
 pub mod control;
@@ -28,12 +30,18 @@ fn schemas() -> &'static BTreeMap<String, Vec<String>> {
 pub const MAX_BYTES: usize = 65536;
 const MAX_OPS: usize = 256;
 const MAX_PROGRAMS: usize = 16;
-const MAX_BUCKETS: usize = 256;
+pub const MAX_BUCKETS: usize = 256;
 const REGISTERS: usize = 32;
 type Cell = u8;
 #[derive(Deserialize, Serialize, Debug, Clone)]
 #[serde(rename_all = "snake_case")]
 enum Op {
+    RowsState(String, Option<(String, Vec<[u32; 2]>)>),
+    Top2,
+    Margin,
+    RowsCount(String),
+    RowsHistogram(String),
+    RowsEvent(String, [u32; 2]),
     MulBits(u32),
     ClampBits(u32, u32),
     Field(Cell, String),
@@ -67,6 +75,8 @@ struct File {
     code: Vec<Instruction>,
     #[serde(skip)]
     logit_map: Option<LogitMap>,
+    #[serde(skip)]
+    row_plan: Option<RowPlan>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     activation: Option<activation::Spec>,
 }
@@ -158,6 +168,10 @@ impl File {
                 _ => None,
             })
             .collect::<std::collections::BTreeSet<_>>();
+        if let Some(plan) = &self.row_plan {
+            let reads = if plan.event.is_some() { vec!["values", "row"] } else { vec!["values"] };
+            return json!({"hook":self.hook,"role":role,"reads":reads,"shadow":false});
+        }
         if self.logit_map.is_some() {
             return json!({"hook":self.hook,"role":role,"reads":["value"],"shadow":false});
         }
@@ -176,6 +190,11 @@ impl File {
         ensure!(!pure || !self.shadow, "transform cannot run in shadow mode");
         let n = self.code.len();
         ensure!((1..=MAX_OPS).contains(&n), "instruction budget exceeded");
+        if self.hook == "logits" {
+            ensure!(!self.shadow, "logits cannot run in shadow mode");
+            self.row_plan = Some(RowPlan::check(&self.code)?);
+            return Ok(());
+        }
         if self.hook == "transform_logit" {
             self.logit_map = Some(LogitMap::check(&self.code)?);
             return Ok(());
@@ -212,6 +231,8 @@ impl File {
                     );
                 }
                 match &ins.op {
+                    Op::RowsState(..) | Op::Top2 | Op::Margin | Op::RowsCount(..)
+                    | Op::RowsHistogram(..) | Op::RowsEvent(..) => bail!("row operation outside logits"),
                     Op::MulBits(_) | Op::ClampBits(..) => bail!("device operation outside transform_logit"),
                     Op::Edit(key, a, b) => {
                         ensure!(
@@ -438,7 +459,7 @@ impl Program {
         fields: Fields,
         request: u64,
     ) -> Option<&'a str> {
-        if file.logit_map.is_some() {
+        if file.logit_map.is_some() || file.row_plan.is_some() {
             return None;
         }
         let started = std::time::Instant::now();
@@ -451,7 +472,9 @@ impl Program {
         while let Some(ins) = file.code.get(pc) {
             pc += 1;
             match &ins.op {
-                Op::MulBits(_) | Op::ClampBits(..) => unreachable!("verified device handler"),
+                Op::RowsState(..) | Op::Top2 | Op::Margin | Op::RowsCount(..)
+                | Op::RowsHistogram(..) | Op::RowsEvent(..)
+                | Op::MulBits(_) | Op::ClampBits(..) => unreachable!("verified device handler"),
                 Op::Field(dst, key) => {
                     r[*dst as usize] = fields
                         .iter()
@@ -917,6 +940,7 @@ impl Registry {
             "attachment budget exceeded"
         );
         let program = self.compile(artifact)?;
+        ensure!(program.handler("logits").is_none(), "logits requires the inference catalog");
         ensure!(program.handler("transform_logit").is_none(), "transform_logit requires the inference catalog");
         for (other, active) in live.iter() {
             if other != name {

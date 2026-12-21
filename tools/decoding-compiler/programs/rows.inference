@@ -1,0 +1,11 @@
+program Scaled {
+  param factor: f32 = 0.5
+  device counter rows
+  on logits(r) {
+    let pair = top2(r.values * factor)
+    rows += 1
+    observe margin(pair)
+  }
+}
+mode HalfScale { use Scaled }
+mode QuarterScale { use Scaled(factor=0.25) }
