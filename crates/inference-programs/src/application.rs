@@ -389,6 +389,20 @@ mod tests {
                         .unwrap()
                         .project(&previous, 6, &mut masks)
                         .unwrap();
+                    let cursor = session.cursor().unwrap();
+                    let table = cursor.mask_table(6).unwrap();
+                    let mut args = [[u32::MAX; 2]; 3];
+                    assert_eq!(cursor.mask_rows(&previous, &mut args).unwrap(), live);
+                    for (i, [node, remaining]) in args.into_iter().enumerate() {
+                        let [a, b] = table[node as usize];
+                        let mut bits = 0;
+                        for &[id, cost] in &table[a as usize..b as usize] {
+                            if cost < remaining {
+                                bits |= 1 << id;
+                            }
+                        }
+                        assert_eq!(bits, masks[i]);
+                    }
                     let mut rows = 0;
                     for (i, &id) in previous.iter().enumerate() {
                         if i > 0 && !session.deliver(id, &mut |_| true).unwrap_or(false) {

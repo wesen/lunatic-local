@@ -199,6 +199,24 @@ mod tests {
     const V: Variant = Variant::Verify(4, true, VerifyHead::Greedy, false);
 
     #[test]
+    fn sample_code_distinguishes_operand_bits_and_packed_rows() -> Result<()> {
+        let mut cache = ModeGraphs::<usize, usize>::new();
+        let fixed = |value: f32| SamplePolicy::Fixed {
+            params: [None; 4],
+            edits: vec![(0, value.to_bits())],
+            square: false,
+        };
+        let policies = [fixed(0.), fixed(-0.), fixed(0.), SamplePolicy::Packed, fixed(0.)];
+        for (i, p) in policies.iter().enumerate() {
+            let hit = cache.select(A, None, None, None, Some(p), || Ok(i))?;
+            assert_eq!(hit, matches!(i, 2 | 4));
+            assert_eq!(cache.kernel(), Some(&[0, 1, 0, 3, 0][i]));
+            assert_eq!(cache.sampler(), Some(p));
+        }
+        Ok(())
+    }
+
+    #[test]
     fn alternation_reuses_both_shapes_and_retires_the_least_recent() {
         let mut cache = ModeGraphs::new();
         let mut ids = Vec::new();

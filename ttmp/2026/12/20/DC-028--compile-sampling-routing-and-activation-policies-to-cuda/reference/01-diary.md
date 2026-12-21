@@ -215,3 +215,56 @@ Read `SamplePolicy`, `mode_graphs.rs`, `logit_jit/sampler.rs`, `sample_rows.cuh`
 ### Technical details
 
 A gain in [0,1] attenuates a score without amplifying its magnitude. Multiplication rounds before the independent bias addition. Both dynamic and constant plans retain the existing sampling validation. Width capacity is the runner's `MAX_VERIFY_W`.
+
+
+## Step 5. Define equal-input tests and the live schedule
+
+With the release builds available, I prepared fixtures that distinguish application semantics from launch costs. The GPU is shared with the reproduction panel, so these checks are deliberately staged before measurement.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-028, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I added direct and replay comparisons against the native sampler, a test over every two-token suffix in a small finite language, guard-column tests for BF16 and FP32, and exact affine-versus-bias controls at 1, 64 and 65 rows. The live driver covers repeated order reversal, prefix changes, cancellation, mode retirement and both profile paths.
+
+### Why
+
+Text equality can conceal different weights, a stale pointer or a corrupted unused activation. Equal inputs and exact representations expose those errors directly.
+
+### What worked
+
+All eleven CPU tests in the CUDA crate, fifteen inference library tests and eight registry tests passed. The CLI regenerated `05-panel.json` byte for byte. The ignored hardware tests compiled on the Spark. The DC-028 doctor check passed.
+
+### What didn't work
+
+The initial test fixture borrowed a mutable temporary `usize::MAX` and emitted a compiler warning. I changed it to a local work counter before collecting results.
+
+### What I learned
+
+One-hot activations at the first coordinate and exact BF16 expert weights e/256 let the routing fixture force identical rank by two different legal operations. Equal original logits must give bit-identical selected weights.
+
+### What was tricky to build
+
+Kernel launch configuration and scratch sizes must match the small-row and large-row paths independently. The fused kernel includes quantization and the larger arm starts after the gate projection.
+
+### What warrants a second pair of eyes
+
+The router cost samples cover different work on each side of the threshold. Only comparisons within the same width have an interpretation.
+
+### What should be done in the future
+
+Run the hardware tests, activation study and two complete isolated live schedules after the GPU handoff.
+
+### Code review instructions
+
+Check the GPU oracle first in `policy_tests.rs`, the paired sampler test in `logit_jit/tests.rs` and the program fixture in `04-panel.inference`. Then inspect the coverage of the generated JSON against the registry.
+
+### Technical details
+
+The timing protocol follows the 31 measured replays of DC-024 with an untimed warmup. The request driver uses the DC-025 output length and two repetitions of both arm orders.

@@ -229,7 +229,7 @@ pub struct Ink2GqaArgs {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Ink2RouteArgs {
     pub logits: DPtr,        // const f32* or const bf16* [tokens, n_experts]
-    pub bias: DPtr,          // const f32* [n_experts] (0 = none)
+    pub bias: DPtr,          // Qwen4 softmax [scale,bias] per expert, sigmoid scalar (0 = none)
     pub out_ids: DPtr,       // i32* [tokens, top_k]
     pub out_weights: DPtr,   // f32* [tokens, top_k]
     pub tokens: i32,
@@ -731,7 +731,7 @@ pub const INK2_TC_DYN_SMEM: u32 = 147_456; // 144 KiB dynamic smem for sm_100a/s
 pub struct Ink2MoePrepFusedArgs {
     pub x: DPtr,              // const bf16* [tokens, hidden]
     pub gate_w: DPtr,         // const bf16* [n_experts, hidden]
-    pub bias: DPtr,           // const f32* [n_experts] (0 = none)
+    pub bias: DPtr,           // Qwen4 softmax [scale,bias] per expert, sigmoid scalar (0 = none)
     pub logits_scratch: DPtr, // f32* [tokens, n_experts]
     pub out_ids: DPtr,        // i32* [tokens, top_k]
     pub out_weights: DPtr,    // f32* [tokens, top_k]

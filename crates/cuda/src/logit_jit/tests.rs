@@ -4,7 +4,7 @@ use crate::{
     runtime::{Device, DeviceBuffer, Graph},
 };
 use inference_programs::{
-    SamplePlan,
+    SamplePlan, SamplePolicy,
     catalog::{Catalog, Selection},
 };
 use serde_json::Value;
@@ -164,22 +164,48 @@ fn sampler(ctx: &Context, kernels: &Kernels, stream: &Stream, kernel: &LogitKern
             sa,
         )
     };
+    let maps = from_compiler()?;
+    let packed = sampler::Sampler::compile(ctx, Some(&maps[0]), &SamplePolicy::Packed)?;
+    let fixed = sampler::Sampler::compile(
+        ctx,
+        Some(&maps[0]),
+        &SamplePolicy::Fixed {
+            params: [None; 4],
+            edits: vec![(0, 1f32.to_bits()), (2, f32::NEG_INFINITY.to_bits())],
+            square: false,
+        },
+    )?;
     let mut baseline = None;
-    for run in ["control", "direct", "graph"] {
+    for run in [
+        "control",
+        "direct",
+        "graph",
+        "fixed",
+        "packed",
+        "fixed-graph",
+        "packed-graph",
+    ] {
         scores.write(
             0,
             bytemuck::cast_slice(if run == "control" { &expected } else { &raw }),
         )?;
         mask.write(0, bytemuck::cast_slice(&header))?;
-        let cap = (run == "graph")
+        let cap = run
+            .ends_with("graph")
             .then(|| Graph::begin_capture_relaxed(stream))
             .transpose()?;
-        if run != "control" {
-            unsafe {
-                kernel.launch(kernels, stream, &mut args)?;
+        unsafe {
+            if run.starts_with("fixed") {
+                fixed.launch(kernels, stream, &mut sa)?;
+            } else if run.starts_with("packed") {
+                packed.launch(kernels, stream, &mut sa)?;
+            } else {
+                if run != "control" {
+                    kernel.launch(kernels, stream, &mut args)?;
+                }
+                sample(&mut sa)?;
             }
         }
-        sample(&mut sa)?;
         let graph = cap.map(|c| c.end()?.instantiate(0)).transpose()?;
         if let Some(g) = &graph {
             g.launch(stream)?;
@@ -191,7 +217,9 @@ fn sampler(ctx: &Context, kernels: &Kernels, stream: &Stream, kernel: &LogitKern
         mask.read(4, bytemuck::cast_slice_mut(&mut errors))?;
         assert_eq!(&ids[..2], &[3, 1]);
         assert_eq!(errors, [0, 0, 1, 0]);
-        assert_eq!(ids, *baseline.get_or_insert(ids));
+        let mut values = [0u32; 16];
+        scores.read(0, bytemuck::cast_slice_mut(&mut values))?;
+        assert_eq!((ids, values), *baseline.get_or_insert((ids, values)));
         println!("{run} ids={ids:?} errors={errors:?}");
     }
     Ok(())
@@ -245,6 +273,104 @@ fn gb10_map_intervals() -> Result<()> {
             buf.read(0, bytemuck::cast_slice_mut(&mut first))?;
             assert_eq!(first, [1.5]);
             println!("rows={rows} vocab={vocab} graph={graph} us={us:?}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a CUDA device and NVRTC"]
+fn gb10_policy_intervals() -> Result<()> {
+    use crate::runtime::Event;
+    let device = Device::get(0)?;
+    let ctx = Context::primary(&device)?;
+    let stream = Stream::new(&ctx, 0)?;
+    let kernels = Kernels::load_auto(&ctx, device.sm()?)?;
+    let map = from_compiler()?.remove(0);
+    let dense = LogitKernel::compile(&ctx, &map)?;
+    let plan = SamplePlan {
+        params: [0.8, 0.95, 0.1, 20.],
+        edits: vec![(0, 1.), (1, f32::NEG_INFINITY)],
+        square: true,
+    };
+    let fixed = sampler::Sampler::compile(
+        &ctx,
+        Some(&map),
+        &SamplePolicy::Fixed {
+            params: plan.params.map(|x| Some(x.to_bits())),
+            edits: plan
+                .edits
+                .iter()
+                .map(|&(id, d)| (id, d.to_bits()))
+                .collect(),
+            square: true,
+        },
+    )?;
+    let begin = Event::new_timed(&ctx)?;
+    let end = Event::new_timed(&ctx)?;
+    for rows in [1, 4, 16] {
+        let vocab = 248_320;
+        let raw: Vec<_> = (0..rows * vocab)
+            .map(|i| (i % vocab) as f32 / vocab as f32)
+            .collect();
+        let scores = DeviceBuffer::alloc(&ctx, raw.len() * 4)?;
+        let mut args = LogitMapArgs::checked(scores.ptr(), scores.len(), rows, vocab)?;
+        let out = DeviceBuffer::alloc(&ctx, rows * 4)?;
+        let seeds = DeviceBuffer::alloc(&ctx, rows * 8)?;
+        let plans = DeviceBuffer::alloc(&ctx, rows * SamplePlan::STRIDE * 4)?;
+        let mut data = vec![0.; SamplePlan::STRIDE];
+        plan.pack(&mut data);
+        plans.write(0, bytemuck::cast_slice(&data.repeat(rows)))?;
+        let mut sa = Ink2VocabRedArgs {
+            logits: scores.ptr(),
+            part_vals: plans.ptr(),
+            out_tok: out.ptr(),
+            rng_ptr: seeds.ptr(),
+            rows: rows as i32,
+            vocab_size: vocab as i32,
+            unpadded_vocab: vocab as i32,
+            num_parts: SamplePlan::STRIDE as i32,
+            ..Default::default()
+        };
+        let mut expected = None;
+        for fused in [false, true] {
+            let capture = Graph::begin_capture_relaxed(&stream)?;
+            unsafe {
+                if fused {
+                    fixed.launch(&kernels, &stream, &mut sa)?;
+                } else {
+                    dense.launch(&kernels, &stream, &mut args)?;
+                    kernels.launch(
+                        "q4_program_sample",
+                        &LaunchConfig::new([rows as u32, 1, 1], [256, 1, 1], &stream),
+                        &mut sa,
+                    )?;
+                }
+            }
+            let graph = capture.end()?.instantiate(0)?;
+            let mut ids = vec![0u32; 32 * rows];
+            let mut us = vec![];
+            // One warmup plus the 31 measured replays of gb10_map_intervals.
+            for i in 0..=31 {
+                scores.write(0, bytemuck::cast_slice(&raw))?;
+                let draw: Vec<u64> = ((i * rows) as u64..((i + 1) * rows) as u64).collect();
+                seeds.write(0, bytemuck::cast_slice(&draw))?;
+                begin.record(&stream)?;
+                graph.launch(&stream)?;
+                end.record(&stream)?;
+                end.synchronize()?;
+                if i > 0 {
+                    us.push(end.elapsed_ms(&begin)? * 1000.);
+                }
+                out.read(0, bytemuck::cast_slice_mut(&mut ids[i * rows..][..rows]))?;
+            }
+            us.sort_by(f32::total_cmp);
+            println!(
+                "sample rows {rows} fused {fused} median_us {} draws {}",
+                us[us.len() / 2],
+                ids.len()
+            );
+            assert_eq!(&ids, expected.get_or_insert_with(|| ids.clone()));
         }
     }
     Ok(())

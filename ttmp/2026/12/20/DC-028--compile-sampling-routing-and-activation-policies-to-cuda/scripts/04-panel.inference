@@ -1,0 +1,21 @@
+program Trace {
+  on select_verify_width(r) { if r.has(4) { return pick(4) } return native }
+  on delivery_id(t) { emit token { i: t.index, id: t.token_id } }
+  on round_end(r) {
+    emit round { position: r.position, width: r.width, matched: r.matched, callbacks: r.callback_count }
+  }
+}
+program Scale { on transform_logit(x) { return x.value * 0.5 } }
+program Filter { on before_sample(s) { s.min_p(0.1) s.top_k(20) s.bias(0,1.0) s.mask(1) s.square() } }
+program Fused { on before_sample(s) { s.fuse() s.min_p(0.1) s.top_k(20) s.bias(0,1.0) s.mask(1) s.square() } }
+program Conditional { on before_sample(s) { if s.index > 0 { s.bias(s.previous_id,0.01) } } }
+program Packed { on before_sample(s) { s.fuse() if s.index > 0 { s.bias(s.previous_id,0.01) } } }
+program Attenuate { on before_route(r) { if r.layer == 0 { r.rank_scale(0,0.5) r.bias(0,2.0) } } }
+program Grammar { on before_sample(s) { s.fuse() } }
+program Plain { on select_proposer(p) { return pick(plain) } }
+mode Staged { use Trace use Scale use Filter }
+mode Combined { use Trace use Scale use Fused }
+mode Dynamic { use Trace use Conditional }
+mode Generated { use Trace use Packed }
+mode Ranked { use Trace use Attenuate use Fused use Scale }
+mode Single { use Trace use Plain use Fused use Scale }

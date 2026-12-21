@@ -6,6 +6,8 @@
 
 mod activation;
 mod grammar;
+#[cfg(test)]
+mod policy_tests;
 mod rows;
 use rows::{DeviceKernels, RowHooks};
 use crate::logit_jit::rows::RowKernel;
@@ -115,7 +117,7 @@ impl SuffixHashTable {
         propose_periodic_history(&self.hist, block, vocab)
     }
 
-    /// Try extending `block[0..8]` up to `MAX_VERIFY_W` (`16`) using an exact 4-gram (or 3-gram) match.
+    /// Try extending `block[0..8]` to 12 or 16 entries within `MAX_VERIFY_W` using an exact 4-gram (or 3-gram) match.
     /// Returns the total extended width (`8`, `12`, or `16`).
     fn try_extend(&self, block: &mut [u32; MAX_VERIFY_W], cur_len: usize) -> usize {
         if cur_len < 4 || self.hist.len() < 8 {
