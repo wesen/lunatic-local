@@ -1,7 +1,7 @@
 ---
 Title: Compile sampling routing and activation policies to CUDA
 Ticket: DC-028
-Status: active
+Status: complete
 Topics:
     - architecture
     - analysis
@@ -10,10 +10,10 @@ Intent: long-term
 Owners: []
 RelatedFiles: []
 ExternalSources: []
-Summary: "Specialize sampling, constrained decoding, expert ranking and activation edits without changing their defined semantics or access policy."
-LastUpdated: 2026-12-20T18:53:43.550251209-05:00
-WhatFor: "Build on DC-026, measure with DC-025 and use DC-027 for diagnostics."
-WhenToUse: "Use before adding a generated policy at any of the three model sites."
+Summary: Specialize sampling, constrained decoding, expert ranking and activation edits without changing their defined semantics or access policy.
+LastUpdated: 2026-12-20T19:53:16.231273101-05:00
+WhatFor: Build on DC-026, measure with DC-025 and use DC-027 for diagnostics.
+WhenToUse: Use before adding a generated policy at any of the three model sites.
 ---
 
 # Compile sampling routing and activation policies to CUDA
@@ -73,3 +73,7 @@ The device tests and both live executables require CUDA. The compiler artifact a
 - [DC-026 — Compile parallel operations and device state with CTK](../DC-026--compile-parallel-operations-and-device-state-with-ctk/index.md)
 - [DC-027 — Program GPU probes and stream metrics into Relay](../DC-027--program-gpu-probes-and-stream-metrics-into-relay/index.md)
 - [DC-029 — Evaluate GPU resident speculative decoding across rounds](../DC-029--evaluate-gpu-resident-speculative-decoding-across-rounds/index.md)
+
+## Published report
+
+[Compiling sampling and model policies for Qwen4](https://github.com/go-go-golems/go-go-parc/blob/2ae639b7cf5c152bca006af4aa61454640fd338d/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-028%20-%20Compiling%20sampling%20and%20model%20policies%20for%20Qwen4.md) is the technical analysis in the go-go-parc vault.

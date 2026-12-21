@@ -321,3 +321,56 @@ Rebuild the panel with the command in `index.md`, run `07-compare.py` and compar
 ### Technical details
 
 The request sequence credited [36, 0, 36, 0] prompt tokens for unedited, ranked, repeated ranked and restored execution. Staged and fused heads reported identical distributions over 77 greedy and 85 sampled rows. The 35 inference-program tests and 11 host-side CUDA tests passed. The local Python formatter shim was absent from the selected interpreter. I checked the installed formatter on a one-line input, then formatted and linted the three acquisition and analysis scripts.
+
+
+## Step 7. Publish the policy analysis
+
+I wrote the final project report around a two-token counterexample. Reversing the dense transform and a sparse edit changes the greedy choice even when every intermediate value has an exact binary32 representation. This gives the reader a concrete reason to inspect the order of writes and barriers in the CUDA sampler.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-028, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I followed the policy from the language front ends through binding and graph capture. I documented the grammar walk, expert ranking and activation tests, then checked the tables against `scripts/retest.log`, `scripts/mask.log` and `scripts/08-results.txt`. I included reproduction commands and links to the observer, application, benchmark and compiler reports.
+
+### Why
+
+The sampling work has three separate costs. The operator needs to know how much time the first compilation requires, how long the isolated kernel runs and what a client observes across repeated requests. Combining those measurements would obscure which changes affect a warm service.
+
+### What worked
+
+Validated the note metadata and all five Obsidian links. Committed only the new report in go-go-parc, pushed `main` and confirmed that `git ls-remote origin refs/heads/main` returned `2ae639b7cf5c152bca006af4aa61454640fd338d`.
+
+### What didn't work
+
+Removing one launch increased the measured median sampler time at every tested width. The largest difference was 213.888 µs at sixteen rows. I kept fusion opt-in and reported the negative result.
+
+### What I learned
+
+One block per row leaves 970 vocabulary entries per thread for the dense operation. The separate map can distribute the same vocabulary across blocks. The observations motivate a profiling experiment but do not isolate the cause of the slowdown.
+
+### What was tricky to build
+
+The first fused request included a 253.664 ms compile. The paired rate for replay, 136.093 to 133.279 tokens/s, uses only warm requests. I also separated the two histogram comparisons from the independent 4,092-token context boundary case.
+
+### What warrants a second pair of eyes
+
+Check the test’s equivalence relation for packed routing assignments. The order within an expert’s span can vary. Ordered IDs, softmax weights, offsets and membership of each span must still agree. The report explains the initial failure and the corrected assertion.
+
+### What should be done in the future
+
+Profile memory access and thread utilization before pursuing a multi-block sampler. A future comparison must count the merge of partial results and preserve the draw for each logical position.
+
+### Code review instructions
+
+Review the [published report](https://github.com/go-go-golems/go-go-parc/blob/2ae639b7cf5c152bca006af4aa61454640fd338d/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-028%20-%20Compiling%20sampling%20and%20model%20policies%20for%20Qwen4.md). Run `python3 scripts/07-compare.py | diff - scripts/08-results.txt` from the ticket directory, then compare the isolated timings with the GPU logs.
+
+### Technical details
+
+Source revision `8a3d122` includes the preserved traces and the decision. The vault note is `Projects/2026/12/20/PROJECT REPORT - DC-028 - Compiling sampling and model policies for Qwen4.md`. It was published separately from the implementation.

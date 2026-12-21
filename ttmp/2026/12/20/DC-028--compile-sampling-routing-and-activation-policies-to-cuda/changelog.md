@@ -15,3 +15,7 @@ Shared the native CUDA sampler in c1ac53e. Added opt-in fused policies, device m
 ## 2026-12-20
 
 Validated the opt-in sampler, both routing branches, activation summaries and grammar projection on GB10. Graph and direct calls matched. Greedy graph throughput fell 2.068 percent, so fusion stays opt-in.
+
+## 2026-12-20
+
+Published the reviewed technical analysis in go-go-parc at 2ae639b7cf5c152bca006af4aa61454640fd338d. Verified the main branch on origin.
