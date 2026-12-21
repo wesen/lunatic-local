@@ -1,0 +1,18 @@
+verified generations per arm 182 schedules 26 cold equals warm schedules 23 cancelled undelivered 36
+equal warm output IDs across width policies 13
+Native graph marked False tokens/s 109.33 first_ms_p50 3.036 callback_ms_p95 28.387
+Native graph marked True tokens/s 109.482 first_ms_p50 3.034 callback_ms_p95 28.277
+Native direct marked False tokens/s 108.76 first_ms_p50 3.026 callback_ms_p95 28.469
+Native direct marked True tokens/s 108.707 first_ms_p50 3.019 callback_ms_p95 28.489
+Native profile marked False tokens/s 109.946 first_ms_p50 3.045 callback_ms_p95 28.275
+Native profile marked True tokens/s 109.916 first_ms_p50 3.035 callback_ms_p95 28.131
+Native graphs 1188 pairs 576 equal_width 492 decode_ns 29800495523 all_ns 23630848 pair_ns 11368960 pair_us 19.738
+Native pair_gain_pct 0.038165 all_gain_pct 0.07936 worst_all_fraction_pct 0.16006 question 122 required_pct 2.91262 decision stop
+Fixed(4) graph marked False tokens/s 104.449 first_ms_p50 3.036 callback_ms_p95 24.313
+Fixed(4) graph marked True tokens/s 104.653 first_ms_p50 3.032 callback_ms_p95 24.152
+Fixed(4) direct marked False tokens/s 103.894 first_ms_p50 3.023 callback_ms_p95 24.338
+Fixed(4) direct marked True tokens/s 103.972 first_ms_p50 3.02 callback_ms_p95 24.325
+Fixed(4) profile marked False tokens/s 104.934 first_ms_p50 3.038 callback_ms_p95 24.125
+Fixed(4) profile marked True tokens/s 104.911 first_ms_p50 3.033 callback_ms_p95 24.147
+Fixed(4) graphs 1336 pairs 652 equal_width 652 decode_ns 31223014344 all_ns 23503776 pair_ns 11496032 pair_us 17.632
+Fixed(4) pair_gain_pct 0.036833 all_gain_pct 0.075334 worst_all_fraction_pct 0.09816 question 146 required_pct 2.91262 decision stop

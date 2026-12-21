@@ -22,7 +22,7 @@ Test whether keeping successive speculative rounds on the GPU can reduce exposed
 
 ## Start here
 
-[Executing bounded speculative rounds on the GPU](design-doc/01-executing-bounded-speculative-rounds-on-the-gpu.md) is the intern guide. The implementation work remains open. [Tasks](tasks.md) lists the deliverables and [the diary](reference/01-diary.md) records the source review, experiments and publication.
+[Executing bounded speculative rounds on the GPU](design-doc/01-executing-bounded-speculative-rounds-on-the-gpu.md) is the intern guide. The measured decision is to retain ordinary replay. [Tasks](tasks.md) lists the deliverables and [the diary](reference/01-diary.md) records the source review, experiments and publication.
 
 ## Evidence
 
@@ -35,11 +35,30 @@ s=$(echo ttmp/2026/12/20/DC-029*/scripts)
 python3 "$s/01-pair-bound.py"
 ```
 
-## Work to complete
+## Refreshed result on the held-out panel
 
-- Refresh the timing bound with matched traces and document the decision to prototype or stop.
-- If justified, implement one bounded experimental multi-round graph with explicit state, delivery and cancellation rules.
-- Compare every boundary with uninterrupted execution and publish performance and correctness evidence or a documented negative decision.
+The `--gap-prompts` option in `perf_qwen4_cuda` pairs native and width-four runs. All 546 generations agreed across corresponding graph, direct and profiled arms. The [counterfactual](scripts/04-bound.py) joins 3,815 actual GPU intervals, including setup and cancellation, to their requests. Of those, 2,524 were warmed verification graphs.
+
+| Policy | Warm graphs | Pairs | Charged delay | Throughput ceiling |
+|---|---:|---:|---:|---:|
+| Native | 1,188 | 576 | 11.368960 ms | 0.038165% |
+| Fixed four | 1,336 | 652 | 11.496032 ms | 0.036833% |
+
+The largest per-case estimate even after charging every transition was 0.16006% of elapsed time. The documented 3% gain requires 2.91262%. This ends the investigation before a multi-round prototype. There is no change to delivery, state reuse or serving.
+
+From the repository root, reproduce the [recorded result](scripts/trace/result.txt) without a GPU.
+
+```sh
+s=$(echo ttmp/2026/12/20/DC-029*/scripts)
+python3 "$s/04-bound.py" "$s/trace" | diff - "$s/trace/result.txt"
+```
+
+For a fresh acquisition use an idle Spark with Nsight Systems and run these commands in tmux. The second argument to the script must match the DC-011 digest. The output directory is new for each series.
+
+```sh
+cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda
+bash "$s/03-profile.sh" "$s/fresh" ../dc11-questions.jsonl ../q4 ../draft
+```
 
 ## Related tickets
 

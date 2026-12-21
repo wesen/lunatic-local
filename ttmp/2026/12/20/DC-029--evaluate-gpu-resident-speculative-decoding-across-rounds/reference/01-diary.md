@@ -162,3 +162,56 @@ Read `gaps.rs`, `03-profile.sh` and `04-bound.py` in that order. Review the stri
 ### Technical details
 
 `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda`. Context 4096, chunk 512, one slot. Controls include cold, prime, forward, reverse and one callback refusal per schedule.
+
+
+## Step 4. Bound the gain on fresh graph and direct runs
+
+I completed the measurement gate on the Spark. The width-four control can recover at most 0.036833 percent by pairing adjacent graphs. It does not meet the requirement for a continuation prototype.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-029, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I ran `03-profile.sh` in tmux in the isolated build tree, with the frozen DC-011 input, Qwen4 and DFlash2. I downloaded the reduced GAPS records and CUPTI intervals. I ran `04-bound.py` locally and compared the result with the measured output using `diff`.
+
+### Why
+
+Counting all graph launches would include prefill transitions, host work that remains necessary and the first launch of each pair. The pair estimate excludes those first launches. The sensitivity calculation deliberately charges every gap as a second, more generous test.
+
+### What worked
+
+182 generations per arm matched on the recorded work and output attributes. All 13 prompt pairs produced identical warm IDs across the two width policies. There were 3,815 graph records including setup, 1,188 warm adaptive rounds and 1,336 warm fixed rounds. The local reduction reproduced the output exactly.
+
+### What didn't work
+
+Nsight reported that CPU context switch tracing was unsupported. The configured measurement uses CUDA runtime correlation, graph intervals and ordered stream markers. All required joins succeeded. Three adaptive cold schedules differed from their warmed repetitions despite identical IDs.
+
+### What I learned
+
+Questions 122, 156 and 342 each used one more round cold than warm. Cancellation on the first verification callback withheld 36 physical outputs across 26 schedules in the replay arm. Output count alone would miss both differences.
+
+### What was tricky to build
+
+The available interval before each second graph averaged 19.738 microseconds under Native and 17.632 under Fixed(4). The worker would have to preserve two records and keep future state valid in that budget even to break even.
+
+### What warrants a second pair of eyes
+
+Check that the numerator and denominator come from the same profile and that pairing starts anew for every request. The worst sensitivity estimate combines independent measurements for an intentionally favorable upper estimate.
+
+### What should be done in the future
+
+Retain warmed graph replay. Reopen the continuation question only if another workload or architecture exposes sufficient delay. The conditional task is recorded as inapplicable at this bound.
+
+### Code review instructions
+
+From the checkout root run `python3 ttmp/2026/12/20/DC-029*/scripts/04-bound.py ttmp/2026/12/20/DC-029*/scripts/trace` and compare with `trace/result.txt`. The script checks positions, transition counts and exact output IDs before charging timings.
+
+### Technical details
+
+The native sum was 11,368,960 ns / 29,800,495,523 ns. The fixed sum was 11,496,032 ns / 31,223,014,344 ns. The larger sensitivity fraction was 0.16006% of elapsed time. The target throughput improvement of 3% requires 3/103 of elapsed time. I did not implement a two-record graph.
