@@ -19,8 +19,8 @@ def emit(**fields):
     print(json.dumps(fields, separators=(",", ":")), flush=True)
 
 
-def qualify(c):
-    doc = json.loads((HERE / "04-live.json").read_text())
+def qualify(c, all_details):
+    doc = json.loads((HERE / ("12-all.json" if all_details else "04-live.json")).read_text())
     pins = c.install(doc)
 
     def begin(mode, n=32, temp=0, warm=False):
@@ -67,7 +67,14 @@ def qualify(c):
             assert info["revision"] == result["revision"] == result["probe"]["revision"]
             assert info["rows"] == value["rows"] == sum(value["gap"].values())
             assert info["rows"] - info["heads"] == sum(w - 1 for _, w, _, _ in rounds)
-            assert len(details) == (value["gap"]["0"] if result["probe"]["channel"] else 0)
+            if all_details:
+                # 1e39 exceeds twice the maximum finite FP32 magnitude.
+                assert result["probe"]["threshold"] == 1e39
+                assert len(details) == value["rows"]
+                assert sum(v[2] < 0.25 for v in details) == value["gap"]["0"]
+                assert sum(v[2] >= 1 for v in details) == value["gap"]["2"]
+            else:
+                assert len(details) == (value["gap"]["0"] if result["probe"]["channel"] else 0)
             assert details == sorted(details) and len({tuple(v[:2]) for v in details}) == len(details)
             if result["program"] == "Tie":
                 assert value["gap"]["0"] == value["rows"]
@@ -81,6 +88,25 @@ def qualify(c):
              queue_us=e["queue_us"], run_us=e["run_us"], usage=e["usage"],
              finish=e["finish_reason"], execution=e["execution"], result=result, details=details)
         return (tokens, rounds), result, info
+
+    def paired(variant, reference=None):
+        # DC-024 paired protocol, three AB and three BA after priming both.
+        pair = ["Control", variant]
+        name = "prime-" if all_details else f"prime-{variant}-"
+        sequence, _, _ = run(name + "Control", "Control", warm=True)
+        observed, totals, _ = run(name + variant, variant, warm=True)
+        assert observed == sequence
+        if reference:
+            assert (sequence, totals["value"]) == reference
+        for i in range(6):
+            for member in pair[::1 if i % 2 == 0 else -1]:
+                result, probe, info = run(f"pair-{variant}-{i}-{member}", member)
+                assert result == sequence
+                if probe:
+                    assert info["reused"] and probe["value"] == totals["value"]
+
+    if all_details:
+        return paired("Detail")
 
     # Same observer shape with identity and zero factors. A second publication
     # gets new references and the same code key.
@@ -121,20 +147,11 @@ def qualify(c):
     emit(label="disconnect", mode=first["mode"]["ref"])
     assert run("after-cancel", "Detail", n=1)[2]["rows"] == 1
 
-    # DC-024 paired protocol, three AB and three BA after priming both.
     for variant in ("Count", "Detail"):
-        pair = ["Control", variant]
-        for member in pair:
-            run("prime-" + variant + "-" + member, member, warm=True)
-        for i in range(6):
-            for member in pair[::1 if i % 2 == 0 else -1]:
-                sequence, result, info = run(f"pair-{variant}-{i}-{member}", member)
-                assert sequence == a
-                if result:
-                    assert info["reused"] and result["value"] == r["value"]
+        paired(variant, (a, r["value"]))
 
 
-def main(policy):
+def main(policy, all_details):
     assert policy in ("graph", "direct")
     with TemporaryDirectory() as tmp:
         token = secrets.token_hex()
@@ -154,7 +171,7 @@ def main(policy):
                 except TransportError:
                     sleep(.2)
                     continue
-                qualify(c)
+                qualify(c, all_details)
                 return
             raise RuntimeError(f"server exited {proc.returncode}")
         finally:
@@ -164,4 +181,5 @@ def main(policy):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    assert sys.argv[2:] in ([], ["--all-details"])
+    main(sys.argv[1], bool(sys.argv[2:]))

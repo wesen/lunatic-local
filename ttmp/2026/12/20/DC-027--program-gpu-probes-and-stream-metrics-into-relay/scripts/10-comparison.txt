@@ -1,0 +1,48 @@
+graph 40 complete calls plus one unsupported head and one disconnect
+warm-A 2 False 54946 78 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+warm-B 5 False 44068 82 9 {'gap': {'0': 33, '1': 0, '2': 0}, 'rows': 33} details 33
+reuse-A 2 True 0 0 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+republish 15 True 0 0 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+seeded 15 False 42646 81 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+native-observed 2 True 0 0 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+after-cancel 15 True 0 0 1 {'gap': {'0': 0, '1': 0, '2': 1}, 'rows': 1} details 0
+Count control, observed. Paired medians in us, aggregate tokens/s
+run_us [194862.0, 198890.5] delta min/median/max 1811 4050.0 5506 rates [163.64, 160.26] rate change % -2.07
+elapsed_us [196757.0, 200587.0] delta min/median/max 1962 4289.5 5882 rates [162.21, 158.84] rate change % -2.08
+first delivery event median us [4181.5, 4664.0] final readback median us 11.5
+Detail control, observed. Paired medians in us, aggregate tokens/s
+run_us [194000.0, 198109.5] delta min/median/max 2725 4152.5 5133 rates [164.84, 161.46] rate change % -2.05
+elapsed_us [195358.5, 199435.5] delta min/median/max 2119 4314.0 4950 rates [163.73, 160.45] rate change % -2.0
+first delivery event median us [3843.0, 4241.0] final readback median us 11.0
+direct 40 complete calls plus one unsupported head and one disconnect
+warm-A 2 False 54664 81 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+warm-B 5 False 43895 90 9 {'gap': {'0': 33, '1': 0, '2': 0}, 'rows': 33} details 33
+reuse-A 2 True 0 0 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+republish 15 True 0 0 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+seeded 15 False 42965 84 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+native-observed 2 True 0 0 9 {'gap': {'0': 0, '1': 0, '2': 33}, 'rows': 33} details 0
+after-cancel 15 True 0 0 1 {'gap': {'0': 0, '1': 0, '2': 1}, 'rows': 1} details 0
+Count control, observed. Paired medians in us, aggregate tokens/s
+run_us [197925.0, 200906.0] delta min/median/max 1834 3090.0 4478 rates [161.72, 159.21] rate change % -1.55
+elapsed_us [199719.5, 202450.0] delta min/median/max 1659 2653.0 4046 rates [160.28, 158.04] rate change % -1.4
+first delivery event median us [3948.5, 4474.5] final readback median us 12.5
+Detail control, observed. Paired medians in us, aggregate tokens/s
+run_us [197599.0, 201507.5] delta min/median/max 3574 4136.0 15519 rates [161.98, 157.19] rate change % -2.96
+elapsed_us [199439.5, 203402.5] delta min/median/max 3665 4389.0 14522 rates [160.57, 155.83] rate change % -2.95
+first delivery event median us [4134.5, 4584.0] final readback median us 12.0
+graph and direct agree on IDs, rounds, usage, finish, pinned programs, details and counts
+graph 14 complete calls all details
+one request gaps min/median/max 6.415525436401367 13.196011543273926 16.618985176086426
+first projection [0, 0, 6.904447555541992] first verification [[1, 0, 10.387293815612793], [1, 1, 12.656098365783691], [1, 2, 6.415525436401367], [1, 3, 11.810989379882812]]
+Detail control, observed. Paired medians in us, aggregate tokens/s
+run_us [196840.0, 200991.0] delta min/median/max 1622 3993.5 5202 rates [162.36, 159.26] rate change % -1.91
+elapsed_us [197654.5, 202500.5] delta min/median/max 984 4769.5 5590 rates [161.55, 158.11] rate change % -2.13
+first delivery event median us [3726.5, 4157.0] final readback median us 11.5
+direct 14 complete calls all details
+one request gaps min/median/max 6.415525436401367 13.196011543273926 16.618985176086426
+first projection [0, 0, 6.904447555541992] first verification [[1, 0, 10.387293815612793], [1, 1, 12.656098365783691], [1, 2, 6.415525436401367], [1, 3, 11.810989379882812]]
+Detail control, observed. Paired medians in us, aggregate tokens/s
+run_us [199070.0, 203053.0] delta min/median/max 1689 4304.5 5497 rates [160.08, 157.01] rate change % -1.92
+elapsed_us [200290.0, 203937.5] delta min/median/max 2121 4142.0 5688 rates [158.99, 155.91] rate change % -1.94
+first delivery event median us [4135.5, 4602.0] final readback median us 12.5
+graph and direct agree on IDs, rounds, usage, finish, pinned programs, details and counts

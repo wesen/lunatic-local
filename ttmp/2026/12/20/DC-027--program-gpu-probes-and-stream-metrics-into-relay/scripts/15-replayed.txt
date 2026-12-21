@@ -1,0 +1,10 @@
+06-graph.jsonl Margins@2 · Margin distribution 3 calls 99 rows [ 0, 0, 99 ] 0 details
+06-graph.jsonl Tie@5 · Margin distribution 3 calls 42 rows [ 42, 0, 0 ] 42 details
+06-graph.jsonl Margins@15 · Margin distribution 10 calls 298 rows [ 0, 0, 298 ] 0 details
+06-graph.jsonl Totals@4 · Margin distribution 7 calls 231 rows [ 0, 0, 231 ] 0 details
+07-direct.jsonl Margins@2 · Margin distribution 3 calls 99 rows [ 0, 0, 99 ] 0 details
+07-direct.jsonl Tie@5 · Margin distribution 3 calls 42 rows [ 42, 0, 0 ] 42 details
+07-direct.jsonl Margins@15 · Margin distribution 10 calls 298 rows [ 0, 0, 298 ] 0 details
+07-direct.jsonl Totals@4 · Margin distribution 7 calls 231 rows [ 0, 0, 231 ] 0 details
+13-all-graph.jsonl Margins@2 · Margin distribution 7 calls 231 rows [ 0, 0, 231 ] 231 details
+14-all-direct.jsonl Margins@2 · Margin distribution 7 calls 231 rows [ 0, 0, 231 ] 231 details

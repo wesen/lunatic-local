@@ -8,12 +8,22 @@ Topics:
 DocType: reference
 Intent: long-term
 Owners: []
-RelatedFiles: []
+RelatedFiles:
+    - Path: repo://crates/cuda/src/qwen4_runner/rows.rs
+      Note: Device and host completion ordering
+    - Path: repo://crates/inference-programs/src/probe.rs
+      Note: Per-request counter reservation, host details and reconciliation
+    - Path: repo://tools/decoding-compiler/workbench/src/probes.ts
+      Note: Scoped observations and panel generation
+    - Path: repo://ttmp/2026/12/20/DC-027--program-gpu-probes-and-stream-metrics-into-relay/scripts/05-live.py
+      Note: Direct and replay qualification driver
+    - Path: repo://ttmp/2026/12/20/DC-027--program-gpu-probes-and-stream-metrics-into-relay/scripts/08-relay.py
+      Note: Browser and offline export fixture
 ExternalSources: []
-Summary: "Investigation and publication history for DC-027."
+Summary: Investigation and publication history for DC-027.
 LastUpdated: 2026-12-20T18:53:59.146487154-05:00
-WhatFor: "Trace the evidence and open work behind the guide."
-WhenToUse: "Use to add read-only probes, client instrumentation or exports."
+WhatFor: Trace the evidence and open work behind the guide.
+WhenToUse: Use to add read-only probes, client instrumentation or exports.
 ---
 
 # Diary
@@ -222,3 +232,146 @@ From `tools/decoding-compiler/workbench` run `pnpm run build` and `pnpm test`. R
 ### Technical details
 
 The fixture uses the 49- and 57-row counts of Step 1 with synthetic distributions, two visible details and one omitted page detail. The separate unit tests exercise changed boundaries, a new revision, a different event revision, a missing result, saturation, conservation failure and interruption.
+
+## Step 5. Compare graph replay and direct submission on the Spark
+
+The graph and direct workers produced identical token ID sequences, round records, usage, finishes, program pins, selected details and bin counts for 40 completed calls each. Each also rejected one unsupported greedy request and handled one client disconnect. The trial surfaced an important limit of the performance result. The selected counting prompt never crossed the ordinary detail threshold.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Qualify the observer under the same model, prompt and delivery constraints as its control.
+
+**Inferred user intent** — Determine what the observer counts and the actual cost of obtaining those counts.
+
+**Commit (code)** — `19d5f3b` added the Relay panels, browser script and native controls. The Spark runner contained the implementation from `0cc2691` with the DC-026 tests, before the later sampler specialization.
+
+### What I did
+
+- Re-ran Rust 1.90 tests for all 15 inference-program library tests and the five inference HTTP tests. The four SDK tests, Node compiler tests, all 15 workbench tests and the final Chrome fixture passed. Compared the demo plus control deployment against `scripts/04-live.json` byte for byte.
+- Coordinated with the DC-026 implementer on a single GPU slot. They built the release binary with `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin lunatic-local` in the isolated Spark checkout and ran `python3 -B "$s/05-live.py" graph` followed by `direct` in tmux. Their device test suite passed all five cases.
+- Collected `scripts/06-graph.jsonl` and `07-direct.jsonl`. Used `09-compare.py` for independent row and delivery reconciliation, and `11-replay.mjs` to apply the real Relay reducer to the saved observations. Each pass groups only records from one engine process.
+- Added an all-details variant changing only the predicate threshold from 0.25 to 1e39. This exceeds twice the maximum finite FP32 magnitude. Recompilation matched `scripts/12-all.json` byte for byte.
+
+### Why
+
+A timing result for a stream that publishes no records cannot describe the cost of HTTP event delivery. The all-tie observer verified the data path, but its zero multiplier changes the observer arithmetic. Raising only the threshold makes it possible to measure actual score margins and serialization with the same observation map and bins.
+
+### What worked
+
+The first graph call delivered 32 IDs while counting one projected prefill row plus eight width-four rounds, or 33 rows. Each verification matched three proposals. The output limit reduced the final delivery to three calls. `Margins@2`, `Tie@5`, `Margins@2`, then `Margins@15` demonstrated switching and republication. The first plan took 54,946 µs to compile and 78 µs to load. Both revisits took zero additional compilation and loading time. A one-output call following disconnect reported one row.
+
+The graph HTTP rates for the totals-only pair were 162.21 and 158.84 tokens/s. For the empty-selection detail pair they were 163.73 and 160.45 tokens/s. Median paired worker differences were +4,050 and +4,152.5 µs respectively. The direct empty-selection comparison contained a +15,519 µs worker difference, retained in the observations.
+
+### What didn't work
+
+- `node ttmp/2026/12/20/DC-027--program-gpu-probes-and-stream-metrics-into-relay/scripts/01-relay-merge.mjs` reported `TypeError: Cannot read properties of undefined (reading 'probes')`. The historical mock had no start record. I supplied the actual descriptor and result envelope in the fixture and added assertions for the new pooled count. Its original text output still matches `02-results.txt`.
+- The expected native greedy failure produced `generation did not finish` at the client. The worker-side command `grep -H -F "logits probe requires materialized target scores" graph.log direct.log` confirmed the actual diagnostic in both runs.
+
+```text
+graph.log:lunatic: generation failed: logits probe requires materialized target scores
+direct.log:lunatic: generation failed: logits probe requires materialized target scores
+```
+
+### What I learned
+
+Nine completed heads corresponded to 33 rows and 32 outputs. Replaying the saved logs through Relay gave 99 rows for the original margin program, 298 for its replacement, 231 for the totals-only program and 42 for the all-tie program. All 42 tied rows generated ordered events, with no loss counter increments.
+
+### What was tricky to build
+
+The direct and replay experiments have separate workers with independent revision spaces. The pairing verifies equal pins only within the same deployment schedule. A later run can assign the same numeric revision to a program with different operands.
+
+### What warrants a second pair of eyes
+
+The `run_us` clock includes generation and request finalization. HTTP consumption includes arrival of all records at the client. The difference between clocks is not a direct measurement of the cost of a particular kernel or copy.
+
+### What should be done in the future
+
+Run both all-details arms, replay their observations and publish the measured limits of the experiment.
+
+### Code review instructions
+
+Start at `scripts/05-live.py` and inspect the recorded first and last rounds in `06-graph.jsonl`. Run `scripts/09-compare.py` and `scripts/11-replay.mjs` with the Python and Node commands in the ticket index.
+
+### Technical details
+
+Each comparison uses a fresh control with the same unchanged-temperature hook and width trace. Both arms are primed. Six 32-token pairs alternate AB and BA. The rate is the total number of delivered IDs divided by total time on the stated clock. The median difference is calculated within matched pairs.
+
+## Step 6. Qualify full detail delivery and reproduce the workbench counts
+
+The all-details driver selected every evaluated row using the original scores. Both workers sent all 231 details from seven observed calls. Including the previous experiment, graph and direct execution agreed on 54 completed pairs. These measurements establish the cost of the probe on this particular repeated request.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Validate the end-to-end cost of actually sending measurements, preserve raw evidence and prepare the Obsidian report.
+
+**Inferred user intent** — Decide whether an operator can inspect every projection during interactive inference and identify the expected cost.
+
+### What I did
+
+- Coordinated a second isolated Spark window for the same binary. The runner used `python3 -B "$s/05-live.py" graph --all-details` and then `direct --all-details` with the deployment in `12-all.json`. The initial acquisition used the earlier default driver in `19d5f3b`. The updated driver shares the timing loop between deployments.
+- Saved the 14 new records for each policy as `13-all-graph.jsonl` and `14-all-direct.jsonl`. Reconciled every report using `python3 -B "$s/09-compare.py"` and `node "$s/11-replay.mjs"`. Re-running the reducers and comparing against `10-comparison.txt` and `15-replayed.txt` produced no differences.
+- Wrote the project report “Observing target score margins from CUDA to Relay” with a four-row hand calculation, real worker records, a screenshot from the synthetic browser fixture and the complete matched timing table. Corrected the wording about the shared HTTP stream and distinguished the example's chosen boundaries from the observed score range.
+
+### Why
+
+A zero multiplier forces synthetic ties. A high finite predicate preserves the real measurements. The threshold 1e39 is larger than twice the greatest finite binary32 score, so every supported difference qualifies.
+
+### What worked
+
+In the first observed graph request, the first gap was 6.9044. The minimum, median and maximum across all 33 positions were 6.4155, 13.1960 and 16.6190. Graph HTTP throughput with all details changed from 161.55 to 158.11 tokens/s, a decrease of 2.13%. Direct HTTP throughput changed from 158.99 to 155.91 tokens/s, a decrease of 1.94%. The medians of paired worker duration increases were 3,993.5 µs and 4,304.5 µs respectively.
+
+### What didn't work
+
+No further qualification failures. The original low threshold remained uninformative on this workload, which is why the additional acquisition is included and reported separately.
+
+### What I learned
+
+The full all-details replay recovers 231 margins per policy and places all of them in the highest bin. In contrast, the zero multiplier emits 42 tied margins per policy across three different request lengths. Each acquisition starts a fresh catalog and may assign the same program revision number to different source text.
+
+### What was tricky to build
+
+A separate high-threshold deployment must retain the control, sampling policy and trace configuration. I regenerated the deployment from the public program by changing only the predicate. I checked that the binary64 threshold reconstructed from its two words had the intended value. Both histogram-edge comparisons are recomputed from the returned details in the all-details driver.
+
+### What warrants a second pair of eyes
+
+The two service clocks include much more than the reduction. Six comparisons on a single counting prompt do not estimate effectiveness across a dialogue workload. Review the retained direct outlier before comparing pooled rates with medians.
+
+### What should be done in the future
+
+A separate experiment could label each projected row with acceptance or rejection to study the delivered population. The current executable contract deliberately reports all evaluated rows.
+
+### Code review instructions
+
+Use the commands in the ticket index. Compare `10-comparison.txt` with the original records and inspect the histogram and invocation counts in `15-replayed.txt`. The reproducible browser script and the real observation replay test different boundaries of the system.
+
+### Technical details
+
+Each all-detail worker ran one control warm-up, one observer warm-up and six alternating control/observer pairs. The warm-up is counted in the delivery reconciliation but excluded from the timing table. Graph and direct exposures are compared independently for each deployment.
+
+## Step 7. Publish the report and close DC-027
+
+The [technical report](https://github.com/go-go-golems/go-go-parc/blob/b0c02e17d2d6a1295304b846fef6eec1b5060fdc/Projects/2026/12/20/PROJECT%20REPORT%20-%20DC-027%20-%20Observing%20target%20score%20margins%20from%20CUDA%20to%20Relay.md) and the synthetic browser figure are included in vault commit `b0c02e17d2d6a1295304b846fef6eec1b5060fdc`. The publishing agent confirmed the remote main branch. The local copies matched the prepared text and figure byte for byte.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Publish the detailed technical account and retain the exact evidence in the ticket.
+
+**Inferred user intent** — Make the implementation and measurements independently reviewable.
+
+### Evidence and commits
+
+The report references implementation commits `abb767f`, `0cc2691` and `19d5f3b`. The raw measurement files contain 112 records in four acquisitions. Of those, 108 are completed invocations paired by execution policy. Both policies also recorded one disconnect and one rejected request. The close receipt is `.docmgr-operations/close-ea59be9a23340cca31301c3dd59c1cbb.json`.
+
+### Noteworthy decisions or failures
+
+`docmgr doctor --root "$PWD/ttmp/2026/12/20" --ticket DC-027 --stale-after 30 --fail-on warning` reported `doctor checked zero documents for ticket "DC-027"`. With the repository documentation root, `docmgr doctor --root "$PWD/ttmp" --ticket DC-027 --stale-after 30 --fail-on warning` passed. The three saved reduction outputs reproduced byte for byte.
+
+### Remaining requirements and next action
+
+All five tasks are checked. No DC-027 implementation work remains. The report distinguishes the single-prompt observer cost from the broader DC-025 evaluation.
