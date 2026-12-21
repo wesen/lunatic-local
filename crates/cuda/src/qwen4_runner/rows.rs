@@ -6,6 +6,7 @@ use inference_programs::Session;
 
 pub(super) struct DeviceKernels {
     pub map: Option<LogitKernel>,
+    pub sampler: Option<crate::logit_jit::sampler::Sampler>,
     pub rows: Option<RowKernel>,
 }
 

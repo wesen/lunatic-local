@@ -3,7 +3,7 @@
 //! session, handler or program revision is retained here.
 use anyhow::Result;
 use inference_programs::activation::{Operation, Spec};
-use inference_programs::{LogitMap, RowPlan};
+use inference_programs::{LogitMap, RowPlan, SamplePolicy};
 use serde::Serialize;
 use std::collections::HashMap;
 
@@ -43,6 +43,8 @@ pub struct ModeStats {
     pub(crate) logit_map: Option<LogitStats>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) row_probe: Option<LogitStats>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) sample_policy: Option<LogitStats>,
     pub requests: u64,
     pub switches: u64,
     pub captures: u64,
@@ -66,6 +68,7 @@ struct Configuration {
     // The caller fixes the context and compiler for the lifetime of the runner.
     map: Option<LogitMap>,
     rows: Option<RowPlan>,
+    sampler: Option<SamplePolicy>,
     // Stable table pointer vs null, dispatch reduction, per-launch footprint.
     routes: (bool, bool, bool),
     activation: Option<Spec>,
@@ -105,11 +108,13 @@ impl<T, F> ModeGraphs<T, F> {
         activation: Option<&Spec>,
         map: Option<&LogitMap>,
         rows: Option<&RowPlan>,
+        sampler: Option<&SamplePolicy>,
         compile: impl FnOnce() -> Result<F>,
     ) -> Result<bool> {
         let key = Configuration {
             map: map.cloned(),
             rows: rows.cloned(),
+            sampler: sampler.cloned(),
             routes,
             activation: activation.cloned(),
             scale_bits: activation.and_then(|spec| match &spec.operation {
@@ -119,6 +124,7 @@ impl<T, F> ModeGraphs<T, F> {
         };
         self.stats.logit_map = None;
         self.stats.row_probe = None;
+        self.stats.sample_policy = None;
         self.stats.requests += 1;
         self.stats.captured_variants.clear();
         if self.selected.as_ref().is_some_and(|e| e.key == key) {
@@ -129,7 +135,7 @@ impl<T, F> ModeGraphs<T, F> {
             std::mem::swap(&mut self.selected, &mut self.previous);
             return Ok(true);
         }
-        let kernel = (map.is_some() || rows.is_some())
+        let kernel = (map.is_some() || rows.is_some() || sampler.is_some())
             .then(compile)
             .transpose()?;
         self.stats.switches += u64::from(self.selected.is_some());
@@ -154,8 +160,12 @@ impl<T, F> ModeGraphs<T, F> {
         self.selected.as_ref()?.kernel.as_ref()
     }
 
+    pub fn sampler(&self) -> Option<&SamplePolicy> {
+        self.selected.as_ref()?.key.sampler.as_ref()
+    }
+
     pub fn completed_head(&mut self, rows: usize) {
-        if let Some(stats) = &mut self.stats.logit_map {
+        for stats in [&mut self.stats.logit_map, &mut self.stats.sample_policy].into_iter().flatten() {
             stats.heads += 1;
             stats.rows += rows;
         }
@@ -193,7 +203,7 @@ mod tests {
         let mut cache = ModeGraphs::new();
         let mut ids = Vec::new();
         for (idx, config) in [A, B, A, BIAS, BIAS, BIAS, B].into_iter().enumerate() {
-            cache.select(config, None, None, None, || Ok(())).unwrap();
+            cache.select(config, None, None, None, None, || Ok(())).unwrap();
             assert!(cache.stats.captured_variants.is_empty());
             if cache.get(V).is_none() {
                 cache.captured(V, idx);
@@ -215,7 +225,7 @@ mod tests {
     fn all_launch_variants_are_distinct_and_bounded() {
         let mut cache = ModeGraphs::new();
         for route in [A, B, (false, true, true)] {
-            cache.select(route, None, None, None, || Ok(())).unwrap();
+            cache.select(route, None, None, None, None, || Ok(())).unwrap();
             for short in [true, false] {
                 cache.captured(Variant::Decode(short), route);
                 for width in [4, 8, 12, 16] {
@@ -231,9 +241,9 @@ mod tests {
         }
         assert_eq!(cache.stats.resident_graphs, 100);
         assert_eq!(cache.stats.retired_graphs, 50);
-        cache.select(B, None, None, None, || Ok(())).unwrap();
+        cache.select(B, None, None, None, None, || Ok(())).unwrap();
         assert_eq!(cache.get(V), Some(&B));
-        cache.select(A, None, None, None, || Ok(())).unwrap();
+        cache.select(A, None, None, None, None, || Ok(())).unwrap();
         assert!(cache.get(V).is_none());
         assert_eq!(cache.stats.resident_graphs, 50);
     }
@@ -263,13 +273,13 @@ mod tests {
                 layer,
                 operation,
             };
-            cache.select(A, Some(&spec), None, None, || Ok(())).unwrap();
+            cache.select(A, Some(&spec), None, None, None, || Ok(())).unwrap();
             assert!(cache.get(V).is_none());
             cache.captured(V, i);
-            cache.select(A, None, None, None, || Ok(())).unwrap();
+            cache.select(A, None, None, None, None, || Ok(())).unwrap();
             assert!(cache.get(V).is_none());
             cache
-                .select(A, Some(&spec.clone()), None, None, || Ok(()))
+                .select(A, Some(&spec.clone()), None, None, None, || Ok(()))
                 .unwrap();
             assert_eq!(cache.get(V), Some(&i));
         }
@@ -306,14 +316,14 @@ mod tests {
             // A and B are resident. A failed attempt at C must not retire B.
             if id == 3 {
                 let err = cache
-                    .select(A, None, Some(map), None, || anyhow::bail!("compile failed"))
+                    .select(A, None, Some(map), None, None, || anyhow::bail!("compile failed"))
                     .unwrap_err();
                 assert_eq!(err.to_string(), "compile failed");
                 assert_eq!(cache.stats.evictions, 0);
                 assert!(log.borrow().is_empty());
                 assert_eq!(cache.get(variant).unwrap().0, 11);
             }
-            let reused = cache.select(A, None, Some(map), None, || {
+            let reused = cache.select(A, None, Some(map), None, None, || {
                 compiles += 1;
                 Ok(Marker(id, log.clone()))
             })?;
@@ -330,7 +340,7 @@ mod tests {
         cache.stats.logit_map = Some(LogitStats::default());
         cache.completed_head(4);
         assert_eq!(cache.stats.logit_map.as_ref().unwrap().rows, 4);
-        cache.select(A, None, None, None, || unreachable!())?;
+        cache.select(A, None, None, None, None, || unreachable!())?;
         assert!(cache.kernel().is_none() && cache.stats.logit_map.is_none());
         Ok(())
     }
@@ -352,7 +362,7 @@ mod tests {
             let (_, plan) = req.programs().row_plan().unwrap();
             let revision = revision as u64;
             assert_eq!(
-                cache.select(A, None, None, Some(plan), || Ok(revision))?,
+                cache.select(A, None, None, Some(plan), None, || Ok(revision))?,
                 hit
             );
             if hit {
@@ -362,12 +372,12 @@ mod tests {
                     name: "gap".into(),
                     edges: vec![1f64.to_bits()],
                 });
-                assert!(!cache.select(A, None, None, Some(&changed), || Ok(revision))?);
+                assert!(!cache.select(A, None, None, Some(&changed), None, || Ok(revision))?);
                 changed.event = Some(RowEvent {
                     channel: "small".into(),
                     threshold: 1f64.to_bits(),
                 });
-                assert!(!cache.select(A, None, None, Some(&changed), || Ok(revision))?);
+                assert!(!cache.select(A, None, None, Some(&changed), None, || Ok(revision))?);
                 assert!(cache.get(V).is_none());
             } else {
                 cache.captured(V, revision);

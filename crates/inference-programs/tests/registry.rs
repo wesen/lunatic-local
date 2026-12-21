@@ -155,8 +155,62 @@ fn routing_revisions_and_capabilities() {
     let mut pinned = reg.snapshot();
     assert!(reg.attach("other", &route("bias", 1), None).is_err());
     let next = reg.attach("route", &route("bias", 1), Some(rev)).unwrap();
-    assert_eq!(pinned.route_bias(2, 2).unwrap(), [0., 0., 1., 0.]);
-    assert_eq!(reg.snapshot().route_bias(2, 2).unwrap(), [0., 0., 0., 1.]);
-    reg.attach("route", &route("bias", 2), Some(next)).unwrap();
-    assert!(reg.snapshot().route_bias(2, 2).is_err());
+    assert_eq!(
+        pinned.route_plan(2, 2).unwrap(),
+        [[1., 0.], [1., 0.], [1., 1.], [1., 0.]]
+    );
+    assert_eq!(
+        reg.snapshot().route_plan(2, 2).unwrap(),
+        [[1., 0.], [1., 0.], [1., 0.], [1., 1.]]
+    );
+    let rev = reg
+        .attach("route", &route("rank_scale", 1), Some(next))
+        .unwrap();
+    assert_eq!(
+        reg.snapshot().route_plan(2, 2).unwrap(),
+        [[1., 0.], [0., 0.], [1., 0.], [1., 0.]]
+    );
+    assert!(reg.snapshot().route_plan(3, 2).is_err());
+    reg.attach("route", &route("bias", 2), Some(rev)).unwrap();
+    assert!(reg.snapshot().route_plan(2, 2).is_err());
+}
+
+#[test]
+fn fused_sampling_preserves_order_and_rejects_bad_ids() {
+    use inference_programs::SamplePolicy;
+    fn attach(ops: serde_json::Value) -> anyhow::Result<inference_programs::Session> {
+        let mut body: serde_json::Value = serde_json::from_slice(&program(ops))?;
+        body["hook"] = json!("before_sample");
+        let reg = Registry::default();
+        reg.attach("target", &serde_json::to_vec(&body)?, None)?;
+        Ok(reg.snapshot())
+    }
+    let mut s = attach(json!([
+        {"const":[0,0]}, {"edit":["fuse",0,0]}, {"const":[1,1.25]},
+        {"edit":["bias",0,1]}, {"edit":["mask",0,0]}, {"edit":["bias",0,1]},
+        {"edit":["temperature",1,0]}, {"edit":["square",0,0]}
+    ]))
+    .unwrap();
+    let bits = 1.25f32.to_bits();
+    assert_eq!(
+        s.sample_policy(2).unwrap(),
+        Some(SamplePolicy::Fixed {
+            params: [Some(bits), None, None, None],
+            edits: vec![(0, bits), (0, f32::NEG_INFINITY.to_bits()), (0, bits)],
+            square: true,
+        })
+    );
+    assert!(s.sample_policy(1).is_err());
+    let mut dynamic = attach(json!([
+        {"const":[0,0]}, {"edit":["fuse",0,0]}, {"field":[1,"previous_id"]}, {"edit":["mask",1,0]}
+    ]))
+    .unwrap();
+    assert_eq!(
+        dynamic.sample_policy(2).unwrap(),
+        Some(SamplePolicy::Packed)
+    );
+    assert!(dynamic.sample_plan(0, 2, [1., 1., 0., 0.], 2).is_err());
+    assert!(
+        attach(json!([{"const":[0,0]}, {"edit":["mask",0,0]}, {"edit":["fuse",0,0]}])).is_err()
+    );
 }

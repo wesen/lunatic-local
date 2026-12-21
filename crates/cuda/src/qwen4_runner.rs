@@ -5,9 +5,11 @@
 //!   - Multi-slot continuous batching (`--slots 2..64`) with on-GPU nucleus sampling
 
 mod activation;
+mod grammar;
 mod rows;
 use rows::{DeviceKernels, RowHooks};
 use crate::logit_jit::rows::RowKernel;
+use crate::logit_jit::sampler::Sampler;
 use activation::{Phase, Point};
 use crate::logit_jit::LogitKernel;
 use crate::mode_graphs::{LogitStats, ModeGraphs, ModeStats, Variant, VerifyHead};
@@ -327,7 +329,7 @@ struct RouteHooks {
     footprint: Option<HostMappedBuffer>,
     loaded: Option<u64>,
     prefix_revision: Option<u64>,
-    bias: Option<DeviceBuffer>,
+    rank: Option<DeviceBuffer>,
     totals: Option<(DeviceBuffer, HostMappedBuffer)>,
 }
 
@@ -359,6 +361,7 @@ pub struct Qwen4Cuda {
     persistent_grid: u32,
     // Captured proposal kernels bind either a null or a stable output pointer.
     sample_plans: Option<HostMappedBuffer>,
+    grammar_table: Option<DeviceBuffer>,
     draft_confidence: Option<HostMappedBuffer>,
     graph_batch_short: [Option<GraphExec>; 6], // B in [2, 4, 8, 16, 32, 64]
     graph_batch_spec: std::collections::HashMap<(usize, usize, bool), GraphExec>, // (B, W, short_ctx)
@@ -949,6 +952,7 @@ impl Qwen4Cuda {
             routes: RouteHooks::default(),
             activations: activation::Hooks::new(target),
             sample_plans: None,
+            grammar_table: None,
             draft_confidence: None,
             graph_batch_short: [None, None, None, None, None, None],
             graph_batch_spec: std::collections::HashMap::new(),
@@ -1323,7 +1327,7 @@ impl Qwen4Cuda {
         };
 
         let bias = if self.routes.active.0 {
-            self.routes.bias.as_ref().unwrap().ptr() + (layer * e * size_of::<f32>()) as u64
+            self.routes.rank.as_ref().unwrap().ptr() + (layer * e * size_of::<[f32; 2]>()) as u64
         } else { 0 };
         let use_m8 = m <= 64 && *repacked && !env_flag("Q4_NO_MOE_M8");
         if m <= 64 {
@@ -2292,24 +2296,42 @@ impl Qwen4Cuda {
         use inference_programs::SamplePlan;
         let (cfg, seed) = sample.map_or(([0.,1.,0.,0.], 0), |(c,s)| (sampling_row(c),s));
         let plans = self.sample_plans.as_mut().unwrap();
+        let base = plans.ptr();
         // Graphs retain the same addresses across requests. The mapped tail
         // stores [live rows (0 for no grammar), errors[rows], masks].
         let (plans, tail) = plans.host_slice_mut().split_at_mut(MAX_VERIFY_W * SamplePlan::STRIDE * size_of::<f32>());
         let values: &mut [f32] = bytemuck::cast_slice_mut(plans);
         let tail: &mut [u32] = bytemuck::cast_slice_mut(tail);
         let rows = previous.len();
-        tail[..=rows].fill(0);
+        let (header, masks) = tail.split_at_mut(1 + rows);
+        header.fill(0);
         let live = if let Some(cursor) = session.cursor() {
-            let words = rows * self.weights.local_vocab.div_ceil(32);
-            let n = cursor.project(previous, self.weights.local_vocab, &mut tail[1 + rows..][..words])?;
+            let stride = self.weights.local_vocab.div_ceil(32);
+            let n = if let Some(table) = &self.grammar_table {
+                let offset = (MAX_VERIFY_W * SamplePlan::STRIDE + 1 + rows) * size_of::<u32>();
+                grammar::project(&self.kernels, &self.stream, cursor, table,
+                    previous, base + offset as u64, stride)?
+            } else {
+                cursor.project(previous, self.weights.local_vocab, &mut masks[..rows * stride])?
+            };
             ensure!(n > 0, "sampling after profile completion");
-            tail[0] = n as u32;
+            header[0] = n as u32;
             n
         } else { rows };
         let mut seeds = [0u64; MAX_VERIFY_W];
+        let fixed = if let Some(inference_programs::SamplePolicy::Fixed { params, .. }) = self.graphs.sampler() {
+            let effective = std::array::from_fn(|i| params[i].map_or(cfg[i], f32::from_bits));
+            SamplePlan::check_params(effective)?;
+            Some(effective)
+        } else { None };
         for (i, &prev) in previous[..live].iter().enumerate() {
-            let plan = session.sample_plan(index+i, prev, cfg, self.weights.local_vocab)?;
-            plan.pack(&mut values[i*SamplePlan::STRIDE..][..SamplePlan::STRIDE]);
+            let row = &mut values[i*SamplePlan::STRIDE..][..SamplePlan::STRIDE];
+            if let Some(params) = fixed {
+                // All sparse edits and the square flag are in the compiled policy.
+                row[..4].copy_from_slice(&params);
+            } else {
+                session.sample_plan(index+i, prev, cfg, self.weights.local_vocab)?.pack(row);
+            }
             seeds[i] = sample_seed(seed,index+i);
         }
         self.scratch.sample_seeds.write_async(0, bytemuck::cast_slice(&seeds[..previous.len()]), &self.stream)
@@ -2370,6 +2392,9 @@ impl Qwen4Cuda {
             sa.part_vals = self.sample_plans.as_ref().unwrap().ptr();
             sa.num_parts = inference_programs::SamplePlan::STRIDE as i32;
             sa.part_idxs = sa.part_vals + (MAX_VERIFY_W * sa.num_parts as usize * size_of::<f32>()) as u64;
+            if let Some(sampler) = self.graphs.kernel().and_then(|k| k.sampler.as_ref()) {
+                return unsafe { sampler.launch(&self.kernels, &self.stream, &mut sa) };
+            }
             "q4_program_sample"
         } else { "ink2_sample_rows_f32" };
         unsafe {
@@ -2674,7 +2699,7 @@ impl Qwen4Cuda {
             exec.upload(&self.stream)?;
             self.stream.synchronize()?;
             let stats = &mut self.graphs.stats;
-            for stats in [&mut stats.logit_map, &mut stats.row_probe].into_iter().flatten() {
+            for stats in [&mut stats.logit_map, &mut stats.row_probe, &mut stats.sample_policy].into_iter().flatten() {
                 stats.capture_instantiate_us += (upload - capture).as_micros() as u64;
                 stats.upload_sync_us += upload.elapsed().as_micros() as u64;
             }
@@ -2959,11 +2984,11 @@ impl Qwen4Cuda {
         }
         if revision != self.routes.loaded {
             if revision.is_some() {
-                let bias = programs.route_bias(layers, e)?;
-                if self.routes.bias.is_none() {
-                    self.routes.bias = Some(DeviceBuffer::alloc(&self.ctx, bias.len()*size_of::<f32>())?);
+                let rank = programs.route_plan(layers, e)?;
+                if self.routes.rank.is_none() {
+                    self.routes.rank = Some(DeviceBuffer::alloc(&self.ctx, size_of_val(rank.as_slice()))?);
                 }
-                self.routes.bias.as_ref().unwrap().write(0, bytemuck::cast_slice(&bias))?;
+                self.routes.rank.as_ref().unwrap().write(0, bytemuck::cast_slice(&rank))?;
             }
             self.routes.loaded = revision;
         }
@@ -3051,6 +3076,10 @@ impl Qwen4Cuda {
         }
         self.bind_routes(programs)?;
         self.bind_activations(programs)?;
+        let policy = programs.sample_policy(self.weights.local_vocab)?;
+        // Per-request table. Its address never enters a captured graph.
+        self.grammar_table = programs.cursor().filter(|_| policy.is_some())
+            .map(|cursor| grammar::upload(&self.ctx, cursor, self.weights.local_vocab)).transpose()?;
         let binding = programs.logit_map();
         let rows = programs.row_plan().map(|(_, plan)| plan);
         // The preceding request fenced its last head, including cancellation.
@@ -3060,13 +3089,26 @@ impl Qwen4Cuda {
             programs.activation().map(|(_, plan)| &plan.spec),
             binding.map(|(_, map)| map),
             rows,
+            policy.as_ref(),
             || Ok(DeviceKernels {
-                map: binding.map(|(_, map)| LogitKernel::compile(&self.ctx, map)).transpose()?,
+                map: binding.filter(|_| policy.is_none())
+                    .map(|(_, map)| LogitKernel::compile(&self.ctx, map)).transpose()?,
+                sampler: policy.as_ref()
+                    .map(|p| Sampler::compile(&self.ctx, binding.map(|(_, map)| map), p)).transpose()?,
                 rows: rows.map(|plan| RowKernel::compile(&self.ctx, plan)).transpose()?,
             }),
         )?;
         self.bind_rows(programs, reused)?;
-        if let Some((revision, _)) = binding {
+        if policy.is_some() {
+            let kernel = self.graphs.kernel().unwrap().sampler.as_ref().unwrap();
+            self.graphs.stats.sample_policy = Some(LogitStats {
+                revision: programs.selector_revision("before_sample").unwrap(), reused,
+                cubin_bytes: kernel.bytes,
+                compile_us: if reused { 0 } else { kernel.compile_us },
+                load_us: if reused { 0 } else { kernel.load_us },
+                ..Default::default()
+            });
+        } else if let Some((revision, _)) = binding {
             let kernel = self.graphs.kernel().unwrap().map.as_ref().expect("bound logit kernel");
             self.graphs.stats.logit_map = Some(LogitStats {
                 revision, reused, cubin_bytes: kernel.bytes,

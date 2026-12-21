@@ -10,6 +10,19 @@ const code = fixture('code.inference')
 const program = body => compile('program P {' + body + '}').programs[0]
 const observe = body => program('on round_end(r) {' + body + '}')
 
+test('compilation opt-in and affine routing stay scoped to their hooks', () => {
+  for (const [hook, expr, name] of [['before_route','rank_scale(1, 0.5)','rank_scale'],
+                                    ['before_sample','fuse()','fuse']]) {
+    const a = program(`on ${hook}(r) { r.${expr} }`).artifact
+    const b = compileTS(`on("${hook}", r=>{r.${expr}})`)
+    assert.equal(ops(a).at(-1).edit[0], name)
+    assert.equal(ops(b).at(-1).edit[0], name)
+    const other = hook === 'before_route' ? 'before_sample' : 'before_route'
+    assert.throws(() => program(`on ${other}(r) { r.${expr} }`), /unknown transform/)
+    assert.throws(() => compileTS(`on("${other}", r=>{r.${expr}})`))
+  }
+})
+
 test('wire document for the complete example, including source locations and result aliases', () => {
   const {programs, modes, functions:[fn]} = compile(code)
   const [adaptive, metrics, sampler] = programs

@@ -159,7 +159,13 @@ impl Qwen4Cuda {
         };
         // Match the fixed 128-entry reduction in qwen4_activation.cu.
         let cfg = LaunchConfig::new([1, 1, 1], [128, 1, 1], &self.stream);
-        unsafe { self.kernels.launch("q4_activation", &cfg, &mut args) }
+        let entry = match operation {
+            0 => "q4_activation",
+            1 => "q4_steer",
+            2 => "q4_zero",
+            _ => unreachable!(),
+        };
+        unsafe { self.kernels.launch(entry, &cfg, &mut args) }
     }
 
     pub(super) fn finish_activations(

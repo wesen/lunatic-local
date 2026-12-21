@@ -234,14 +234,15 @@ function parseHandler(p, program, shadow) {
     if (id === row && pure) {
       p.expect('.')
       const edit = p.id()
-      if (edit !== 'bias' && (hook !== 'before_sample' || !['top_k','temperature','top_p','min_p','mask','square'].includes(edit)))
+      const pair = edit === 'bias' || (hook === 'before_route' && edit === 'rank_scale')
+      if (!pair && (hook !== 'before_sample' || !['top_k','temperature','top_p','min_p','mask','square','fuse'].includes(edit)))
         p.error('unknown transform ' + edit + ' at ' + hook, loc)
       p.expect('(')
       const zero = constant(line, 0)
-      const arg = edit === 'square' ? zero : requireNumber(expr(), loc,
-        ['bias','mask','top_k'].includes(edit) ? 'u32' : 'f32')
-      if (edit === 'bias') p.expect(',')
-      const second = edit === 'bias' ? requireNumber(expr(), loc) : zero
+      const arg = ['square','fuse'].includes(edit) ? zero : requireNumber(expr(), loc,
+        pair || ['mask','top_k'].includes(edit) ? 'u32' : 'f32')
+      if (pair) p.expect(',')
+      const second = pair ? requireNumber(expr(), loc) : zero
       p.expect(')')
       return build(line, 'edit', edit, arg, second)
     }

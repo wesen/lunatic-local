@@ -237,7 +237,7 @@ impl File {
                     Op::MulBits(_) | Op::ClampBits(..) => bail!("device operation outside transform_logit"),
                     Op::Edit(key, a, b) => {
                         ensure!(
-                            (self.hook == "before_route" && key == "bias")
+                            (self.hook == "before_route" && matches!(key.as_str(), "bias" | "rank_scale"))
                                 || self.hook == "before_sample"
                                     && matches!(
                                         key.as_str(),
@@ -247,10 +247,14 @@ impl File {
                                             | "top_p"
                                             | "top_k"
                                             | "min_p"
-                                            | "square"
+                                            | "square" | "fuse"
                                     ),
                             "unknown transform for hook"
                         );
+                        if key == "fuse" {
+                            ensure!(self.code[..pc].iter().all(|i| matches!(i.op, Op::Const(..))),
+                                    "fuse must precede the sample policy");
+                        }
                         scalar(*a)?;
                         scalar(*b)?;
                     }
@@ -759,7 +763,34 @@ pub struct SamplePlan {
     pub square: bool,
 }
 
+/// Exact bit patterns make signed zero distinct in the resident code key.
+/// Row-dependent transforms use the existing checked, packed plan ABI.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SamplePolicy {
+    Packed,
+    Fixed {
+        params: [Option<u32>; 4],
+        edits: Vec<(u32, u32)>,
+        square: bool,
+    },
+}
+
 impl SamplePlan {
+    pub fn check_params(params: [f32; 4]) -> Result<()> {
+        let [temp, p, min, k] = params;
+        ensure!(
+            temp >= 0.
+                && (temp == 0. || (1. / temp).is_finite())
+                && (0.0..=1.).contains(&p)
+                && (0.0..=1.).contains(&min)
+                && k >= 0.
+                && k < i32::MAX as f32,
+            "invalid sampling parameters"
+        );
+        Ok(())
+    }
+
+
     // Four parameters, rule and length, followed by at most one pair per instruction.
     pub const STRIDE: usize = 6 + 2 * MAX_OPS;
     pub fn pack(&self, row: &mut [f32]) {
@@ -772,9 +803,39 @@ impl SamplePlan {
     }
 }
 impl Session {
-    /// Native Qwen4 route bias affects ranking. Weights use the selected original scores.
-    pub fn route_bias(&mut self, layers: usize, experts: usize) -> Result<Vec<f32>> {
-        let mut values = vec![0f32; layers * experts];
+    pub fn sample_policy(&mut self, vocab: usize) -> Result<Option<SamplePolicy>> {
+        let Some(file) = self.0.iter().find_map(|(p, _)| p.handler("before_sample")) else {
+            return Ok(None);
+        };
+        if !file.code.iter().any(|i| matches!(&i.op, Op::Edit(k,..) if k == "fuse")) {
+            return Ok(None);
+        }
+        let mut writes = [false; 4];
+        for ins in &file.code {
+            match &ins.op {
+                Op::Field(..) | Op::JumpFalse(..) | Op::Jump(..) => return Ok(Some(SamplePolicy::Packed)),
+                Op::Edit(k, ..) => {
+                    if let Some(slot) = ["temperature", "top_p", "min_p", "top_k"].iter().position(|s| s == k) {
+                        writes[slot] = true;
+                    }
+                }
+                _ => {}
+            }
+        }
+        // No dynamic read or branch. Evaluate the verified binary64 operations
+        // once with valid defaults and specialize just the written parameters.
+        let plan = self.sample_plan(0, 0, [0., 1., 0., 0.], vocab)?;
+        Ok(Some(SamplePolicy::Fixed {
+            params: std::array::from_fn(|i| writes[i].then(|| plan.params[i].to_bits())),
+            edits: plan.edits.into_iter().map(|(id, d)| (id, d.to_bits())).collect(),
+            square: plan.square,
+        }))
+    }
+
+    /// One affine rank per (layer, expert). Softmax weights retain the original score.
+    /// Gains multiply in source order. Biases sum separately after attenuation.
+    pub fn route_plan(&mut self, layers: usize, experts: usize) -> Result<Vec<[f32; 2]>> {
+        let mut values = vec![[1f32, 0f32]; layers * experts];
         if let Some((p, f)) = self
             .0
             .iter_mut()
@@ -789,17 +850,19 @@ impl Session {
                     &[("layer", layer as f64), ("experts", experts as f64)],
                     self.1,
                 );
-                for (_, id, delta) in &f.edits {
+                for (op, id, delta) in &f.edits {
                     ensure!(
                         id.fract() == 0. && *id >= 0. && *id < experts as f64,
                         "invalid expert ID"
                     );
-                    let v = &mut row[*id as usize];
-                    *v += *delta as f32;
-                    ensure!(
-                        v.is_finite() && v.abs() <= f32::MAX / 2.,
-                        "invalid routing bias"
-                    );
+                    let [scale, bias] = &mut row[*id as usize];
+                    if op == "rank_scale" {
+                        ensure!((0.0..=1.0).contains(delta), "rank_scale must be between zero and one");
+                        *scale *= *delta as f32;
+                    } else {
+                        *bias += *delta as f32;
+                        ensure!(bias.is_finite() && bias.abs() <= f32::MAX / 2., "invalid routing bias");
+                    }
                 }
             }
         }
@@ -866,20 +929,12 @@ impl Session {
                         plan.params[3] = x as f32;
                     }
                     "square" => plan.square = true,
+                    "fuse" => {}
                     _ => unreachable!(),
                 }
             }
         }
-        let [temp, p, min, k] = plan.params;
-        ensure!(
-            temp >= 0.
-                && (temp == 0. || (1. / temp).is_finite())
-                && (0.0..=1.).contains(&p)
-                && (0.0..=1.).contains(&min)
-                && k >= 0.
-                && k < i32::MAX as f32,
-            "invalid sampling parameters"
-        );
+        SamplePlan::check_params(plan.params)?;
         if plan.edits.len() >= vocab {
             let masks: std::collections::BTreeSet<_> = plan
                 .edits

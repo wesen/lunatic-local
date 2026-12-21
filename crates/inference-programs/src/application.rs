@@ -209,17 +209,31 @@ impl Cursor {
             .filter(|&next| self.profile.nodes[next].distance < left)
     }
 
+    /// Immutable device input. One [start,end) pair per node, then sorted
+    /// [token, minimum remaining draws after that token] pairs. The host keeps
+    /// ownership of transitions so dynamic edits never see an impossible row.
+    pub fn mask_table(&self, vocab: usize) -> Result<Vec<[u32; 2]>> {
+        let nodes = &self.profile.nodes;
+        let mut table = vec![[0, 0]; nodes.len()];
+        for (i, node) in nodes.iter().enumerate() {
+            let start = table.len().try_into()?;
+            for (&id, &next) in &node.edges {
+                ensure!((id as usize) < vocab, "profile token outside model vocabulary");
+                let distance = nodes[next].distance;
+                if distance != usize::MAX {
+                    table.push([id, distance.try_into()?]);
+                }
+            }
+            table[i] = [start, table.len().try_into()?];
+        }
+        Ok(table)
+    }
+
     /// Row zero predicts after the last committed token. Later rows assume the
     /// preceding proposals were accepted. A dead suffix cannot be delivered.
-    pub fn project(&self, previous: &[u32], vocab: usize, masks: &mut [u32]) -> Result<usize> {
-        let stride = vocab.div_ceil(32);
-        ensure!(
-            stride > 0 && masks.len() == stride * previous.len(),
-            "wrong grammar mask shape"
-        );
-        masks.fill(0);
+    fn walk(&self, previous: &[u32], mut visit: impl FnMut(usize, usize, usize) -> Result<()>) -> Result<usize> {
         let mut node = self.node;
-        for (i, row) in masks.chunks_exact_mut(stride).enumerate() {
+        for i in 0..previous.len() {
             if i >= self.left {
                 return Ok(i);
             }
@@ -233,8 +247,33 @@ impl Cursor {
             if state.terminal {
                 return Ok(i);
             }
+            visit(i, node, self.left - i)?;
+        }
+        Ok(previous.len())
+    }
+
+    /// Follow only the tentative prefix, sharing early termination with project().
+    pub fn mask_rows(&self, previous: &[u32], rows: &mut [[u32; 2]]) -> Result<usize> {
+        ensure!(rows.len() >= previous.len(), "short grammar row buffer");
+        rows.fill([0; 2]);
+        self.walk(previous, |i, node, budget| {
+            rows[i] = [node.try_into()?, budget.try_into()?];
+            Ok(())
+        })
+    }
+
+    pub fn project(&self, previous: &[u32], vocab: usize, masks: &mut [u32]) -> Result<usize> {
+        let stride = vocab.div_ceil(32);
+        ensure!(
+            stride > 0 && masks.len() == stride * previous.len(),
+            "wrong grammar mask shape"
+        );
+        masks.fill(0);
+        self.walk(previous, |i, node, left| {
+            let row = &mut masks[i * stride..][..stride];
+            let state = &self.profile.nodes[node];
             for (&id, &next) in &state.edges {
-                if self.profile.nodes[next].distance < self.left - i {
+                if self.profile.nodes[next].distance < left {
                     ensure!(
                         (id as usize) < vocab,
                         "profile token outside model vocabulary"
@@ -243,8 +282,8 @@ impl Cursor {
                 }
             }
             ensure!(row.iter().any(|&word| word != 0), "empty allowed set");
-        }
-        Ok(previous.len())
+            Ok(())
+        })
     }
 }
 

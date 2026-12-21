@@ -162,3 +162,56 @@ Compare the shared header bodies to the previous `inkling2_mtp.cu`, `common.cuh`
 ### Technical details
 
 The probe uses the production architecture and flags `-arch=sm_121 --std=c++17 --ftz=false`. Native binaries use `cargo build --release --offline --locked --no-default-features --features cuda -p lunatic-local --bin perf_qwen4_cuda --bin lunatic-local`.
+
+
+## Step 4. Bind compiled policies to the sampled head and the target forward pass
+
+The generated sampler is opt-in through `s.fuse()` at the beginning of a sampling handler. The existing sampling path remains available as a matched control. I implemented affine ranking and operation-specific activation kernels at the existing sites.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Implement and measure DC-028, then publish the project report.
+
+**Inferred user intent** — Make the compiler path usable in inference and preserve evidence for future work.
+
+### What I did
+
+I extended both front ends and host verification. The compiler specializes field-independent edits by their exact bits, including repeated edits, and keeps conditional programs on the checked packed ABI. The immutable profile table and tentative row list feed a mask-rendering kernel. I also added `rank_scale` before expert ranking and template specializations for the three authorized activation behaviors.
+
+### Why
+
+Mandatory compilation would impose NVRTC startup and a different launch shape on all clients. Using one direct request-level choice permits measurement with the same logical policy. Rank expressions with coefficients fixed per expert and layer can be evaluated inside existing native kernels without recompiling their tensor operations.
+
+### What worked
+
+The 14 inference frontend tests and the TypeScript fixture suite passed. All eight registry tests, the four grammar tests and five graph-cache tests passed. The release test binary, perf harness and server built on the Spark.
+
+### What didn't work
+
+Piping a verbose Node run into `head` closed stdout early and Node reported `EPIPE`. A full run reported zero test failures. The earlier shape of the route table allowed only an additive bias.
+
+### What I learned
+
+The profile walker must decide which tentative rows are live before the interpreter evaluates a dynamic edit. A dead suffix could otherwise produce an invalid token ID. I kept the short ordered walk shared with the host oracle, moved distance filtering and vocabulary-wide word construction to CUDA, and excluded the transient table pointer from graph capture.
+
+### What was tricky to build
+
+The activation and router paths run inside existing model kernels. Ranking now reads a packed scale and bias only on Qwen4 softmax paths. The sigmoid code still uses its native scalar bias. The main sampler sees an FP32 scratch projection and row probes see the unedited projection.
+
+### What warrants a second pair of eyes
+
+Review the first-edit requirement for `fuse`, the packed-plan fallback for branches and the lifetime of the prepass table. In particular, the row mask and host-written header occupy disjoint addresses.
+
+### What should be done in the future
+
+Qualify graph and direct operation on GB10. Retain the default if the additional code generation does not reduce request time.
+
+### Code review instructions
+
+Read `SamplePolicy`, `mode_graphs.rs`, `logit_jit/sampler.rs`, `sample_rows.cuh`, `qwen4_runner/grammar.rs`, `q4_rank` and `activation_site`. Review the three softmax score sites and the two storage formats independently.
+
+### Technical details
+
+A gain in [0,1] attenuates a score without amplifying its magnitude. Multiplication rounds before the independent bias addition. Both dynamic and constant plans retain the existing sampling validation. Width capacity is the runner's `MAX_VERIFY_W`.

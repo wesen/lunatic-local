@@ -61,10 +61,22 @@ LF_DEV uint64_t ink2_candidate_key(float value, int token) {
     return ((uint64_t)key << 32) | (uint32_t)~token;
 }
 
+struct PackedSample {
+    static constexpr bool mapped = false;
+    LF_DEV float map(float x) { return x; }
+    LF_DEV void edit(float* scores, const float* plan, int V) {
+        for (int i = 0; i < (int)plan[5]; ++i) {
+            const int id = (int)plan[6 + 2*i];
+            if ((unsigned)id < (unsigned)V) scores[id] += plan[7 + 2*i];
+        }
+    }
+    LF_DEV float param(const float* plan, int i) { return plan[i]; }
+};
+
 // On-GPU per-row greedy / stochastic (`temperature, top_p, min_p, top_k`) sampler (`grid = [rows, 1, 1], block = [256, 1, 1]`):
 // One CTA owns a row. A program supplies a validated sparse edit list
 // before reduction and an optional weight transform after nucleus selection.
-template<bool Programmed>
+template<bool Programmed, class Policy = PackedSample>
 __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
     __shared__ float s_val[32];
     __shared__ int32_t s_idx[32];
@@ -100,18 +112,16 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
             lf_pdl_launch();
             return;
         }
-        if (tid == 0) {
-            float* scores = const_cast<float*>(lrow); // Qwen4 private FP32 scratch
-            for (int i = 0; i < (int)plan[5]; ++i) {
-                const int id = (int)plan[6 + 2*i];
-                if ((unsigned)id < (unsigned)V) scores[id] += plan[7 + 2*i];
-            }
+        float* scores = const_cast<float*>(lrow); // Qwen4 private FP32 scratch
+        if constexpr (Policy::mapped) {
+            for (int i = tid; i < V; i += blockDim.x) scores[i] = Policy::map(scores[i]);
+            __syncthreads();
         }
+        if (tid == 0) Policy::edit(scores, plan, V);
         __syncthreads();
         if (live) {
             const uint32_t* mask = reinterpret_cast<const uint32_t*>(a.part_idxs + 1 + a.rows)
                                   + (int64_t)row * ((V + 31) / 32);
-            float* scores = const_cast<float*>(lrow);
             for (int i = tid; i < V; i += blockDim.x) {
                 if (!(mask[i >> 5] & (1u << (i & 31))) || !isfinite(scores[i]))
                     scores[i] = -INFINITY;
@@ -163,7 +173,8 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
     float temp = 0.f, top_p = 1.f, min_p = 0.f;
     int top_k = 0;
     if constexpr (Programmed) {
-        temp = plan[0]; top_p = plan[1]; min_p = plan[2]; top_k = (int)plan[3];
+        temp = Policy::param(plan, 0); top_p = Policy::param(plan, 1);
+        min_p = Policy::param(plan, 2); top_k = (int)Policy::param(plan, 3);
     } else if (a.temp_ptr != nullptr) {
         const float* cfg = a.temp_ptr + row * 4;
         temp  = cfg[0];
@@ -294,7 +305,7 @@ __device__ __forceinline__ void sample_rows_f32(const Ink2VocabRedArgs& a) {
                 kept = i + 1;
                 if (kept_sum >= p_target) break;
             }
-            const bool square = Programmed && plan[4] != 0.f;
+            const bool square = Programmed && Policy::param(plan, 4) != 0.f;
             if (square) {
                 kept_sum = 0.f;
                 for (int i = 0; i < kept; ++i) {

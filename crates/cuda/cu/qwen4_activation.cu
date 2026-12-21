@@ -37,7 +37,8 @@ LF_DEV void merge_record(ActivationRecord& a, const ActivationRecord& b) {
     a.maximum = fmax(a.maximum, b.maximum);
 }
 
-LF_KERNEL(q4_activation, Q4ActivationArgs) {
+template<int operation>
+LF_DEV void activation(const Q4ActivationArgs& a) {
     // One lane per channel of a 128-wide QSA head. Larger vectors use a
     // strided loop. Fixed reduction order, independent of scheduling.
     __shared__ ActivationRecord tmp[128];
@@ -56,19 +57,19 @@ LF_KERNEL(q4_activation, Q4ActivationArgs) {
             float x = a.fp32 ? ((float*)a.values)[offset] : lf_bf(((bf16_t*)a.values)[offset]);
             observe_scalar(local[0], x);
             // 0 read only, 1 steer BF16, 2 remove the selected contribution.
-            if (a.operation == 1 && a.scale != 0.f) {
+            if (operation == 1 && a.scale != 0.f) {
                 bf16_t edited = lf_tobf(fmaf(a.scale, a.vector[i], x));
                 ((bf16_t*)a.values)[offset] = edited;
                 x = lf_bf(edited);
-            } else if (a.operation == 2) {
+            } else if (operation == 2) {
                 x = 0.f;
                 if (a.fp32) ((float*)a.values)[offset] = x;
                 else ((bf16_t*)a.values)[offset] = lf_tobf(x);
             }
-            if (a.operation) observe_scalar(local[1], x);
+            if (operation) observe_scalar(local[1], x);
         }
     }
-    for (int stage = 0; stage <= (a.operation != 0); ++stage) {
+    for (int stage = 0; stage <= (operation != 0); ++stage) {
         tmp[tid] = local[stage];
         __syncthreads();
         for (int n = blockDim.x / 2; n > 0; n /= 2) {
@@ -80,3 +81,8 @@ LF_KERNEL(q4_activation, Q4ActivationArgs) {
     }
     lf_pdl_launch();
 }
+
+// Authorization and layout checks precede the selection of a specialization.
+LF_KERNEL(q4_activation, Q4ActivationArgs) { activation<0>(a); }
+LF_KERNEL(q4_steer, Q4ActivationArgs) { activation<1>(a); }
+LF_KERNEL(q4_zero, Q4ActivationArgs) { activation<2>(a); }

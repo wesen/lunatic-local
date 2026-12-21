@@ -1,6 +1,7 @@
 //! Compile verified device operations once per resident execution configuration.
 //! All code except fixed-width operand bits comes from this module.
 pub(crate) mod rows;
+pub(crate) mod sampler;
 
 use crate::{
     params::LogitMapArgs,

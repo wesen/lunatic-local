@@ -136,11 +136,12 @@ function handler(last, statements, file, line, fail) {
       }
       if ((hook==='before_sample' || hook==='before_route') && ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.expression.getText()===param) {
         const op=n.expression.name.text, args=n.arguments
-        if (op==='bias' && args.length===2) return make('edit',n,op,expr(args[0]),expr(args[1]))
-        if (hook==='before_route') fail(n,'expected bias(expert, delta)')
+        if ((op==='bias' || (hook==='before_route' && op==='rank_scale')) && args.length===2)
+          return make('edit',n,op,expr(args[0]),expr(args[1]))
+        if (hook==='before_route') fail(n,'expected bias(expert, delta) or rank_scale(expert, gain)')
         if (['mask','temperature','min_p','top_k','top_p'].includes(op) && args.length===1)
           return make('edit',n,op,expr(args[0]),load(n,'const',0))
-        if (op==='square' && !args.length) return make('edit',n,op,load(n,'const',0),load(n,'const',0))
+        if (['square','fuse'].includes(op) && !args.length) return make('edit',n,op,load(n,'const',0),load(n,'const',0))
         fail(n,'unknown sampling transform')
       }
       if (ts.isCallExpression(n) && hook==='round_end' && n.expression.getText()==='trigger') {

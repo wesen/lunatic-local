@@ -636,6 +636,14 @@ LF_KERNEL(ink2_repack_mxfp8_scales_mma, Ink2MoeRepackArgs) {
     ((uint16_t*)a.dst)[((int64_t)eid * m_tiles * k_pairs + pair_idx) * 16 + tid] = *(const uint16_t*)src_p;
 }
 
+// Qwen4 softmax routing binds one checked (scale,bias) pair per expert.
+// Inkling sigmoid paths continue to consume their scalar bias arrays.
+LF_DEV float q4_rank(float score, const float* table, int expert) {
+    if (!table) return score;
+    const float2 rank = ((const float2*)table)[expert];
+    return __fadd_rn(__fmul_rn(score, rank.x), rank.y);
+}
+
 LF_KERNEL(ink2_route_topk8, Ink2RouteArgs) {
     int tok = blockIdx.x;
     if (tok >= a.tokens) return;
@@ -722,7 +730,7 @@ LF_KERNEL(ink2_route_topk8, Ink2RouteArgs) {
         float l = is_bf16 ? lf_bf(lb[e]) : lf[e];
         s_log[e] = l;
         if (softmax_route) {
-            s_sel[e] = l + (a.bias ? a.bias[e] : 0.f);
+            s_sel[e] = q4_rank(l, a.bias, e);
         } else {
             float sig = 1.f / (1.f + expf(-l));
             s_sel[e] = sig + (a.bias ? a.bias[e] : 0.f);
@@ -3584,7 +3592,7 @@ LF_KERNEL(ink2_moe_prep_fused, Ink2MoePrepFusedArgs) {
                         float l = lf[ex];
                         if (softmax_route) {
                             r_val[q] = l;
-                            r_sel[q] = l + (a.bias ? __ldg(a.bias + ex) : 0.f);
+                            r_sel[q] = q4_rank(l, a.bias, ex);
                         } else {
                             float sig = 1.f / (1.f + expf(-l));
                             r_val[q] = sig;
@@ -3751,7 +3759,7 @@ LF_KERNEL(ink2_moe_prep_fused, Ink2MoePrepFusedArgs) {
                     float l = lf[ex];
                     tsm.gen.log[wid][ex] = l;
                     if (softmax_route) {
-                        tsm.gen.sel[wid][ex] = l + (a.bias ? a.bias[ex] : 0.f);
+                        tsm.gen.sel[wid][ex] = q4_rank(l, a.bias, ex);
                     } else {
                         float sig = 1.f / (1.f + expf(-l));
                         tsm.gen.sel[wid][ex] = sig + (a.bias ? a.bias[ex] : 0.f);
