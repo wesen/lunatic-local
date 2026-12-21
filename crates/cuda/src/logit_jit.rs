@@ -1,5 +1,7 @@
-//! Compile a verified pointwise map once per resident execution configuration.
+//! Compile verified device operations once per resident execution configuration.
 //! All code except fixed-width operand bits comes from this module.
+pub(crate) mod rows;
+
 use crate::{
     params::LogitMapArgs,
     runtime::{Context, Function, Kernels, LaunchConfig, Module, Stream},
@@ -28,6 +30,12 @@ extern "C" __global__ void map_logit(Args a) {
 
 fn emit(map: &LogitMap) -> Result<CString> {
     let mut src = String::from(TEMPLATE);
+    emit_ops(&mut src, map)?;
+    src.push_str("a.scores[i] = x;\n}\n");
+    Ok(CString::new(src)?)
+}
+
+pub(crate) fn emit_ops(src: &mut String, map: &LogitMap) -> Result<()> {
     // One generated line per operation, numbered from one for NVRTC diagnostics.
     for op in map.operations() {
         match op {
@@ -40,8 +48,7 @@ fn emit(map: &LogitMap) -> Result<CString> {
             )?,
         }
     }
-    src.push_str("a.scores[i] = x;\n}\n");
-    Ok(CString::new(src)?)
+    Ok(())
 }
 
 struct Program(sys::nvrtcProgram);
@@ -105,6 +112,23 @@ fn cubin(source: &CStr, cc: u32) -> Result<Vec<u8>> {
     }
 }
 
+/// Compile fixed runner templates only. Return image size and separate
+/// compile/load intervals in microseconds, excluding function lookup.
+pub(crate) fn compile_module(ctx: &Context, source: &CStr) -> Result<(Module, usize, u64, u64)> {
+    let cc = ctx.device().sm()?.cc_num();
+    let start = Instant::now();
+    let image = cubin(source, cc)?;
+    let compile_us = start.elapsed().as_micros() as u64;
+    let load = Instant::now();
+    let module = Module::from_cubin(ctx, &image)?;
+    Ok((
+        module,
+        image.len(),
+        compile_us,
+        load.elapsed().as_micros() as u64,
+    ))
+}
+
 pub(crate) struct LogitKernel {
     function: Function,
     pub bytes: usize,
@@ -114,17 +138,12 @@ pub(crate) struct LogitKernel {
 
 impl LogitKernel {
     pub fn compile(ctx: &Context, map: &LogitMap) -> Result<Self> {
-        let cc = ctx.device().sm()?.cc_num();
-        let start = Instant::now();
-        let image = cubin(&emit(map)?, cc)?;
-        let compile_us = start.elapsed().as_micros() as u64;
-        let load = Instant::now();
-        let function = Module::from_cubin(ctx, &image)?.function("map_logit")?;
+        let (module, bytes, compile_us, load_us) = compile_module(ctx, &emit(map)?)?;
         Ok(Self {
-            function,
-            bytes: image.len(),
+            function: module.function("map_logit")?,
+            bytes,
             compile_us,
-            load_us: load.elapsed().as_micros() as u64,
+            load_us,
         })
     }
 

@@ -16,6 +16,27 @@ macro_rules! impl_kargs {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
+pub(crate) struct RowArgs {
+    pub scores: DPtr,
+    pub summaries: DPtr,
+    pub state: DPtr,
+    pub page: DPtr,
+    pub rows: u32,
+    pub vocab: u32,
+}
+impl_kargs!(RowArgs);
+const _: () = {
+    assert!(std::mem::size_of::<RowArgs>() == 40);
+    assert!(std::mem::offset_of!(RowArgs, scores) == 0);
+    assert!(std::mem::offset_of!(RowArgs, summaries) == 8);
+    assert!(std::mem::offset_of!(RowArgs, state) == 16);
+    assert!(std::mem::offset_of!(RowArgs, page) == 24);
+    assert!(std::mem::offset_of!(RowArgs, rows) == 32);
+    assert!(std::mem::offset_of!(RowArgs, vocab) == 36);
+};
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 pub(crate) struct LogitMapArgs {
     pub scores: DPtr,
     pub rows: u32,

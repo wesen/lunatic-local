@@ -5,6 +5,9 @@
 //!   - Multi-slot continuous batching (`--slots 2..64`) with on-GPU nucleus sampling
 
 mod activation;
+mod rows;
+use rows::{DeviceKernels, RowHooks};
+use crate::logit_jit::rows::RowKernel;
 use activation::{Phase, Point};
 use crate::logit_jit::LogitKernel;
 use crate::mode_graphs::{LogitStats, ModeGraphs, ModeStats, Variant, VerifyHead};
@@ -330,7 +333,8 @@ struct RouteHooks {
 
 pub struct Qwen4Cuda {
     // Drop executables before the runner-owned buffers bound into them.
-    graphs: ModeGraphs<GraphExec, LogitKernel>,
+    graphs: ModeGraphs<GraphExec, DeviceKernels>,
+    row_hooks: RowHooks,
     routes: RouteHooks,
     activations: activation::Hooks,
     pub full_cfg: Qwen4HfConfig,
@@ -941,6 +945,7 @@ impl Qwen4Cuda {
             tp_ep,
             persistent_grid,
             graphs: ModeGraphs::new(),
+            row_hooks: RowHooks::default(),
             routes: RouteHooks::default(),
             activations: activation::Hooks::new(target),
             sample_plans: None,
@@ -2339,9 +2344,11 @@ impl Qwen4Cuda {
             self.weights.local_vocab,
             self.full_cfg.hidden_size,
         )?;
+        // Observe the raw target row, before any model behavior changes.
+        self.launch_rows(args)?;
         // Sparse edits and grammar masks must follow the dense map.
         if programmed {
-            if let Some(kernel) = self.graphs.kernel() {
+            if let Some(kernel) = self.graphs.kernel().and_then(|k| k.map.as_ref()) {
                 unsafe { kernel.launch(&self.kernels, &self.stream, &mut args)?; }
             }
         }
@@ -2666,7 +2673,8 @@ impl Qwen4Cuda {
             let upload = std::time::Instant::now();
             exec.upload(&self.stream)?;
             self.stream.synchronize()?;
-            if let Some(stats) = &mut self.graphs.stats.logit_map {
+            let stats = &mut self.graphs.stats;
+            for stats in [&mut stats.logit_map, &mut stats.row_probe].into_iter().flatten() {
                 stats.capture_instantiate_us += (upload - capture).as_micros() as u64;
                 stats.upload_sync_us += upload.elapsed().as_micros() as u64;
             }
@@ -3034,20 +3042,32 @@ impl Qwen4Cuda {
         Ok(())
     }
 
-    fn bind_execution(&mut self, programs: &mut inference_programs::Session) -> Result<()> {
+    fn bind_execution(&mut self, programs: &mut inference_programs::Session, sampled: bool) -> Result<()> {
+        if programs.row_plan().is_some() {
+            ensure!(self.n_slots == 1 && self.tp_ep.is_none(), "logits probe needs a single device and slot");
+            ensure!(self.weights.local_vocab >= 2, "logits probe needs at least two scores");
+            ensure!(sampled || programs.logit_map().is_some() || programs.wants("before_sample") || programs.cursor().is_some(),
+                "logits probe requires materialized target scores");
+        }
         self.bind_routes(programs)?;
         self.bind_activations(programs)?;
         let binding = programs.logit_map();
+        let rows = programs.row_plan().map(|(_, plan)| plan);
         // The preceding request fenced its last head, including cancellation.
         // Code identity is independent of the pinned publication revision.
         let reused = self.graphs.select(
             (self.routes.active.0, self.routes.active.1, self.routes.label_launch),
             programs.activation().map(|(_, plan)| &plan.spec),
             binding.map(|(_, map)| map),
-            |map| LogitKernel::compile(&self.ctx, map),
+            rows,
+            || Ok(DeviceKernels {
+                map: binding.map(|(_, map)| LogitKernel::compile(&self.ctx, map)).transpose()?,
+                rows: rows.map(|plan| RowKernel::compile(&self.ctx, plan)).transpose()?,
+            }),
         )?;
+        self.bind_rows(programs, reused)?;
         if let Some((revision, _)) = binding {
-            let kernel = self.graphs.kernel().expect("bound logit kernel");
+            let kernel = self.graphs.kernel().unwrap().map.as_ref().expect("bound logit kernel");
             self.graphs.stats.logit_map = Some(LogitStats {
                 revision, reused, cubin_bytes: kernel.bytes,
                 compile_us: if reused { 0 } else { kernel.compile_us },
@@ -3070,7 +3090,7 @@ impl Qwen4Cuda {
     ) -> Result<CudaSpecStats> {
         self.ctx.bind()?;
         let mut programs = inference_programs::Session::begin();
-        if let Err(error) = self.bind_execution(&mut programs) {
+        if let Err(error) = self.bind_execution(&mut programs, sample.is_some_and(|(cfg,_)| cfg.temp > 0.)) {
             self.routes.active = (false, false);
             self.finish_activations(&mut programs, false)?;
             self.stream.synchronize()?;
@@ -3080,7 +3100,9 @@ impl Qwen4Cuda {
             sink, cache, study, &mut programs);
         let count = self.routes.active.1 && programs.wants("expert_dispatch");
         self.routes.active = (false,false);
+        let rows = self.finish_rows(&mut programs, result.is_ok());
         self.finish_activations(&mut programs, result.is_ok())?;
+        rows?;
         if result.is_err() {
             self.stream.synchronize()?;
             self.prefix.invalidate();
@@ -3107,7 +3129,7 @@ impl Qwen4Cuda {
             return Ok(stats);
         }
         let handoff = study.as_ref().map_or(Handoff::Normal, |s| s.handoff);
-        let programmed = self.graphs.kernel().is_some() || programs.wants("before_sample") || programs.cursor().is_some();
+        let programmed = programs.logit_map().is_some() || programs.wants("before_sample") || programs.cursor().is_some();
         if programmed {
             ensure!(self.n_slots == 1 && self.tp_ep.is_none(), "sampling programs need a single device and slot");
             if self.sample_plans.is_none() {
@@ -3145,7 +3167,9 @@ impl Qwen4Cuda {
             self.stream.synchronize()?;
             (anchor, emitted)
         } else {
-            (self.prefill_first(0, prompt, sample, use_df2, cache, programmed)?, 1)
+            let first = self.prefill_first(0, prompt, sample, use_df2, cache, programmed)?;
+            self.completed_rows(programs, 1)?;
+            (first, 1)
         };
         if cache {
             stats.cached_tokens = self.prefix.keys.hit;
@@ -3317,6 +3341,7 @@ impl Qwen4Cuda {
                         self.check_sample_rows(w)?;
                         self.graphs.completed_head(w);
                     }
+                    self.completed_rows(programs, w)?;
                     let rh: &[i32] = bytemuck::cast_slice(self.scratch.round_out_host.host_slice());
                     let mut toks = [0u32; MAX_VERIFY_W];
                     for i in 0..(rh[0] as usize).min(w) {
@@ -3457,6 +3482,7 @@ impl Qwen4Cuda {
                 }
             };
 
+            self.completed_rows(programs, 1)?;
             self.slots[0].pos += 1;
             if samples { programs.observe("sample_end",&[("index",emitted as f64),("sampled",f64::from(!greedy))]); }
             if !programs.deliver(next_tok, sink)? {
