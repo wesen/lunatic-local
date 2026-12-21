@@ -302,3 +302,131 @@ for srcfile in crates/cuda/src/qwen4_runner.rs crates/cuda/src/qwen4_runner/rows
     git show "$ref:$srcfile" | sha256sum | sed "s|  -$|  $srcfile|"
 done | ssh bling 'cd /home/manuel/data/lunatic-spark/dc026-build && sha256sum --check -'
 ```
+
+## Step 6. Qualify direct and replayed execution on the DGX Spark
+
+All five Rust device tests passed. Both model-service runs completed their checks. The reduction matched an independently sorted reference and preserved every inspected score word. Fusion had a width-dependent cost. The counting workload showed a small throughput loss when the observer was active.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Measure the isolated CUDA operation and compare equivalent live inference workloads.
+
+**Inferred user intent** — Distinguish the capability to inspect real scores from a throughput improvement and retain evidence that permits independent comparison.
+
+**Commit (code)** — `3b1ffd7` — DC-026 Exercise the full row capacity and last histogram slot
+
+### What I did
+
+- After DC-025 released its benchmark slot, I ran `bash ttmp/2026/12/20/DC-026*/scripts/03-device.sh` in tmux session `dc026-qualification` in the private Spark tree. The script executes the opt-in CUDA release tests with one test thread. Saved [the device output](../scripts/04-device.txt) beginning at the test harness header. The ticket's [analyzer](../scripts/05-intervals.py) recomputes each median and paired range.
+- Ran the DC-027 model driver serially as `python3 -B ttmp/2026/12/20/DC-027*/scripts/05-live.py graph` and `python3 -B ttmp/2026/12/20/DC-027*/scripts/05-live.py direct`. Both processes used loopback port 18827 and terminated their own server. Collected the records as `06-graph.jsonl` and `07-direct.jsonl` in that ticket. I released the GPU to DC-029 after both runs.
+- Compared emitted IDs, details, termination, round history, usage and results across the two policies. Checked the published service summary with `python3 -B ttmp/2026/12/20/DC-027*/scripts/09-compare.py`.
+- Wrote a textbook-style report, checked its worked row example, measured intervals, storage arithmetic and reproduction commands against source, and provided it for the go-go-parc vault as `PROJECT REPORT - DC-026 - Compiling read-only score reductions for Qwen4.md`.
+
+### Why
+
+A controlled private scratch experiment tests whether eliminating the separate multiplier changes the cost of the same measured operation. Service qualification compares an observation against the same materialized projection and sampling logic. A different head, output length or acceptance history could make a faster result unrelated to the observer.
+
+### What worked
+
+- The independent sort matched 4,380 summaries, including both winning IDs and the widened margin. The score and guard comparison matched 218,203,560 words. The final counter saturated, then restarted exactly after reset.
+- The device timing test alternated fused and separate passes for 31 recorded pairs per shape after excluding warm-up. Both arms produced identical IDs and margins. The table reports the median of separate minus fused device time in microseconds.
+
+| Rows | Direct | Graph replay |
+|---:|---:|---:|
+| 1 | 1.856 | 0.032 |
+| 4 | 5.504 | 4.896 |
+| 8 | 10.528 | 8.480 |
+| 12 | −89.056 | −90.112 |
+| 16 | −182.624 | −184.608 |
+| 32, synthetic capacity | 200.832 | 198.976 |
+
+- Graph and direct each completed 40 calls plus one intentionally unsupported head and one deliberate disconnect. The identity observer counted 33 evaluated rows over nine heads and zero margins below 0.25. The zero multiplier produced 33 ties and 33 details with the same delivered IDs. Returning to the original observer and republishing it required no further compilation or capture. The first request after deliberate cancellation counted exactly one row.
+- The graph histogram arm had six alternating pairs with a cached 43-token prompt and 32 delivered tokens. Aggregate server throughput fell from 163.64 to 160.26 tokens/s. The extra paired server time had a median of 4,050 µs and final counter readback had a median of 11.5 µs.
+
+### What didn't work
+
+`python3 -B ttmp/2026/12/20/DC-026*/scripts/05-intervals.py` initially reported `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)`. The Rust harness prefixes the first JSON record with a test name ending in `intervals`. The parser had split on the first occurrence of that word. Splitting from the right recovered the first JSON record. The corrected script printed all twelve cases.
+
+An initial remote grep used nested single quotes for the phrase `materialized target scores`. The remote shell split it into words and printed `grep: target: Is a directory` and `grep: scores: No such file or directory`. The corrected `grep -H -F "logits probe requires materialized target scores" graph.log direct.log` found exactly the expected worker diagnostic in both runs.
+
+### What I learned
+
+Graph replay saved essentially no time by fusing the multiply for one row. At widths 12 and 16 all measured pairs favored staging. The extra data pass alone cannot predict the result. The current implementation avoids storing an entire temporary score matrix and preserves the read-only contract. The alternative's input initialization cost was outside the timed interval.
+
+### What was tricky to build
+
+The last four-position verification returned three callbacks because the requested output length was reached. A counter based on callbacks would have omitted one projected row. The shared 43-token prompt, eight four-position verifications and one initial projection explain the 33-row total. A mode with an event predicate need not produce any selected events. On this workload the normal 0.25 threshold matched none, so its comparison cannot quantify the cost of sending a populated page.
+
+### What warrants a second pair of eyes
+
+Check the paired intervals in the raw log and verify the staged arm's private scratch semantics. The launch test uses an ascending synthetic row, while the invocation comparison uses actual target scores. Another long-running inference process remained resident on the host. The session coordinated exclusive access among these benchmark jobs but did not establish that the device was otherwise idle.
+
+### What should be done in the future
+
+A multi-block partition per row would permit a separate comparison of partial-selection concurrency and the cost of an additional merge. The present measurements establish no benefit for unmeasured shapes or workloads. DC-027 owns the threshold and transport comparisons.
+
+### Code review instructions
+
+Read `crates/cuda/src/logit_jit/rows/tests.rs` beside the measured output. Compare the `gb10_fused_and_materialized_intervals` timing boundaries to `gb10_order_guards_and_resets`. Reproduce the saved results with both ticket analyzers. The service logs and publication history live under DC-027.
+
+### Technical details
+
+The first graph execution of the ordinary probe spent 54,946 µs in compilation, 78 µs loading the module, 1,934 µs capturing and instantiating the verification graph and 329 µs uploading and waiting. The upload and capture figures cover the full graph. After reusing the first mode each of those four fields was zero. Driver settings were Qwen4 HF with DFlash 2, one slot, a 4,096-token context, prefill chunk 512 and seed 42.
+
+## Step 7. Publish the report and close the ticket
+
+The go-go-parc repository now contains the technical report and the remote main branch includes its commit. All DC-026 tasks are checked and the ticket has status complete.
+
+### Prompt Context
+
+**User prompt** — See Step 3.
+
+**Assistant interpretation** — Publish a standalone explanation of the implementation, experiments and limits.
+
+**Inferred user intent** — Leave a durable reference that another engineer can read without the development conversation.
+
+**Commit (vault)** — `3911c0526507e9a94399e0830b79595f02bdcff2` — DC-026: Compiling read-only score reductions for Qwen4
+
+### What I did
+
+- Rechecked the draft against the source and both sets of raw measurements. Revised the explanation of the fixed capacity, stage order, binary64 margin and event-selection controls. Added the direct caller's materialized-head requirement beside the standalone example.
+- The coordinating agent installed the report at `Projects/2026/12/20/PROJECT REPORT - DC-026 - Compiling read-only score reductions for Qwen4.md`, committed it, pushed the vault and confirmed the revision on remote main. I verified the vault commit with `git -C /home/manuel/code/wesen/go-go-golems/go-go-parc show --stat --oneline 3911c0526507e9a94399e0830b79595f02bdcff2`.
+- Updated the task list and related files through docmgr. The close operation returned `Ticket status: complete; operation: close-cde1538e71ba81a19a67d4de85884292 (committed)`.
+
+### Why
+
+The row-reduction result changes direction across candidate widths. The report therefore includes a paired timing table and a separate service comparison, each with explicit units, inputs and controls.
+
+### What worked
+
+The published note contains 237 lines with the complete worked example, code references, launch ordering, lifetime analysis, validation results and reproduction commands. The command comparing the compiled example against `tests/rows.json` produced no diff.
+
+### What didn't work
+
+No publication failure. The corrected capacity calculation and the interval parser issue are documented in Steps 5 and 6.
+
+### What I learned
+
+An aggregate throughput measurement and a synthetic operation comparison can point in different directions. Stating which work each timer covers is essential to interpreting both.
+
+### What was tricky to build
+
+A strong and incorrect interpretation of the threshold workload would attribute the observed cost to sending 33 detail events. The normal threshold selected zero, while the zero-multiplier correctness test produced 33. The report distinguishes those two cases.
+
+### What warrants a second pair of eyes
+
+Review the measurement boundaries and the separate interpretation of the 32-row capacity case. The live distribution and event transport are documented further in DC-027.
+
+### What should be done in the future
+
+No DC-026 implementation tasks remain. Additional event-payload measurements belong to the DC-027 experiment.
+
+### Code review instructions
+
+Start with the published report's reproduction section. Cross-check the device results under this ticket and the invocation records under DC-027.
+
+### Technical details
+
+The close journal is `.docmgr-operations/close-cde1538e71ba81a19a67d4de85884292.json`. The code, evidence and independent vault revision are all identified in this diary.

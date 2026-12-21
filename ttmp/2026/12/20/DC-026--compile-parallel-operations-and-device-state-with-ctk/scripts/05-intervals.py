@@ -9,7 +9,7 @@ def analyze(path):
     for line in path.read_text().splitlines():
         # --nocapture prefixes the first line with the test name.
         if 'intervals {' in line:
-            sample = json.loads(line.split('intervals ', 1)[1])
+            sample = json.loads(line.rsplit('intervals ', 1)[1])
             assert sample['vocab'] == 248320
             key = sample['rows'], sample['replay']
             assert key not in intervals
