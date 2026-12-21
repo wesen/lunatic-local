@@ -1,6 +1,50 @@
 # Running a resident inference mode
 
-The inference API is opt-in and local. Use the CUDA Qwen4 safetensors runner with one slot. Prepare the model and DFlash2 draft as described in the repository README. Keep the server bound to loopback. Other HTTP endpoints retain their existing access rules.
+The inference API is opt-in and local. Start with the [CPU walkthrough](README.md#replay-303-rounds-on-a-cpu) to compile and inspect a program without serving a model. Keep the server bound to loopback. Other HTTP endpoints retain their existing access rules.
+
+## Start the server
+
+Build from the root of this branch on the CUDA machine. The experiments used Linux, a DGX Spark (GB10), CUDA 13.0 with `nvcc`, and one slot. The GPU compiler paths also use NVRTC at runtime. Node is only needed on the authoring machine.
+
+```sh
+cargo build --release --locked --no-default-features --features cuda -p lunatic-local --bin lunatic-local
+target/release/lunatic-local probe --json
+```
+
+Provide two local Hugging Face checkpoint directories. In the commands below, `./qwen4` contains the Qwen4-35B-A3B target configuration, tokenizer, safetensors weights and any shard index. `./draft` contains the matching DFlash2 configuration and weights. See the [target weight loader](../../crates/cuda/src/qwen4_weights.rs) and [draft configuration reader](../../crates/cuda/src/qwen4_config.rs) for supported layouts. The single-file GGUF examples in the upstream README exercise a different path.
+
+For a single-user demo, run the following once. It creates a private temporary directory and prints its path. Keep the two token files outside the source tree and the Relay coding project. The server only needs `access.json`. The Python operator and Relay need `operator-token`. The separate client can invoke the three named modes after publication.
+
+```sh
+access_dir=$(mktemp -d)
+python3 - "$access_dir" <<'PY'
+import hashlib, json, secrets, sys
+from pathlib import Path
+
+folder = Path(sys.argv[1])
+def issue(filename):
+    token = secrets.token_hex()
+    (folder / filename).write_text(token)
+    return hashlib.sha256(token.encode()).hexdigest()
+
+policy = {
+    "operators": [issue("operator-token")],
+    "clients": {issue("client-token"): ["Trace", "TraceFour", "FastCode"]},
+    "capacity": 32,
+}
+(folder / "access.json").write_text(json.dumps(policy))
+print(folder)
+PY
+```
+
+The example capacity fits two copies of the bundled catalog (13 programs and 10 modes per publication) with room for individual edits. Keep the printed directory path for your client. Start the server from the same shell. This uses the 4,096-position context and 512-token prefill chunks from the [probe tests](../../ttmp/2026/12/20/DC-027--program-gpu-probes-and-stream-metrics-into-relay/scripts/05-live.py). For long coding turns, the [Relay guide](workbench/README.md#run-locally) describes the larger context used on the Spark.
+
+```sh
+target/release/lunatic-local serve ./qwen4 --draft ./draft --host 127.0.0.1 --port 18764 \
+  --ctx 4096 --chunk 512 --slots 1 --inference-access "$access_dir/access.json"
+```
+
+From another terminal on the same machine, check `curl -fsS http://127.0.0.1:18764/v1/models`. Once the model appears, try [Trace and TraceFour](README.md#run-on-qwen4) or the [FastCode example](#compile-and-run). If the GPU is remote, forward the loopback port and use the forwarded port in the client.
 
 ## Access file
 
@@ -16,11 +60,6 @@ Supply a private JSON file via `--inference-access FILE`. Generate independent r
 
 Capacity limits each of the program and mode revision tables, admitted streams and the total number of completed summaries kept in memory. Size it for the deployment. A revision remains resident until explicitly removed or the process exits. The oldest completed summary is displaced when the next would exceed capacity. The access file is read on startup. A client grant covers all published revisions of the named mode. Only operators can install code, invoke inline compositions, warm modes, unload definitions or receive detailed GPU statistics. Both roles can inspect only their own retained results.
 
-```sh
-lunatic-local serve ./qwen4 --draft ./draft --host 127.0.0.1 --port 18764 \
-  --ctx 204800 --slots 1 --inference-access private/access.json
-```
-
 The optional Unix control socket remains available for process-wide operator hooks. A mode cannot supersede an existing exclusive selector. Activation edits also require the existing activation policy.
 
 ## Function tools in programmable chat
@@ -33,7 +72,7 @@ For an interactive implementation see [the Relay workbench](workbench/README.md)
 
 ## Compile and run
 
-From this directory install the pinned Node dependencies and initialize the compiler-toolkit submodule as described in [PROGRAMS.md](PROGRAMS.md). Compile on the authoring machine. Only the client needs the document. The server receives checked-format JSON and verifies every submitted artifact independently.
+After [installing the compiler dependencies](README.md#replay-303-rounds-on-a-cpu), run both examples below from `tools/decoding-compiler` on the authoring machine. Only the client needs the document. The server receives checked-format JSON and verifies every submitted artifact independently.
 
 ```sh
 node inference.mjs programs/code.inference > code.json
@@ -41,15 +80,15 @@ node inference.mjs programs/code.inference > code.json
 
 ```python
 import json
-from getpass import getpass
 from pathlib import Path
 from infer import Client
 
 url = "http://127.0.0.1:18764"
-owner = Client(url, getpass("Operator token "))
+access = Path(input("Path to the private token directory: "))
+owner = Client(url, (access / "operator-token").read_text().strip())
 document = json.loads(Path("code.json").read_text())
 pins = owner.install(document)
-client = Client(url, getpass("Client token "))
+client = Client(url, (access / "client-token").read_text().strip())
 for e in client.infer(mode=pins["FastCode"], input="Implement a Rust stack.",
                       parameters={"max_tokens": 64, "temperature": 0.6}):
     if e["type"] == "text.delta":
@@ -71,7 +110,8 @@ masks, biases, grammar restrictions and sampling controls. It covers the first
 draw, ordinary decode and every projected verification row. The draft model
 is unchanged. The single-device, single-slot Qwen4 HF CUDA path was tested on
 GB10. The GPU host needs a discoverable NVRTC library supporting the target
-architecture when a map is first used. Other programs do not load NVRTC.
+architecture when a map is first used. Score probes and fused sampling
+also use NVRTC. A host-only tracing program does not require it.
 
 ```text
 program Scale {

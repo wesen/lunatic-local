@@ -1,3 +1,16 @@
+## [The decoding compiler experiment](tools/decoding-compiler/README.md)
+
+This research branch adds programmable inference to LunaRoute's `lunatic-local`. Load a small program into Qwen4 to trace speculative decoding, choose how many draft tokens to verify, or change how the model samples a token. Select a different combination per request and see the generated text and measurements together in Relay.
+
+**[Replay 303 rounds on a CPU](tools/decoding-compiler/README.md#replay-303-rounds-on-a-cpu)** ·
+[Try the workbench](tools/decoding-compiler/workbench/README.md) ·
+[Follow the compiler into CUDA](tools/decoding-compiler/README.md#from-source-to-cuda) ·
+[Read the Spark results](tools/decoding-compiler/README.md#what-the-experiments-showed)
+
+The live experiments use this branch's single-slot Qwen4 CUDA server on a DGX Spark. The upstream project and its release instructions follow below.
+
+---
+
 <p align="center">
   <img src="assets/lunatic-local.jpg" alt="lunatic-local" width="100%" />
 </p>
